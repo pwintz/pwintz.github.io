@@ -174,6 +174,10 @@ A pronoun is fine only when its antecedent is the nearest noun and cannot be mis
 
 **Plain-text `term`:** A definition's `term` must not start with math (`$...$`), because the definitions index groups terms by their first letter. Use Unicode instead (e.g., `L² inner product`) and put the math form in `synonyms`.
 
+**Antonyms:** List the slugs (file names) of definitions with the opposite meaning in `antonyms`, e.g., `antonyms: [invertible_matrix]` on `singular_matrix.md`.
+The page header shows "opposite of" with a link to each antonym.
+List the pair on both pages.
+
 **Name the term:** Each level's `text` is a complete sentence that names the term being defined, in italics.
 Write "An _expression_ is a combination of ...," not "A combination of ...."
 Use `_term_` for italics, or `*term*` when the term contains math (e.g., `*class-$\mathcal{K}$*`).
@@ -208,6 +212,7 @@ title: Continuous function
 term: continuous
 applies_to: function
 synonyms: []
+antonyms: [discontinuous]  # slugs (file names) of definitions with the opposite meaning
 levels:
   elementary:
     text: A function is continuous if you can draw its graph without lifting your pencil.

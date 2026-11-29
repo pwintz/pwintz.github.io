@@ -1,12 +1,11 @@
 ---
-published: false
 title: Rank of a Matrix
 term: rank (of a matrix)
 applies_to: matrices
 levels:
   high-school:
     text: |-
-      Consider a [matrix](/dictionary/definitions/matrix) $A$ and its reduced row echelon form.
+      Consider a [matrix](/dictionary/definitions/matrix) $A$ and its [reduced row echelon form](/dictionary/definitions/reduced-row-echelon-form).
       The _rank_ of $A$ is the number of nonzero rows of the reduced row echelon form, which is the number of its [leading entries](/dictionary/definitions/leading-entry).
   undergraduate:
     text: |-

@@ -1,13 +1,22 @@
 ---
-published: false
 title: 'The matrix $[1, 2; 3, 4]$'
 detail: |-
   $$A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}.$$
 level: high-school
-is_not: [symmetric_matrix]
+is_not: [
+  symmetric_matrix,
+  row_echelon_form,
+  reduced_row_echelon_form
+]
 values:
-  leading_entry: '$1$ (row $1$) and $3$ (row $2$)'
-  pivot: '$1$ and $-2$, in positions $(1, 1)$ and $(2, 2)$'
+  leading_entry: |-
+    $1$ (row $1$)
+
+    $3$ (row $2$)
+  pivot: |-
+    $1$, in position $(1, 1)$
+
+    $-2$, in position $(2, 2)$
   matrix_rank: '$\rank{A} = 2$'
   nullity: '$\nullity{A} = 0$'
 why:
@@ -22,4 +31,11 @@ why:
     The matrix $$\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}$$ has rank $2$, because its echelon form has two nonzero rows.
   nullity: >-
     The matrix $$\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}$$ has nullity $0$, because its determinant is $-2 \neq 0$, so $A x = 0$ only for $x = 0$.
+  row_echelon_form: >-
+    The matrix $$\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}$$ is not in row echelon form, because the leading entry $3$ of row $2$, in column $1$, is not to the right of the leading entry $1$ of row $1$, in column $1$.
+  reduced_row_echelon_form: >-
+    The matrix $$A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}$$ is not in reduced row echelon form, because it is not in row echelon form.
+    Row reduction gives the reduced row echelon form of the matrix:
+
+    $$\operatorname{RREF}(A) = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}.$$
 ---

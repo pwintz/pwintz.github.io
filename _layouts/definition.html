@@ -15,6 +15,8 @@ layout: single
   <p class="distinction__meta">
     {% if page.synonym_of %}Synonym{% else %}Definition{% endif %}{% if page.applies_to %} · applies to {{ page.applies_to }}{% endif %}
     {% if page.synonyms %} · also called {% for word in page.synonyms %}{% assign synonym_page = page.synonym_pages | where: "term", word | first %}{% if synonym_page %}<a href="{{ synonym_page.url | relative_url }}">{{ word }}</a>{% else %}{{ word }}{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}{% endif %}
+    {% comment %} "antonyms" lists slugs (file names) of definitions with the opposite meaning. {% endcomment %}
+    {% if page.antonyms %} · opposite of {% for slug in page.antonyms %}{% assign antonym_page = site.definitions | where: "slug", slug | first %}{% if antonym_page %}<a href="{{ antonym_page.url | relative_url }}">{{ antonym_page.term }}</a>{% else %}{{ slug }}{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}{% endif %}
   </p>
 
   {% include definition-levels.html definition=page %}

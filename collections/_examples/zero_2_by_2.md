@@ -6,7 +6,11 @@ values:
   matrix_exponential: '$$e^{0} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}$$'
   matrix_rank: '$\rank{0} = 0$'
   nullity: '$\nullity{0} = 2$'
-is: [singular_matrix]
+is: [
+  singular_matrix,
+  row_echelon_form,
+  reduced_row_echelon_form
+]
 is_not: [defective_matrix]
 why:
   entrywise_exponential: >-
@@ -21,4 +25,8 @@ why:
     The $2 \times 2$ zero matrix is singular, because its determinant is $0$.
   defective_matrix: >-
     The $2 \times 2$ zero matrix is not defective, because its eigenvalue $0$ has multiplicity $2$ and every nonzero vector is an eigenvector, so it has $2$ linearly independent eigenvectors.
+  row_echelon_form: >-
+    The matrix $$\begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix}$$ is in row echelon form, because every row is a zero row, so the matrix has no leading entries and both conditions hold.
+  reduced_row_echelon_form: >-
+    The matrix $$\begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix}$$ is in reduced row echelon form, because it is in row echelon form and has no leading entries.
 ---

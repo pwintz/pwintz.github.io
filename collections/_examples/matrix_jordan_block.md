@@ -19,21 +19,25 @@ values:
   toeplitz_decomposition: '$$H = \begin{bmatrix} 1 & 1/2 \\ 1/2 & 1 \end{bmatrix}$$, $$K = \begin{bmatrix} 0 & 1/2 \\ -1/2 & 0 \end{bmatrix}$$'
   entrywise_exponential: '$$\begin{bmatrix} e & e \\ 1 & e \end{bmatrix}$$'
   matrix_exponential: '$$e^{A} = \begin{bmatrix} e & e \\ 0 & e \end{bmatrix}$$'
-is: [defective_matrix]
-is_not: [singular_matrix]
+is: [
+  defective_matrix,
+  row_echelon_form
+]
+is_not: [
+  singular_matrix,
+  reduced_row_echelon_form
+]
 why:
   cholesky_decomposition: >-
     The matrix $$A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ has no Cholesky decomposition, because $A$ is not symmetric.
   singular_value: >-
-    Here $\varphi = \frac{1 + \sqrt{5}}{2}$ is the golden ratio.
+    The singular values of $$A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ are the golden ratio $\varphi = (1 + \sqrt{5}) / 2$ and $1 / \varphi$, which are the square roots of the eigenvalues $(3 \pm \sqrt{5}) / 2$ of $$A\trans A = \begin{bmatrix} 1 & 1 \\ 1 & 2 \end{bmatrix}$$.
+    Both eigenvalues of $A$ are $1$, so the singular values differ from the eigenvalues.
   jordan_chevalley_decomposition: >-
     The matrix $$A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ is a Jordan block, which is not diagonalizable, so its Jordan–Chevalley decomposition has a nonzero nilpotent part $N = A - I$.
     $I$ commutes with every matrix, so $D = I$ and $N$ commute.
   singular_value_decomposition: >-
-    Here $\varphi = \frac{1 + \sqrt{5}}{2}$ is the golden ratio.
-    The singular values of $$A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ are the golden ratio $\varphi$ and $1 / \varphi$, the square roots of the eigenvalues $\frac{3 \pm \sqrt{5}}{2}$ of $$A\trans A = \begin{bmatrix} 1 & 1 \\ 1 & 2 \end{bmatrix}$$.
-    Both eigenvalues of $A$ are $1$, so the singular values differ from the eigenvalues.
-    # TODO: Check the singular values.
+    The singular value decomposition $A = U \Sigma V\trans$ of $$A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ has $\Sigma = \operatorname{diag}(\varphi, 1 / \varphi)$, where $\varphi = (1 + \sqrt{5}) / 2$ is the golden ratio, because the diagonal entries of $\Sigma$ are the singular values of $A$, which are the square roots of the eigenvalues $\varphi^2 = (3 + \sqrt{5}) / 2$ and $1 / \varphi^2 = (3 - \sqrt{5}) / 2$ of $A\trans A$.
   polar_decomposition: >-
     The polar factor $S$ of $$A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ is the positive semidefinite square root of $$A\trans A = \begin{bmatrix} 1 & 1 \\ 1 & 2 \end{bmatrix}$$, and $Q = A S^{-1}$ is a rotation.
     The eigenvalues of $S$ are the singular values $\varphi$ and $1 / \varphi$ of $A$.
@@ -56,4 +60,11 @@ why:
     The matrix $$A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ is defective, because its eigenvalue $1$ has multiplicity $2$, but its eigenvectors are the nonzero multiples of $(1, 0)$.
   singular_matrix: >-
     The matrix $$A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ is not singular, because its determinant is $1$.
+  row_echelon_form: >-
+    The matrix $$\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ is in row echelon form, because it has no zero rows and each leading entry is to the right of the leading entry of the row above it.
+  reduced_row_echelon_form: >-
+    The matrix $$A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ is not in reduced row echelon form, because the entry $1$ above the leading entry of row $2$ is not $0$.
+    Row reduction gives the reduced row echelon form of the matrix:
+
+    $$\operatorname{RREF}(A) = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}.$$
 ---

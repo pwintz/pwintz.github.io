@@ -10,7 +10,9 @@
 {%- assign ev_term = site.data.dictionary_synonym_of[include.term] | default: include.term -%}
 {%- assign value = include.example.values[ev_term] -%}
 {%- if value -%}
-  <td class="distinction__value">{{ value | markdownify | remove: '<p>' | remove: '</p>' }}</td>
+  {%- comment -%} A value with several paragraphs (one item per paragraph) shows one item per line. {%- endcomment -%}
+  {%- assign value_lines = value | markdownify | remove: '<p>' | strip | split: '</p>' -%}
+  <td class="distinction__value">{% for line in value_lines %}{% assign line = line | strip %}{% if line != "" %}{% unless forloop.first %}<br>{% endunless %}{{ line }}{% endif %}{% endfor %}</td>
 {%- elsif include.example.is contains ev_term -%}
   <td class="distinction__check distinction__check--yes" title="Yes">✓</td>
 {%- elsif include.example.is_not contains ev_term -%}

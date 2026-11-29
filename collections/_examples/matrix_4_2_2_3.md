@@ -19,6 +19,10 @@ values:
   jordan_normal_form: '$J = \Lambda$, as in the eigendecomposition'
   jordan_chevalley_decomposition: '$D = A$, $N = 0$'
   toeplitz_decomposition: '$H = A$, $K = 0$'
+is_not: [
+  row_echelon_form,
+  reduced_row_echelon_form
+]
 why:
   positive_definite_matrix: >-
     The matrix $$A = \begin{bmatrix} 4 & 2 \\ 2 & 3 \end{bmatrix}$$ is positive definite, because it is symmetric and $$x\trans A x = 4 x_1^2 + 4 x_1 x_2 + 3 x_2^2 = (2 x_1 + x_2)^2 + 2 x_2^2,$$ which is positive unless $x_2 = 0$ and $2 x_1 + x_2 = 0$, that is, unless $x = 0$.
@@ -29,4 +33,11 @@ why:
     The matrix $$A = \begin{bmatrix} 4 & 2 \\ 2 & 3 \end{bmatrix}$$ is symmetric positive definite, so its eigendecomposition $A = Q \Lambda Q\trans$ is also a singular value decomposition.
   polar_decomposition: >-
     The matrix $$A = \begin{bmatrix} 4 & 2 \\ 2 & 3 \end{bmatrix}$$ is already symmetric positive definite, so its polar decomposition is $A = I \cdot A$.
+  row_echelon_form: >-
+    The matrix $$\begin{bmatrix} 4 & 2 \\ 2 & 3 \end{bmatrix}$$ is not in row echelon form, because the leading entry $2$ of row $2$, in column $1$, is not to the right of the leading entry $4$ of row $1$, in column $1$.
+  reduced_row_echelon_form: >-
+    The matrix $$A = \begin{bmatrix} 4 & 2 \\ 2 & 3 \end{bmatrix}$$ is not in reduced row echelon form, because it is not in row echelon form.
+    Row reduction gives the reduced row echelon form of the matrix:
+
+    $$\operatorname{RREF}(A) = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}.$$
 ---

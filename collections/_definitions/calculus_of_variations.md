@@ -9,7 +9,7 @@ levels:
   undergraduate:
     context: analysis
     text: |-
-      _Calculus of variations_ is the study of problems of finding a function $y : [a, b] \to \reals^n$, with fixed end values $y(a) = y_a$ and $y(b) = y_b$, that minimizes (or maximizes) a [functional](/dictionary/definitions/functional) of the form
+      _Calculus of variations_ is the study of problems of finding a function $y : [a, b] \to \reals^n$ such that $y$ has fixed end values $y(a) = y_a$ and $y(b) = y_b$ and $y$ minimizes (or maximizes) a [functional](/dictionary/definitions/functional) of the form
 
       $$J[y] = \int_a^b L\bigl(t, y(t), y^{\prime}(t)\bigr) \dt.$$
 properties:

@@ -1,5 +1,4 @@
 ---
-published: false
 title: Nullity of a Matrix
 term: nullity (of a matrix)
 applies_to: matrices
@@ -7,11 +6,11 @@ synonyms: ['$\nullity{A}$']
 levels:
   high-school:
     text: |-
-      Consider a [matrix](/dictionary/definitions/matrix) $A$ and its reduced row echelon form.
+      Consider a [matrix](/dictionary/definitions/matrix) $A$ and its [reduced row echelon form](/dictionary/definitions/reduced-row-echelon-form).
       The _nullity_ of $A$ is the number of columns of the reduced row echelon form that have no [leading entry](/dictionary/definitions/leading-entry).
   undergraduate:
     text: |-
-      Consider an $m \times n$ [matrix](/dictionary/definitions/matrix) $A$ and its [null space](/dictionary/definitions/kernel), the set of vectors $x \in \reals^n$ such that $A x = 0$.
+      Consider an $m \times n$ [matrix](/dictionary/definitions/matrix) $A$ and its [null space](/dictionary/definitions/kernel) $\nullspace{A}$, the set of vectors $x \in \reals^n$ such that $A x = 0$.
       The _nullity_ of $A$ is the [dimension](/dictionary/definitions/dimension-vector-space) of the null space of $A$:
 
       $$\nullity{A} = \dim(\nullspace{A}).$$

@@ -10,7 +10,11 @@ values:
   kernel: '$$\nullspace{A} = \Span{\begin{bmatrix} 2 \\ 3 \\ -1 \end{bmatrix}}$$'
   eigenvalue: 'None'
   singular_value: '$\sqrt{14}$ and $1$'
-is: [full_rank]
+is: [
+  full_rank,
+  row_echelon_form,
+  reduced_row_echelon_form
+]
 why:
   eigenvalue: >-
     The matrix $$A = \begin{bmatrix} 1 & 0 & 2 \\ 0 & 1 & 3 \end{bmatrix}$$ has no eigenvalues, because only square matrices have eigenvalues.
@@ -26,4 +30,8 @@ why:
     The column space of $$A = \begin{bmatrix} 1 & 0 & 2 \\ 0 & 1 & 3 \end{bmatrix}$$ is all of $\reals^2$, because the first two columns are the standard basis vectors $(1, 0)$ and $(0, 1)$.
   kernel: >-
     The kernel of $$A = \begin{bmatrix} 1 & 0 & 2 \\ 0 & 1 & 3 \end{bmatrix}$$ is a line in $\reals^3$, because $A x = 0$ means $x_1 = -2 x_3$ and $x_2 = -3 x_3$, so every solution is a multiple of $(2, 3, -1)$.
+  row_echelon_form: >-
+    The matrix $$\begin{bmatrix} 1 & 0 & 2 \\ 0 & 1 & 3 \end{bmatrix}$$ is in row echelon form, because it has no zero rows and each leading entry is to the right of the leading entry of the row above it.
+  reduced_row_echelon_form: >-
+    The matrix $$\begin{bmatrix} 1 & 0 & 2 \\ 0 & 1 & 3 \end{bmatrix}$$ is in reduced row echelon form, because it is in row echelon form, every leading entry is $1$, and every entry above a leading entry is $0$.
 ---

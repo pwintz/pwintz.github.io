@@ -8,7 +8,9 @@ is_not: [
   symmetric_matrix,
   skew_symmetric_matrix,
   singular_matrix,
-  defective_matrix
+  defective_matrix,
+  row_echelon_form,
+  reduced_row_echelon_form
 ]
 is: [invertible_matrix]
 values:
@@ -67,4 +69,11 @@ why:
   cofactor: >-
     The cofactors of $$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$ are its minors with the signs $+$ and $-$ in a checkerboard pattern, so $C_{12} = -M_{12} = -4$ and $C_{21} = -M_{21} = -1$.
     Expanding along row $1$ gives $\det A = 2 \cdot 3 + 1 \cdot (-4) = 2$.
+  row_echelon_form: >-
+    The matrix $$\begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$ is not in row echelon form, because the leading entry $4$ of row $2$, in column $1$, is not to the right of the leading entry $2$ of row $1$, in column $1$.
+  reduced_row_echelon_form: >-
+    The matrix $$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$ is not in reduced row echelon form, because it is not in row echelon form.
+    Row reduction gives the reduced row echelon form of the matrix:
+
+    $$\operatorname{RREF}(A) = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}.$$
 ---

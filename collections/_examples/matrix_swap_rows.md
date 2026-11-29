@@ -15,6 +15,10 @@ values:
   schur_decomposition: '$T = \Lambda$, as in the eigendecomposition'
   jordan_normal_form: '$J = \Lambda$, as in the eigendecomposition'
   toeplitz_decomposition: '$H = A$, $K = 0$'
+is_not: [
+  row_echelon_form,
+  reduced_row_echelon_form
+]
 why:
   lu_decomposition: >-
     In every product $L U$, the top-left entry $0$ would force $L$ or $U$ to be singular, but $A$ is invertible.
@@ -34,4 +38,11 @@ why:
     The Toeplitz decomposition of $$A = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$$ has $H = A$ and $K = 0$, because $A$ is symmetric.
   jordan_chevalley_decomposition: >-
     $A$ is orthogonal, so its QR decomposition is $A \cdot I$, its singular value decomposition is $A \cdot I \cdot I$, and its Jordan–Chevalley decomposition has $N = 0$ because $A$ is diagonalizable.
+  row_echelon_form: >-
+    The matrix $$\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$$ is not in row echelon form, because the leading entry $1$ of row $2$, in column $1$, is not to the right of the leading entry $1$ of row $1$, in column $2$.
+  reduced_row_echelon_form: >-
+    The matrix $$A = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$$ is not in reduced row echelon form, because it is not in row echelon form.
+    Row reduction gives the reduced row echelon form of the matrix:
+
+    $$\operatorname{RREF}(A) = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}.$$
 ---

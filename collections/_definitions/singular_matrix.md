@@ -1,25 +1,22 @@
 ---
-published: false
 title: Singular Matrix
 term: singular (matrix)
 applies_to: square matrices
 synonyms: [non-invertible matrix, degenerate matrix]
+antonyms: [invertible_matrix]
 levels:
   high-school:
     text: |-
-      Consider a square [matrix](/dictionary/definitions/matrix) $A$.
-      The matrix $A$ is _singular_ if its [determinant](/dictionary/definitions/determinant) is zero:
-
-      $$\det A = 0.$$
-  undergraduate:
-    text: |-
-      Consider an $n \times n$ [matrix](/dictionary/definitions/matrix) $A$.
-      The matrix $A$ is _singular_ if there is a nonzero vector $x$ such that
-
-      $$A x = 0.$$
+      A square [matrix](/dictionary/definitions/matrix) $A$ is _singular_ if $A$ is not [invertible](/dictionary/definitions/invertible-matrix).
 properties:
   - |-
-    A square matrix is singular if and only if the matrix is not [invertible](/dictionary/definitions/invertible-matrix).
+    A square matrix $A$ is singular if and only if its [determinant](/dictionary/definitions/determinant) is zero:
+
+    $$\det A = 0.$$
+  - |-
+    A square matrix $A$ is singular if and only if there is a nonzero vector $\vect{x}$ such that
+
+    $$A \vect{x} = \vect{0}.$$
   - |-
     A square matrix $A$ is singular if and only if $0$ is an [eigenvalue](/dictionary/definitions/eigenvalue) of $A$.
   - |-

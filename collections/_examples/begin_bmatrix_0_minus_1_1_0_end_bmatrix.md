@@ -21,7 +21,9 @@ is: [
 ]
 is_not: [
   linear_map,
-  symmetric_matrix
+  symmetric_matrix,
+  row_echelon_form,
+  reduced_row_echelon_form
 ]
 why:
   orthogonal_matrix: >-
@@ -42,4 +44,11 @@ why:
     The matrix exponential of $$J = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$$ is the rotation by $1$ radian, because $J^2 = -I$, so the series splits into the series for $\cos 1$ and $\sin 1$:
     
     $$e^{J} = \left(1 - \frac{1}{2!} + \frac{1}{4!} - \cdots\right) I + \left(1 - \frac{1}{3!} + \frac{1}{5!} - \cdots\right) J = (\cos 1) I + (\sin 1) J.$$
+  row_echelon_form: >-
+    The matrix $$\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$$ is not in row echelon form, because the leading entry $1$ of row $2$, in column $1$, is not to the right of the leading entry $-1$ of row $1$, in column $2$.
+  reduced_row_echelon_form: >-
+    The matrix $$A = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$$ is not in reduced row echelon form, because it is not in row echelon form.
+    Row reduction gives the reduced row echelon form of the matrix:
+
+    $$\operatorname{RREF}(A) = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}.$$
 ---
