@@ -80,11 +80,65 @@ regenerate: true
     var reveal = function () { root.classList.remove("math-pending"); };
     document.addEventListener("DOMContentLoaded", function () { setTimeout(reveal, 3000); });
 
+    // ⋘──────── Lazy typesetting ────────⋙
+    // Long pages, such as the dictionary's lists of definitions and examples, set `mathjax_lazy` in their front
+    // matter to a CSS selector for the page's items, such as ".dictionary-entry" (which adds
+    // <meta name="mathjax-lazy"> in _includes/head.html). MathJax then typesets the rest of the page first, and
+    // typesets each item only when it comes near the viewport (or when a hidden item is shown). The page is revealed as
+    // soon as the items on screen are typeset. Typesetting (or even just reading) the thousands of expressions on such
+    // a page delays it by seconds.
+    var lazyMeta = document.querySelector('meta[name="mathjax-lazy"]');
+    var lazySelector = lazyMeta && lazyMeta.content;
+
+    // Typesets the given elements (or, if undefined, the whole page), after any typesetting already queued.
+    var queueTypeset = function (elements) {
+        var MJ = window.MathJax;
+        MJ.startup.promise = MJ.startup.promise
+            .then(function () { return MJ.typesetPromise(elements); })
+            .catch(function (err) { console.error(err); });
+        return MJ.startup.promise;
+    };
+
+    var startLazyTypesetting = function () {
+        var items = Array.prototype.slice.call(document.querySelectorAll(lazySelector));
+        // MathJax skips elements with the class mathjax_ignore (and their contents).
+        items.forEach(function (item) { item.classList.add("mathjax_ignore"); });
+        queueTypeset();
+        if (items.length === 0 || !("IntersectionObserver" in window)) {
+            items.forEach(function (item) { item.classList.remove("mathjax_ignore"); });
+            queueTypeset(items).then(reveal);
+            return;
+        }
+        var revealed = false;
+        var observer = new IntersectionObserver(function (entries) {
+            var batch = [];
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                observer.unobserve(entry.target);
+                entry.target.classList.remove("mathjax_ignore");
+                batch.push(entry.target);
+            });
+            var done = batch.length > 0 ? queueTypeset(batch) : window.MathJax.startup.promise;
+            if (!revealed) {
+                revealed = true;
+                done.then(reveal);
+            }
+        }, { rootMargin: "100% 0px" }); // Start a screen ahead, so the reader rarely sees untypeset math.
+        items.forEach(function (item) { observer.observe(item); });
+    };
+
     window.MathJax = {
         startup: {
+            // On lazy pages, startLazyTypesetting typesets the page instead.
+            typeset: !lazySelector,
             ready: function () {
                 window.MathJax.startup.defaultReady();
-                window.MathJax.startup.promise.then(reveal, reveal);
+                if (lazySelector) {
+                    // The startup promise resolves once the page has loaded.
+                    window.MathJax.startup.promise.then(startLazyTypesetting);
+                } else {
+                    window.MathJax.startup.promise.then(reveal, reveal);
+                }
             },
         },
         tex: {

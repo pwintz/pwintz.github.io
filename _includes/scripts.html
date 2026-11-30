@@ -8,7 +8,10 @@
   <script src="/assets/js/highlight.min.js"></script>
   <script>
     hljs.configure({
-      cssSelector:'pre, code' // Apply highlighting to pre, code elements.
+      // Apply highlighting to pre and code elements, except the file names that local builds show after links to
+      // unpublished dictionary pages (_plugins/dictionary_broken_links.rb). Guessing the language of each of the
+      // hundreds of file names on the dictionary's lists took a few hundred milliseconds.
+      cssSelector: 'pre, code:not(.dictionary-broken-link__file)'
     });
     hljs.highlightAll();
   </script>

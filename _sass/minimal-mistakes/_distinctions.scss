@@ -710,6 +710,10 @@
 
   .dictionary-entry {
     margin-bottom: 1.25em;
+    // The lists have hundreds of entries. Skip styling and laying out the ones off screen until they scroll near
+    // the viewport. The browser remembers each entry's height once it is shown; until then, it estimates.
+    content-visibility: auto;
+    contain-intrinsic-size: auto 9em;
 
     p {
       margin: 0.25em 0;
@@ -890,6 +894,9 @@
 
   .distinction-list li {
     margin-bottom: 0.5em;
+    // As for .dictionary-entry: skip laying out the hundreds of entries off screen until they scroll near the viewport.
+    content-visibility: auto;
+    contain-intrinsic-size: auto 8em;
   }
 
   .distinction-list__kind {
