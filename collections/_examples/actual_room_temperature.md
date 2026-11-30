@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'The measured temperature of a room'
 level: elementary
 is_not: [set_point]

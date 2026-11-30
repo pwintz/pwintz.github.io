@@ -16,4 +16,9 @@ levels:
 
       $$P(X \leq m) \geq \frac{1}{2} \quad \text{and} \quad P(X \geq m) \geq \frac{1}{2}.$$
 ---
-<!-- TODO: Not to be confused with meridian (which also is related to the concept of "middle") -->
+### Other meanings of "median"
+
+In geometry, a _median_ of a triangle is the line segment from a corner of the triangle to the midpoint of the opposite side.
+
+A median is not a _meridian_, which is a line of longitude on the Earth, a half circle from the North Pole to the South Pole.
+Both words come from the Latin for "middle."

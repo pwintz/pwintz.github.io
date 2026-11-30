@@ -37,6 +37,19 @@
     - {id: arrow, tex: '\vec{#1}', used_by: high-school and physics texts}
     - {id: underline, tex: '\underline{#1}', used_by: handwriting}
 
+- id: unitvector
+  name: Unit vectors
+  group: Vectors and matrices
+  macro: unitvect
+  args: 1
+  sample: '@{e}_1, \; @{e}_2, \; @{e}_3'
+  default: vector
+  help: How unit vectors, such as the vectors of an orthonormal basis, are written, which content writes as \unitvect{e}_1.
+  options:
+    - {id: vector, tex: '\vect{#1}', used_by: most texts; this dictionary (like other vectors)}
+    - {id: hat, tex: '\hat{#1}', used_by: physics and engineering texts}
+    - {id: bfhat, tex: '\hat{\mathbf{#1}}', used_by: some physics texts}
+
 - id: transpose
   name: Transpose
   group: Vectors and matrices

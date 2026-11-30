@@ -1,5 +1,4 @@
 ---
-published: false
 title: Propositional Logic
 term: propositional logic
 synonyms: [zeroth-order logic, zero-order logic, sentential logic]
@@ -13,10 +12,10 @@ levels:
     context: logic
     text: |-
       _Propositional logic_ is the formal system whose formulas are [propositional formulas](/dictionary/definitions/propositional-formula), built from propositional variables $p, q, r, \dots$ with [logical connectives](/dictionary/definitions/logical-connective).
-      The truth value of a formula is determined by a truth assignment, which gives each propositional variable the value true or false.
+      The truth value of a formula is determined by a [truth assignment](/dictionary/definitions/truth-assignment), which gives each propositional variable the value true or false.
 properties:
   - |-
     Propositional logic has no [quantifiers](/dictionary/definitions/quantifier) and no variables for [objects](/dictionary/definitions/object-logic).
   - |-
-    Whether a [propositional formula](/dictionary/definitions/propositional-formula) is a tautology can be decided by a truth table, which checks every truth assignment.
+    Whether a [propositional formula](/dictionary/definitions/propositional-formula) is a [tautology](/dictionary/definitions/tautology) can be decided by a [truth table](/dictionary/definitions/truth-table), which checks every [truth assignment](/dictionary/definitions/truth-assignment).
 ---

@@ -10,9 +10,9 @@ is: [
 ]
 is_not: [field]
 why:
-  # TODO: Saying it is a group may be confusing, because it is not a group under multiplication. Maybe split?
   group: >-
-    The $2 \times 2$ real matrices form a group under matrix addition, because the zero matrix is an identity and $-A$ is the inverse of $A$.
+    The $2 \times 2$ real matrices form a group under matrix addition, because matrix addition is associative, the zero matrix is an identity, and $-A$ is the inverse of $A$.
+    The $2 \times 2$ real matrices do not form a group under matrix multiplication, because singular matrices, such as the zero matrix, have no inverse.
   ring: >-
     The $2 \times 2$ real matrices form a ring, because matrix multiplication is associative, has the identity matrix $I$ as its identity, and distributes over addition.
   field: >-

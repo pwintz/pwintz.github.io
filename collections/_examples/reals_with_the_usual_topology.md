@@ -12,14 +12,13 @@ is: [
 is_not: [countable]
 why:
   metrizable: >-
-    $\reals$ with the usual topology is metrizable, with the metric $\abs{x - y}$.
+    $\reals$ with the standard topology is metrizable, with the metric $\abs{x - y}$.
   hausdorff_space: >-
-    $\reals$ with the usual topology is Hausdorff, because two distinct points $x < y$ have the disjoint neighborhoods $(-\infty, m)$ and $(m, \infty)$, where $m = (x + y)/2$.
+    $\reals$ with the standard topology is Hausdorff, because two distinct points $x < y$ have the disjoint neighborhoods $(-\infty, m)$ and $(m, \infty)$, where $m = (x + y)/2$.
   normal_space: >-
-    $\reals$ with the usual topology is normal, because it is metrizable, and every metric space is normal.
-  # TODO: Fix explanation.
-  # T1_space: >-
-  #   Every metric space is normal and Hausdorff, so it is T₁.
+    $\reals$ with the standard topology is normal, because it is metrizable, and every metric space is normal.
+  T1_space: >-
+    $\reals$ with the standard topology is T₁, because each one-point set $\setdef{x}$ is closed: its complement $(-\infty, x) \cup (x, \infty)$ is open.
   countable: >-
     $\reals$ with the standard topology is not countable, by Cantor's diagonal argument.
   first_countable: >-

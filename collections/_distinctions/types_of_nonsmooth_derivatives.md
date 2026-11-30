@@ -10,6 +10,7 @@ summary: >
 terms:
   - one_sided_derivative
   - dini_derivative
+  - clarke_generalized_directional_derivative
   - clarke_generalized_gradient
   - subdifferential
   - weak_derivative
@@ -29,4 +30,4 @@ see_also:
 - In Lyapunov theory, a [continuous](/dictionary/definitions/continuous) but nonsmooth function $V$, such as a maximum of several functions, can still prove stability: one checks the [Dini derivative](/dictionary/definitions/dini-derivative) $D^{+} V(x(t))$ along solutions, or a condition on the [Clarke generalized gradient](/dictionary/definitions/clarke-generalized-gradient).
 - For [convex functions](/dictionary/definitions/convex-function), the Clarke generalized gradient equals the [subdifferential](/dictionary/definitions/subdifferential).
   For [continuously differentiable](/dictionary/definitions/continuously-differentiable) functions, both reduce to $\setdef{\nabla f(x)}$.
-- [Weak derivatives](/dictionary/definitions/weak-derivative) are the [basis](/dictionary/definitions/vector-basis) of Sobolev spaces, which are used to study partial differential equations whose solutions are not smooth.
+- [Weak derivatives](/dictionary/definitions/weak-derivative) are the [basis](/dictionary/definitions/vector-basis) of Sobolev spaces, which are used to study partial [differential equations](/dictionary/definitions/differential-equation) whose solutions are not smooth.

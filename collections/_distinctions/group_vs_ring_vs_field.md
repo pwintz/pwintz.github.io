@@ -23,7 +23,7 @@ examples:
       The integers modulo $5$ form a field, but the integers modulo $6$ do not, because $5$ is prime and $6$ is not.
 see_also:
   - associative_vs_commutative
-  - vector_space_module_vs_algebra
+  - vector_space_vs_module_vs_algebra
 ---
 ## Notes
 

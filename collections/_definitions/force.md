@@ -10,11 +10,11 @@ levels:
       A _force_ on the object is a push or a pull on the object, which has a size and a direction.
       A force changes the motion of the object, making the object accelerate in the direction of the force.
   high-school:
-    # TODO: Clarify. 
     text: |-
       Consider an object of mass $m$.
       A _force_ on the object is a push or a pull on the object, which is a [vector](/dictionary/definitions/vector) because it has a size and a direction.
-      The net force $\vect{F}$ on the object is the mass times the acceleration $\vect{a}$ of the object:
+      When several forces act on the object, their vector sum is the _net force_ $\vect{F}$ on the object.
+      The net force changes the motion of the object: the object accelerates in the direction of the net force, with the acceleration $\vect{a}$ such that
 
       $$\vect{F} = m \vect{a}.$$
 

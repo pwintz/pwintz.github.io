@@ -3,7 +3,7 @@ title: '$\integers$ with addition'
 level: high-school
 is: [group]
 why:
-  # TODO: Add more details to why it is a group.
   group: >-
-    Adding $0$ changes nothing, and adding $-3$ undoes adding $3$.
+    The integers with addition form a group, because the sum of two integers is an integer, addition is associative, adding $0$ changes no integer ($0$ is the identity element), and adding $-n$ undoes adding $n$ ($-n$ is the inverse of $n$).
+    The group is also commutative, because $m + n = n + m$.
 ---

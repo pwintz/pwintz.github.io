@@ -1,5 +1,4 @@
 ---
-published: false
 title: Rank of a Linear Map
 term: rank (of a linear map)
 applies_to: linear maps

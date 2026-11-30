@@ -9,11 +9,21 @@ is: [
 ]
 is_not: [
   outer_semicontinuous,
-  upper_semicontinuous_setvalued
+  upper_semicontinuous_setvalued,
+  continuous_setvalued_upper_lower,
+  continuous_setvalued_inner_outer
 ]
 why:
-  lower_semicontinuous_setvalued: >-
-    $F$ jumps down at $0$, so it is inner and lower semicontinuous: every point of $F(0)$ is a limit of points of $F(y)$.
+  outer_semicontinuous: >-
+    $F$ jumps down at $0$, so $F$ is not outer semicontinuous at $0$: the points $1 \in F(1/n)$ converge to $1$, but $1 \notin F(0)$.
   upper_semicontinuous_setvalued: >-
-    $F$ jumps down at $0$, so it is not outer or upper semicontinuous, because $1 \in F(y)$ for $y \neq 0$ has no counterpart in $F(0)$.
+    $F$ jumps down at $0$, so $F$ is not upper semicontinuous at $0$: the open set $(-1/2, 1/2)$ contains $F(0)$, but $F(y) = [-1, 1]$ is not a subset of it for $y \neq 0$.
+  inner_semicontinuous: >-
+    $F$ jumps down at $0$, so $F$ is inner semicontinuous: the only point $0$ of $F(0)$ is in $F(y)$ for every $y$.
+  lower_semicontinuous_setvalued: >-
+    $F$ jumps down at $0$, so $F$ is lower semicontinuous: $F(0) \subseteq F(y)$ for every $y$, so $F(y)$ intersects every open set that intersects $F(0)$.
+  continuous_setvalued_upper_lower: >-
+    $F$ is not continuous in the upper–lower sense at $0$, because $F$ is not upper semicontinuous at $0$.
+  continuous_setvalued_inner_outer: >-
+    $F$ is not continuous in the inner–outer sense at $0$, because $F$ is not outer semicontinuous at $0$.
 ---

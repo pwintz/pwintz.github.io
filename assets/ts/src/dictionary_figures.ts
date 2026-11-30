@@ -17,32 +17,40 @@
 import { Scene, redrawOnMathLabels } from "./common/scene3d";
 import { angle } from "./figures/angle";
 import { arensFort } from "./figures/arens_fort";
+import { connected } from "./figures/connected";
 import { density } from "./figures/density";
 import { diagram } from "./figures/diagram";
 import { functionGraph } from "./figures/function_graph";
 import { functionPlot } from "./figures/function_plot";
 import { integral } from "./figures/integral";
+import { lyapunov } from "./figures/lyapunov";
 import { neighborhood } from "./figures/neighborhood";
 import { neighborhoodBasis } from "./figures/neighborhood_basis";
 import { planeFigure } from "./figures/plane_figure";
+import { probabilityTree } from "./figures/probability_tree";
 import { quadcopter } from "./figures/quadcopter";
 import { selfSimilar } from "./figures/self_similar";
+import { storageFunction } from "./figures/storage_function";
 import { taylor } from "./figures/taylor";
 import { FigureEnv, Widget } from "./figures/widget";
 
 const WIDGETS: Record<string, Widget> = {
   "angle": angle,
   "arens-fort": arensFort,
+  "connected": connected,
   "density": density,
   "diagram": diagram,
   "function-graph": functionGraph,
   "function-plot": functionPlot,
   "integral": integral,
+  "lyapunov": lyapunov,
   "neighborhood": neighborhood,
   "neighborhood-basis": neighborhoodBasis,
   "plane": planeFigure,
+  "probability-tree": probabilityTree,
   "quadcopter": quadcopter,
   "self-similar": selfSimilar,
+  "storage-function": storageFunction,
   "taylor": taylor,
 };
 

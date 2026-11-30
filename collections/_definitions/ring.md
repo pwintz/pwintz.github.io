@@ -3,10 +3,9 @@ title: Ring
 term: ring
 applies_to: algebraic structures
 levels:
-
   high-school:
-  text: |-
-    A _ring_ is a set of objects that can be added, subtracted, and multiplied, following the same algebraic rules as [integer](/dictionary/definitions/integer) addition, subtraction, and multiplication (but not division).
+    text: |-
+      A _ring_ is a set of objects that can be added, subtracted, and multiplied, following the same algebraic rules as [integer](/dictionary/definitions/integer) addition, subtraction, and multiplication (but not division).
   undergraduate:
     context: abstract algebra
     text: |-

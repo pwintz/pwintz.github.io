@@ -1,5 +1,4 @@
 ---
-published: false
 title: Quantifier
 term: quantifier
 applies_to: formulas in logic
@@ -17,7 +16,7 @@ levels:
 
       $$\forall x \, \varphi \quad \text{and} \quad \exists x \, \varphi,$$
 
-      where $\forall x \, \varphi$ is true if $\varphi$ is true for every [object](/dictionary/definitions/object-logic) $x$ in the domain of discourse, and $\exists x \, \varphi$ is true if $\varphi$ is true for at least one object $x$ in the domain of discourse.
+      where $\forall x \, \varphi$ is true if $\varphi$ is true for every [object](/dictionary/definitions/object-logic) $x$ in the [domain of discourse](/dictionary/definitions/domain-of-discourse), and $\exists x \, \varphi$ is true if $\varphi$ is true for at least one object $x$ in the domain of discourse.
 properties:
   - |-
     A quantifier _binds_ its variable: in $\forall x \, (x^2 \geq y)$, the variable $x$ is bound and the variable $y$ is free.

@@ -2,12 +2,20 @@
 published: false
 title: 'A for-loop that unintentionally skips the last element of a list'
 level: high-school
+detail: |-
+  This Python code is meant to add up all of the scores, but `range(len(scores) - 1)` stops one index early, so `total` is $90 + 75 = 165$ instead of $247$:
+
+  ```python
+  scores = [90, 75, 82]
+  total = 0
+  for i in range(len(scores) - 1):
+      total += scores[i]
+  ```
 is: [bug]
 is_not: [exception]
-# TODO: Add an example
 why:
   bug: >-
-    The loop has a bug, because it does not do what was intended.
+    A for-loop that skips the last element of a list has a bug, because the loop does not do what was intended: the loop stops one element early, so the result is wrong.
   exception: >-
-    It raises no exception, which makes the bug harder to find.
+    A for-loop that skips the last element of a list raises no exception, because every index that the loop uses is a valid index of the list, which makes the bug harder to find.
 ---

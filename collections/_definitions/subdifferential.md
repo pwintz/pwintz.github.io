@@ -7,14 +7,11 @@ synonyms: [set of subgradients]
 levels:
   undergraduate:
     context: convex functions
-    text: |- # TODO: Move subgradient into a separate definition.
-      Consider a convex function $f$ and a point $x$.
-      A [vector](/dictionary/definitions/vector) $g$ is a _subgradient_ of $f$ at $x$ if
+    text: |-
+      Consider a convex function $f : \reals^n \to \reals$ and a point $x$.
+      The _subdifferential_ of $f$ at $x$ is the set of all [subgradients](/dictionary/definitions/subgradient) of $f$ at $x$:
 
-      $$f(y) \geq f(x) + g \cdot (y - x) \quad \text{for all } y,$$
-
-      so the plane through $(x, f(x))$ with slope $g$ lies below the graph of $f$.
-      The _subdifferential_ $\partial f(x)$ is the set of all subgradients at $x$.
+      $$\partial f(x) = \setdef{g \in \reals^n \suchthat f(y) \geq f(x) + g \cdot (y - x) \text{ for all } y \in \reals^n}.$$
 properties:
   - |-
     A point $x$ minimizes a [convex function](/dictionary/definitions/convex-function) $f$ if and only if $0 \in \partial f(x)$.

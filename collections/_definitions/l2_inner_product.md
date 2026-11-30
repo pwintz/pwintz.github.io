@@ -25,4 +25,4 @@ This follows from the [Cauchy–Schwarz inequality](/dictionary/definitions/cauc
 $$\left\lvert \int_a^b f(t) g(t) \dt \right\rvert \le \sqrt{\int_a^b f(t)^2 \dt} \, \sqrt{\int_a^b g(t)^2 \dt}.$$
 
 Without the condition, the inner product might not exist.
-For example, the function $f(t) = 1/\sqrt{t}$ on $[0, 1]$ is integrable, but $f(t)^2 = 1/t$ is not, so $\ip{f}{f}$ is [infinite](/dictionary/definitions/infinite).
+For example, the function $f(t) = 1/\sqrt{t}$ on $[0, 1]$ is integrable, but $f(t)^2 = 1/t$ is not, so $\ip{f}{f}$ is infinite.

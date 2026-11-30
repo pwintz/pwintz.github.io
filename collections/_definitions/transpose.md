@@ -1,5 +1,4 @@
 ---
-# TODO: Use \vect and \trans throughout this page. 
 title: Transpose
 term: transpose
 applies_to: matrices
@@ -14,14 +13,16 @@ levels:
   undergraduate:
     text: |-
       Consider an $m \times n$ [matrix](/dictionary/definitions/matrix) $A = [a_{ij}]$.
-      The _transpose_ of $A$ is the $n \times m$ matrix $A^{\top}$ whose rows are the columns of $A$:
+      The _transpose_ of $A$ is the $n \times m$ matrix $A\trans$ whose rows are the columns of $A$:
 
-      $$(A^{\top})_{ij} = a_{ji}.$$
+      $$(A\trans)_{ij} = a_{ji}.$$
 properties:
   - |-
-    $(A B)^{\top} = B^{\top} A^{\top}$
+    The transpose of a product is the product of the transposes in the reverse order:
+
+    $$(A B)\trans = B\trans A\trans.$$
   - |-
-    $(A^{\top})^{\top} = A$.
+    Transposing twice gives the original matrix: $(A\trans)\trans = A$.
   - |-
-    For real column vectors $\vect{x}, \vect{y} \in \reals^n$, the [dot product](/dictionary/definitions/dot-product) is $x \cdot y = x^{\top} y$.
+    For real column vectors $\vect{x}, \vect{y} \in \reals^n$, the [dot product](/dictionary/definitions/dot-product) is $\vect{x} \cdot \vect{y} = \vect{x}\trans \vect{y}$.
 ---

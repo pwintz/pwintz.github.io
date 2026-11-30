@@ -1,5 +1,4 @@
 ---
-published: false
 title: A straw in a glass of water looks bent at the surface of the water
 level: elementary
 is: [refraction]

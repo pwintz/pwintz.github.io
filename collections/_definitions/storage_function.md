@@ -9,6 +9,13 @@ levels:
     text: |-
       Consider a physical system that stores [energy](/dictionary/definitions/energy) and receives energy through its input.
       A _storage function_ for the system is a function $V \geq 0$ of the state of the system such that the rate of increase of $V$ is at most the power supplied through the input.
+    figure:
+      widget: storage-function
+      caption: |-
+        A block on a spring and a damper, pushed by a force $u$ (the input), with velocity $y$ (the output) and position $q$.
+        Below the block, the energy stored in the spring and the motion, $V = \tfrac{1}{2} q^2 + \tfrac{1}{2} y^2$, the energy dissipated by the damper, and the initial energy plus the energy supplied by the force, over time.
+        Choose the input or the damping $c$.
+      alt: An animation of a block on a spring and a damper attached to a wall, pushed by a force, above a plot over time of the stored energy and the dissipated energy, stacked, with a line for the initial energy plus the supplied energy running along the top of the stack.
   graduate:
     context: nonlinear control
     text: |-

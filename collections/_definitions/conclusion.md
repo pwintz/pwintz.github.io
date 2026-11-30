@@ -1,5 +1,4 @@
 ---
-published: false
 title: Conclusion
 term: conclusion
 applies_to: arguments

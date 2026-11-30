@@ -5,11 +5,12 @@ applies_to: physical systems
 synonyms: ['$E$']
 levels:
   high-school:
-  # TODO: Add a more verbose description. Start by describing work. 
     text: |-
-      Consider a physical system, such as a moving [ball](/dictionary/definitions/ball) or a stretched spring.
-      The _energy_ of the system is a number that measures the system's capacity to do work, that is, to push something through a distance.
-      Energy is measured in joules (J).
+      When a force pushes an object through a distance, in the direction of the force, the force does [work](/dictionary/definitions/work) on the object, equal to the force times the distance.
+      Consider a physical system, such as a moving ball or a stretched spring.
+      The _energy_ of the system is the amount of work that the system can do, such as the work that a moving ball does on whatever the ball pushes as the ball slows down, or the work that a stretched spring does as the spring relaxes.
+      Work done on a system adds energy to the system, and work done by the system takes energy away from it.
+      Energy is measured in joules (J): one joule is the work done by a force of one newton over a distance of one meter.
   undergraduate:
     context: classical mechanics
     text: |-
@@ -32,5 +33,6 @@ One joule is $1 \ \mathrm{kg} \cdot \mathrm{m}^2 / \mathrm{s}^2$, or one newton 
 
 For a [conservative system](/dictionary/definitions/conservative-system), the [Hamiltonian](/dictionary/definitions/hamiltonian) is the total energy.
 
-<!-- TODO: Describe how these are related. -->
 In signal processing, the "energy" of a signal $y$ is $\int \abs{y(t)}^2 \dt$, which is a different, though related, quantity.
+If $y(t)$ is the voltage across a resistor of $1$ ohm, then the power delivered to the resistor is $y(t)^2$ watts, so $\int y(t)^2 \dt$ is the energy in joules that the signal delivers to the resistor.
+For other signals, the name is borrowed by analogy, and the "energy" has no physical units.

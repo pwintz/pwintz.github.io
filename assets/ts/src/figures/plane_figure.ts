@@ -21,7 +21,8 @@
 //                              color (numbers as for `color`), on a neutral fill, so that a symmetry that
 //                              moves the sides shows.
 //     curve: ["x(t)", "y(t)"]  a parametric curve, for t in `t: [a, b]` (numbers or formulas such as "2 pi");
-//                              `closed: true` joins its ends.
+//                              `closed: true` joins its ends; `arrow: true` puts an arrowhead at its end,
+//                              such as on an arc that shows the direction of a rotation.
 //     segment: [[x, y], [x, y]]
 //     line: [[x, y], [dx, dy]] the whole line through a point, in a direction.
 //     halfplane: [[x, y], [nx, ny]]  the points p such that (p − (x, y)) · (nx, ny) ≤ 0.
@@ -54,7 +55,7 @@ export interface ShapeSpec {
   disk?: [number, number, number]; hole?: number;
   circle?: [number, number, number];
   polygon?: Pt[]; fill?: boolean; edges?: number[];
-  curve?: [string, string]; t?: [number | string, number | string] | number; closed?: boolean; samples?: number;
+  curve?: [string, string]; t?: [number | string, number | string] | number; closed?: boolean; samples?: number; arrow?: boolean;
   segment?: [Pt, Pt];
   line?: [Pt, Pt];
   halfplane?: [Pt, Pt];
@@ -333,6 +334,7 @@ export const planeFigure: Widget = env => {
       } else if (sh.curve) {
         const pts = (curvePoints.get(sh) ?? []).map(map);
         if (pts.length > 1) s.path(pts.map(v3), color, 2.25, dash, sh.closed === true);
+        if (sh.arrow && pts.length > 1) arrowhead(pts[pts.length - 2], pts[pts.length - 1], color, 11, true);
         if (!at && pts.length) at = pts[Math.floor(pts.length * 0.8)];
       } else if (sh.trajectory) {
         const pts = (curvePoints.get(sh) ?? []).map(map);
@@ -426,12 +428,15 @@ export const planeFigure: Widget = env => {
       }
     }
 
-    function arrowhead(from: Pt, to: Pt, color: string, size: number): void {
+    /** An arrowhead pointing from `from` to `to`, centered on `to`, or with its tip at `to` if `tip`. */
+    function arrowhead(from: Pt, to: Pt, color: string, size: number, tip = false): void {
       const c = ctx();
-      const [ax, ay] = s.project(v3(from)), [bx, by] = s.project(v3(to));
+      const [ax, ay] = s.project(v3(from));
+      let [bx, by] = s.project(v3(to));
       const len = Math.hypot(bx - ax, by - ay);
       if (len < 1e-6) return;
       const ux = (bx - ax) / len, uy = (by - ay) / len;
+      if (tip) { bx -= ux * size * 0.5; by -= uy * size * 0.5; }
       c.fillStyle = color;
       c.beginPath();
       c.moveTo(bx + ux * size * 0.5, by + uy * size * 0.5);

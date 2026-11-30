@@ -1,5 +1,4 @@
 ---
-published: false
 title: First-Order Logic
 term: first-order logic
 synonyms: [predicate logic, predicate calculus, first-order predicate logic]
@@ -12,7 +11,7 @@ levels:
   undergraduate:
     context: logic
     text: |-
-      _First-order logic_ is the formal system whose [formulas](/dictionary/definitions/formula-logic) are built from [terms](/dictionary/definitions/term-logic) with relation symbols, [logical connectives](/dictionary/definitions/logical-connective), and the [quantifiers](/dictionary/definitions/quantifier) $\forall$ and $\exists$, where the quantified variables range over the [objects](/dictionary/definitions/object-logic) of a domain of discourse.
+      _First-order logic_ is the formal system whose [formulas](/dictionary/definitions/formula-logic) are built from [terms](/dictionary/definitions/term-logic) with [relation symbols](/dictionary/definitions/relation-symbol), [logical connectives](/dictionary/definitions/logical-connective), and the [quantifiers](/dictionary/definitions/quantifier) $\forall$ and $\exists$, where the quantified variables range over the [objects](/dictionary/definitions/object-logic) of a [domain of discourse](/dictionary/definitions/domain-of-discourse).
       The truth value of a [sentence](/dictionary/definitions/sentence-logic) is determined by an [interpretation](/dictionary/definitions/interpretation-logic), which chooses the domain of discourse and the meaning of each symbol.
 properties:
   - |-

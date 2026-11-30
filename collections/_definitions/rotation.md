@@ -9,8 +9,8 @@ levels:
       A _rotation_ is motion that turns a shape around a fixed point, without sliding, stretching, or flipping it.
   high-school:
     text: |-
-      A _rotation_ of the plane is a map that turns every point about a fixed point, called the center, by the same [angle](/dictionary/definitions/angular-measure).  By
-      By contention, a positive angle indicates counterclockwise rotation.
+      A _rotation_ of the plane is a map that turns every point about a fixed point, called the center, by the same [angle](/dictionary/definitions/angular-measure).
+      By convention, a positive angle indicates counterclockwise rotation.
 
       The rotation about the origin by the angle $\theta$ moves the point $(x, y)$ to
 
@@ -23,8 +23,15 @@ levels:
     caveat: >-
       This definition covers rotations about the origin.
       The rotation about a point $\vect{p}$ that turns like $R$ is the affine map $\vect{x} \mapsto \vect{p} + R (\vect{x} - \vect{p})$.
+  graduate:
+    context: Lie groups
+    text: |-
+      A _rotation_ of $\reals^n$ (about the origin) is an element of the special orthogonal group
 
-  # TODO: Add a graduate version based on SO(3).
+      $$\mathrm{SO}(n) = \setdef{R \in \reals^{n \times n} \suchthat R\trans R = I \text{ and } \det R = 1},$$
+
+      acting on $\reals^n$ by $\vect{x} \mapsto R \vect{x}$.
+      The group $\mathrm{SO}(n)$ is a [manifold](/dictionary/definitions/manifold) of dimension $n (n - 1) / 2$, and its tangent space at the identity is the space of $n \times n$ [skew-symmetric matrices](/dictionary/definitions/skew-symmetric-matrix).
 properties:
   - |-
     A rotation preserves distances, [angles](/dictionary/definitions/angular-measure), and handedness.

@@ -275,9 +275,28 @@ export function steadyTex(text: string, ...widest: string[]): string {
   return room === text ? `{${texNumber(text)}}` : `{\\phantom{${texNumber(room)}}\\llap{${texNumber(text)}}}`;
 }
 
-/** `fixed(v, digits)` in TeX, as wide as the widest value from `lo` to `hi` (see `steadyTex`). */
-export const steadyFixedTex = (v: number, lo: number, hi: number, digits = 2) =>
-  steadyTex(fixed(v, digits), fixed(lo, digits), fixed(hi, digits));
+/**
+ * A number that `fixed(v, digits)` would round to 0, but that isn't 0, in scientific notation (such as
+ * "-3.2 \\times 10^{-4}"), or null for every other number. Values within 10⁻¹² of 0 count as 0, so that round-off in a
+ * value that is exactly 0 doesn't show.
+ */
+export function smallSciTex(v: number, digits = 2): string | null {
+  if (!(Math.abs(v) >= 1e-12) || Math.abs(v) >= 0.5 * 10 ** -digits) return null;
+  let exponent = Math.floor(Math.log10(Math.abs(v)));
+  let mantissa = (v / 10 ** exponent).toFixed(1);
+  // Rounding can carry the mantissa up to 10.
+  if (Math.abs(Number(mantissa)) >= 10) { exponent += 1; mantissa = (v / 10 ** exponent).toFixed(1); }
+  return `${mantissa} \\times 10^{${exponent}}`;
+}
+
+/**
+ * `fixed(v, digits)` in TeX, as wide as the widest value from `lo` to `hi` (see `steadyTex`), or, for a number that
+ * would round to 0 but isn't 0, the number in scientific notation (see `smallSciTex`).
+ */
+export const steadyFixedTex = (v: number, lo: number, hi: number, digits = 2) => {
+  const sci = smallSciTex(v, digits);
+  return sci === null ? steadyTex(fixed(v, digits), fixed(lo, digits), fixed(hi, digits)) : `{${sci}}`;
+};
 
 /** `degrees(radians)` in TeX, as wide as the widest angle from `lo` to `hi` radians (see `steadyTex`). */
 export const steadyDegreesTex = (radians: number, lo: number, hi: number) =>

@@ -1,7 +1,9 @@
 ---
 title: 'The Cantor function on $[0, 1]$'
-# TODO: Add details.
 level: undergraduate
+description: >-
+  The Cantor function $c$, also called the devil's staircase, is constant on each of the intervals removed to build the Cantor set: $c = 1/2$ on $[1/3, 2/3]$, $c = 1/4$ on $[1/9, 2/9]$, $c = 3/4$ on $[7/9, 8/9]$, and so on, with $c(0) = 0$ and $c(1) = 1$.
+  Between those intervals, on the Cantor set, $c$ rises continuously.
 figure:
   widget: function-plot
   params:

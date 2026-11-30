@@ -8,8 +8,8 @@ summary: >
   In [frequentist probability](/dictionary/definitions/frequentist-probability), a probability is a long-run frequency over repeated experiments, so an unknown parameter is a fixed number without a probability.
   In [Bayesian probability](/dictionary/definitions/bayesian-probability), a probability is a degree of belief, so an unknown parameter has a [probability distribution](/dictionary/definitions/probability-distribution).
 terms:
-  - frequentist probability
-  - Bayesian probability
+  - frequentist_probability
+  - bayesian_probability
 examples:
   - example: probability_that_coin_favors_heads
     why: >-

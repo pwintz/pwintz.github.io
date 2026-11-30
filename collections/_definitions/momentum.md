@@ -19,9 +19,11 @@ properties:
   - |- 
     A net change of momentum is called an _impulse_.
 
-  # TODO: Explain elastic vs. inelastic.
   - |-
     The total momentum of an isolated system is constant, so momentum is conserved in every collision, whether elastic or inelastic.
+  - |-
+    A collision is _elastic_ if the total kinetic [energy](/dictionary/definitions/energy) of the colliding objects is the same after the collision as before it, as for two billiard balls, approximately.
+    A collision is _inelastic_ if some kinetic energy turns into other forms, such as heat, sound, or the energy of bending, as for two cars that crumple.
 
   - |-
     Momentum is the conserved quantity that comes from symmetry under shifts in space (Noether's theorem).

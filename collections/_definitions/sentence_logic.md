@@ -16,6 +16,8 @@ properties:
     A formula with free variables, such as $x > 3$, expresses a [predicate](/dictionary/definitions/predicate).
     Quantifying every free variable turns it into a sentence.
 ---
-In everyday grammar, a "sentence" is any complete sentence, including questions and commands, which are not propositions.
+In everyday grammar, a "sentence" is a complete sentence of every kind, including questions and commands, which are not propositions.
 
-<!-- TODO: Note on the connection to everyday grammar. If you have an unbound variable x, then reading it as a natural language sentence does not give a complete statement: "x is greater than 3". The terms don't agree exactly, however. -->
+A sentence of logic is like a complete declarative sentence: once its symbols are interpreted, it says something that is true or false.
+A formula with a free variable, read aloud, sounds like a sentence, such as "$x$ is greater than $3$," but it does not say anything true or false until $x$ has a value, so it is not a sentence of logic.
+So the two meanings of "sentence" are related, but they do not match exactly.

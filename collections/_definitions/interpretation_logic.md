@@ -1,5 +1,4 @@
 ---
-published: false
 title: Interpretation (Logic)
 term: interpretation
 applies_to: formal languages
@@ -12,13 +11,13 @@ levels:
   undergraduate:
     context: first-order logic
     text: |-
-      Consider a first-order language with constant symbols, function symbols, and relation symbols.
+      Consider a [first-order language](/dictionary/definitions/first-order-language) with [constant symbols](/dictionary/definitions/constant-symbol), [function symbols](/dictionary/definitions/function-symbol), and [relation symbols](/dictionary/definitions/relation-symbol).
       An _interpretation_ of the language consists of
 
-      1. a nonempty set $D$, called the _domain of discourse_, whose elements are the [objects](/dictionary/definitions/object-logic),
-      2. an element of $D$ for each constant symbol,
-      3. a function on $D$ with the same number of inputs for each function symbol, and
-      4. a relation on $D$ with the same number of places for each relation symbol.
+      1. a nonempty set $D$, called the [domain of discourse](/dictionary/definitions/domain-of-discourse), whose elements are the [objects](/dictionary/definitions/object-logic),
+      2. for each constant symbol $c$, an element $c^D$ of $D$,
+      3. for each function symbol $f$ with $n$ inputs, a [function](/dictionary/definitions/function) $f^D : D^n \to D$, and
+      4. for each relation symbol $R$ with $n$ places, a [relation](/dictionary/definitions/relation) $R^D \subseteq D^n$.
 properties:
   - |-
     An interpretation gives each [sentence](/dictionary/definitions/sentence-logic) of the language a truth value, so a sentence expresses a [proposition](/dictionary/definitions/proposition) only once an interpretation is chosen.

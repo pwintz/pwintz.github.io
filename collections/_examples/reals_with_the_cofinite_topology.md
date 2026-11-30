@@ -2,7 +2,7 @@
 title: '$\reals$ with the cofinite topology'
 level: graduate
 description: >-
-  The set of real numbers $\reals$, where a set is open if it is empty or its [complement](/dictionary/definitions/complement_of_set) is finite.
+  The set of real numbers $\reals$, where a set is open if it is empty or its [complement](/dictionary/definitions/complement-of-set) is finite.
 is_not: [
   countable,
   first_countable,

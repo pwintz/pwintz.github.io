@@ -25,4 +25,4 @@ see_also:
 
 - The everyday word "[combination](/dictionary/definitions/combination)," as in a "combination lock," usually means a [permutation](/dictionary/definitions/permutation), because the order of the numbers matters.
 
-A combination is written as a set, like $\{A, B, C\}$, because the order does not matter, whereas a permutation is written as a list or a tuple, like $(A, B, C)$ or $(C, B, A)$ because the order does matter.
+A combination is written as a set, like $\setdef{A, B, C}$, because the order does not matter, whereas a permutation is written as a list or a tuple, like $(A, B, C)$ or $(C, B, A)$ because the order does matter.

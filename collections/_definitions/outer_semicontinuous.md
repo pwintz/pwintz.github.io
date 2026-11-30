@@ -12,4 +12,16 @@ levels:
 properties:
   - |-
     $F$ is outer semicontinuous everywhere if and only if its graph is closed.
+  - |-
+    If $F$ is outer semicontinuous at $x$, then $F(x)$ is a [closed set](/dictionary/definitions/closed-set).
+  - |-
+    If $F : \reals^m \rightrightarrows \reals^n$ is outer semicontinuous at $x$ and locally [bounded](/dictionary/definitions/bounded) at $x$, then $F$ is [upper semicontinuous](/dictionary/definitions/upper-semicontinuous-setvalued) at $x$.
+  - |-
+    If $F : \reals^m \rightrightarrows \reals^n$ has closed values and is locally [bounded](/dictionary/definitions/bounded) at $x$, then $F$ is outer semicontinuous at $x$ if and only if for every $\varepsilon > 0$, there exists $\delta > 0$ such that
+
+    $$F(x + \delta \mathbb{B}) \subseteq F(x) + \varepsilon \mathbb{B},$$
+
+    where $\mathbb{B}$ is the closed unit [ball](/dictionary/definitions/ball).
+  - |-
+    For a function $f : X \to Y$, the [set-valued map](/dictionary/definitions/set-valued-map) $y \mapsto \setdef{f(y)}$ is outer semicontinuous if and only if the [graph](/dictionary/definitions/graph-of-function) of $f$ is closed.
 ---

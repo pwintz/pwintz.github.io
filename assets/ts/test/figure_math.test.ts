@@ -10,7 +10,7 @@ import { ARENS_FORT_SETS } from "../src/figures/arens_fort_sets";
 import { clipToShape } from "../src/figures/diagram";
 import { probabilityText, shadedCentroid } from "../src/figures/density";
 import { GpsFlight, GustSim, hash01, normalPair, seeded } from "../src/figures/quadcopter";
-import { degrees, fixed, nearestWithin, texColor, steady, steadyDegrees, steadyFixed, steadyFixedTex, steadyTex, texNumber } from "../src/figures/widget";
+import { degrees, fixed, nearestWithin, texColor, steady, steadyDegrees, steadyFixed, smallSciTex, steadyFixedTex, steadyTex, texNumber } from "../src/figures/widget";
 
 const DEG = Math.PI / 180;
 
@@ -289,6 +289,17 @@ test("steadyTex leaves room for the widest value with a phantom, and none when t
   // Room for digits, but not for a sign.
   assert.equal(steadyFixedTex(0.5, -2.6, 12), "{\\phantom{12.00}\\llap{0.50}}");
   assert.equal(steadyFixedTex(0.5, -2.6, 2.6), "{0.50}");
+});
+
+test("steadyFixedTex switches to scientific notation for a number that rounds to 0 but isn't 0", () => {
+  assert.equal(smallSciTex(-0.00032), "-3.2 \\times 10^{-4}");
+  assert.equal(smallSciTex(0.00999, 1), "1.0 \\times 10^{-2}");
+  assert.equal(smallSciTex(0.004999), "5.0 \\times 10^{-3}");
+  assert.equal(smallSciTex(0.005), null);
+  assert.equal(smallSciTex(0), null);
+  assert.equal(smallSciTex(1e-17), null);
+  assert.equal(steadyFixedTex(-0.00032, -1, 0), "{-3.2 \\times 10^{-4}}");
+  assert.equal(steadyFixedTex(0, -1, 0), "{0.00}");
 });
 
 test("texAt substitutes the value for x, but not for the x in a command", () => {

@@ -35,9 +35,9 @@ properties:
 
     $$P = \frac{\diff{W}}{\diff{t}} = \vect{F} \cdot \frac{\diff{\vect{x}}}{\diff{t}} = \vect{F} \cdot \vect{v}.$$
 
-  # TODO: Clarify where this comes from (the definition of voltage is the change in energy per unit of charge and current is charge per unit time, so the power is the volate times the current.)
   - |-
     For a component of an electrical circuit with voltage $V$ across the component and current $I$ through the component, the power delivered to the component is $P = V I$.
+    The reason is that the voltage is the [energy](/dictionary/definitions/energy) given up by each unit of charge that passes through the component (joules per coulomb), and the current is the charge that passes per unit time (coulombs per second), so their product is the energy delivered per unit time (joules per second, or watts).
 ---
 ### Units
 

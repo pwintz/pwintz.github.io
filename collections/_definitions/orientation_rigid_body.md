@@ -3,7 +3,6 @@ title: Orientation of a Rigid Body
 term: orientation (of a rigid body)
 applies_to: rigid bodies
 synonyms: [attitude]
-# TODO: Include link to the 3D orientation tool page.
 levels:
   elementary:
     text: |-
@@ -18,8 +17,15 @@ levels:
       The _orientation_ of the body is the [rotation](/dictionary/definitions/rotation) matrix $R$ such that
 
       $$\vect{b}_i = R \vect{e}_i \quad \text{for } i = 1, 2, 3.$$
+  graduate:
+    context: Lie groups
+    text: |-
+      Consider a rigid body in $\reals^3$ and a right-handed [orthonormal](/dictionary/definitions/orthonormal) reference frame.
+      The _orientation_ of the body is the [rotation](/dictionary/definitions/rotation) $R$ that turns the reference frame onto a frame attached to the body, as an element of the special orthogonal group
 
-    # TODO: For graduate version, use SO(3)
+      $$\mathrm{SO}(3) = \setdef{R \in \reals^{3 \times 3} \suchthat R\trans R = I \text{ and } \det R = 1}.$$
+
+      The set of orientations of the body is the [manifold](/dictionary/definitions/manifold) $\mathrm{SO}(3)$, which has dimension $3$.
 properties:
   - |-
     An orientation is a state, and a [rotation](/dictionary/definitions/rotation) is a change from one orientation to another.
@@ -43,6 +49,11 @@ properties:
 "Orientation" is also used in several other contexts. An orientation of a [vector space](/dictionary/definitions/vector-space) is a choice of handedness: a class of ordered bases, where two bases are in the same class if the matrix that changes one into the other has a positive [determinant](/dictionary/definitions/determinant).
 An orientation of a graph is a choice of direction for each edge.
 
-<!-- TODO: Maybe illustrate the difference between orientation and rotation by analogy with points and vectors. You cannot apply an orientation to an orientation, but you can apply a rotation to an orientation, much like how you cannot add a point to a point, but you can add a vector to a point. 
+### Orientations and rotations, like points and vectors
 
--->
+An orientation is like a point, and a rotation is like a vector.
+Two points cannot be added, but a vector can be added to a point to get another point, and the difference of two points is a vector.
+In the same way, two orientations cannot be combined, but a rotation can be applied to an orientation to get another orientation, and the change from one orientation to another is a rotation.
+Choosing a reference frame is like choosing an origin: it lets each orientation be named by a rotation, the rotation from the reference frame, just as each point can be named by a vector from the origin.
+
+The [3D rotation representations](/tools/rotation_representations/) tool shows an orientation written as Euler angles, an axis and an angle, a unit quaternion, and a rotation matrix.

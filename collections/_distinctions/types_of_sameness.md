@@ -9,6 +9,7 @@ summary: >
 terms:
   - equal
   - congruent
+  - similar_figures
   - equivalent
   - isomorphic
   - identified
@@ -18,6 +19,7 @@ examples:
       In school, $\frac{1}{2}$ and $\frac{2}{4}$ are called "equivalent fractions," because the fractions are written differently.
   - example: 3_and_10
   - example: two_3_4_5_triangles_in_different_places
+  - example: a_3_4_5_triangle_and_a_6_8_10_triangle
   - example: R2_and_complexes_as_real_vector_spaces
   - example: p_rightarrow_q_and_neg_q_rightarrow_neg_p
 see_also:
@@ -26,8 +28,7 @@ see_also:
 ---
 ## Notes
 
-<!-- TODO: Add similar as a definition. -->
-- "Similar" is another word in this family.
-  Similar triangles have the same shape but possibly different sizes, and similar matrices $A$ and $B = P^{-1} A P$ represent the same [linear map](/dictionary/definitions/linear-map) in different bases.
-  
+- "Similar" has two meanings in this family.
+  [Similar figures](/dictionary/definitions/similar-figures), such as similar triangles, have the same shape but possibly different sizes, and [similar matrices](/dictionary/definitions/similar-matrices) $A$ and $B = P^{-1} A P$ represent the same [linear map](/dictionary/definitions/linear-map) in different bases.
+
 - Equality, congruence, isomorphism, and similarity are all [equivalence relations](/dictionary/definitions/equivalence-relation), so each one splits objects into classes of "same in that respect."

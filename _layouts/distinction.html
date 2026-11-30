@@ -22,6 +22,7 @@ layout: single
                By default, pages whose examples give values for four or more terms use "by-example",
                since their tables are too wide; other pages use "table".
     see_also:  Slugs (file names) of other distinctions.
+    figure:    (Optional) A figure below the relation, as in an example (see _includes/dictionary-figure.html).
 {% endcomment %}
 {% assign kind = site.data.distinction_kinds | where: "id", page.kind | first %}
 {% comment %}
@@ -62,6 +63,8 @@ layout: single
       <div class="distinction__relation">{{ page.relation | markdownify }}</div>
     {% endif %}
   {% endif %}
+
+  {% if page.figure %}{% include dictionary-figure.html figure=page.figure %}{% endif %}
 
   {% if page.terms %}
     <h2 id="definitions">Definitions</h2>

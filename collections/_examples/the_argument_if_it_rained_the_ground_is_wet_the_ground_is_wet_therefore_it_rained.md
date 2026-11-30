@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'The argument "If it rained, then the ground is wet; the ground is wet; therefore, it rained"'
 level: high-school
 is: [argument_logic]

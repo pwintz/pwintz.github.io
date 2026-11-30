@@ -4,9 +4,11 @@ title: Strictly Passive System
 term: strictly passive
 applies_to: input-output systems
 levels:
-  context: nonlinear control
-  undergraduate: # TODO: Check if this is precise.
-    An input-output system is called _strictly passive_ if some of the energy coming into the system is dissipated whenever the state is not at the origin.
+  undergraduate:
+    context: physical systems
+    text: |-
+      Consider a [passive](/dictionary/definitions/passive) system, which stores the energy that it receives through its input and output in its state.
+      The system is _strictly passive_ if, at every state other than the origin, the system dissipates energy at a positive rate: the power supplied through the input exceeds the rate at which the stored energy grows.
   graduate:
     context: nonlinear control
     text: |-

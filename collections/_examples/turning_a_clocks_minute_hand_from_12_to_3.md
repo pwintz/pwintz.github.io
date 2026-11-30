@@ -3,7 +3,6 @@ title: "Turning a clock's minute hand from 12 to 3"
 level: high-school
 description: >-
   The minute hand of a clock turns clockwise, from pointing at 12 to pointing at 3, in fifteen minutes.
-# TODO: Add why
 figure:
   widget: angle
   params: { mode: rotation, face: clock, play: -90 }

@@ -69,13 +69,10 @@ why:
   positive_definite_function: >-
     $x \mapsto x^2$ on $\reals$ is positive definite because it is positive away from $0$ and zero at $0$. 
 
-  # TODO: The following line was irrelevant to this "why"
-  # It is not of class $\mathcal{K}$, because it is not increasing on all of $\reals$.
-  
-  
-  # TODO: This next explanation doesn't really explain "why"
-  # sequentially_continuous: >-
-  #   $x \mapsto x^2$ is continuous and sequentially continuous.
+  class_K: >-
+    $x \mapsto x^2$ on $\reals$ is not of class $\mathcal{K}$, because a class-$\mathcal{K}$ function is strictly increasing, but $x^2$ decreases on $(-\infty, 0]$.
+  sequentially_continuous: >-
+    $x \mapsto x^2$ on $\reals$ is sequentially continuous, because if $x_n \to x$, then $x_n^2 \to x^2$, since the limit of a product is the product of the limits.
   functional: >-
     $f(x) = x^2$ on $\reals$ is not a functional, because its inputs are numbers, not elements of a space of functions.
   operator: >-

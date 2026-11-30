@@ -23,10 +23,11 @@ properties:
   - |-
     (Ohm's law.)
     A component obeys Ohm's law if the resistance $R = V / I$ is the same for every voltage, so the current is proportional to the voltage.
-
-  # TODO: explain power calculation.
   - |-
     A component with resistance $R$ and current $I$ converts electrical [energy](/dictionary/definitions/energy) into heat at the rate $P = I^2 R$.
+    The reason is that the [power](/dictionary/definitions/power) delivered to a component is the voltage times the current, $P = V I$, and the voltage across the component is $V = I R$, so
+
+    $$P = (I R) I = I^2 R = \frac{V^2}{R}.$$
   - |-
     The resistance of a wire is $R = \rho L / A$, where $L$ is the length of the wire, $A$ is the area of its cross section, and $\rho$ is the _resistivity_ of the material.
   - |-

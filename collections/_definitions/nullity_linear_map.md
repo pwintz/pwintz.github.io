@@ -1,5 +1,4 @@
 ---
-published: false
 title: Nullity of a Linear Map
 term: nullity (of a linear map)
 applies_to: linear maps

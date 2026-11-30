@@ -3,11 +3,10 @@ title: Dimension (of a Manifold)
 term: dimension (of a manifold)
 applies_to: manifolds
 levels:
-  # TODO: Make this definition more intuitive.
-  # undergraduate:
-  #   text: |-
-  #     Consider a [manifold](/dictionary/definitions/manifold) $M$, such as a curve or a surface.
-  #     The _dimension_ of $M$ is the number $n$ such that each point of $M$ has a [neighborhood](/dictionary/definitions/neighborhood) that looks like an open piece of $\reals^n$.
+  undergraduate:
+    text: |-
+      Consider a [manifold](/dictionary/definitions/manifold) $M$, such as a curve or a surface.
+      The _dimension_ of $M$ is the number of coordinates needed to locate the points of $M$ near each point: the number $n$ such that each point of $M$ has a [neighborhood](/dictionary/definitions/neighborhood) that can be flattened onto an open piece of $\reals^n$ without tearing or gluing (by a map that is [continuous with a continuous inverse](/dictionary/definitions/homeomorphism)).
   graduate:
     context: topology
     text: |-

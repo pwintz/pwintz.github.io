@@ -1,0 +1,23 @@
+---
+published: false
+title: '$F(x) = \setdef{0}$ for $x \neq 0$, $F(0) = (-1, 1)$'
+level: graduate
+is: [
+  set_valued_map,
+  upper_semicontinuous_setvalued
+]
+is_not: [
+  outer_semicontinuous,
+  inner_semicontinuous,
+  lower_semicontinuous_setvalued
+]
+why:
+  outer_semicontinuous: >-
+    $F$ is not outer semicontinuous at $0$, because $F(0) = (-1, 1)$ is not closed: the points $1 - 1/n$ of $F(0)$ converge to $1 \notin F(0)$.
+  upper_semicontinuous_setvalued: >-
+    $F$ is upper semicontinuous at $0$, because every open set that contains $F(0) = (-1, 1)$ contains $F(y) = \setdef{0}$.
+  inner_semicontinuous: >-
+    $F$ is not inner semicontinuous at $0$, because the point $1/2 \in F(0)$ is not a limit of points of $F(y) = \setdef{0}$.
+  lower_semicontinuous_setvalued: >-
+    $F$ is not lower semicontinuous at $0$, because the open set $(1/4, 3/4)$ intersects $F(0)$, but $F(y) = \setdef{0}$ does not intersect it for $y \neq 0$.
+---

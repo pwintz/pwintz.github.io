@@ -25,5 +25,5 @@ see_also:
 ---
 ## Notes
 
-- The truth of a [propositional formula](/dictionary/definitions/propositional-formula) depends on a truth assignment to its variables, and the truth of a sentence depends on an [interpretation](/dictionary/definitions/interpretation-logic) of its symbols, such as the set the variables range over.
+- The truth of a [propositional formula](/dictionary/definitions/propositional-formula) depends on a [truth assignment](/dictionary/definitions/truth-assignment) to its variables, and the truth of a sentence depends on an [interpretation](/dictionary/definitions/interpretation-logic) of its symbols, such as the set the variables range over.
 - Some books call every propositional formula without variables a "sentence" of [propositional logic](/dictionary/definitions/propositional-logic); this page uses "sentence" in the first-order sense.

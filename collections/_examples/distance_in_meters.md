@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'A distance measured in meters'
 level: elementary
 values:

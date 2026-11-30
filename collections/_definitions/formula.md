@@ -6,8 +6,7 @@ applies_to: mathematical statements
 levels:
   elementary:
     text: |-
-      Think of a quantity that you can calculate from other quantities, like the area of a rectangle from its sides.
-      A _formula_ is a rule, written with symbols, for calculating one quantity from others.
+      A _formula_ is a mathematical rule for calculating one quantity from others, such as computing the area of a rectangle by multiplying its width and height.
   high-school:
     text: |-
       Consider a quantity that depends on others, like the area of a [circle](/dictionary/definitions/circle) on its radius.

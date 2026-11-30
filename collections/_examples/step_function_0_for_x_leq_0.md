@@ -1,0 +1,34 @@
+---
+published: false
+title: 'The step function $g$: $0$ for $x \leq 0$ and $1$ for $x > 0$'
+level: undergraduate
+figure:
+  widget: function-plot
+  params:
+    x: [-2, 2]
+    y: [-0.5, 1.5]
+    curves:
+      - {"f": "0", "to": 0, "ends": " ]"}
+      - {"f": "1", "same": true, "from": 0, "ends": "( "}
+  caption: |-
+    The graph of the step function, with the value $0$ at $x = 0$ (filled dot).
+  alt: "A horizontal line at height 0 for negative x ending in a filled dot at the origin, and a horizontal line at height 1 starting with a hollow dot at x = 0."
+is: [
+  jump_discontinuity,
+  lower_semicontinuous
+]
+is_not: [
+  continuous,
+  upper_semicontinuous
+]
+why:
+  jump_discontinuity: >-
+    The step function has a jump discontinuity at $0$, because the left limit at $0$ is $0$ and the right limit at $0$ is $1$.
+  continuous: >-
+    The step function is not continuous at $0$, because $g(1/n) = 1$ does not approach $g(0) = 0$.
+  lower_semicontinuous: >-
+    The step function is lower semicontinuous, because its value $g(0) = 0$ at the jump is the smaller of the two values, so $g(y) > g(0) - \varepsilon$ for every $y$.
+    Away from $0$, the step function is constant near each point.
+  upper_semicontinuous: >-
+    The step function is not upper semicontinuous at $0$, because $g(1/n) = 1$ for every $n$, which is not less than $g(0) + 1/2$.
+---

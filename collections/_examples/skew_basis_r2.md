@@ -12,11 +12,16 @@ is_not: [
   orthonormal
 ]
 why:
-  # TODO: Add more details for why it is basis. Don't just jump to dispelling a possible mistake.
   vector_basis: >-
-    A basis need not be perpendicular: $(x, y) = (x - y)(1, 0) + y (1, 1)$.
+    The vectors $(1, 0)$ and $(1, 1)$ form a basis of $\reals^2$, because they are linearly independent and they span $\reals^2$.
+    So every vector of $\reals^2$ is a combination of them in exactly one way: $(x, y) = (x - y)(1, 0) + y (1, 1)$.
+    A basis need not be perpendicular.
+  linearly_independent: >-
+    The vectors $(1, 0)$ and $(1, 1)$ are linearly independent, because $a (1, 0) + b (1, 1) = (a + b, b)$ is $(0, 0)$ only when $b = 0$ and then $a = 0$.
+  spanning_set: >-
+    The vectors $(1, 0)$ and $(1, 1)$ span $\reals^2$, because every vector $(x, y)$ is the combination $(x - y)(1, 0) + y (1, 1)$.
   orthogonal_vectors: >-
-    The vectors $(1, 0)$ and $(1, 1)$ are not orthogonal, because their dot product is $1 \cdot 1 + 0 \cdot 1 = 1$.
+    The vectors $(1, 0)$ and $(1, 1)$ are not orthogonal, because their dot product is $(1)(1) + (0)(1) = 1$.
   pairwise_linearly_independent: >-
     The vectors $(1, 0)$ and $(1, 1)$ are pairwise linearly independent, because neither vector is a scalar multiple of the other.
   orthonormal: >-

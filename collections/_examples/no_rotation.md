@@ -1,0 +1,16 @@
+---
+published: false
+title: 'The identity rotation of space, which leaves every point where it is'
+level: undergraduate
+values:
+  euler_angles: 'Yaw $\psi = 0^\circ$, pitch $\theta = 0^\circ$, roll $\phi = 0^\circ$'
+  rotation_matrix: '$R = I$'
+  unit_quaternion: '$q = 1$ or $q = -1$'
+why:
+  euler_angles: >-
+    The Euler angles of the identity rotation are all $0^\circ$, because no turns are needed.
+  rotation_matrix: >-
+    The rotation matrix of the identity rotation is the identity matrix $I$, because $I \vect{v} = \vect{v}$ for every vector $\vect{v}$.
+  unit_quaternion: >-
+    The unit quaternions of the identity rotation are $1$ and $-1$, which are the rotations by $0^\circ$ and by $360^\circ$, because $\cos 0^\circ = 1$ and $\cos 180^\circ = -1$ in $q = \cos(\theta / 2) + \sin(\theta / 2)(u_1 \mathbf{i} + u_2 \mathbf{j} + u_3 \mathbf{k})$.
+---

@@ -1,5 +1,4 @@
 ---
-published: false
 title: Sound Argument
 term: sound (argument)
 applies_to: arguments

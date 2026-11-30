@@ -7,11 +7,12 @@ summary: >
   Several terms describe the "smallest" element of a set or the "best" point for a function.
   A minimum of a set is an element of the set that is below every element of the set.
   A lower bound is below everything in the set.
-  A [minimizer](/dictionary/definitions/minimizer) is an input where a function is smallest.
+  The [minimum of a function](/dictionary/definitions/minimum-of-function) is its smallest value, and a [minimizer](/dictionary/definitions/minimizer) is an input where the function takes that value.
   The [infimum](/dictionary/definitions/infimum) is the best lower bound, and it is a minimum only if it belongs to the set.
   A [minimal element](/dictionary/definitions/minimal-element) has nothing below it, which is weaker than being a minimum.
 terms:
   - minimum
+  - minimum_of_function
   - lower_bound
   - minimizer
   - infimum

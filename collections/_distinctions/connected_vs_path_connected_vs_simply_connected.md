@@ -9,6 +9,16 @@ summary: >
   A [simply connected](/dictionary/definitions/simply-connected) space is path-connected and has no holes that a loop can wrap around.
 relation: >
   simply connected ⊂ path-connected ⊂ connected
+figure:
+  widget: connected
+  params:
+    simply: true
+    disks: [[0.16, 1.33], [-1.28, 1.66], [-2.43, 0.74], [-2.43, -0.74], [-1.28, -1.66], [0.16, -1.33], [2.6, -0.4]]
+  caption: |-
+    A shape made of round pieces, each piece of the shape in its own color, and whether the shape is connected and whether it is simply connected.
+    Holes are shaded.
+    Drag the pieces: pieces that touch, or come close, merge into one piece.
+  alt: Six disks merged into a ring with a gap, and a seventh disk apart from them, which can be dragged into the gap to close the ring around a hole, with a note saying whether the shape is connected and whether it is simply connected.
 terms:
   - connected
   - path_connected

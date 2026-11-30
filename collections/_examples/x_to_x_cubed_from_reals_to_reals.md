@@ -17,8 +17,10 @@ is: [
   closed_map
 ]
 why:
-  # TODO: This explanation is a bit round about. 
   continuous: >-
-    $x \mapsto x^3$ is a homeomorphism of $\reals$: it is continuous, with the continuous inverse $x \mapsto \sqrt[3]{x}$.
-    So it maps open sets to open sets and closed sets to closed sets.
+    $x \mapsto x^3$ is continuous, because it is a polynomial.
+  open_map: >-
+    $x \mapsto x^3$ is an open map, because the image of an open set is the preimage of that set under the continuous inverse $y \mapsto \sqrt[3]{y}$, and preimages of open sets under continuous functions are open.
+  closed_map: >-
+    $x \mapsto x^3$ is a closed map, because the image of a closed set is the preimage of that set under the continuous inverse $y \mapsto \sqrt[3]{y}$, and preimages of closed sets under continuous functions are closed.
 ---

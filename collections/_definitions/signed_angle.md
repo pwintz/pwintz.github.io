@@ -18,14 +18,12 @@ levels:
         The signed angle from $\vect{x}$ to $\vect{y}$, as a turn from $\vect{x}$ toward $\vect{y}$: counterclockwise (green) or clockwise (orange).
         Drag the tips of $\vect{x}$ and $\vect{y}$.
       alt: Two vectors x and y from the origin, with a curved arrow turning from x to y the short way, labeled with the signed angle in degrees. The tips of x and y can be dragged.
-
-  # TODO: maybe would be better to use the dot product and cross product. 
   undergraduate:
     text: |-
-      Consider nonzero vectors $\vect{x} = (x_1, x_2)$ and $\vect{y} = (y_1, y_2)$ in $\reals^2$.
+      Consider nonzero vectors $\vect{x} = (x_1, x_2)$ and $\vect{y} = (y_1, y_2)$ in $\reals^2$, their [dot product](/dictionary/definitions/dot-product) $\vect{x} \cdot \vect{y} = x_1 y_1 + x_2 y_2$, and their two-dimensional cross product $\vect{x} \times \vect{y} = x_1 y_2 - x_2 y_1$ (the third entry of the cross product of $(x_1, x_2, 0)$ and $(y_1, y_2, 0)$).
       The _signed angle_ from $\vect{x}$ to $\vect{y}$ is the number $\theta \in (-\pi, \pi]$ such that
 
-      $$\cos \theta = \frac{x_1 y_1 + x_2 y_2}{\norm{\vect{x}} \norm{\vect{y}}} \quad \text{and} \quad \sin \theta = \frac{x_1 y_2 - x_2 y_1}{\norm{\vect{x}} \norm{\vect{y}}}.$$
+      $$\cos \theta = \frac{\vect{x} \cdot \vect{y}}{\norm{\vect{x}} \norm{\vect{y}}} \quad \text{and} \quad \sin \theta = \frac{\vect{x} \times \vect{y}}{\norm{\vect{x}} \norm{\vect{y}}}.$$
 properties:
   - |-
     The absolute value of the signed angle from $\vect{x}$ to $\vect{y}$ is the [angular measure](/dictionary/definitions/angular-measure) of the angle between $\vect{x}$ and $\vect{y}$.
@@ -34,7 +32,7 @@ properties:
   - |-
     Programming languages compute the signed angle with the two-argument arctangent:
 
-    $$\theta = \operatorname{atan2}(x_1 y_2 - x_2 y_1, \; x_1 y_1 + x_2 y_2).$$
+    $$\theta = \operatorname{atan2}(\vect{x} \times \vect{y}, \; \vect{x} \cdot \vect{y}).$$
   - |-
     Signed angles add: the signed angle from $\vect{x}$ to $\vect{z}$ is the sum of the signed angles from $\vect{x}$ to $\vect{y}$ and from $\vect{y}$ to $\vect{z}$, up to a multiple of $360^\circ$.
   - |-

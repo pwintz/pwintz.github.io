@@ -15,7 +15,4 @@ levels:
       
 ---
 
-<!-- TODO: Make this an example. -->
-Two statements $P$ and $Q$ are _logically equivalent_ ($P \Leftrightarrow Q$) if each implies the other.
-
 Whether two objects are equivalent depends on which [equivalence relation](/dictionary/definitions/equivalence-relation) is meant.

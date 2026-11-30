@@ -4,16 +4,17 @@ term: Borel set
 applies_to: subsets of a topological space
 synonyms: [Borel-measurable set]
 levels:
-# TODO: Write a less confusing definition.
-#   undergraduate:
-#     context: subsets of $\reals$
-#     text: |-
-#       Consider a set $B$ of [real numbers](/dictionary/definitions/real-number).
-#       The set $B$ is a _Borel set_ if $B$ belongs to every collection $\mathcal{C}$ of [subsets](/dictionary/definitions/subset) of $\reals$ such that
-# 
-#       1. $\mathcal{C}$ contains every open interval,
-#       2. $\mathcal{C}$ contains the complement of each set in $\mathcal{C}$, and
-#       3. $\mathcal{C}$ contains the [union](/dictionary/definitions/set-union) of every sequence of sets in $\mathcal{C}$.
+  undergraduate:
+    context: subsets of $\reals$
+    text: |-
+      The _Borel sets_ of $\reals$ are the sets of [real numbers](/dictionary/definitions/real-number) that can be built from open intervals by taking complements and [unions](/dictionary/definitions/set-union) of sequences of sets, repeated as many times as needed.
+      Precisely, a set of real numbers is a _Borel set_ if the set belongs to the smallest collection $\mathcal{B}$ of [subsets](/dictionary/definitions/subset) of $\reals$ such that
+
+      1. $\mathcal{B}$ contains every open interval,
+      2. $\mathcal{B}$ contains the complement of each of its sets, and
+      3. $\mathcal{B}$ contains the union of every sequence of its sets.
+
+      The smallest such collection is the collection of the sets that belong to every collection with these three properties.
   graduate:
     context: topological spaces
     text: |-

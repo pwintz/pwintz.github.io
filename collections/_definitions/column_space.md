@@ -1,5 +1,4 @@
 ---
-published: false
 title: Column Space of a Matrix
 term: column space
 applies_to: matrices

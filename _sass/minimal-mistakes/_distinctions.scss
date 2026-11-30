@@ -387,6 +387,12 @@
   }
 
   // One section per example, with one row per term (examples_layout: by-example).
+  // On an example's own page, the table of terms has only three columns, so its explanations, which can be long, are
+  // as large as the text around them.
+  .example__terms table {
+    font-size: $type-size-5;
+  }
+
   .distinction__examples--by-example {
     overflow-x: visible;
 

@@ -11,9 +11,9 @@ levels:
   undergraduate:
     text: |-
       Consider a function $f$ of several variables $x_1, \dots, x_n$.
-      The _partial derivative_ $\frac{\partial f}{\partial x_i}$ is the derivative of $f$ with respect to $x_i$ while the other variables are held fixed:
+      The _partial derivative_ $\partial f / \partial x_i$ is the derivative of $f$ with respect to $x_i$ while the other variables are held fixed:
 
-    # TODO: Add formula: $$\frac{\partial f}{\partial x_i}() = \lim_{x \to $$
+      $$\frac{\partial f}{\partial x_i}(x_1, \dots, x_n) = \lim_{h \to 0} \frac{f(x_1, \dots, x_i + h, \dots, x_n) - f(x_1, \dots, x_i, \dots, x_n)}{h}.$$
 properties:
   - |-
     Having all partial derivatives at a point does not make a function [differentiable](/dictionary/definitions/differentiable) there, or even [continuous](/dictionary/definitions/continuous).

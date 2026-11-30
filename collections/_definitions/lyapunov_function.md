@@ -20,6 +20,14 @@ levels:
       $$\dot{V}(x) = \nabla V(x) \cdot f(x) \leq 0$$
 
       near $0$.
+    figure:
+      widget: lyapunov
+      caption: |-
+        The graph of a Lyapunov function $V$ over the plane of states $x = (x_1, x_2)$, with a solution $x(t)$ in the plane and the point $(x(t), V(x(t)))$ on the graph.
+        The set of states $x$ such that $V(x) \leq V(x(t))$ is shaded, and a graph of the value $V(x(t))$ over time is beside it.
+        The dashed curve is the level curve through the starting state.
+        Choose a system, drag to turn the view, or click the graph of $V$ to start a solution there.
+      alt: An animation of a bowl-shaped graph of V over the plane of states, with a point sliding down the bowl as the solution below it spirals in toward the origin across the level curves, the part of the bowl and plane below the point's level shaded and shrinking, beside a graph of V along the solution that never increases.
 properties:
   - |-
     If a Lyapunov function exists, then the [equilibrium](/dictionary/definitions/equilibrium) is stable.

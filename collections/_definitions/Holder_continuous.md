@@ -1,5 +1,4 @@
 ---
-published: false
 title: Hölder Continuous Function
 term: Hölder continuous
 applies_to: functions

@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'The argument "All cats can fly; Tom is a cat; therefore, Tom can fly"'
 level: high-school
 is: [

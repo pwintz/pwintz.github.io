@@ -21,9 +21,8 @@ properties:
     The _angular frequency_ $\omega = 2 \pi f$ is the number of radians of [phase](/dictionary/definitions/phase-wave) per unit time, so that a sinusoid with frequency $f$ is $A \cos(\omega t + \phi)$.
   - |-
     The frequency of a sound is heard as its pitch: the higher the frequency, the higher the pitch.
-  # TODO: Maybe link stationary to the distinction about constant vs. stationary vs. uniform, ect.
   - |-
-    When a [wave](/dictionary/definitions/wave) is reflected or refracted by a stationary boundary, the frequency of the wave does not change.
+    When a [wave](/dictionary/definitions/wave) is reflected or refracted by a boundary that does not move, the frequency of the wave does not change.
   - |-
     (The Doppler effect.)
     When the source of a [wave](/dictionary/definitions/wave) and the observer move toward each other, the observer receives the wave at a higher frequency than the source emits, and when the source and the observer move apart, the observer receives a lower frequency.

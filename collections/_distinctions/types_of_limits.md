@@ -23,4 +23,5 @@ see_also:
   - types_of_extreme_values
   - types_of_extremal
   - types_of_infinity
+  - types_of_limits_of_sets
 ---

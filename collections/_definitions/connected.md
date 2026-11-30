@@ -3,16 +3,29 @@ title: Connected Space
 term: connected
 applies_to: sets and topological spaces
 levels:
-  # TODO: Add a drawing that shows a shape formed of one or more components that can be dragged around. If they are dragged near each other, they merge (copy the visual style of the dating simulator tool). Show an indicator on the figure about whether or not it is connected.
   elementary:
     text: |-
       Think of a shape drawn on paper, which might be made of several separate pieces.
       The shape is _connected_ if it is all in one piece.
+    figure:
+      widget: connected
+      caption: |-
+        A shape made of round pieces, each in its own color, and whether the shape is connected.
+        Drag the pieces: pieces that touch, or come close, merge into one piece.
+      alt: Four colored disks, two of them merged into one piece, which can be dragged so that they merge or come apart, with a note saying whether the shape is all one piece.
   undergraduate:
     context: topological spaces
     text: |-
       Consider a topological space $X$, and the ways to split it into two [open sets](/dictionary/definitions/open-set).
       The space $X$ is _connected_ if $X$ cannot be split into two disjoint, nonempty open sets: there are no open sets $U$ and $V$ such that $U \cup V = X$, $U \cap V = \emptyset$, $U \neq \emptyset$, and $V \neq \emptyset$.
+    figure:
+      widget: connected
+      params:
+        components: true
+      caption: |-
+        A set in the plane made of disks, with each of its components in its own color, and whether the set is connected.
+        Drag the disks: two disks that overlap, or come close, are joined by a neck into one component.
+      alt: Four colored disks, two of them joined into one component, which can be dragged so that components merge or come apart, with a note saying whether the set is connected or how many components it has.
 properties:
   - |-
     The connected [subsets](/dictionary/definitions/subset) of $\reals$ are exactly the intervals.

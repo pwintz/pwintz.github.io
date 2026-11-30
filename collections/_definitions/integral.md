@@ -24,4 +24,4 @@ properties:
     
     $$\int_a^b f(x) \dx = F(b) - F(a).$$
 ---
-An _indefinite integral_ $\int f(x) \dx$ is an [antiderivative](/dictionary/definitions/antiderivative) of $f$, a function rather than a number.
+The integral $\int_a^b f(x) \dx$ is also called the _definite integral_, to tell it apart from the [indefinite integral](/dictionary/definitions/indefinite-integral) $\int f(x) \dx$, which is the family of [antiderivatives](/dictionary/definitions/antiderivative) of $f$, not a number.

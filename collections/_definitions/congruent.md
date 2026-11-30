@@ -1,5 +1,5 @@
 ---
-title: Congruent
+title: Congruent (Geometry)
 term: congruent
 applies_to: geometric figures and integers
 synonyms: [$\cong$, "$\\equiv \\pmod{n}$"]
@@ -16,3 +16,4 @@ levels:
 ---
 In number theory, "congruent" has a different meaning: $a \equiv b \pmod{n}$ means $n$ divides $a - b$.
 Both meanings are [equivalence](/dictionary/definitions/equivalence-relation) [relations](/dictionary/definitions/relation).
+For matrices, "congruent" has a third meaning; see [congruent matrices](/dictionary/definitions/congruent-matrices).

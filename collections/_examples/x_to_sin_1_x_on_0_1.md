@@ -21,9 +21,10 @@ is_not: [
   Lipschitz_continuous
 ]
 why:
-  # TODO: Add why continuous.
+  continuous: >-
+    $x \mapsto \sin(1/x)$ is continuous on $(0, 1]$, because it is the composition of the continuous functions $x \mapsto 1/x$, on $x > 0$, and $\sin$.
   continuously_differentiable: >-
-    $x \mapsto \sin(1/x)$ is continuously differentiable, and so continuous, on $(0, 1]$.
+    $x \mapsto \sin(1/x)$ is continuously differentiable on $(0, 1]$, because its derivative $-\cos(1/x) / x^2$ is continuous on $(0, 1]$.
   uniformly_continuous: |-
     $x \mapsto \sin(1/x)$ on $(0, 1]$ is not uniformly continuous, because points that are arbitrarily close together have values that differ by $2$.
     For each natural number $n$, let

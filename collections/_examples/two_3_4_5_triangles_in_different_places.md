@@ -14,10 +14,15 @@ figure:
   alt: "Two right triangles with legs 3 and 4, in different positions and turned differently."
 is: [
   congruent,
+  similar_figures,
   equivalent
 ]
 is_not: [equal]
 why:
+  congruent: >-
+    Two $3$-$4$-$5$ triangles in different places are congruent, because a rotation and a translation move one onto the other.
+  similar_figures: >-
+    Two $3$-$4$-$5$ triangles in different places are similar, with the scale factor $1$, because congruent figures are similar.
   equal: >-
     The two triangles are not equal, because they are different sets of points.
   equivalent: >-

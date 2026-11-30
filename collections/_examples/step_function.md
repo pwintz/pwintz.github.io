@@ -12,13 +12,17 @@ figure:
   caption: |-
     The graph of the step function, with the value $1$ at $x = 0$ (filled dot).
   alt: "A horizontal line at height 0 for negative x ending in a hollow dot at the origin, and a horizontal line at height 1 starting with a filled dot at x = 0."
-is: [jump_discontinuity]
+is: [
+  jump_discontinuity,
+  upper_semicontinuous
+]
 is_not: [
   sequentially_continuous, 
   continuous, 
   removable_discontinuity, 
   infinite_discontinuity, 
-  oscillating_discontinuity
+  oscillating_discontinuity,
+  lower_semicontinuous
 ]
 values:
   limit_of_function: '$\lim_{x \to 0} f(x)$ does not exist'
@@ -39,4 +43,9 @@ why:
     The step function has no infinite discontinuity at $0$, because its values are only $0$ and $1$.
   oscillating_discontinuity: >-
     The step function has no oscillating discontinuity at $0$, because both one-sided limits at $0$ exist.
+  upper_semicontinuous: >-
+    The step function is upper semicontinuous, because its value $f(0) = 1$ at the jump is the larger of the two values, so $f(y) < f(0) + \varepsilon$ for every $y$.
+    Away from $0$, the step function is constant near each point.
+  lower_semicontinuous: >-
+    The step function is not lower semicontinuous at $0$, because $f(-1/n) = 0$ for every $n$, which is not greater than $f(0) - 1/2$.
 ---

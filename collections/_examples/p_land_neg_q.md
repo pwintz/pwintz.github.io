@@ -1,12 +1,16 @@
 ---
 title: '$p \land \neg q$'
 level: undergraduate
-is: [propositional_formula]
+is: [
+  propositional_formula,
+  satisfiable
+]
 is_not: [
   proposition,
   predicate,
   sentence_logic,
-  formula_logic
+  formula_logic,
+  tautology
 ]
 values:
   propositional_logic: 'A formula of propositional logic'
@@ -27,4 +31,8 @@ why:
     $p \land \neg q$ describes how first-order sentences combine, because replacing $p$ and $q$ by first-order sentences gives a first-order sentence.
   formula_logic: >-
     $p \land \neg q$ is not a formula of first-order logic, because its variables $p$ and $q$ stand for whole statements, and a first-order formula is built from relation symbols applied to terms that name objects.
+  satisfiable: >-
+    $p \land \neg q$ is satisfiable, because the truth assignment that makes $p$ true and $q$ false makes $p \land \neg q$ true.
+  tautology: >-
+    $p \land \neg q$ is not a tautology, because the truth assignment that makes $p$ and $q$ true makes $\neg q$ false, so $p \land \neg q$ is false.
 ---
