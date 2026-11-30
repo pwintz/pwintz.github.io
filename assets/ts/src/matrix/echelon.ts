@@ -7,6 +7,11 @@
 
 import { Fraction, formatFraction, isOne, isZero } from "./fraction";
 
+// What analyze needs to know about the entries. Fractions by default; a tool with other entries
+// (like the complex entries of ./complex_entry.ts) passes its own.
+export interface EntryTests<T> { isZero: (x: T) => boolean; isOne: (x: T) => boolean; format: (x: T) => string }
+const FRACTION_TESTS: EntryTests<Fraction> = { isZero, isOne, format: formatFraction };
+
 export type Cell = [row: number, col: number];          // Zero-based
 export interface Violation { message: string; cells: Cell[] }
 export type Form = "RREF" | "REF" | "neither";
@@ -49,7 +54,10 @@ export function ambiguityNote(a: Analysis): string {
     + `condition 2 is ambiguous there and isn't checked. (Condition 1 is violated instead.)`;
 }
 
-export function analyze(m: Fraction[][]): Analysis {
+export function analyze(m: Fraction[][]): Analysis;
+export function analyze<T>(m: T[][], tests: EntryTests<T>): Analysis;
+export function analyze<T>(m: T[][], tests: EntryTests<T> = FRACTION_TESTS as unknown as EntryTests<T>): Analysis {
+  const { isZero, isOne, format } = tests;
   const rowCount = m.length;
   const leading = m.map(row => {
     const col = row.findIndex(x => !isZero(x));
@@ -106,7 +114,7 @@ export function analyze(m: Fraction[][]): Analysis {
     // 3. Every leading entry is 1.
     if (!isOne(m[r][col])) {
       violations[2].push({
-        message: `The leading entry of row ${r + 1} is ${formatFraction(m[r][col])}, not 1.`,
+        message: `The leading entry of row ${r + 1} is ${format(m[r][col])}, not 1.`,
         cells: [pivot],
       });
     }

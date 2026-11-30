@@ -33,19 +33,25 @@
 // separated by "," (see encodeStep).
 
 import {
-  Fraction, add, div, equals, formatFraction, fraction, isOne, isZero, mul, neg, parseEntry, reduce,
-} from "./matrix/fraction";
-import { CONDITIONS, REF_CONDITIONS, analyze, joinAnd } from "./matrix/echelon";
+  Entry, I, add, complex, div, equals, formatEntry, fraction, isNegative, isOne, isReal, isUnit, isZero, mul, neg,
+  parseEntry, plainEntry,
+} from "./matrix/complex_entry";
+import { fraction as realFraction } from "./matrix/fraction";
+import { Analysis, CONDITIONS, REF_CONDITIONS, analyze as analyzeEntries, joinAnd } from "./matrix/echelon";
 import { setupPractice } from "./common/practice";
 
 // ⋘──────── Types and constants ────────⋙
 
-export type Matrix = Fraction[][];
+// Entries are exact complex numbers; a real matrix is one whose entries all have imaginary part 0.
+export type Matrix = Entry[][];
+const analyze = (m: Matrix): Analysis => analyzeEntries(m, { isZero, isOne, format: formatEntry });
+// Whether some entry of the matrix isn't real.
+export const isComplexMatrix = (m: Matrix) => m.some(row => row.some(x => !isReal(x)));
 type Goal = "REF" | "RREF";
 
 export type Op =
-  | { kind: "replace"; i: number; j: number; c: Fraction }  // Ri → Ri + c Rj
-  | { kind: "scale";   i: number; c: Fraction }             // Ri → c Ri
+  | { kind: "replace"; i: number; j: number; c: Entry }  // Ri → Ri + c Rj
+  | { kind: "scale";   i: number; c: Entry }             // Ri → c Ri
   | { kind: "swap";    i: number; j: number };              // Ri ↔ Rj
 
 // Sizes offered for random matrices: rows × columns (including the constants column).
@@ -58,7 +64,10 @@ const SHOW_SHARE_BUTTON = false;
 
 // The practice path (see common/practice.ts): stages from easy to hard, each giving random matrices
 // of one size, augmented or not, to reduce to REF or RREF.
-interface Stage { id: string; title: string; note: string; rows: number; cols: number; augmented: boolean; goal: Goal }
+interface Stage {
+  id: string; title: string; note: string; rows: number; cols: number; augmented: boolean; goal: Goal;
+  complex?: boolean;  // Complex entries (see randomComplexProblem)
+}
 const STAGES: Stage[] = [
   { id: "2x3-ref", title: "2 × 3 systems to REF", rows: 2, cols: 3, augmented: true, goal: "REF",
     note: "Two equations in two unknowns: make the entry below the first leading entry 0." },
@@ -74,6 +83,11 @@ const STAGES: Stage[] = [
     note: "Larger matrices: more steps, so keep track of which column you're working on." },
   { id: "4x5-rref", title: "4 × 5 systems to RREF", rows: 4, cols: 5, augmented: true, goal: "RREF",
     note: "The largest systems: four equations in four unknowns, all the way to RREF." },
+  { id: "2x3-complex-rref", title: "2 × 3 complex systems to RREF", rows: 2, cols: 3, augmented: true, goal: "RREF", complex: true,
+    note: "Complex entries, like 2 − i: the same steps, with complex arithmetic. To make a leading entry 1, "
+      + "multiply its row by the leading entry's reciprocal, like 1/i = −i or 1/(1 + i) = (1 − i)/2." },
+  { id: "3x4-complex-rref", title: "3 × 4 complex systems to RREF", rows: 3, cols: 4, augmented: true, goal: "RREF", complex: true,
+    note: "Three equations in three unknowns with complex entries, all the way to RREF." },
 ];
 const CLEAN_TO_ADVANCE_STAGE = 2;  // Matrices with no hints before suggesting the next stage
 const CLEAN_TO_ADVANCE_LEVEL = 3;  // Matrices with no hints before suggesting the next level
@@ -131,19 +145,19 @@ export function opProblem(op: Op, rows: number): string | null {
 
 const R = (i: number) => `R<sub>${i + 1}</sub>`;
 
-// The coefficient written in front of a row: "" for 1, "−" for −1, "3", or "(1/2)".
-function coefficient(c: Fraction): string {
+// The coefficient written in front of a row: "" for 1, "−" for −1, "3", "2i", "(1/2)", or "(1 + i)".
+function coefficient(c: Entry): string {
   if (isOne(c)) return "";
   if (equals(c, fraction(-1))) return "−";
-  const text = formatFraction(c);
-  return text.includes("/") ? `(${text})` : text;
+  const text = formatEntry(c);
+  return text.includes("/") || text.includes(" ") ? `(${text})` : text;
 }
 
 // An operation as written on paper (HTML), like "R₂ → R₂ − 3R₁".
 export function opLabel(op: Op): string {
   switch (op.kind) {
     case "replace": {
-      const negative = op.c.num < 0n;
+      const negative = isNegative(op.c);
       return `${R(op.i)} → ${R(op.i)} ${negative ? "−" : "+"} ${coefficient(negative ? neg(op.c) : op.c)}${R(op.j)}`;
     }
     case "scale": return `${R(op.i)} → ${coefficient(op.c)}${R(op.i)}`;
@@ -152,7 +166,7 @@ export function opLabel(op: Op): string {
 }
 
 // For the URL: "r2.1.-3" (R2 → R2 − 3R1), "m2.1/2" (R2 → (1/2)R2), and "s1.3" (R1 ↔ R3).
-const plain = (c: Fraction) => formatFraction(c).replace("−", "-");
+const plain = plainEntry;
 export function encodeOp(op: Op): string {
   switch (op.kind) {
     case "replace": return `r${op.i + 1}.${op.j + 1}.${plain(op.c)}`;
@@ -165,8 +179,8 @@ export function decodeOp(text: string): Op | null {
   const [kind, ...parts] = [text[0], ...text.slice(1).split(".")];
   const row = (s: string | undefined) => Number(s) - 1;
   const c = parts.at(-1) === undefined ? null : parseEntry(parts.at(-1)!);
-  if (kind === "r" && parts.length === 3 && c) return { kind: "replace", i: row(parts[0]), j: row(parts[1]), c: reduce(c) };
-  if (kind === "m" && parts.length === 2 && c) return { kind: "scale", i: row(parts[0]), c: reduce(c) };
+  if (kind === "r" && parts.length === 3 && c) return { kind: "replace", i: row(parts[0]), j: row(parts[1]), c: c };
+  if (kind === "m" && parts.length === 2 && c) return { kind: "scale", i: row(parts[0]), c: c };
   if (kind === "s" && parts.length === 2) return { kind: "swap", i: row(parts[0]), j: row(parts[1]) };
   return null;
 }
@@ -178,11 +192,10 @@ export function decodeOp(text: string): Op | null {
 // which names the kind of operation and the rows but leaves the multiplier to the student.
 export interface Hint { op: Op; subgoal: string; specific: string }
 
-const isUnit = (x: Fraction) => isOne(x) || equals(x, fraction(-1));
 
 // The next step of the standard algorithm from the current matrix, or null if the goal is
 // reached. Forward phase: for each pivot position from left to right, swap a nonzero entry into
-// it (preferring ±1, to avoid fractions), then make the entries below it 0. Backward phase (for
+// it (preferring ±1 or ±i, to avoid fractions), then make the entries below it 0. Backward phase (for
 // RREF): from the last pivot up, scale it to 1 and make the entries above it 0. The steps depend
 // only on the current matrix, so a hint makes sense whatever the student did before.
 export function nextStep(m: Matrix, goal: Goal): Hint | null {
@@ -205,9 +218,10 @@ export function nextStep(m: Matrix, goal: Goal): Hint | null {
     if (!isUnit(m[r][c]) && unit !== undefined) {
       return {
         op: { kind: "swap", i: r, j: unit },
-        subgoal: `${clearBelow} (Tip: a leading entry of 1 or −1 avoids fractions, and a row below has one in this column.)`,
+        subgoal: `${clearBelow} (Tip: a leading entry of ${isComplexMatrix(m) ? "1, −1, i, or −i" : "1 or −1"} avoids `
+          + "fractions, and a row below has one in this column.)",
         specific: `Swap rows ${r + 1} and ${unit + 1}, so that the leading entry in column ${c + 1} is `
-          + `${formatFraction(m[unit][c])}. Then add multiples of row ${r + 1} to the rows below it.`,
+          + `${formatEntry(m[unit][c])}. Then add multiples of row ${r + 1} to the rows below it.`,
       };
     }
     const k = candidates.find(k => k !== r);
@@ -229,7 +243,7 @@ export function nextStep(m: Matrix, goal: Goal): Hint | null {
         op: { kind: "scale", i, c: div(fraction(1), m[i][c]) },
         subgoal: `Make the leading entry of row ${i + 1} a 1.`,
         specific: `Scale row ${i + 1}: multiply it by the number that turns its leading entry, `
-          + `${formatFraction(m[i][c])}, into 1.`,
+          + `${formatEntry(m[i][c])}, into 1.`,
       };
     }
     const k = [...Array(i).keys()].find(k => !isZero(m[k][c]));
@@ -322,6 +336,47 @@ export function randomProblem(rows: number, cols: number, augmented: boolean): M
   return toFractions(best ?? randomRref(rows, cols, augmented));
 }
 
+// ⋘──────── Random complex matrices ────────⋙
+
+const MAX_COMPLEX_PART = 8;  // Largest real or imaginary part (in absolute value) in a random complex matrix
+
+const gaussian = (re: number, im: number) => complex(realFraction(re), realFraction(im));
+
+// A random matrix with complex entries to reduce, made like randomProblem: a matrix in RREF whose
+// other entries are Gaussian integers (a + bi with integers a and b), scrambled with row operations
+// whose multipliers are Gaussian integers too (mostly ±1, ±i, and 1 ± i). Its entries are small
+// Gaussian integers, at least a third of them aren't real, it isn't already in REF, and it has no
+// zero rows.
+export function randomComplexProblem(rows: number, cols: number, augmented: boolean): Matrix {
+  const multipliers = [gaussian(1, 0), gaussian(-1, 0), I, neg(I), gaussian(1, 1), gaussian(1, -1), gaussian(-1, 1), gaussian(2, 0), gaussian(0, 2)];
+  const scales = [I, neg(I), gaussian(-1, 0), gaussian(2, 0)];
+  let best: Matrix | null = null;
+  for (let attempt = 0; attempt < 500; attempt++) {
+    // The RREF: each entry right of a leading 1, outside the leading entries' columns, gets a
+    // random imaginary part.
+    let m: Matrix = randomRref(rows, cols, augmented).map(row => {
+      const lead = row.findIndex(x => x !== 0);
+      return row.map((x, c) => gaussian(x, x === 0 || c === lead ? 0 : randomInt(-3, 3)));
+    });
+    const steps = rows + randomInt(1, rows);
+    for (let t = 0; t < steps && rows > 1; t++) {
+      const i = randomInt(0, rows - 1);
+      const j = (i + randomInt(1, rows - 1)) % rows;
+      const roll = Math.random();
+      if (roll < 0.7) m = applyOp(m, { kind: "replace", i, j, c: pick(multipliers) });
+      else if (roll < 0.85) m = applyOp(m, { kind: "swap", i, j });
+      else m = applyOp(m, { kind: "scale", i, c: pick(scales) });
+    }
+    if (rows === 1) m = applyOp(m, { kind: "scale", i: 0, c: pick(scales) });
+    const parts = m.flat().flatMap(x => [x.re, x.im]).map(x => Math.abs(Number(x.num)));
+    if (Math.max(...parts) > MAX_COMPLEX_PART || m.some(row => row.every(isZero))) continue;
+    if (m.flat().filter(x => !isReal(x)).length * 3 < rows * cols) continue;
+    if (analyze(m).form !== "neither") { best ??= m; continue; }
+    return m;
+  }
+  return best ?? randomRref(rows, cols, augmented).map(row => row.map(x => fraction(x)));
+}
+
 // ⋘──────── Parsing a typed matrix ────────⋙
 
 // Parses rows on separate lines, with entries separated by spaces or commas, and an optional "|"
@@ -333,11 +388,11 @@ export function parseMatrix(text: string): { m: Matrix; augmented: boolean } | s
   if (bars.some(b => b !== bars[0])) return "Put a | before the constants in every row, or in none.";
   const m: Matrix = [];
   for (const [r, line] of lines.entries()) {
-    const row: Fraction[] = [];
+    const row: Entry[] = [];
     for (const text of line.replace("|", " ").split(/[\s,]+/).filter(s => s !== "")) {
       const x = parseEntry(text);
       if (!x) return `Row ${r + 1}: “${text}” isn't a number.`;
-      row.push(reduce(x));
+      row.push(x);
     }
     m.push(row);
   }
@@ -362,28 +417,28 @@ const MISSING = (text: string) => `<span class="ge-missing">${text}</span>`;
 const SCALAR = (text: string) => `<span class="ge-scalar">${text}</span>`;
 const ADDED  = (text: string) => `<span class="ge-added">${text}</span>`;
 
-// An entry inside an expression: in parentheses if it's negative or a fraction.
-function factor(x: Fraction): string {
-  const text = formatFraction(x);
-  return x.num < 0n || text.includes("/") ? `(${text})` : text;
+// An entry inside an expression: in parentheses if it's negative, a fraction, or has two terms (like 1 + i).
+function factor(x: Entry): string {
+  const text = formatEntry(x);
+  return isNegative(x) || text.includes("/") || text.includes(" ") ? `(${text})` : text;
 }
 
 // One entry of a replaced row, before simplifying, like "3 − 2(−1)" for a + c·b (HTML). A null
 // multiplier hasn't been chosen yet.
-export function replaceExpression(a: Fraction, b: Fraction, c: Fraction | null): string {
-  if (!c) return `${formatFraction(a)} + ${MISSING("c")}(${ADDED(formatFraction(b))})`;
-  const negative = c.num < 0n;
+export function replaceExpression(a: Entry, b: Entry, c: Entry | null): string {
+  if (!c) return `${formatEntry(a)} + ${MISSING("c")}(${ADDED(formatEntry(b))})`;
+  const negative = isNegative(c);
   const coef = coefficient(negative ? neg(c) : c);
   // The sign goes with the scalar: in "4 − 2(3)", the scalar is −2.
   const scalar = SCALAR(`${negative ? "−" : "+"}${coef === "" ? "" : ` ${coef}`}`);
-  return `${formatFraction(a)} ${scalar}${coef === "" ? ` ${ADDED(factor(b))}` : `(${ADDED(formatFraction(b))})`}`;
+  return `${formatEntry(a)} ${scalar}${coef === "" ? ` ${ADDED(factor(b))}` : `(${ADDED(formatEntry(b))})`}`;
 }
 
 // One entry of a scaled row, before simplifying, like "(1/2)(4)" for c·a (HTML).
-export function scaleExpression(a: Fraction, c: Fraction | null): string {
-  if (!c) return `${MISSING("c")}(${formatFraction(a)})`;
-  if (isOne(c)) return formatFraction(a);
-  return `${SCALAR(coefficient(c))}(${formatFraction(a)})`;
+export function scaleExpression(a: Entry, c: Entry | null): string {
+  if (!c) return `${MISSING("c")}(${formatEntry(a)})`;
+  if (isOne(c)) return formatEntry(a);
+  return `${SCALAR(coefficient(c))}(${formatEntry(a)})`;
 }
 
 // ⋘──────── Page ────────⋙
@@ -421,7 +476,7 @@ function matrixElement(m: Matrix, options: MatrixOptions): HTMLElement {
   m.forEach((row, r) => {
     if (options.labels) place(element("span", "ge-row-label", `R${r + 1}`), r + 1, 1);
     row.forEach((x, c) => {
-      const cell = element("span", "ge-cell", formatFraction(x));
+      const cell = element("span", "ge-cell", formatEntry(x));
       cell.dataset.row = `${r}`;
       const html = options.html?.get(r)?.[c];
       if (html !== undefined) cell.innerHTML = html;
@@ -441,6 +496,7 @@ function initPage(): void {
   const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const sizeSelect   = byId<HTMLSelectElement>("ge-size");
   const augmentedBox = byId<HTMLInputElement>("ge-augmented");
+  const complexBox   = byId<HTMLInputElement>("ge-complex");
   const goalButtons  = [...document.querySelectorAll<HTMLInputElement>("input[name=ge-goal]")];
   const current      = byId<HTMLDivElement>("ge-current");
   const status       = byId<HTMLDivElement>("ge-status");
@@ -515,7 +571,7 @@ function initPage(): void {
   let goal: Goal = "RREF";
   // Each step's operation and resulting matrix. In compute mode, `entered` is the new row the
   // student typed, which is used as is (right or wrong), as on paper; see stepIsRight.
-  interface Step { op: Op; m: Matrix; entered?: Fraction[] }
+  interface Step { op: Op; m: Matrix; entered?: Entry[] }
   let steps: Step[] = [];
   let checkedThrough = 0;   // The steps marked right or wrong by "Check all steps"
   let editing: number | null = null;  // The step being edited, if any
@@ -573,7 +629,7 @@ function initPage(): void {
     if (!text) return false;
     const rowsText = text.split(";").map(row => row.split(",").map(parseEntry));
     if (rowsText.some(row => row.includes(null) || row.length !== rowsText[0].length)) return false;
-    start = (rowsText as Fraction[][]).map(row => row.map(reduce));
+    start = (rowsText as Entry[][]).map(row => row);
     if (start.length > MAX_SIZE || start[0].length > MAX_SIZE) return false;
     augmented = params.get("aug") !== "0" && start[0].length >= 2;
     steps = [];
@@ -583,7 +639,7 @@ function initPage(): void {
       if (!op || opProblem(op, start.length)) break;
       const entered = rowCode?.split("_").map(parseEntry);
       if (op.kind !== "swap" && entered?.length === start[0].length && !entered.includes(null)) {
-        pushStep(op, (entered as Fraction[]).map(reduce));
+        pushStep(op, (entered as Entry[]));
       } else {
         pushStep(op);
       }
@@ -629,8 +685,11 @@ function initPage(): void {
     const text = multiplier(k).value;
     if (text.trim() === "") return "Enter a multiplier.";
     const c = parseEntry(text);
-    if (!c) return `“${text}” isn't a number. Enter an integer, decimal, or fraction like −3 or 1/2.`;
-    return k === "scale" ? { kind: "scale", i: row("i"), c: reduce(c) } : { kind: "replace", i: row("i"), j: row("j"), c: reduce(c) };
+    if (!c) {
+      return `“${text}” isn't a number. Enter an integer, decimal, or fraction like −3 or 1/2`
+        + `${isComplexMatrix(start) ? ", or a complex number like 2 − i or (1 + i)/2" : ""}.`;
+    }
+    return k === "scale" ? { kind: "scale", i: row("i"), c: c } : { kind: "replace", i: row("i"), j: row("j"), c: c };
   }
 
   // Shows the form's kind of operation, and previews it: the rows involved are highlighted, and
@@ -667,7 +726,7 @@ function initPage(): void {
     preview.classList.remove("ge-preview-problem");
     const after = applyOp(formBase(), op);
     const rowText = (r: number) => {
-      const entries = after[r].map(formatFraction);
+      const entries = after[r].map(formatEntry);
       if (augmented) entries.splice(entries.length - 1, 0, "|");
       return `[ ${entries.join("  ")} ]`;
     };
@@ -718,7 +777,7 @@ function initPage(): void {
     if (k !== "swap" && text === "") missing.push("a multiplier");
     if (k !== "swap" && text !== "" && !c) missing.push("a multiplier that's a number, like −3 or 1/2");
     if (k !== "scale" && i === j) missing.push("two different rows");
-    const multiplierText = c ? SCALAR(coefficient(reduce(c))) : MISSING("c");
+    const multiplierText = c ? SCALAR(coefficient(c)) : MISSING("c");
 
     let shown = base;
     const html = new Map<number, string[]>();
@@ -728,28 +787,28 @@ function initPage(): void {
       if (i !== j) shown = applyOp(base, { kind: "swap", i, j });
     } else if (k === "scale") {
       label = `${R(i)} → ${multiplierText}${R(i)}`;
-      html.set(i, base[i].map(x => scaleExpression(x, c && reduce(c))));
+      html.set(i, base[i].map(x => scaleExpression(x, c && c)));
     } else {
       if (c) {
-        const negative = reduce(c).num < 0n;
-        const coef = coefficient(negative ? neg(reduce(c)) : reduce(c));
+        const negative = isNegative(c);
+        const coef = coefficient(negative ? neg(c) : c);
         // "R₂ → R₂ − 2R₁", or "R₂ → R₂ − R₁" (with a space after the sign when there's no coefficient).
         label = `${R(i)} → ${R(i)} ${SCALAR(`${negative ? "−" : "+"}${coef === "" ? "" : ` ${coef}`}`)}${coef === "" ? " " : ""}${ADDED(R(j))}`;
       } else {
         label = `${R(i)} → ${R(i)} + ${multiplierText}${ADDED(R(j))}`;
       }
-      if (i !== j) html.set(i, base[i].map((x, col) => replaceExpression(x, base[j][col], c && reduce(c))));
+      if (i !== j) html.set(i, base[i].map((x, col) => replaceExpression(x, base[j][col], c && c)));
     }
     // When the student computes the new row, the preview shows only what they've entered ("?" for
     // entries not entered yet), not the unsimplified row.
-    let entered: (Fraction | null)[] | null = null;
+    let entered: (Entry | null)[] | null = null;
     if (computeRows && k !== "swap" && (k === "scale" || i !== j)) {
       entered = base[i].map((_, col) => {
         const text = rowEntry.hidden ? "" : rowInputs[col]?.value.trim() ?? "";
         const x = text === "" ? null : parseEntry(text);
-        return x && reduce(x);
+        return x && x;
       });
-      html.set(i, entered.map(x => x ? formatFraction(x) : MISSING("?")));
+      html.set(i, entered.map(x => x ? formatEntry(x) : MISSING("?")));
       if (entered.includes(null)) missing.push("the new row's entries");
     }
     // The status after the step, once the step is fully chosen: the operation's result, or with
@@ -757,11 +816,11 @@ function initPage(): void {
     nextStatus.hidden = missing.length > 0 || (k !== "swap" && !c) || hidingForm();
     if (!nextStatus.hidden) {
       const op: Op = k === "swap" ? { kind: "swap", i, j }
-        : k === "scale" ? { kind: "scale", i, c: reduce(c!) } : { kind: "replace", i, j, c: reduce(c!) };
+        : k === "scale" ? { kind: "scale", i, c: c! } : { kind: "replace", i, j, c: c! };
       nextStatus.hidden = opProblem(op, start.length) !== null;
       if (!nextStatus.hidden) {
         const after = applyOp(base, op);
-        if (entered) after[i] = entered as Fraction[];
+        if (entered) after[i] = entered as Entry[];
         nextStatus.replaceChildren(statusElement(after, "next"));
       }
     }
@@ -817,7 +876,7 @@ function initPage(): void {
     const wrong: number[] = [];
     rowInputs.forEach((input, c) => {
       const x = input.value.trim() === "" ? null : parseEntry(input.value);
-      const right = x !== null && equals(reduce(x), expected[c]);
+      const right = x !== null && equals(x, expected[c]);
       input.classList.toggle("ge-right", right);
       input.classList.toggle("ge-wrong", !right);
       if (!right) wrong.push(c);
@@ -826,13 +885,13 @@ function initPage(): void {
   }
 
   // A step from a matrix: the operation applied exactly, or with the row the student entered.
-  function makeStep(op: Op, base: Matrix, entered?: Fraction[]): Step {
+  function makeStep(op: Op, base: Matrix, entered?: Entry[]): Step {
     const m = applyOp(base, op);
     if (entered) m[op.i] = entered;
     return { op, m, entered };
   }
 
-  const pushStep = (op: Op, entered?: Fraction[]) => steps.push(makeStep(op, matrix(), entered));
+  const pushStep = (op: Op, entered?: Entry[]) => steps.push(makeStep(op, matrix(), entered));
 
   // Redoes the steps from step n on, after an earlier step changed. Their operations are kept, and
   // rows the student entered are kept as entered, as when changing an earlier line on paper.
@@ -860,7 +919,7 @@ function initPage(): void {
       errorText.textContent = typeof op === "string" ? op : problem!;
       return;
     }
-    let entered: Fraction[] | undefined;
+    let entered: Entry[] | undefined;
     if (computeRows && op.kind !== "swap") {
       // The student's row is applied as is, without checking it (see "Check").
       const values = rowInputs.map(input => input.value.trim() === "" ? null : parseEntry(input.value));
@@ -870,7 +929,7 @@ function initPage(): void {
           : "Each entry must be a number, like −3, 0.5, or 1/2.";
         return;
       }
-      entered = (values as Fraction[]).map(reduce);
+      entered = (values as Entry[]);
     }
     if (editing !== null) {
       // Replace the step, and redo the steps after it. Checks of those steps no longer apply.
@@ -948,7 +1007,7 @@ function initPage(): void {
     const { op, entered } = steps[n];
     if (!entered || n >= checkedThrough) return null;
     if (stepIsRight(n)) return element("span", "ge-step-right", "✓");
-    const correct = applyOp(matrixBefore(n), op)[op.i].map(formatFraction);
+    const correct = applyOp(matrixBefore(n), op)[op.i].map(formatEntry);
     if (augmented) correct.splice(correct.length - 1, 0, "|");
     return element("span", "ge-step-wrong", `✗ Row ${op.i + 1} should be [ ${correct.join("  ")} ]`);
   }
@@ -1093,7 +1152,9 @@ function initPage(): void {
   // which conditions it meets. It's emphasized after declaring the goal too early. When the
   // student is recognizing the goal, the study tool would say whether it's reached, so following
   // the link counts as a hint.
-  function studyToolLink(emphasized: boolean): HTMLAnchorElement {
+  // The study tool reads only real entries, so for a complex matrix, the link is left out (an empty span).
+  function studyToolLink(emphasized: boolean): HTMLElement {
+    if (isComplexMatrix(formBase())) return element("span");
     const base = (globalThis as { REF_STUDY_TOOL_URL?: string }).REF_STUDY_TOOL_URL ?? "/tools/rref_study_tool/";
     const m = formBase();
     // After "Not yet", the link opens the quiz on this matrix, to work through the conditions.
@@ -1219,6 +1280,7 @@ function initPage(): void {
 
   function refresh(): void {
     saveToUrl();
+    renderKeys();
     renderHand();
     if (editing !== null && editing >= steps.length) editing = null;
     undoButton.disabled = restartButton.disabled = steps.length === 0 || editing !== null;
@@ -1361,7 +1423,7 @@ function initPage(): void {
       return;
     }
     const cols = start[0].length;
-    const m: Matrix = start.map((_, r) => (values.slice(r * cols, (r + 1) * cols) as Fraction[]).map(reduce));
+    const m: Matrix = start.map((_, r) => (values.slice(r * cols, (r + 1) * cols) as Entry[]));
     const form = analyze(m).form;
     const inForm = form === "RREF" || (goal === "REF" && form === "REF");
     const startRref = reduceFully(start, "RREF");
@@ -1470,12 +1532,14 @@ function initPage(): void {
       const st = STAGES[practice.stage()];
       practice.setProblemStage(practice.stage());
       goal = st.goal;
-      setStart(randomProblem(st.rows, st.cols, st.augmented), st.augmented);
+      const make = st.complex ? randomComplexProblem : randomProblem;
+      setStart(make(st.rows, st.cols, st.augmented), st.augmented);
       return;
     }
     practice.setProblemStage(null);
     const [rows, cols] = sizeSelect.value.split("x").map(Number);
-    setStart(randomProblem(rows, cols, augmentedBox.checked), augmentedBox.checked);
+    const make = complexBox.checked ? randomComplexProblem : randomProblem;
+    setStart(make(rows, cols, augmentedBox.checked), augmentedBox.checked);
   }
 
   // ⋘──────── Controls ────────⋙
@@ -1488,6 +1552,7 @@ function initPage(): void {
   sizeSelect.value = DEFAULT_SIZE;
 
   sizeSelect.addEventListener("change", newRandomMatrix);
+  complexBox.addEventListener("change", newRandomMatrix);
   // For a typed matrix, the bar only changes how it's drawn; for a random one, it also changes
   // what kind of matrix to make next, so it takes effect right away only by redrawing.
   augmentedBox.addEventListener("change", () => {
@@ -1556,6 +1621,11 @@ function initPage(): void {
   // On touch screens, the number keyboard may have no "−" or "/", so a bar with those keys appears
   // while a number box has focus. Pressing a key doesn't take the focus, so the keyboard stays up.
   const keyBar = byId<HTMLDivElement>("ge-keys");
+  // For a complex matrix, the bar also has "+" and "i" keys (see renderKeys).
+  const complexKeys = () => isComplexMatrix(start);
+  const renderKeys = () => {
+    for (const key of keyBar.querySelectorAll<HTMLButtonElement>("[data-complex]")) key.hidden = !complexKeys();
+  };
   const isNumberBox = (el: EventTarget | null): el is HTMLInputElement =>
     el instanceof HTMLInputElement && (el.name === "c" || el.classList.contains("ge-entry"));
   let keyTarget: HTMLInputElement | null = null;
@@ -1572,15 +1642,16 @@ function initPage(): void {
     key.addEventListener("click", () => {
       const input = keyTarget;
       if (!input) return;
-      if (key.dataset.key === "minus") {
+      // For complex numbers (like 2 − i), "−" is typed where the cursor is, like "+" and "i".
+      const insert = key.dataset.key === "minus" && complexKeys() ? "-" : key.dataset.text;
+      if (insert) {
+        const at = input.selectionStart ?? input.value.length;
+        input.value = `${input.value.slice(0, at)}${insert}${input.value.slice(input.selectionEnd ?? at)}`;
+        input.setSelectionRange(at + insert.length, at + insert.length);
+      } else if (key.dataset.key === "minus") {
         // Flips the sign of the number.
         input.value = input.value.trimStart().startsWith("-") || input.value.trimStart().startsWith("−")
           ? input.value.trimStart().slice(1) : `-${input.value.trimStart()}`;
-      } else {
-        // Inserts a fraction bar where the cursor is.
-        const at = input.selectionStart ?? input.value.length;
-        input.value = `${input.value.slice(0, at)}/${input.value.slice(input.selectionEnd ?? at)}`;
-        input.setSelectionRange(at + 1, at + 1);
       }
       input.dispatchEvent(new Event("input", { bubbles: true }));
     });

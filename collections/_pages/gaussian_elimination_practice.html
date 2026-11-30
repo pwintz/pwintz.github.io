@@ -426,7 +426,8 @@ date_added: 2026-10-20
     </ul>
     <p>
       Multipliers can be integers, decimals, or fractions such as <code>-3</code>, <code>0.5</code>,
-      or <code>1/2</code>. Leading entries are circled, and the checklist shows which conditions
+      or <code>1/2</code>. For a matrix with complex entries, they can also be complex numbers, such as
+      <code>i</code>, <code>2-i</code>, or <code>(1+i)/2</code>. Leading entries are circled, and the checklist shows which conditions
       still fail. Every step is listed above the form; use <strong>Undo</strong> to take one back,
       or <strong>Edit</strong> to change any step (the steps after it are redone).
     </p>
@@ -449,7 +450,7 @@ date_added: 2026-10-20
       would on paper. To check your work, use <strong>Check</strong> (before applying a step) or <strong>Check all steps</strong>; a check that finds a mistake counts as a hint. Stuck? <strong>Hint</strong> suggests what to aim for next, and you can then ask for a more specific hint. Your work is saved in this page's address, so you can reload the page or share a link.
     </p>
     <p>
-      <strong>Guided Learning</strong> chooses the matrices for you, in levels from easy to hard: small systems to REF first, up to 4 × 5 systems to RREF. After two matrices at a level with no hints, the page suggests the next level, and after three with the same support, less support. To pick the size and goal yourself, or to type in your own matrix, choose <strong>Design your own problems</strong>. <strong>Your progress</strong>, at the bottom of the page, shows your mastery of each level and a log of recent matrices.
+      <strong>Guided Learning</strong> chooses the matrices for you, in levels from easy to hard: small systems to REF first, up to 4 × 5 systems to RREF, and then systems with complex entries. After two matrices at a level with no hints, the page suggests the next level, and after three with the same support, less support. To pick the size and goal yourself, or to type in your own matrix, choose <strong>Design your own problems</strong>. <strong>Your progress</strong>, at the bottom of the page, shows your mastery of each level and a log of recent matrices.
     </p>
   </details>
   <p class="ge-related">
@@ -466,6 +467,7 @@ date_added: 2026-10-20
       <div class="ge-section-row">
         <label class="ge-control">Size <select id="ge-size"></select></label>
         <label class="ge-checkbox"><input id="ge-augmented" type="checkbox" checked><span>Augmented</span></label>
+        <label class="ge-checkbox"><input id="ge-complex" type="checkbox"><span>Complex entries</span></label>
         <button id="ge-own-open" type="button" aria-haspopup="dialog">Enter your own…</button>
       </div>
       <div class="ge-section-row">
@@ -494,7 +496,8 @@ date_added: 2026-10-20
       <h2 id="ge-own-title">Enter your own matrix</h2>
       <p>
         Type each row on its own line, with entries separated by spaces or commas. For an
-        augmented matrix, put a <code>|</code> before the constants in every row.
+        augmented matrix, put a <code>|</code> before the constants in every row. Write complex
+        entries without spaces, like <code>2-i</code> or <code>(1+i)/2</code>.
       </p>
       <textarea id="ge-own-text" spellcheck="false" aria-label="Your matrix"></textarea>
       <p id="ge-own-error" class="ge-own-error" role="alert"></p>
@@ -605,11 +608,14 @@ date_added: 2026-10-20
       <select name="j" aria-label="Second row to swap"></select>
     </div>
 
-    <!-- On touch screens, number keyboards may lack "−" and "/", so these keys appear while
-         entering a number. -->
+    <!-- On touch screens, number keyboards may lack "−" and "/" (and, for complex numbers, "+" and
+         "i"), so these keys appear while entering a number. -->
     <div id="ge-keys" class="ge-keys" aria-hidden="true">
       <button type="button" data-key="minus" tabindex="-1">−</button>
-      <button type="button" data-key="slash" tabindex="-1">/</button>
+      <button type="button" data-key="slash" data-text="/" tabindex="-1">/</button>
+      <!-- For complex matrices only. -->
+      <button type="button" data-key="plus" data-text="+" data-complex tabindex="-1" hidden>+</button>
+      <button type="button" data-key="i" data-text="i" data-complex tabindex="-1" hidden>i</button>
     </div>
 
     <p id="ge-preview" class="ge-preview" aria-live="polite"></p>
