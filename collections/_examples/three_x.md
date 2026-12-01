@@ -1,5 +1,4 @@
 ---
-published: false
 title: '$3x$'
 level: elementary
 values:

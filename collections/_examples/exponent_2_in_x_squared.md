@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'The $2$ in $x^2$'
 level: elementary
 is_not: [coefficient]

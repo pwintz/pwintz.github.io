@@ -1,5 +1,4 @@
 ---
-published: false
 title: Quaternion
 term: quaternion
 applies_to: numbers
@@ -11,7 +10,7 @@ levels:
 
       $$q = a + b \, \mathbf{i} + c \, \mathbf{j} + d \, \mathbf{k},$$
 
-      where $a$, $b$, $c$, and $d$ are [real numbers](/dictionary/definitions/real-number), and the symbols $\mathbf{i}$, $\mathbf{j}$, and $\mathbf{k}$ are multiplied by the rule
+      where $a$, $b$, $c$, and $d$ are [real numbers](/dictionary/definitions/real-number), and $\mathbf{i}$, $\mathbf{j}$, and $\mathbf{k}$ are symbols with products defined by the following rule:
 
       $$\mathbf{i}^2 = \mathbf{j}^2 = \mathbf{k}^2 = \mathbf{i} \mathbf{j} \mathbf{k} = -1.$$
 

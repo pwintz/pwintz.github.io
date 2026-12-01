@@ -1,5 +1,4 @@
 ---
-published: false
 title: Partition of an Interval
 term: partition (of an interval)
 applies_to: intervals

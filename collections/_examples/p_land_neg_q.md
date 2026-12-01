@@ -10,7 +10,8 @@ is_not: [
   predicate,
   sentence_logic,
   formula_logic,
-  tautology
+  tautology,
+  identity_equation
 ]
 values:
   propositional_logic: 'A formula of propositional logic'
@@ -33,6 +34,8 @@ why:
     $p \land \neg q$ is not a formula of first-order logic, because its variables $p$ and $q$ stand for whole statements, and a first-order formula is built from relation symbols applied to terms that name objects.
   satisfiable: >-
     $p \land \neg q$ is satisfiable, because the truth assignment that makes $p$ true and $q$ false makes $p \land \neg q$ true.
+  identity_equation: >-
+    $p \land \neg q$ is not an identity, because $p \land \neg q$ is a propositional formula, not an equation.
   tautology: >-
     $p \land \neg q$ is not a tautology, because the truth assignment that makes $p$ and $q$ true makes $\neg q$ false, so $p \land \neg q$ is false.
 ---

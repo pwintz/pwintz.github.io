@@ -17,9 +17,8 @@
 // (so an Euler angle of 180° doesn't jump to −180°, for example) and the other panels are
 // recomputed from the quaternion.
 //
-// The scene is drawn on a 2D canvas with a painter's algorithm: the airplane's faces (subdivided
-// into small quads so that sorting by depth works where parts meet) and the line segments of the
-// axes and rings are sorted from far to near and drawn in that order.
+// The scene is drawn on a 2D canvas with a painter's algorithm, by ./rotation/airplane_view.ts,
+// which the dictionary's `rotation` figure (./figures/rotation.ts) also uses.
 //
 // The rotation is saved in the page's URL so a link can share it: ?q=w,x,y,z for the quaternion,
 // &seq=ZYX for the Euler sequence, &ext=1 for extrinsic Euler angles, &w=x,y,z for the angular
@@ -27,29 +26,24 @@
 // motion previewed.
 
 import {
-  IDENTITY, Mat3, Quat, Sequence, Vec3, addV, cross, det, dot, eulerRates, eulerToMat, isProper,
-  matMul, matToEuler, matToQuat, matVec, nearestRotation, norm, normalize, axisRotation,
+  IDENTITY, Mat3, Quat, Sequence, Vec3, addV, cross, det, eulerRates, eulerToMat, isProper,
+  matMul, matToEuler, matToQuat, matVec, nearestRotation, norm, normalize,
   orthogonalityError, qDerivative, qFromAxisAngle, qMul, qNearest, qNeg, qNorm, qNormalize, qRandom,
   qSlerp, qToAxisAngle, qToMat, scale, skew, torqueFreeStep, transpose,
 } from "./rotation/rotation_math";
+import {
+  AXIS_COLORS, AXIS_LIGHT, AXIS_NAMES, AirplaneView, paintTextLabels,
+} from "./rotation/airplane_view";
 
 // ⋘──────── Constants ────────⋙
 
 const DEG = Math.PI / 180;
-const AXIS_NAMES = ["x", "y", "z"];
-const AXIS_COLORS = ["#d93025", "#188038", "#1a73e8"];  // Body axes, and the matching matrix columns
-const AXIS_LIGHT  = ["#f28b82", "#81c995", "#8ab4f8"];  // Lighter shades of the axis colors
-const ROT_AXIS_COLOR = "#9334e6";
 const OMEGA_COLOR    = "#a0522d";
 const VELOCITY_COLOR = "rgba(160, 82, 45, 0.8)";
 const MOMENTUM_COLOR = "#455a64";
-const WORLD_COLOR = "rgba(60, 64, 67, 0.55)";
-const LABEL_COLOR = "#3c4043";
 const ANGLE_NAMES = ["α", "β", "γ"];
 const PRIMES = ["", "′", "″"];
 
-const CAMERA_DIST = 7;     // Distance from the camera to the origin, for the perspective
-const VIEW_RADIUS = 2.35;  // Radius of the scene that fits in the canvas
 const DRAG_SPEED  = 0.01;  // Radians per pixel dragged
 const LOCK_TOL    = 0.03;  // |cos β| (or |sin β|) below which the Euler panel warns of gimbal lock
 
@@ -547,47 +541,7 @@ function updatePreviewLoop() {
 }
 
 // ⋘──────── The airplane ────────⋙
-// In body coordinates: x forward, y to the left wing, z up.
-
-interface Face { pts: Vec3[]; normal: Vec3; color: [number, number, number]; }
-
-const MAX_QUAD = 0.22;  // Faces are subdivided into quads no larger than this
-
-function box(min: Vec3, max: Vec3, color: [number, number, number], faces: Face[]) {
-  for (let axis = 0; axis < 3; axis++) {
-    const [u, v] = [0, 1, 2].filter(k => k !== axis);
-    const nu = Math.max(1, Math.ceil((max[u] - min[u]) / MAX_QUAD));
-    const nv = Math.max(1, Math.ceil((max[v] - min[v]) / MAX_QUAD));
-    for (const side of [-1, 1]) {
-      const normal: Vec3 = [0, 0, 0];
-      normal[axis] = side;
-      for (let a = 0; a < nu; a++) for (let b = 0; b < nv; b++) {
-        const corner = (da: number, db: number): Vec3 => {
-          const p: Vec3 = [0, 0, 0];
-          p[axis] = side > 0 ? max[axis] : min[axis];
-          p[u] = min[u] + (max[u] - min[u]) * (a + da) / nu;
-          p[v] = min[v] + (max[v] - min[v]) * (b + db) / nv;
-          return p;
-        };
-        faces.push({ pts: [corner(0, 0), corner(1, 0), corner(1, 1), corner(0, 1)], normal, color });
-      }
-    }
-  }
-}
-
-const AIRPLANE: Face[] = (() => {
-  const faces: Face[] = [];
-  const body: [number, number, number] = [218, 220, 224];
-  const wing: [number, number, number] = [120, 160, 220];
-  const tail: [number, number, number] = [242, 153, 0];
-  const nose: [number, number, number] = [217, 48, 37];
-  box([-0.95, -0.16, -0.16], [0.9, 0.16, 0.16], body, faces);   // Fuselage
-  box([0.9, -0.11, -0.11], [1.15, 0.11, 0.11], nose, faces);    // Nose
-  box([-0.15, -1.05, -0.03], [0.3, 1.05, 0.03], wing, faces);   // Wings
-  box([-0.95, -0.42, -0.02], [-0.7, 0.42, 0.02], wing, faces);  // Horizontal stabilizer
-  box([-0.95, -0.02, 0.16], [-0.66, 0.02, 0.6], tail, faces);   // Vertical fin
-  return faces;
-})();
+// Drawn by ./rotation/airplane_view.ts; in body coordinates, x is forward, y to the left wing, and z up.
 
 // Points whose velocity v = ω × r is drawn: the nose, the wingtips, and the top of the fin.
 const TRACKED_POINTS: Vec3[] = [[1.15, 0, 0], [0.07, 1.05, 0], [0.07, -1.05, 0], [-0.8, 0, 0.6]];
@@ -604,8 +558,6 @@ function requestDraw() {
   requestAnimationFrame(() => { drawPending = false; draw(); });
 }
 
-interface Item { depth: number; paint: () => void; }
-
 function draw() {
   const dpr = window.devicePixelRatio || 1;
   const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -616,112 +568,11 @@ function draw() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
-  // Camera: d points from the origin toward the camera, and (right, up, d) is right-handed.
-  const { az, el } = state;
-  const d: Vec3 = [Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)];
-  const right: Vec3 = [-Math.sin(az), Math.cos(az), 0];
-  const up = cross(d, right);
-  const eye = scale(d, CAMERA_DIST);
-  const light = normalize(addV(addV(d, scale(up, 0.8)), scale(right, -0.4)));
-  const k = Math.min(w, h) / 2 / VIEW_RADIUS;
-  const project = (p: Vec3) => {
-    const z = dot(p, d), s = CAMERA_DIST / (CAMERA_DIST - z);
-    return { x: w / 2 + k * s * dot(p, right), y: h / 2 - k * s * dot(p, up), z };
-  };
-
-  const items: Item[] = [];
-  const labels: { p: Vec3; text: string; color: string }[] = [];
+  const view = new AirplaneView(ctx, w, h, { az: state.az, el: state.el });
   const r = qToMat(state.q);
 
-  // A polyline, split into short segments that are depth-sorted separately.
-  const line = (pts: Vec3[], color: string, width: number, dash: number[] = []) => {
-    for (let n = 0; n + 1 < pts.length; n++) {
-      const a = project(pts[n]), b = project(pts[n + 1]);
-      items.push({
-        depth: (a.z + b.z) / 2,
-        paint: () => {
-          ctx.strokeStyle = color;
-          ctx.lineWidth = width;
-          ctx.setLineDash(dash);
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.stroke();
-        },
-      });
-    }
-  };
-  const segments = (a: Vec3, b: Vec3, n: number) =>
-    Array.from({ length: n + 1 }, (_, t) => addV(scale(a, 1 - t / n), scale(b, t / n)));
-
-  // An arrow from a to b, with its head drawn in screen space.
-  const arrow = (a: Vec3, b: Vec3, color: string, width: number, dash: number[] = []) => {
-    line(segments(a, b, 12), color, width, dash);
-    const tip = project(b), back = project(addV(b, scale(normalize(addV(a, scale(b, -1))), 0.14)));
-    items.push({
-      depth: tip.z,
-      paint: () => {
-        const dx = tip.x - back.x, dy = tip.y - back.y, len = Math.hypot(dx, dy);
-        if (len < 1) return;
-        const ux = dx / len, uy = dy / len, size = 9;
-        ctx.setLineDash([]);
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.moveTo(tip.x, tip.y);
-        ctx.lineTo(tip.x - size * ux + size * 0.45 * uy, tip.y - size * uy - size * 0.45 * ux);
-        ctx.lineTo(tip.x - size * ux - size * 0.45 * uy, tip.y - size * uy + size * 0.45 * ux);
-        ctx.closePath();
-        ctx.fill();
-      },
-    });
-  };
-
-  // A circle of the given radius about `center`, in the plane spanned by u and v.
-  const circle = (center: Vec3, u: Vec3, v: Vec3, radius: number, from = 0, to = 2 * Math.PI, n = 72) =>
-    Array.from({ length: n + 1 }, (_, t) => {
-      const a = from + (to - from) * t / n;
-      return addV(center, addV(scale(u, radius * Math.cos(a)), scale(v, radius * Math.sin(a))));
-    });
-
-  const faces = (rot: Mat3, alpha: number) => {
-    for (const face of AIRPLANE) {
-      const pts = face.pts.map(p => matVec(rot, p));
-      const normal = matVec(rot, face.normal);
-      const center = scale(pts.reduce(addV), 1 / pts.length);
-      if (dot(normal, addV(eye, scale(center, -1))) <= 0) continue;  // Facing away
-      const shade = 0.55 + 0.45 * Math.max(0, dot(normal, light));
-      const [cr, cg, cb] = face.color.map(c => Math.round(c * shade));
-      const fill = `rgba(${cr}, ${cg}, ${cb}, ${alpha})`;
-      const screen = pts.map(project);
-      items.push({
-        depth: dot(center, d),
-        paint: () => {
-          ctx.fillStyle = fill;
-          ctx.strokeStyle = fill;  // Covers the hairline gaps between neighboring quads
-          ctx.lineWidth = alpha < 1 ? 0 : 0.8;
-          ctx.setLineDash([]);
-          ctx.beginPath();
-          screen.forEach((p, n) => n === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
-          ctx.closePath();
-          ctx.fill();
-          if (alpha === 1) ctx.stroke();
-        },
-      });
-    }
-  };
-
-  const E: Vec3[] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
-
-  // Fixed axes, and the unit circle's shadow on the xy-plane for a sense of depth.
-  if ($<HTMLInputElement>("rot-show-world").checked) {
-    E.forEach((e, i) => {
-      arrow(scale(e, -2.0), scale(e, 2.0), WORLD_COLOR, 1, [4, 4]);
-      labels.push({ p: scale(e, 2.18), text: AXIS_NAMES[i], color: LABEL_COLOR });
-    });
-    line(circle([0, 0, 0], E[0], E[1], 1.9), "rgba(60, 64, 67, 0.15)", 1);
-  }
-
-  if ($<HTMLInputElement>("rot-show-ghost").checked) faces(qToMat(IDENTITY), 0.13);
+  if ($<HTMLInputElement>("rot-show-world").checked) view.worldAxes();
+  if ($<HTMLInputElement>("rot-show-ghost").checked) view.airplane(qToMat(IDENTITY), 0.13);
   // The motion preview: faint copies of the airplane ahead in time, and the paths of the tracked
   // points (to which their velocity arrows are tangent). While paused, the copies are evenly spaced
   // in time, each moving from the airplane to the end of the preview in real time and fading as it
@@ -738,31 +589,31 @@ function draw() {
       for (let k = 0; k < PHANTOM_COUNT; k++) {
         const fraction = (phase + k / PHANTOM_COUNT) % 1;
         const alpha = PHANTOM_ALPHA * (1 - fraction);
-        if (alpha > 0.01) faces(at(fraction), alpha);
+        if (alpha > 0.01) view.airplane(at(fraction), alpha);
       }
     } else {
-      for (let k = 1; k <= PHANTOM_COUNT; k++) faces(at(k / PHANTOM_COUNT), 0.3 - 0.04 * k);
+      for (let k = 1; k <= PHANTOM_COUNT; k++) view.airplane(at(k / PHANTOM_COUNT), 0.3 - 0.04 * k);
     }
-    for (const point of TRACKED_POINTS) line(future.map(m => matVec(m, point)), VELOCITY_COLOR, 1.5, [2, 3]);
+    for (const point of TRACKED_POINTS) view.line(future.map(m => matVec(m, point)), VELOCITY_COLOR, 1.5, [2, 3]);
     const nose = matVec(future[PATH_SAMPLES], addV(TRACKED_POINTS[0], [0.2, 0, 0]));
-    labels.push({ p: nose, text: `+${state.ahead} s`, color: OMEGA_COLOR });
+    view.label(nose, `+${state.ahead} s`, OMEGA_COLOR);
   }
 
-  faces(r, 1);
+  view.airplane(r, 1);
 
   // Angular velocity ω, the velocity v = ω × r of a few points on the airplane, and (for the
   // torque-free motion) the angular momentum L. The trail shows where ω's tip has been.
   if ($<HTMLInputElement>("rot-show-omega").checked) {
     const w = omegaWorld(), speed = norm(w);
     const arrowScale = speed > 0 ? Math.min(OMEGA_SCALE, OMEGA_ARROW_MAX / speed) : OMEGA_SCALE;
-    if (trail.length > 1) line(trail.map(p => scale(p, arrowScale)), "rgba(160, 82, 45, 0.35)", 1.5);
+    if (trail.length > 1) view.line(trail.map(p => scale(p, arrowScale)), "rgba(160, 82, 45, 0.35)", 1.5);
     if (speed > 1e-6) {
-      arrow([0, 0, 0], scale(w, arrowScale), OMEGA_COLOR, 3);
-      labels.push({ p: scale(w, arrowScale + 0.18 / speed), text: "ω", color: OMEGA_COLOR });
+      view.arrow([0, 0, 0], scale(w, arrowScale), OMEGA_COLOR, 3);
+      view.label(scale(w, arrowScale + 0.18 / speed), "ω", OMEGA_COLOR);
       for (const point of TRACKED_POINTS) {
         const p = matVec(r, point), v = cross(w, p);
         const length = Math.min(0.8, norm(v) * VELOCITY_SCALE);
-        if (length > 0.03) arrow(p, addV(p, scale(normalize(v), length)), VELOCITY_COLOR, 1.5);
+        if (length > 0.03) view.arrow(p, addV(p, scale(normalize(v), length)), VELOCITY_COLOR, 1.5);
       }
     }
     if (state.free) {
@@ -770,71 +621,28 @@ function draw() {
       // Scaled like ω, divided by the middle moment of inertia, so that L and ω are comparable.
       const lv = scale(l, arrowScale / INERTIA[1]);
       if (norm(lv) > 1e-6) {
-        arrow([0, 0, 0], lv, MOMENTUM_COLOR, 2, [5, 3]);
-        labels.push({ p: addV(lv, scale(normalize(lv), 0.18)), text: "L", color: MOMENTUM_COLOR });
+        view.arrow([0, 0, 0], lv, MOMENTUM_COLOR, 2, [5, 3]);
+        view.label(addV(lv, scale(normalize(lv), 0.18)), "L", MOMENTUM_COLOR);
       }
     }
   }
 
-  if ($<HTMLInputElement>("rot-show-body").checked) {
-    E.forEach((e, j) => {
-      const tip = matVec(r, scale(e, 1.55));
-      arrow([0, 0, 0], tip, AXIS_COLORS[j], 2.5);
-      labels.push({ p: matVec(r, scale(e, 1.72)), text: `Re${SUBSCRIPTS[j]}`, color: AXIS_COLORS[j] });
-    });
-  }
+  if ($<HTMLInputElement>("rot-show-body").checked) view.bodyAxes(r);
 
   // The rotation axis n, and an arc near its tip showing the angle θ.
   if ($<HTMLInputElement>("rot-show-axis").checked) {
     const { axis, angle } = qToAxisAngle(state.q);
-    if (angle > 1e-6 && angle < 2 * Math.PI - 1e-6) {
-      line(segments(scale(axis, -2.0), [0, 0, 0], 12), ROT_AXIS_COLOR, 1.5, [6, 4]);
-      arrow([0, 0, 0], scale(axis, 2.0), ROT_AXIS_COLOR, 1.5, [6, 4]);
-      labels.push({ p: scale(axis, 2.2), text: "n", color: ROT_AXIS_COLOR });
-      const helper: Vec3 = Math.abs(axis[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
-      const u = normalize(cross(axis, helper)), v = cross(axis, u);
-      const center = scale(axis, 1.65);
-      const arc = circle(center, u, v, 0.32, 0, angle, Math.max(8, Math.round(angle * 16)));
-      line([center, arc[0]], ROT_AXIS_COLOR, 1, [2, 3]);
-      line(arc.slice(0, -1), ROT_AXIS_COLOR, 2);
-      arrow(arc[arc.length - 2], arc[arc.length - 1], ROT_AXIS_COLOR, 2);
-      const mid = circle(center, u, v, 0.5, angle / 2, angle / 2, 1)[0];
-      labels.push({ p: mid, text: "θ", color: ROT_AXIS_COLOR });
-    }
+    view.rotationAxis(axis, angle, "n", "θ");
   }
 
   // Gimbals: one ring per Euler rotation, nested from the outermost (the first rotation of the
-  // intrinsic sequence) inward. Each ring turns about its own axis, carrying the rings inside it.
+  // intrinsic sequence) inward.
   if ($<HTMLInputElement>("rot-show-gimbal").checked) {
-    const seq = state.extrinsic ? [state.seq[2], state.seq[1], state.seq[0]] : state.seq;
-    const angles = state.extrinsic ? [state.euler[2], state.euler[1], state.euler[0]] : state.euler;
-    let frame: Mat3 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
-    [1.95, 1.8, 1.65].forEach((radius, m) => {
-      frame = matMul(frame, axisRotation(seq[m], angles[m]));
-      const [ui, vi] = [0, 1, 2].filter(c => c !== seq[m]);
-      const u = matVec(frame, E[ui]), v = matVec(frame, E[vi]);
-      const color = eulerColor(state.extrinsic ? 2 - m : m);
-      line(circle([0, 0, 0], u, v, radius), color, 3);
-      // A knob on the ring shows how far it has turned.
-      line([scale(u, radius - 0.08), scale(u, radius + 0.08)], color, 6);
-    });
+    const order = state.extrinsic ? [2, 1, 0] : [0, 1, 2];
+    view.gimbals(order.map(n => state.seq[n]), order.map(n => state.euler[n]), order.map(eulerColor));
   }
 
-  items.sort((a, b) => a.depth - b.depth);
-  for (const item of items) item.paint();
-
-  ctx.setLineDash([]);
-  ctx.font = "bold 13px system-ui, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  for (const label of labels) {
-    const p = project(label.p);
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = "rgba(251, 251, 252, 0.9)";
-    ctx.strokeText(label.text, p.x, p.y);
-    ctx.fillStyle = label.color;
-    ctx.fillText(label.text, p.x, p.y);
-  }
+  paintTextLabels(ctx, view.paint());
 }
 
 // ⋘──────── Dragging ────────⋙

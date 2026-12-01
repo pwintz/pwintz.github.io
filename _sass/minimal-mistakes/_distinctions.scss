@@ -244,6 +244,19 @@
     }
   }
 
+  // A button over a corner of a figure's canvas, such as the pause button of an animation (addAnimation in
+  // assets/ts/src/figures/animation.ts, with a corner).
+  .dict-figure__button--over {
+    position: absolute;
+    margin: 0;
+    background: rgba($background-color, 0.9);
+
+    &[data-corner="top-left"] { top: 0.6em; left: 0.6em; }
+    &[data-corner="top-right"] { top: 0.6em; right: 0.6em; }
+    &[data-corner="bottom-left"] { bottom: 0.6em; left: 0.6em; }
+    &[data-corner="bottom-right"] { bottom: 0.6em; right: 0.6em; }
+  }
+
   .dict-figure__slider {
     display: flex;
     align-items: center;
@@ -397,7 +410,7 @@
     overflow-x: visible;
 
     table {
-      width: auto;
+      width: 100%;
       margin-top: 0.5em;
     }
 
@@ -406,6 +419,21 @@
       text-align: left;
       font-weight: normal;
       white-space: nowrap;
+      vertical-align: top;
+      // The same rule as under the value cells (_tables.scss).
+      border-bottom: 1px solid color.mix(#000, $border-color, 25%);
+    }
+
+    // A term's value, and beneath it (in its own row, with no rule between them) the example's "why" for the term.
+    .distinction__value-row--with-why td {
+      border-bottom: none;
+      padding-bottom: 0.15em;
+    }
+
+    .distinction__why-row td {
+      padding-top: 0;
+      font-size: 0.9em;
+      color: $muted-text-color;
     }
 
     // The table rules above are for the wide layout.

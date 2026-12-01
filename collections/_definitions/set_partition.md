@@ -1,5 +1,4 @@
 ---
-published: false
 title: Partition of a Set
 term: partition (of a set)
 applies_to: sets
@@ -15,5 +14,5 @@ levels:
       Every element is then in exactly one block.
 properties:
   - |-
-    Partitions of a set correspond exactly to equivalence [relations](/dictionary/definitions/relation) on it: the blocks are the [equivalence classes](/dictionary/definitions/equivalence-relation).
+    Partitions of a set correspond exactly to [equivalence relations](/dictionary/definitions/equivalence-relation) on it: the blocks are the [equivalence classes](/dictionary/definitions/equivalence-class).
 ---

@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'The matrix $[1, 2; 2, 3]$'
 detail: |-
   $$A = \begin{bmatrix} 1 & 2 \\ 2 & 3 \end{bmatrix}.$$
@@ -36,6 +35,10 @@ why:
     Equivalently, $\det A = -1 \neq 0$.
   positive_semidefinite_matrix: >-
     The matrix $$\begin{bmatrix} 1 & 2 \\ 2 & 3 \end{bmatrix}$$ is not positive semidefinite (and so not positive definite), because $x = (2, -1)$ gives $x\trans A x = 4 - 8 + 3 = -1$.
+
+  positive_definite_matrix: >-
+    The matrix is not positive definite because it is not positive semidefinite.
+    
   row_echelon_form: >-
     The matrix $$\begin{bmatrix} 1 & 2 \\ 2 & 3 \end{bmatrix}$$ is not in row echelon form, because the leading entry $2$ of row $2$, in column $1$, is not to the right of the leading entry $1$ of row $1$, in column $1$.
   reduced_row_echelon_form: >-

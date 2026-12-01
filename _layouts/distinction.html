@@ -131,19 +131,28 @@ layout: single
             <section class="distinction__example" data-example-level="{{ example.level }}">
               <h3 class="distinction__example-title"><a href="{{ example.url | relative_url }}">{{ example.title | markdownify | remove: '<p>' | remove: '</p>' }}</a>{% include example-definition-link.html example=example %}</h3>
               {% if example.detail %}<div class="example__detail">{{ example.detail | markdownify }}</div>{% endif %}
-              {% capture why %}{% include distinction-example-why.html ref=ref example=example terms=page.terms %}{% endcapture %}
-              {% assign why = why | strip %}
-              {% if why != "" %}<div class="distinction__example-why">{{ why }}</div>{% endif %}
+              {% comment %}
+                The distinction's own "why" for the example (or the example's description), then a row for each term:
+                the term, its value for the example, and beneath the value, the example's "why" for that term.
+              {% endcomment %}
+              {% assign own_why = ref.why | default: example.description %}
+              {% if own_why %}<div class="distinction__example-why">{{ own_why | markdownify }}</div>{% endif %}
               <table>
                 <tbody>
                   {% for slug in page.terms %}
                     {% assign verdict_slug = site.data.dictionary_synonym_of[slug] | default: slug %}
                     {% if example.values[verdict_slug] or example.is contains verdict_slug or example.is_not contains verdict_slug %}
                       {% assign definition = site.definitions | where: "slug", slug | first %}
-                      <tr>
-                        <th scope="row">{{ definition.term | default: slug }}</th>
+                      {% assign term_why = example.why[verdict_slug] %}
+                      <tr{% if term_why %} class="distinction__value-row--with-why"{% endif %}>
+                        <th scope="row"{% if term_why %} rowspan="2"{% endif %}>{{ definition.term | default: slug }}</th>
                         {% include example-verdict.html example=example term=slug %}
                       </tr>
+                      {% if term_why %}
+                        <tr class="distinction__why-row">
+                          <td class="distinction__term-why">{{ term_why | markdownify | remove: '<p>' | remove: '</p>' }}</td>
+                        </tr>
+                      {% endif %}
                     {% endif %}
                   {% endfor %}
                 </tbody>

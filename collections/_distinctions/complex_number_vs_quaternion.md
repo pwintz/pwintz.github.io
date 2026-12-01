@@ -1,5 +1,4 @@
 ---
-published: false
 title: Complex Number vs. Quaternion
 kind: siblings
 areas: [numbers, algebra]
@@ -7,16 +6,16 @@ summary: >
   [Complex numbers](/dictionary/definitions/complex-number) and [quaternions](/dictionary/definitions/quaternion) both extend the [real numbers](/dictionary/definitions/real-number) by adding [square roots](/dictionary/definitions/root-of-number) of $-1$, and both can be multiplied and divided.
   A complex number $a + b i$ has one imaginary unit $i$, and multiplication of complex numbers is [commutative](/dictionary/definitions/commutative).
   A quaternion $a + b \, \mathbf{i} + c \, \mathbf{j} + d \, \mathbf{k}$ has three [imaginary units](/dictionary/definitions/imaginary-unit), and multiplication of quaternions is not commutative, because $\mathbf{i} \mathbf{j} = \mathbf{k}$ but $\mathbf{j} \mathbf{i} = -\mathbf{k}$.
-relation: complex numbers ⊂ quaternions
+relation: real numbers ⊂ complex numbers ⊂ quaternions
 terms:
   - complex_number
   - quaternion
 examples:
-  - example: 3_plus_4i
+  - example: the_complex_number_3_plus_4i
   - example: 1_plus_2i_plus_3j_plus_4k
   - example: multiplying_i_and_j_in_both_orders
 see_also:
-  - euler_angles_vs_rotation_matrix_vs_unit_quaternion
+  - representations_of_orientation_and_rotation
 ---
 ## Notes
 

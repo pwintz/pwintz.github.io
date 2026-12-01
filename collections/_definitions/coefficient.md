@@ -1,5 +1,4 @@
 ---
-published: false
 title: Coefficient
 term: coefficient
 applies_to: terms of a polynomial or linear combination

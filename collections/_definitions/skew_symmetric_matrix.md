@@ -1,5 +1,4 @@
 ---
-published: false
 title: Skew-Symmetric Matrix
 term: skew-symmetric
 applies_to: square matrices

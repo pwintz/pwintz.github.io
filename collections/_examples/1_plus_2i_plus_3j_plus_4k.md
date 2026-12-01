@@ -1,5 +1,4 @@
 ---
-published: false
 title: '$1 + 2 \, \mathbf{i} + 3 \, \mathbf{j} + 4 \, \mathbf{k}$'
 level: undergraduate
 is: [quaternion]

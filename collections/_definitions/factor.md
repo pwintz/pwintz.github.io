@@ -1,5 +1,4 @@
 ---
-published: false
 title: Factor
 term: factor
 applies_to: products

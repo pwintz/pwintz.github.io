@@ -2,13 +2,14 @@
 // │          Animations of figures, and the ODEs behind them        │
 // ╰───────────────────────────────────────────────────────────────╯
 
-import { FigureEnv, addButton } from "./widget";
+import { Corner, FigureEnv, addButton } from "./widget";
 
 /**
  * Calls `step(dt)` (dt in seconds) once per animation frame, and redraws, while the figure is on screen and not
- * paused. A button below the canvas pauses and plays. Readers who ask for reduced motion start paused.
+ * paused. A button below the canvas (or over the `corner` of the canvas, if given) pauses and plays. Readers who ask
+ * for reduced motion start paused.
  */
-export function addAnimation(env: FigureEnv, step: (dt: number) => void): { paused(): boolean } {
+export function addAnimation(env: FigureEnv, step: (dt: number) => void, corner?: Corner): { paused(): boolean } {
   let paused = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   let visible = false, frame = 0, last = 0;
   const tick = (now: number) => {
@@ -30,6 +31,11 @@ export function addAnimation(env: FigureEnv, step: (dt: number) => void): { paus
     if (paused && frame) { cancelAnimationFrame(frame); frame = 0; }
     schedule();
   });
+  if (corner) {
+    button.classList.add("dict-figure__button--over");
+    button.dataset.corner = corner;
+    env.canvas.parentElement!.append(button);
+  }
   new IntersectionObserver(entries => {
     visible = entries.some(e => e.isIntersecting);
     if (!visible && frame) { cancelAnimationFrame(frame); frame = 0; }

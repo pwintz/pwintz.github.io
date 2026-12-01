@@ -1,5 +1,4 @@
 ---
-published: false
 title: '$x$, in $3x$'
 level: elementary
 is_not: [coefficient]

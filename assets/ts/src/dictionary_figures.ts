@@ -29,6 +29,7 @@ import { neighborhoodBasis } from "./figures/neighborhood_basis";
 import { planeFigure } from "./figures/plane_figure";
 import { probabilityTree } from "./figures/probability_tree";
 import { quadcopter } from "./figures/quadcopter";
+import { rotation } from "./figures/rotation";
 import { selfSimilar } from "./figures/self_similar";
 import { storageFunction } from "./figures/storage_function";
 import { taylor } from "./figures/taylor";
@@ -49,6 +50,7 @@ const WIDGETS: Record<string, Widget> = {
   "plane": planeFigure,
   "probability-tree": probabilityTree,
   "quadcopter": quadcopter,
+  "rotation": rotation,
   "self-similar": selfSimilar,
   "storage-function": storageFunction,
   "taylor": taylor,

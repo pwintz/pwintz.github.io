@@ -1,5 +1,4 @@
 ---
-published: false
 title: Euler Angles
 term: Euler angles
 applies_to: orientations of rigid bodies
@@ -9,7 +8,12 @@ levels:
     text: |-
       Consider a rigid object, such as an airplane, and a fixed set of reference directions, such as north, east, and down.
       The _Euler angles_ of the object are three angles that describe the [orientation](/dictionary/definitions/orientation-rigid-body) of the object as three turns, made one after another, each about one axis.
-      For an airplane, the turns are usually the yaw (turning the nose left or right), then the pitch (tilting the nose up or down), and then the roll (tilting the wings).
+      
+      For an airplane, the turns are usually applied in the following order
+
+      1.  the yaw (turning the nose left or right)
+      2. pitch (tilting the nose up or down)
+      3. roll (tilting the wings).
   undergraduate:
     text: |-
       Consider a rigid body whose [orientation](/dictionary/definitions/orientation-rigid-body) is given by a [rotation matrix](/dictionary/definitions/rotation-matrix) $R$.

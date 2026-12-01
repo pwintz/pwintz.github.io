@@ -1,5 +1,4 @@
 ---
-published: false
 title: '$3x + 2 = 8$'
 level: high-school
 is: [
@@ -8,9 +7,12 @@ is: [
 ]
 is_not: [
   expression,
-  identity_equation
+  identity_equation,
+  tautology
 ]
 why:
+  tautology: >-
+    $3x + 2 = 8$ is not a tautology, because $3x + 2 = 8$ is an equation about numbers, not a propositional formula.
   identity_equation: >-
     $3x + 2 = 8$ is not an identity, because it is true only for $x = 2$.
   expression: >-

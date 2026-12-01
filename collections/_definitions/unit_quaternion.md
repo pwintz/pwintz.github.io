@@ -1,5 +1,4 @@
 ---
-published: false
 title: Unit Quaternion
 term: unit quaternion
 applies_to: quaternions
