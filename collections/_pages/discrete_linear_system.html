@@ -179,11 +179,17 @@ date_added: 2026-11-23
   .dls-readout p { margin: 0; }
   .dls-readout-title { font-weight: bold; color: #3c4043; }
   .dls-sum { overflow-x: auto; overflow-y: hidden; line-height: 2.4; font-variant-numeric: tabular-nums; }
+  /* Columns of three entries are taller than a line. */
+  .dls-sum.dls-sum-3 > div { padding: 0.55em 0; }
   .dls-status { padding: 0.4rem 0.55rem; border-left: 4px solid rgba(128, 128, 128, 0.5); border-radius: 4px; background: rgba(128, 128, 128, 0.06); line-height: 1.4; }
   .dls-status.dls-on-line { border-left-color: var(--dls-line-color, #0072B2); background: color-mix(in srgb, var(--dls-line-color, #0072B2) 9%, transparent); }
   .dls-eig-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.2rem; font-variant-numeric: tabular-nums; }
   .dls-eig-list li { margin: 0; }
   .dls-swatch { display: inline-block; width: 1.1rem; height: 0; margin-right: 0.35rem; vertical-align: middle; border-top: 3px dashed currentColor; }
+  .dls-swatch.dls-swatch-plane { width: 0.8rem; height: 0.8rem; margin: 0 0.45rem 0 0.15rem; border: 2px dashed currentColor; border-radius: 2px; background: color-mix(in srgb, currentColor 15%, transparent); }
+  /* In 3D, dragging turns the view. */
+  .dls #dls-canvas.dls-turnable { cursor: grab; }
+  .dls #dls-canvas.dls-turnable:active { cursor: grabbing; }
 
   /* The graphs of the coordinates against k. */
   .dls-graphs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
@@ -201,6 +207,7 @@ date_added: 2026-11-23
   .dls-pinned .dls-graph-canvas { max-height: 24vh; }
   .dls-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 1rem; margin: 0.3rem 0 0; font-size: 0.85em; color: #3c4043; }
   .dls-legend span::before { content: ""; display: inline-block; width: 0.9rem; height: 0; margin-right: 0.3rem; vertical-align: middle; border-top: 3px solid var(--c); }
+  .dls-legend span.dls-dashed::before { border-top-style: dashed; }
   .dls-graph-note { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; padding: 0 1rem; border: 1px dashed rgba(128, 128, 128, 0.5); border-radius: 8px; color: #5f6368; font-size: 0.9em; text-align: center; }
 
   .dls-analysis { overflow-x: auto; overflow-y: hidden; }
@@ -214,7 +221,7 @@ date_added: 2026-11-23
     $$\vect{x}_{k+1} = A \vect{x}_k.$$
     Equivalently, $\vect{x}_k = A^k \vect{x}_0$.
     Such systems describe populations that move between places, money that grows in accounts, and controllers that run once per clock tick.
-    The plot below shows the states for a $2 \times 2$ matrix $A$.
+    The plot below shows the states for a $2 \times 2$ matrix $A$, or for a $3 \times 3$ matrix if you set Dimension to 3.
     Start $\vect{x}_0$ on one of the dashed eigenvector lines to see what makes eigenvectors special.
   </p>
   <p class="dls-related">
@@ -225,7 +232,13 @@ date_added: 2026-11-23
   <div class="dls-settings dls-panel" id="dls-settings" data-fullscreen="false">
     <div class="dls-toolbar">
       <div class="dls-toolbar-group">
-        <label class="dls-field">
+        <label class="dls-field"><span data-help="#dls-help-dim">Dimension</span>
+          <select id="dls-dim">
+            <option value="2" selected>2 (the plane)</option>
+            <option value="3">3 (space)</option>
+          </select>
+        </label>
+        <label class="dls-field" data-dim="2">
           <select id="dls-example" aria-label="Load an example">
             <option value="" selected>Examples</option>
             <optgroup label="Two real eigenvalues">
@@ -247,6 +260,25 @@ date_added: 2026-11-23
             </optgroup>
           </select>
         </label>
+        <label class="dls-field" data-dim="3" hidden>
+          <select id="dls-example3" aria-label="Load an example">
+            <option value="" selected>Examples</option>
+            <optgroup label="Three real eigenvalues">
+              <option value="one_grows">One part grows, two shrink</option>
+              <option value="all_shrink">All three parts shrink</option>
+              <option value="towns">Moving between three towns (λ = 1)</option>
+            </optgroup>
+            <optgroup label="A repeated eigenvalue">
+              <option value="eigenplane">A plane of eigenvectors</option>
+              <option value="defective3">Only one eigenvector line for λ = 0.9</option>
+            </optgroup>
+            <optgroup label="Complex eigenvalues">
+              <option value="helix">Spiral inward while climbing a line</option>
+              <option value="cycle">Cycling the coordinates (|λ| = 1)</option>
+              <option value="average">Averaging neighbors: spiral onto a line</option>
+            </optgroup>
+          </select>
+        </label>
         <label class="dls-field"><span data-help="#dls-help-steps">Steps</span>
           <select id="dls-steps">
             <option value="10">10</option>
@@ -260,13 +292,13 @@ date_added: 2026-11-23
       </div>
       <div class="dls-toolbar-group dls-view">
         <span class="dls-group-label">View</span>
-        <label><input type="checkbox" id="dls-show-lines" checked> <span data-help="Draws a dashed line through the origin along each real eigenvector direction, labeled with its eigenvalue. The eigenvectors listed beside the plot (v₁ and v₂) are drawn as thin arrows on these lines. If x₀ is on one of these lines, then every state stays on it. A matrix with complex eigenvalues has no such lines.">Eigenvector lines</span></label>
-        <label><input type="checkbox" id="dls-show-parts" checked> <span data-help="Splits the current state into its two eigenvector parts, drawn as colored arrows that add tip to tail to the state. Play the steps to see the parts change size independently: each step multiplies each part by its own eigenvalue. Only for matrices with two distinct real eigenvalues.">Eigenvector parts</span></label>
-        <label><input type="checkbox" id="dls-show-circle"> <span data-help="Starts a whole circle of states, centered at the origin and passing through x₀, and draws where the circle is after k steps (gray-blue), with twelve of its points as dots. As k grows, the circle stretches toward the eigenvector line with the largest eigenvalue in size.">Circle of starting states</span></label>
+        <label><input type="checkbox" id="dls-show-lines" checked> <span data-help="Draws a dashed line through the origin along each real eigenvector direction, labeled with its eigenvalue. The eigenvectors listed beside the plot (v₁ and v₂) are drawn as thin arrows on these lines. If x₀ is on one of these lines, then every state stays on it. A matrix with complex eigenvalues has no such lines." data-text3="Eigenvector lines and planes" data-help3="Draws a dashed line through the origin along each real eigenvector direction, labeled with its eigenvalue, and the eigenvectors listed beside the plot as thin arrows. A pair of complex eigenvalues gives a tinted plane in which A turns the states, labeled with |λ|. A repeated eigenvalue can give a tinted plane of eigenvectors, labeled with λ. If x₀ is on one of these lines or planes, then every state stays on it.">Eigenvector lines</span></label>
+        <label><input type="checkbox" id="dls-show-parts" checked> <span data-help="Splits the current state into its two eigenvector parts, drawn as colored arrows that add tip to tail to the state. Play the steps to see the parts change size independently: each step multiplies each part by its own eigenvalue. Only for matrices with two distinct real eigenvalues." data-text3="Eigenvector parts" data-help3="Splits the current state into one part on each eigenvector line or plane, drawn as colored arrows that add tip to tail to the state. Play the steps to see the parts change independently: each step multiplies a part on an eigenvector line by its eigenvalue, and turns a part in the plane of a complex pair while scaling it by |λ|.">Eigenvector parts</span></label>
+        <label><input type="checkbox" id="dls-show-circle"> <span data-help="Starts a whole circle of states, centered at the origin and passing through x₀, and draws where the circle is after k steps (gray-blue), with twelve of its points as dots. As k grows, the circle stretches toward the eigenvector line with the largest eigenvalue in size." data-text3="Sphere of starting states" data-help3="Starts a whole sphere of states, centered at the origin and passing through x₀, and draws where three of its circles are after k steps (gray-blue), with the six points where the circles meet as dots. As k grows, the sphere stretches toward the eigenvector line or plane with the largest eigenvalue in size.">Circle of starting states</span></label>
       </div>
     </div>
     <div class="dls-entries">
-      <span class="dls-entry-group">
+      <span class="dls-entry-group" data-dim="2">
         <span>\(A =\)</span>
         <span class="dls-bracket" style="grid-template-columns: auto auto">
           <input class="dls-entry" id="dls-a00" inputmode="decimal" aria-label="Row 1, column 1 of A">
@@ -275,11 +307,33 @@ date_added: 2026-11-23
           <input class="dls-entry" id="dls-a11" inputmode="decimal" aria-label="Row 2, column 2 of A">
         </span>
       </span>
-      <span class="dls-entry-group dls-x0">
+      <span class="dls-entry-group dls-x0" data-dim="2">
         <span>\(\vect{x}_0 =\)</span>
         <span class="dls-bracket">
           <input class="dls-entry" id="dls-x0" inputmode="decimal" aria-label="First coordinate of x₀">
           <input class="dls-entry" id="dls-x1" inputmode="decimal" aria-label="Second coordinate of x₀">
+        </span>
+      </span>
+      <span class="dls-entry-group" data-dim="3" hidden>
+        <span>\(A =\)</span>
+        <span class="dls-bracket" style="grid-template-columns: auto auto auto">
+          <input class="dls-entry" id="dls-b00" inputmode="decimal" aria-label="Row 1, column 1 of A">
+          <input class="dls-entry" id="dls-b01" inputmode="decimal" aria-label="Row 1, column 2 of A">
+          <input class="dls-entry" id="dls-b02" inputmode="decimal" aria-label="Row 1, column 3 of A">
+          <input class="dls-entry" id="dls-b10" inputmode="decimal" aria-label="Row 2, column 1 of A">
+          <input class="dls-entry" id="dls-b11" inputmode="decimal" aria-label="Row 2, column 2 of A">
+          <input class="dls-entry" id="dls-b12" inputmode="decimal" aria-label="Row 2, column 3 of A">
+          <input class="dls-entry" id="dls-b20" inputmode="decimal" aria-label="Row 3, column 1 of A">
+          <input class="dls-entry" id="dls-b21" inputmode="decimal" aria-label="Row 3, column 2 of A">
+          <input class="dls-entry" id="dls-b22" inputmode="decimal" aria-label="Row 3, column 3 of A">
+        </span>
+      </span>
+      <span class="dls-entry-group dls-x0" data-dim="3" hidden>
+        <span>\(\vect{x}_0 =\)</span>
+        <span class="dls-bracket">
+          <input class="dls-entry" id="dls-y0" inputmode="decimal" aria-label="First coordinate of x₀">
+          <input class="dls-entry" id="dls-y1" inputmode="decimal" aria-label="Second coordinate of x₀">
+          <input class="dls-entry" id="dls-y2" inputmode="decimal" aria-label="Third coordinate of x₀">
         </span>
       </span>
       <span class="dls-note">Entries can be integers, decimals, or fractions such as <code>1/2</code>.</span>
@@ -301,7 +355,8 @@ date_added: 2026-11-23
       <figure class="dls-figure">
         <figcaption>The states \(\vect{x}_0, \vect{x}_1, \ldots, \vect{x}_k\)</figcaption>
         <canvas id="dls-canvas" aria-label="The plane with the states x₀ through x_k and the eigenvector lines of A"></canvas>
-        <p class="dls-plot-hint">Click or drag in the plot to move \(\vect{x}_0\). It snaps to the eigenvector lines. The plot zooms out to fit the states.</p>
+        <p class="dls-plot-hint" data-dim="2">Click or drag in the plot to move \(\vect{x}_0\). It snaps to the eigenvector lines. The plot zooms out to fit the states.</p>
+        <p class="dls-plot-hint" data-dim="3" hidden>Drag in the plot to turn it. The dashed gray line drops from \(\vect{x}_k\) to the \(x_1 x_2\)-plane, to show its height. Type \(\vect{x}_0\) in the boxes above.</p>
       </figure>
       <div class="dls-readout">
         <div>
@@ -319,7 +374,7 @@ date_added: 2026-11-23
       <figure class="dls-figure">
         <figcaption>The coordinates of \(\vect{x}_k\)</figcaption>
         <canvas class="dls-graph-canvas" id="dls-graph-xy" aria-label="The two coordinates of x_k against k"></canvas>
-        <p class="dls-legend"><span style="--c: #009E73">first coordinate</span><span style="--c: #CC79A7">second coordinate</span></p>
+        <p class="dls-legend" id="dls-coord-legend"><span style="--c: #009E73">first coordinate</span><span style="--c: #CC79A7">second coordinate</span></p>
       </figure>
       <figure class="dls-figure">
         <figcaption>The eigenvector coefficients of \(\vect{x}_k\)</figcaption>
@@ -350,11 +405,24 @@ date_added: 2026-11-23
       For large $k$, the part with the larger $|\lambda|$ outgrows the other, so $\vect{x}_k$ lines up with its eigenvector, unless its coefficient is $0$.
       Every state tends to $\vect{0}$ exactly when $|\lambda_1| < 1$ and $|\lambda_2| < 1$.
     </p>
+    <p>
+      The same holds for a $3 \times 3$ matrix $A$ with three linearly independent eigenvectors: each state is a sum of three parts, and each step multiplies each part by its own eigenvalue.
+      If $A$ has a pair of complex eigenvalues $\lambda = r(\cos \theta \pm i \sin \theta)$, then $A$ has a real eigenvalue too, and a plane in which no nonzero vector is an eigenvector.
+      The part of the state in that plane turns by $\theta$ and is scaled by $r$ at each step, while the part on the eigenvector line is multiplied by the real eigenvalue.
+      So the states spiral around the line and move along it at the same time.
+    </p>
   </div>
 
   <h2 class="dls-section-title">This system</h2>
   <div class="dls-analysis" id="dls-analysis" aria-live="polite"></div>
 
+  <template id="dls-help-dim">
+    <p>The size of the matrix \(A\).</p>
+    <ul>
+      <li>2: a \(2 \times 2\) matrix, with the states in the plane. Drag in the plot to move \(\vect{x}_0\).</li>
+      <li>3: a \(3 \times 3\) matrix, with the states in space. Drag in the plot to turn it.</li>
+    </ul>
+  </template>
   <template id="dls-help-steps">
     <p>The number of steps \(k\) that Play runs and that the slider reaches.</p>
     <ul>

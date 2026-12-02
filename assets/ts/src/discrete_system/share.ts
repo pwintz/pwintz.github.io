@@ -6,11 +6,14 @@
 // the view options, so a link opens the page as it was:
 //   ?A=1,1;0.1,1&x0=-5,2&n=20&k=3&show=lp
 // Entries are kept as typed (such as "1/4"). In `show`, l = eigenvector lines, p = eigenvector
-// parts, and c = circle of starting states.
+// parts, and c = circle of starting states. A 3D system adds d=3, and A has three rows:
+//   ?d=3&A=1,0,0;0,0.9,-0.4;0,0.4,0.9&x0=1,1,1&n=20&k=0&show=lp
+// A link without d is read as 2D if A has four entries.
 
 export interface SharedSettings {
-  A: string[];          // a₁₁, a₁₂, a₂₁, a₂₂, as typed
-  x0: string[];         // The two coordinates of x₀, as typed
+  dim: 2 | 3;           // The size of A
+  A: string[];          // The entries of A, row by row, as typed
+  x0: string[];         // The coordinates of x₀, as typed
   steps: number;
   k: number;
   lines: boolean;
@@ -18,7 +21,7 @@ export interface SharedSettings {
   circle: boolean;
 }
 
-export const SHARE_KEYS = ["A", "x0", "n", "k", "show"] as const;
+export const SHARE_KEYS = ["d", "A", "x0", "n", "k", "show"] as const;
 
 // Entries are numbers, decimals, and fractions, so only a few characters need escaping.
 const ENTRY = /^[-−–]?[0-9.]*(\/[-−–]?[0-9.]*)?$/;
@@ -27,8 +30,10 @@ const clean = (s: string) => s.trim().replace(/[−–]/g, "-");
 /** The query parameters (without "?") for these settings. */
 export function encodeSettings(s: SharedSettings): string[] {
   const show = `${s.lines ? "l" : ""}${s.parts ? "p" : ""}${s.circle ? "c" : ""}`;
+  const rows = Array.from({ length: s.dim }, (_, i) => s.A.slice(i * s.dim, (i + 1) * s.dim).map(clean).join(","));
   return [
-    `A=${s.A.slice(0, 2).map(clean).join(",")};${s.A.slice(2).map(clean).join(",")}`,
+    ...(s.dim === 3 ? ["d=3"] : []),
+    `A=${rows.join(";")}`,
     `x0=${s.x0.map(clean).join(",")}`,
     `n=${s.steps}`,
     `k=${s.k}`,
@@ -54,9 +59,14 @@ export function decodeSettings(search: string, isEntry: (s: string) => boolean, 
     const list = text?.split(/[,;]/).map(clean);
     return list && list.length === n && list.every(e => e !== "" && ENTRY.test(e) && isEntry(e)) ? list : undefined;
   };
-  const A = entries(params.get("A"), 4);
+  const d = params.get("d");
+  let dim: 2 | 3 | undefined = d === "2" ? 2 : d === "3" ? 3 : undefined;
+  const count = params.get("A")?.split(/[,;]/).length;
+  if (dim === undefined && (count === 4 || count === 9)) dim = count === 9 ? 3 : 2;
+  if (dim !== undefined) out.dim = dim;
+  const A = entries(params.get("A"), (dim ?? 2) ** 2);
   if (A) out.A = A;
-  const x0 = entries(params.get("x0"), 2);
+  const x0 = entries(params.get("x0"), dim ?? 2);
   if (x0) out.x0 = x0;
   const n = Number(params.get("n"));
   if (stepChoices.includes(n)) out.steps = n;

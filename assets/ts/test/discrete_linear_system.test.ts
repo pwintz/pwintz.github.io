@@ -124,7 +124,7 @@ test("stepBetween runs from p to Ap, and each eigenvector part changes on its ow
 
 test("shared links: settings round-trip through the address", () => {
   const isEntry = (s: string) => parseEntry(s) !== null;
-  const settings = { A: ["1", "1", "1/4", "−1"], x0: ["-5", "2.5"], steps: 20, k: 3, lines: true, parts: false, circle: true };
+  const settings = { dim: 2 as const, A: ["1", "1", "1/4", "−1"], x0: ["-5", "2.5"], steps: 20, k: 3, lines: true, parts: false, circle: true };
   const query = `?${encodeSettings(settings).join("&")}`;
   assert.equal(query, "?A=1,1;1/4,-1&x0=-5,2.5&n=20&k=3&show=lc");
   assert.deepEqual(decodeSettings(query, isEntry, [10, 20, 30, 50]), { ...settings, A: ["1", "1", "1/4", "-1"] });
@@ -138,4 +138,16 @@ test("shared links: invalid or missing settings are left out", () => {
   assert.deepEqual(decodeSettings("?n=10&k=99&show=", isEntry, [10, 20]), { steps: 10, k: 10, lines: false, parts: false, circle: false });
   // Escaped characters are read too.
   assert.deepEqual(decodeSettings("?x0=1%2F2%2C-3", isEntry, [10]).x0, ["1/2", "-3"]);
+});
+
+test("shared links: a 3D system has d=3 and three rows in A", () => {
+  const isEntry = (s: string) => parseEntry(s) !== null;
+  const settings = { dim: 3 as const, A: ["1", "0", "0", "0", "0.9", "-0.4", "0", "0.4", "0.9"], x0: ["1", "1", "1/2"], steps: 20, k: 0, lines: true, parts: true, circle: false };
+  const query = `?${encodeSettings(settings).join("&")}`;
+  assert.equal(query, "?d=3&A=1,0,0;0,0.9,-0.4;0,0.4,0.9&x0=1,1,1/2&n=20&k=0&show=lp");
+  assert.deepEqual(decodeSettings(query, isEntry, [10, 20]), settings);
+  // Without d, the number of entries in A decides; a mismatched x0 is left out.
+  assert.equal(decodeSettings("?A=1,0,0;0,1,0;0,0,1", isEntry, [10]).dim, 3);
+  assert.equal(decodeSettings("?A=1,0;0,1", isEntry, [10]).dim, 2);
+  assert.equal(decodeSettings("?d=3&x0=1,2", isEntry, [10]).x0, undefined);
 });
