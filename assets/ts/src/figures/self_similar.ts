@@ -48,7 +48,7 @@ export const selfSimilar: Widget = env => {
     if (!slider) return;
     const max = cover ? COVER_STEPS[shape] : SHAPES[shape].maxSteps;
     // The label's first child is its text.
-    (slider.parentElement!.firstChild as Text).textContent = cover ? "Step k (smaller balls)" : "Step of the construction";
+    slider.parentElement!.firstElementChild!.textContent = cover ? "Step k (smaller balls)" : "Step of the construction";
     if (powerSlider) (powerSlider.parentElement as HTMLElement).style.display = cover ? "" : "none";
     slider.max = String(max);
     steps = Math.min(steps, max);

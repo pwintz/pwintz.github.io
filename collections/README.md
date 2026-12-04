@@ -162,7 +162,7 @@ Within a paragraph, a single line break renders as a space, so this does not cha
 #### Definitions
 
 Each definition has up to four levels (listed in `_data/definition_levels.yml`): `elementary`, `high-school`, `undergraduate`, and `graduate`.
-Levels are optional, and each has a `text`, an optional `context` (e.g., "metric spaces"), and an optional `caveat` explaining where a simpler definition breaks down.
+Levels are optional, and each has a `text`, an optional `context` (e.g., "metric spaces"), an optional `figure` or list of `figures` (see [Figures](#figures)), and an optional `caveat` explaining where a simpler definition breaks down.
 
 **Rule:** Levels of one definition must agree wherever they both apply.
 A higher level may be more rigorous or more general, but must not contradict a lower level.
@@ -376,8 +376,51 @@ Write `\ast` instead of `*` in math, such as `$T^{\ast}$` for an adjoint, becaus
 A definition level or an example can have one figure, drawn on a canvas by a _widget_ in `assets/ts/src/figures/` (registered in `WIDGETS` in `assets/ts/src/dictionary_figures.ts`).
 Before drawing something new, look for a widget below that already draws it: most new figures need only front matter.
 
-**Where it goes:** In an example, `figure` is a top-level key.
-In a definition, it goes inside a level (`levels.high-school.figure`), under that level's `text`.
+**Where it goes:** In an example or a distinction, `figure` is a top-level key.
+In a definition, it goes inside a level (`levels.high-school.figure`).
+
+By default, the figure is shown near the top: below the detail of an example, below the relation of a distinction, and below the `text` of a definition level.
+To put it in the text instead, so that the text can introduce the figure and explain it:
+
+- In the Markdown body of an example or a distinction, write `{% include dictionary-figure.html %}` on a line of its own, with blank lines around it, where the figure goes.
+  The figure is then not shown at the top.
+- In a definition level, the `text` introduces the figure, and the figure's optional `text_after` (Markdown, shown below the figure) explains it.
+
+**Several figures:** An example or a distinction can have a map `figures` from names to figures, and its body places each one with `{% include dictionary-figure.html name="..." %}`.
+Figures in `figures` are shown only where the body places them.
+A definition level can have a list `figures` instead of one `figure`, each with its own `text_after`.
+
+```markdown
+---
+figures:
+  groups:
+    widget: selections
+    ...
+  counts:
+    widget: permutation-count
+    ...
+---
+## Notes
+
+Each gray group below is one combination, with its permutations below it.
+
+{% include dictionary-figure.html name="groups" %}
+
+There are 3 groups, and each group has 2 permutations.
+```
+
+```yaml
+levels:
+  high-school:
+    text: |-
+      ...
+    figures:
+      - widget: selections
+        ...
+        text_after: |-
+          Each row of boxes is one permutation.
+      - widget: ...
+```
 
 ```yaml
 figure:
@@ -397,7 +440,8 @@ figure:
 Explanations go in the definition or the example's `why`.
 
 **Conventions** (handled by the helpers in `widget.ts`, `plot2d.ts`, and `common/scene3d.ts`):
-text in the figure matches the page (math is typeset by MathJax); calculations go in a box over a corner of the canvas (`showCalc`) and keys in another (`showKey`); numbers that change keep a steady width; labels keep clear of curves; dots can show their values on hover (`HoverTips`); and plots where shapes or slopes matter use equal scales (`equal: true` in `function-plot`, and always in `plane`).
+text in the figure matches the page (math is typeset by MathJax); calculations go in a box over a corner of the canvas (`showCalc`) and keys in another (`showKey`); sliders, menus, and buttons (`addSlider`, `addSelect`, `addButton`) go in a panel beside the canvas (below it only on a narrow screen), never in a row under the figure, and a menu's math label uses `mathLabel`; numbers that change keep a steady width; labels keep clear of curves; dots can show their values on hover (`HoverTips`); and plots where shapes or slopes matter use equal scales (`equal: true` in `function-plot`, and always in `plane`).
+Controls go over the canvas (a box in a corner) or in a panel beside it, not below it; menus made with `addSelect` are drawn as blue fill-in slots (`.dict-figure__select select` in `_sass/minimal-mistakes/_distinctions.scss`), and a choice that the figure is about is a list of buttons (`addChoices`).
 
 #### Available widgets
 
@@ -407,8 +451,12 @@ Each widget's file starts with a comment that lists all of its params.
 | Widget | Draws | Reader can | Main params | Used in |
 |---|---|---|---|---|
 | `function-plot` (`function_plot.ts`) | Graphs of functions of one variable, given by formulas (`expression.ts`), with dots for endpoints and points; sequences as dots | Hover over a sequence's terms to see their values; zoom the y-axis (`zoom`); point at a part named in the key (in the plot or the key) to highlight it | `x`, `y`, `var`, `y_var`, `curves` (`f`, `from`, `to`, `ends`, `label`, `key`, `dash`, `color`, `discrete`), `points`, `segments` (`key`), `equal`, `zoom` | `x_sq_on_reals`, `step_function`, `sequence_one_over_n`, `decimals_of_sqrt_2_in_rationals`, `e_x_composed_with_ln_x_on_0_infinity`, `topologist_sine_curve` |
+| `binomial-coefficient` (`binomial_coefficient.ts`) | No drawing, like `permutation-count`: the calculation of $\binom{n}{k}$ as $n!/(k! \, (n - k)!)$ and as $P(n, k)/k!$, with $n$ and $k$ in their own colors | Type $n$ and $k$ in boxes stacked inside the parentheses of $\binom{n}{k}$ | `n`, `k`, `max_n` | `binomial_coefficient` (definition) |
+| `permutation-count` (`permutation_count.ts`) | No drawing: the calculation of $P(n, k)$ as a product of $k$ factors and as $n!/(n - k)!$, with $n$ and $k$ in their own colors | Type $n$ and $k$ in boxes inside the parentheses of $P(n, k)$ | `n`, `k`, `max_n` | `number_of_permutations` (definition) |
 | `plane` (`plane_figure.ts`) | Sets, curves, and vectors in $\reals^2$ with equal scales, or a number line: disks, circles, polygons, parametric curves, segments, lines, half-planes, vectors, points, intervals; a vector field and its trajectories; images under a linear map | Click a line of symmetry to reflect the shapes (`reflect`); rotate them with a button (`rotate`) | `x`, `y`, `grid`, `number_line`, `shapes` (each with `color`, `dash`, `open`, `label`, `label_at`, `words`, `map`; `arrow` on a curve), `field`, `reflect`, `rotate` | `a_square`, `annulus`, `figure_eight_curve`, `0_for_s_eq_0_1`, `swap_coordinates_map`, `the_circle_r_eq_1_for_rdot_eq_r_r_minus_1_dot` |
 | `diagram` (`diagram.ts`) | Boxes and arrows, or dots and lines: flowcharts, block diagrams, networks | — | `nodes` (`id`, `text`, `x`, `y`, `shape`), `edges` (`from`, `to`, `text`, `via`, `head`), `arrows` | `a_flowchart`, `dots_for_cities_and_lines_for_roads`, `the_image_of_1_2_3_under_doubling` |
+| `complex-point` (`complex_point.ts`) | A complex number $z = a + b i$ in the complex plane: the arrow from $0$ to $z$ (its modulus), dashed segments for $a$ and $b$, and an arc for the argument $\theta$; a box calculates $\abs{z} = \sqrt{a^2 + b^2}$ | Drag $z$ (it snaps to the grid) | `z`, `x`, `y`, `snap` | `complex_modulus` (definition) |
+| `kernel-map` (`kernel_map.ts`) | A vector $\vect{x}$ and its image $A \vect{x}$ under a singular $2 \times 2$ matrix, with the kernel $\nullspace{A}$ as a dashed line and the line $\vect{x} + \nullspace{A}$ of vectors with the same image; a box calculates $A \vect{x}$ | Drag $\vect{x}$ (it snaps onto the kernel when close) | `matrix`, `x`, `range`, `snap` | `kernel` (definition) |
 | `function-graph` (`function_graph.ts`) | The graph of a function with the point $(x, f(x))$ and dashed lines to the axes | Drag $x$ | `fn` (a key of `FUNCTIONS` in `functions.ts`), `equation` | `graph_of_function` (definition), `a_drawing_of_y_eq_x_squared_on_coordinate_axes` |
 | `integral` (`integral.ts`) | The signed area under a graph from $a$ to $b$, with the areas written in the regions; or a Riemann sum | Drag $a$ and $b$; with `riemann`, choose the number of subintervals and the sample points | `fn` (a key of `FUNCTIONS`), `riemann`, `a`, `b` | `integral`, `riemann_integral` (definitions) |
 | `taylor` (`taylor.ts`) | A function and its Taylor polynomial $P_n$ at $a$, with $P_n(x)$ written out | Set the degree $n$; drag $a$ (`drag`) | `fn` (`sin`, `cos`, `exp`, `ln1p`, `geometric`), `at`, `drag`, `degree`, `max_degree`, `x`, `y` | `taylor_polynomial` (definition), `f_x_eq_1_over_1_minus_x_at_x_eq_0` |
@@ -419,10 +467,13 @@ Each widget's file starts with a comment that lists all of its params.
 | `self-similar` (`self_similar.ts`) | A segment, square, or fractal (Cantor set, Sierpiński triangle, Koch curve) as $N$ copies of itself scaled by $r$; covers by small balls, for the Hausdorff dimension | Choose the shape, the construction step, and the exponent $s$ | `shape`, `steps` | `the_cantor_set`, `the_koch_curve`, `closed_unit_interval` |
 | `quadcopter` (`quadcopter.ts`) | A hovering drone and the signals acting on it: wind gusts, GPS noise, motor commands, an unmodeled payload | Set the strength; pause the animation | `scenario` (`gust`, `gps`, `motors`, `payload`) | `a_gust_of_wind_hitting_a_quadcopter_drone`, `jitter_in_a_quadcopter_drones_gps_position` |
 | `probability-tree` (`probability_tree.ts`) | A probability tree drawn from left to right: events and their conditional probabilities on the branches, and the probability of each path at its leaf | Choose a probability to calculate (the multiplication rule, the law of total probability, or a conditional probability by Bayes' rule), or click a leaf; the paths used are highlighted and the calculation is written out | `tree` (`event`, `p`, `children`), `queries` (`find`, `given`, `label`), `branch_labels`, `leaf_probabilities`, `show` | `conditional_probability`, `probability_tree` (definitions), `a_positive_result_on_a_disease_test` |
+| `k-selection` (`k_selection.ts`) | The undergraduate pictures, in the style of `selections`: a $k$-permutation as a function $\sigma : \setdef{1, \dots, k} \to S$ (arrows from dots to tokens, and the list $(\sigma(1), \dots, \sigma(k))$), with repeated outputs in vermillion; or a $k$-combination as a subset $T$ of $S$ | Choose $n$, $k$, and each $\sigma(i)$ in menus in a sentence above the drawing; click elements of $S$ to choose $T$; a sentence below says whether $\sigma$ is injective or what $T$ is | `mode` (`function`, `subset`), `n`, `k`, `sigma`, `subset` | `permutation`, `combination` (definitions) |
 | `lyapunov` (`lyapunov.ts`) | Animated, 3D: the graph of a Lyapunov function over the phase plane (level curves on the floor and on the graph), a solution moving across the level curves and its lift sliding down the graph, the sublevel set through it shaded, and a graph of $V(x(t))$; the calculations of $V$ and $\dot{V}$ | Choose the system (damped spring, spiral, damped pendulum); drag to turn the view; click the graph or floor to start a solution there; pause | `system`, `start` | `lyapunov_function` (definition) |
 | `storage-function` (`storage_function.ts`) | Animated: a block on a spring and a damper pushed by a force, above a plot of the stored energy and the dissipated energy, stacked, with the initial energy plus the supplied energy along the top | Choose the input; set the damping; pause | `input`, `damping` | `storage_function` (definition) |
 | `connected` (`connected.ts`) | Round pieces that merge into one piece, like drops of water, when they touch or come close, each piece in its own color, with a box saying whether the shape is connected and (with `simply`) whether it is simply connected, its holes shaded | Drag the pieces | `disks`, `simply`, `components` ("set" and "component" instead of "shape" and "piece" in the box) | `connected` (definition), `connected_vs_path_connected_vs_simply_connected` (distinction) |
 | `rotation` (`rotation.ts`) | Animated, 3D: an airplane turned by a rotation of space (drawn by `rotation/airplane_view.ts`, like the 3D rotation tool), with a faint copy before the rotation, its axes $R\vect{e}_1, R\vect{e}_2, R\vect{e}_3$, the fixed axes, and the axis of rotation with an arc for the angle; optionally the rings of a $z$-$y$-$x$ gimbal | Drag to turn the view; pause the repeating turn | `axis`, `angle` (degrees), `gimbal`, `view` | `identity_rotation`, `a_rotation_by_90_degrees_about_the_z_axis`, `a_rotation_by_90_degrees_about_the_y_axis` |
+| `set-map` (`set_map.ts`) | A function between two small sets: dots in a domain oval and a codomain oval, with an arrow from each input to its output; highlights the domain, codomain, range, an image $f(A)$, or a preimage $f^{-1}(B)$ with $A$ and $f(A)$ (or $B$ and $f^{-1}(B)$) in different colors; checks injective, surjective, bijective, and identity (`identity`: the codomain is the domain and each input maps to itself), marking shared outputs and missed elements of the codomain in vermillion. The menus, the set equations, and the checks go in a panel on the right (below the canvas on a narrow screen) | Set each output $f(x)$ and choose the codomain (`edit`, `codomains`); choose the set to show from a list of buttons (`show: choose`, using `addChoices` in `widget.ts`); click dots to change $A$ or $B$; hover over a dot for its output or preimage | `domain`, `codomain`, `map`, `name`, `edit`, `codomains`, `check`, `show`, `a`, `b` | `surjective`, `injective`, `bijective`, `domain`, `codomain`, `range_image`, `image`, `preimage`, `identity_function`, `inclusion_map` (definitions), `domain_vs_range_vs_codomain_vs_image_vs_preimage`, `identity_function_vs_inclusion_map` |
+| `selections` (`selections.ts`) | Every way to choose $k$ of $n$ lettered objects: permutations as rows of boxes, combinations as round bags with loose tokens, or both, with each combination above its $k!$ permutations in a group; a sentence below with the counts, such as "There are 6 permutations, so $P(3, 2) = 6$" | Choose $n$ and $k$ in menus in a sentence above the drawing that also shows the set of objects (`choose`); point at a group to highlight it | `n`, `k`, `show` (`permutations`, `combinations`, `both`), `choose`, `highlight_set`, `highlight_list` | `permutation`, `combination` (definitions), `permutation_vs_combination`, `the_set_a_b_from_a_b_c` |
 | `arens-fort` (`arens_fort.ts`) | The Arens–Fort space $\nats^2$ with a chosen set and its columns | Choose the set | — | `the_arens_fort_space` |
 
 **Adding a widget:** Write it in `assets/ts/src/figures/<name>.ts` (an animated widget can use `addAnimation` from `animation.ts`, which adds the pause button and stops while the figure is off screen), starting with a comment that describes the drawing and lists its params; register it in `WIDGETS`; add unit tests for its calculations in `assets/ts/test/`; and add a row to the table above.

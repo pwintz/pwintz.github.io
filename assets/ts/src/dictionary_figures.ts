@@ -14,23 +14,31 @@
 // each one with its widget (in ./figures/), using the plotting code of the tools (common/scene3d.ts).
 // A figure is redrawn when its size changes, which includes when a hidden definition level is shown.
 
+import { mathHTML } from "./common/mathjax";
 import { Scene, redrawOnMathLabels } from "./common/scene3d";
 import { angle } from "./figures/angle";
 import { arensFort } from "./figures/arens_fort";
+import { binomialCoefficientWidget } from "./figures/binomial_coefficient";
 import { connected } from "./figures/connected";
 import { density } from "./figures/density";
 import { diagram } from "./figures/diagram";
+import { complexPoint } from "./figures/complex_point";
 import { functionGraph } from "./figures/function_graph";
+import { kernelMap } from "./figures/kernel_map";
 import { functionPlot } from "./figures/function_plot";
 import { integral } from "./figures/integral";
+import { kSelection } from "./figures/k_selection";
 import { lyapunov } from "./figures/lyapunov";
 import { neighborhood } from "./figures/neighborhood";
 import { neighborhoodBasis } from "./figures/neighborhood_basis";
+import { permutationCountWidget } from "./figures/permutation_count";
 import { planeFigure } from "./figures/plane_figure";
 import { probabilityTree } from "./figures/probability_tree";
 import { quadcopter } from "./figures/quadcopter";
 import { rotation } from "./figures/rotation";
+import { selections } from "./figures/selections";
 import { selfSimilar } from "./figures/self_similar";
+import { setMap } from "./figures/set_map";
 import { storageFunction } from "./figures/storage_function";
 import { taylor } from "./figures/taylor";
 import { FigureEnv, Widget } from "./figures/widget";
@@ -38,23 +46,39 @@ import { FigureEnv, Widget } from "./figures/widget";
 const WIDGETS: Record<string, Widget> = {
   "angle": angle,
   "arens-fort": arensFort,
+  "binomial-coefficient": binomialCoefficientWidget,
   "connected": connected,
   "density": density,
   "diagram": diagram,
+  "complex-point": complexPoint,
   "function-graph": functionGraph,
+  "kernel-map": kernelMap,
   "function-plot": functionPlot,
   "integral": integral,
+  "k-selection": kSelection,
   "lyapunov": lyapunov,
   "neighborhood": neighborhood,
   "neighborhood-basis": neighborhoodBasis,
+  "permutation-count": permutationCountWidget,
   "plane": planeFigure,
   "probability-tree": probabilityTree,
   "quadcopter": quadcopter,
   "rotation": rotation,
+  "selections": selections,
   "self-similar": selfSimilar,
+  "set-map": setMap,
   "storage-function": storageFunction,
   "taylor": taylor,
 };
+
+/** Fills the math labels of a figure's controls (mathLabel in ./figures/widget.ts) once MathJax can typeset them. */
+function typesetMathLabels(figure: HTMLElement, redraw: () => void): void {
+  figure.querySelectorAll<HTMLElement>(".dict-figure__math-label[data-tex]:not([data-done])").forEach(el => {
+    el.innerHTML = mathHTML(el.dataset.tex ?? "", redraw);
+    // Until MathJax is ready, mathHTML gives a hidden placeholder, and asks for a redraw once it is.
+    if (!/visibility:hidden/.test(el.innerHTML)) el.dataset.done = "1";
+  });
+}
 
 function setup(figure: HTMLElement): void {
   const name = figure.dataset.widget ?? "";
@@ -92,6 +116,7 @@ function setup(figure: HTMLElement): void {
         env.scene.pageText = { size: parseFloat(style.fontSize), family: style.fontFamily };
         // Math labels as HTML over the canvas, typeset like the math in the text.
         env.scene.htmlLayer = canvas.parentElement;
+        typesetMathLabels(figure, env.redraw);
         draw();
       });
     },

@@ -10,6 +10,15 @@ levels:
       The _number of permutations_ $P(n, k)$, read "$n$ permute $k$," is the number of [permutations](/dictionary/definitions/permutation) of $k$ of $n$ objects, that is, the number of ordered lists of $k$ different objects chosen from $n$ objects:
 
       $$P(n, k) = n (n - 1) \cdots (n - k + 1) = \frac{n!}{(n - k)!}.$$
+    figure:
+      widget: permutation-count
+      params:
+        n: 7
+        k: 3
+      caption: |-
+        The calculation of $P(n, k)$.
+        Type $n$ and $k$.
+      alt: "P of n and k with boxes to type n and k inside the parentheses, and the calculation of P(n, k) as a product of k factors and as n factorial over (n minus k) factorial."
 properties:
   - |-
     The product $n (n - 1) \cdots (n - k + 1)$ counts the choices one position at a time: there are $n$ choices for the first object, $n - 1$ for the second, and so on, down to $n - k + 1$ for the $k$th.

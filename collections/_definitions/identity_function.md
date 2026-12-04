@@ -8,6 +8,21 @@ levels:
     text: |-
       Consider a set $X$.
       The _identity function_ on $X$ is the function from $X$ to $X$ that sends each element of $X$ to itself.
+    figure:
+      widget: set-map
+      aspect: 16 / 9
+      params:
+        sets: [["1", "2"], ["1", "2", "3"], ["1", "2", "3", "4"]]
+        domain: ["1", "2", "3"]
+        codomain: ["1", "2", "3"]
+        map: ["1", "2", "3"]
+        name: '\operatorname{id}_X'
+        domain_name: X
+        codomain_name: X
+        check: [identity, bijective]
+      caption: |-
+        The identity function on a set $X$.
+      alt: "An oval of the elements 1, 2, and 3 with an arrow from each to the same element in a second oval of 1, 2, and 3."
   undergraduate:
     text: |-
       Consider a set $X$.

@@ -22,9 +22,15 @@ layout: single
                By default, pages whose examples give values for four or more terms use "by-example",
                since their tables are too wide; other pages use "table".
     see_also:  Slugs (file names) of other distinctions.
-    figure:    (Optional) A figure below the relation, as in an example (see _includes/dictionary-figure.html).
+    figure:    (Optional) A figure below the relation, as in an example (see _includes/dictionary-figure.html),
+               or in the body where it has {% raw %}{% include dictionary-figure.html %}{% endraw %} (with blank lines around it).
+    figures:   (Optional) A map from names to more figures, each shown in the body where it has
+               {% raw %}{% include dictionary-figure.html name="..." %}{% endraw %}.
 {% endcomment %}
 {% assign kind = site.data.distinction_kinds | where: "id", page.kind | first %}
+{% comment %} The body can place the figure itself with {% raw %}{% include dictionary-figure.html %}{% endraw %} (see that file). {% endcomment %}
+{% assign figure_at_top = false %}
+{% if page.figure %}{% unless content contains 'data-page-figure' %}{% assign figure_at_top = true %}{% endunless %}{% endif %}
 {% comment %}
   The lowest level that any of the terms has. Lower levels are disabled in the level switcher,
   since no term has a definition at them.
@@ -64,7 +70,7 @@ layout: single
     {% endif %}
   {% endif %}
 
-  {% if page.figure %}{% include dictionary-figure.html figure=page.figure %}{% endif %}
+  {% if figure_at_top %}{% include dictionary-figure.html figure=page.figure %}{% endif %}
 
   {% if page.terms %}
     <h2 id="definitions">Definitions</h2>

@@ -11,6 +11,19 @@ levels:
     text: |-
       Consider a function and a set $A$ of inputs in its domain.
       The _image_ of $A$ is the set of all outputs of the function for inputs in $A$.
+    figure:
+      widget: set-map
+      aspect: 16 / 9
+      params:
+        domain: ["1", "2", "3", "4"]
+        codomain: ["5", "6", "7", "8"]
+        map: ["5", "6", "6", "7"]
+        show: image
+        edit: true
+        a: ["2", "3"]
+      caption: |-
+        A function $f$, a set $A$ of inputs, and the image $f(A)$.
+      alt: "An oval of inputs 1 to 4 with arrows to an oval of outputs 5 to 8; the inputs 2 and 3 are circled as the set A, and their common output 6 is circled as its image."
   undergraduate:
     text: |-
       Consider a function $f : X \to Y$ and a set $A \subseteq X$.

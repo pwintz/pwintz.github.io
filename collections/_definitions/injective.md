@@ -11,6 +11,20 @@ levels:
   high-school:
     text: |-
       A function $f$ is _injective_ if every two different inputs $x$ and $y$ give different outputs: $f(x) \neq f(y)$.
+    figure:
+      widget: set-map
+      aspect: 3 / 2
+      params:
+        domain: ["1", "2", "3"]
+        codomains: [["4", "5"], ["4", "5", "6"], ["4", "5", "6", "7"]]
+        codomain: ["4", "5", "6"]
+        map: ["4", "5", "5"]
+        edit: true
+        check: [injective]
+      caption: |-
+        A function $f$ from $\setdef{1, 2, 3}$ to a codomain $Y$.
+        Choose $Y$ and the outputs $f(1)$, $f(2)$, and $f(3)$.
+      alt: "An oval of inputs 1, 2, and 3 with arrows to an oval of outputs, with menus that choose the codomain and each output, and a key that says whether the function is injective."
   undergraduate:
     text: |-
       Consider a function $f : X \to Y$.

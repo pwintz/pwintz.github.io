@@ -14,6 +14,19 @@ terms:
   - codomain
   - image
   - preimage
+figure:
+  widget: set-map
+  aspect: 3 / 2
+  params:
+    domain: ["1", "2", "3", "4"]
+    codomain: ["5", "6", "7", "8"]
+    map: ["5", "6", "6", "7"]
+    show: choose
+    a: ["2", "3"]
+    b: ["6", "8"]
+  caption: |-
+    A function $f : X \to Y$, with a set $A \subseteq X$ and a set $B \subseteq Y$.
+  alt: "An oval of inputs 1 to 4 with arrows to an oval of outputs 5 to 8, with a menu that highlights the domain, the codomain, the range, the image of a set A, or the preimage of a set B."
 examples_note: >-
   Each cell is the ___ of the function in that row.
 examples:

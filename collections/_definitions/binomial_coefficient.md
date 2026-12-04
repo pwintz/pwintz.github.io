@@ -10,6 +10,15 @@ levels:
       The _binomial coefficient_ $\binom{n}{k}$, read "$n$ choose $k$," is the number of [combinations](/dictionary/definitions/combination) of $k$ of $n$ objects, that is, the number of ways to choose $k$ different objects from $n$ objects when the order does not matter:
 
       $$\binom{n}{k} = \frac{n!}{k! \, (n - k)!}.$$
+    figure:
+      widget: binomial-coefficient
+      params:
+        n: 7
+        k: 3
+      caption: |-
+        The calculation of $\binom{n}{k}$.
+        Type $n$ and $k$.
+      alt: "n choose k with boxes to type n and k inside the parentheses, and the calculation of n choose k as n factorial over k factorial times (n minus k) factorial and as P(n, k) over k factorial."
 properties:
   - |-
     Each [combination](/dictionary/definitions/combination) of $k$ objects can be put in order in $k!$ ways, so the binomial coefficient is the [number of permutations](/dictionary/definitions/number-of-permutations) divided by $k!$:

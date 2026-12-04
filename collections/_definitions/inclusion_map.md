@@ -12,6 +12,22 @@ levels:
       $$\iota(a) = a \quad \text{for all } a \in A.$$
 
       The inclusion map is often written with a hooked arrow, $\iota : A \hookrightarrow Y$.
+    figure:
+      widget: set-map
+      aspect: 3 / 2
+      params:
+        domain: ["1", "2", "3"]
+        codomains: [["1", "2", "3"], ["1", "2", "3", "4"], ["1", "2", "3", "4", "5"]]
+        codomain: ["1", "2", "3", "4", "5"]
+        map: ["1", "2", "3"]
+        name: '\iota'
+        domain_name: A
+        codomain_name: Y
+        check: [injective, surjective, identity]
+      caption: |-
+        The inclusion map $\iota$ of $A = \setdef{1, 2, 3}$ into a set $Y$.
+        Choose $Y$.
+      alt: "An oval of the elements 1, 2, and 3 with an arrow from each to the same element in a larger oval, with a menu that chooses the larger set and a key that says whether the map is injective, surjective, and an identity function."
 properties:
   - |-
     The inclusion map of $A$ into $Y$ is [injective](/dictionary/definitions/injective).

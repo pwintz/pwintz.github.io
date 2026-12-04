@@ -1,8 +1,13 @@
 {% comment %}
   An illustration in the Dictionary of Fine Distinctions, drawn on a canvas by assets/ts/src/dictionary_figures.ts.
 
+  In the Markdown body of an example or a distinction, {% raw %}{% include dictionary-figure.html %}{% endraw %} places the page's
+  `figure` there instead of at the top of the page, and {% raw %}{% include dictionary-figure.html name="groups" %}{% endraw %}
+  places the figure `groups` from the page's `figures` map.
+
   Parameters:
-    figure: A `figure` from the front matter of a definition level or an example, with
+    name:   (Optional) The key of a figure in the page's `figures` map.
+    figure: (Optional; default: the figure named by `name`, or else page.figure) A `figure` from the front matter of a definition level or an example, with
               widget:  The drawing (a key of WIDGETS in dictionary_figures.ts).
               params:  (Optional) Settings passed to the widget. `calc_corner` (top-left, top-right,
                        bottom-left, or bottom-right) moves the box of calculations over the canvas, and
@@ -13,17 +18,28 @@
 
   The script tag is written once per page.
 {% endcomment %}
-{% assign f = include.figure %}
-<figure class="dict-figure" data-widget="{{ f.widget }}" data-params='{{ f.params | jsonify | escape }}'>
-  <div class="dict-figure__stage">
-    <canvas class="dict-figure__canvas" role="img"{% if f.aspect %} style="aspect-ratio: {{ f.aspect | escape }}"{% endif %}{% if f.alt %} aria-label="{{ f.alt | escape }}"{% endif %}></canvas>
-    <div class="dict-figure__box dict-figure__calc" aria-live="polite" hidden></div>
-    <div class="dict-figure__box dict-figure__key" hidden></div>
+{% if include.figure %}
+  {% assign f = include.figure %}
+{% elsif include.name %}
+  {% assign f = page.figures[include.name] %}
+{% else %}
+  {% comment %} The marker tells the layout that the body has placed page.figure, so it is not also shown at the top. {% endcomment %}
+  {% assign f = page.figure %}
+  {% assign page_figure_marker = " data-page-figure" %}
+{% endif %}
+<figure class="dict-figure"{{ page_figure_marker }} data-widget="{{ f.widget }}" data-params='{{ f.params | jsonify | escape }}'>
+  <div class="dict-figure__body">
+    <div class="dict-figure__stage">
+      <canvas class="dict-figure__canvas" role="img"{% if f.aspect %} style="aspect-ratio: {{ f.aspect | escape }}"{% endif %}{% if f.alt %} aria-label="{{ f.alt | escape }}"{% endif %}></canvas>
+      <div class="dict-figure__box dict-figure__calc" aria-live="polite" hidden></div>
+      <div class="dict-figure__box dict-figure__key" hidden></div>
+    </div>
+    <div class="dict-figure__controls"></div>
   </div>
-  <div class="dict-figure__controls"></div>
   <p class="dict-figure__readout" aria-live="polite"></p>
   {% if f.caption %}<figcaption>{{ f.caption | markdownify }}</figcaption>{% endif %}
 </figure>
+{% assign page_figure_marker = "" %}
 {% unless dictionary_figure_script %}
   {% assign dictionary_figure_script = true %}
   <script src="{{ '/assets/ts/out/dictionary_figures.js' | relative_url }}" type="module"></script>

@@ -160,11 +160,12 @@ export const integral: Widget = env => {
     const integralLine = (rest: string) => `\\displaystyle\\int_{${limit(a)}}^{${limit(b)}} f(x) \\, \\dx = ${rest}`;
     if (riemann) {
       const where = { left: "left endpoints", midpoint: "midpoints", right: "right endpoints" }[tag];
-      // Side by side, with three decimals, to compare them.
-      showCalc(env, [
-        `\\displaystyle\\sum_{k=1}^{${steadyTex(String(n), "40")}} f(t_k) \\, \\Delta x = ${steadyFixedTex(riemannSum(rects), -9, 9, 3)}, ` +
-        `\\qquad ${integralLine(texNumber(fixed(value, 3)))}`,
-      ]);
+      // Side by side, with three decimals, to compare them, or one above the other on a canvas too narrow for that
+      // (about 26 times the text size wide).
+      const sum = `\\displaystyle\\sum_{k=1}^{${steadyTex(String(n), "40")}} f(t_k) \\, \\Delta x = ${steadyFixedTex(riemannSum(rects), -9, 9, 3)}`;
+      const integral = integralLine(texNumber(fixed(value, 3)));
+      const wide = env.canvas.clientWidth >= 26 * (env.scene.pageText?.size ?? 16);
+      showCalc(env, wide ? [`${sum}, \\qquad ${integral}`] : [`${sum},`, integral]);
       showKey(env, [
         { symbol: "●", color: ENDS, label: `${texHTML(env, "x_k")}: ends of the subintervals` },
         { symbol: "●", color: SAMPLE, label: `${texHTML(env, "t_k")}: sample points (${where})` },

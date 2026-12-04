@@ -1,10 +1,9 @@
 ---
-published: false
 title: '$\infty$'
 definition: infinity
 level: elementary
 is: [infinity]
-is_not: [infinite_set]
+is_not: [infinite_set, real_number]
 why:
   infinity: >-
     $\infty$ is infinity: a symbol (or an element of the extended reals) for something larger than every real number.

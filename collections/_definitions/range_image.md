@@ -11,6 +11,18 @@ levels:
     text: |-
       Consider a function $f$ and all of the inputs in its domain.
       The _range_ of $f$ is the set of all of outputs that are produced by one or more of the inputs in the [domain](/dictionary/definitions/domain) of $f$.
+    figure:
+      widget: set-map
+      aspect: 16 / 9
+      params:
+        domain: ["1", "2", "3", "4"]
+        codomain: ["5", "6", "7", "8"]
+        map: ["5", "6", "6", "7"]
+        show: range
+        edit: true
+      caption: |-
+        A function $f$ and its range.
+      alt: "An oval of inputs 1 to 4 with arrows to an oval of outputs 5 to 8; the outputs 5, 6, and 7 are circled as the range, and 8 is outside it."
   undergraduate:
     text: |-
       Consider a function $f : X \to Y$.

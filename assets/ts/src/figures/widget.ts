@@ -14,7 +14,10 @@ export interface FigureEnv {
   figure: HTMLElement;
   canvas: HTMLCanvasElement;
   scene: Scene;
-  /** For sliders and other controls, below the canvas. */
+  /**
+   * For sliders, menus, and buttons: a panel beside the canvas (below it only on a narrow screen, where there is no room
+   * beside it), so that the reader sees the controls next to the drawing.
+   */
   controls: HTMLElement;
   /** A line of text below the canvas that describes what the figure shows now. */
   readout: HTMLElement;
@@ -54,14 +57,15 @@ export const fixed = (v: number, digits = 2) => {
   return (Number(s) === 0 ? s.replace("-", "") : s).replace("-", "−");
 };
 
-/** A slider below the canvas, with its label (HTML) beside it. Calls `input` with each new value. */
+/** A slider in the figure's control panel (beside the canvas), with its label (HTML) beside it. Calls `input` with each new value. */
 export function addSlider(
   env: FigureEnv, labelHtml: string, o: { min: number; max: number; step: number; value: number },
   input: (value: number) => void,
 ): HTMLInputElement {
   const label = document.createElement("label");
   label.className = "dict-figure__slider";
-  label.innerHTML = labelHtml;
+  // In a span, so that the words and any math in the label stay on one line, above the slider.
+  label.innerHTML = `<span>${labelHtml}</span>`;
   const slider = document.createElement("input");
   Object.assign(slider, { type: "range", min: String(o.min), max: String(o.max), step: String(o.step), value: String(o.value) });
   slider.addEventListener("input", () => { input(Number(slider.value)); env.redraw(); });
@@ -70,13 +74,15 @@ export function addSlider(
   return slider;
 }
 
-/** A menu below the canvas, with its label (HTML) beside it. Calls `change` with each new choice. */
+/** A menu in the figure's control panel (beside the canvas), with its label (HTML) beside it. Calls `change` with each new choice. */
 export function addSelect<T extends string>(
   env: FigureEnv, labelHtml: string, options: [value: T, text: string][], value: T, change: (value: T) => void,
 ): HTMLSelectElement {
   const label = document.createElement("label");
   label.className = "dict-figure__select";
-  label.innerHTML = labelHtml;
+  // In a span, so that the words and any math in the label stay together, before the menu (or above it, if there isn't
+  // room for both on a line).
+  label.innerHTML = `<span>${labelHtml}</span>`;
   const select = document.createElement("select");
   for (const [v, text] of options) select.add(new Option(text, v, v === value, v === value));
   select.addEventListener("change", () => { change(select.value as T); env.redraw(); });
@@ -85,7 +91,47 @@ export function addSelect<T extends string>(
   return select;
 }
 
-/** A button below the canvas. */
+/**
+ * Buttons, one per choice (its text is HTML), with the chosen one pressed: easier to notice than a menu, for a choice
+ * that the figure is about. They go in a row above the canvas, or, with a `corner`, in a list in a box over that corner
+ * of the canvas (which the drawing should keep clear of: the box is returned). Each option can have a color (as
+ * #rrggbb), such as the color of the set it shows. Calls `change` with each new choice.
+ */
+export function addChoices<T extends string>(
+  env: FigureEnv, labelHtml: string, options: [value: T, html: string, color?: string][], value: T, change: (value: T) => void,
+  corner?: Corner,
+): HTMLElement {
+  const row = document.createElement("div");
+  row.className = corner ? "dict-figure__box dict-figure__choices dict-figure__choices--box" : "dict-figure__choices";
+  if (corner) row.dataset.corner = corner;
+  row.setAttribute("role", "group");
+  const label = document.createElement("span");
+  label.className = "dict-figure__choices-label";
+  label.innerHTML = labelHtml;
+  row.append(label);
+  const buttons = options.map(([v, text, color]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "dict-figure__choice";
+    button.innerHTML = `<span>${text}</span>`;
+    if (color) button.style.setProperty("--choice-color", color);
+    button.setAttribute("aria-pressed", String(v === value));
+    button.addEventListener("click", () => {
+      buttons.forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+      change(v);
+      env.redraw();
+    });
+    row.append(button);
+    return button;
+  });
+  label.id ||= `dict-figure-choices-${Math.random().toString(36).slice(2)}`;
+  row.setAttribute("aria-labelledby", label.id);
+  if (corner) env.figure.querySelector(".dict-figure__stage")?.append(row);
+  else env.figure.querySelector(".dict-figure__body")?.before(row);
+  return row;
+}
+
+/** A button in the figure's control panel (beside the canvas). */
 export function addButton(env: FigureEnv, text: string, click: () => void): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = "button";
@@ -304,3 +350,9 @@ export const steadyDegreesTex = (radians: number, lo: number, hi: number) =>
 
 /** Italic names in readouts: "<i>x</i>". */
 export const it = (name: string) => `<i>${name}</i>`;
+
+/**
+ * A control's label in math, such as `n =` before a menu: a span that dictionary_figures.ts fills with the TeX typeset by
+ * MathJax (once MathJax is ready), so that it looks like the math in the text.
+ */
+export const mathLabel = (tex: string) => `<span class="dict-figure__math-label" data-tex="${tex.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"></span>`;

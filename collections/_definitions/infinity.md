@@ -1,5 +1,4 @@
 ---
-published: false
 title: Infinity
 term: infinity
 applies_to: limits and the extended real numbers
@@ -12,7 +11,7 @@ levels:
       It is not itself a number.
   high-school:
     text: |-
-      _Infinity_, written $\infty$, is a symbol for growing without bound.
+      _Infinity_, written $\infty$, is a symbol that is used to indicate that a function or sequence grows without [bound](/dictionary/definitions/bounded).
       It is not a [real number](/dictionary/definitions/real-number).
       "$x \to \infty$" means $x$ becomes larger than any given number.
   undergraduate:

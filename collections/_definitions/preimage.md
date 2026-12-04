@@ -8,6 +8,19 @@ levels:
     text: |-
       Consider a function $f$ and a set $B$ of possible outputs.
       The _preimage_ of $B$ under $f$ is the set of all inputs $x$ whose output $f(x)$ is in $B$.
+    figure:
+      widget: set-map
+      aspect: 16 / 9
+      params:
+        domain: ["1", "2", "3", "4"]
+        codomain: ["5", "6", "7", "8"]
+        map: ["5", "6", "6", "7"]
+        show: preimage
+        edit: true
+        b: ["6", "8"]
+      caption: |-
+        A function $f$, a set $B$ of possible outputs, and the preimage $f^{-1}(B)$.
+      alt: "An oval of inputs 1 to 4 with arrows to an oval of outputs 5 to 8; the outputs 6 and 8 are circled as the set B, and the inputs 2 and 3, which map to 6, are circled as its preimage."
   undergraduate:
     text: |-
       Consider a function $f : X \to Y$ and a set $B \subseteq Y$.

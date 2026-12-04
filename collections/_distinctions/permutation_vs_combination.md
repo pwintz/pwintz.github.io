@@ -10,6 +10,18 @@ summary: >
 terms:
   - permutation
   - combination
+figure:
+  widget: selections
+  aspect: 16 / 9
+  params:
+    n: 3
+    k: 2
+    show: both
+    choose: true
+  caption: |-
+    Each gray group is one combination (the round bag at its top) with the permutations of its objects (the rows of boxes below the bag).
+    Point at a group to highlight it.
+  alt: "Each combination of k of n lettered objects drawn as a round bag of tokens, above its permutations drawn as rows of boxes with one token in each box, with menus for n and k in a sentence above it and the count below it."
 examples:
   - example: the_ordered_list_a_b_from_a_b_c
   - example: the_set_a_b_from_a_b_c
@@ -25,4 +37,4 @@ see_also:
 
 - The everyday word "[combination](/dictionary/definitions/combination)," as in a "combination lock," usually means a [permutation](/dictionary/definitions/permutation), because the order of the numbers matters.
 
-A combination is written as a set, like $\setdef{A, B, C}$, because the order does not matter, whereas a permutation is written as a list or a tuple, like $(A, B, C)$ or $(C, B, A)$ because the order does matter.
+A combination is written as a [set](/dictionary/definitions/set), like $\setdef{A, B, C}$, because the order does not matter, whereas a permutation is written as a list or a [tuple](/dictionary/definitions/sequence), like $(A, B, C)$ or $(C, B, A)$ because the order does matter.

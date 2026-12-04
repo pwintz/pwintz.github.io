@@ -37,7 +37,8 @@ export const neighborhoodBasis: Widget = env => {
 
   const label = document.createElement("label");
   label.className = "dict-figure__slider";
-  label.innerHTML = `Size of <i>${name}</i>`;
+  // In a span, so that "Size of U" stays on one line, above the slider.
+  label.innerHTML = `<span>Size of <i>${name}</i></span>`;
   const slider = document.createElement("input");
   Object.assign(slider, { type: "range", min: String(MIN_SIZE), max: "1", step: "0.01", value: "1" });
   slider.addEventListener("input", () => { size = Number(slider.value); env.redraw(); });

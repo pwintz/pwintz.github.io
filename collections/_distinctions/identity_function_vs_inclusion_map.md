@@ -8,6 +8,22 @@ summary: >
   The [identity function](/dictionary/definitions/identity-function) on a set $X$ is the inclusion map of $X$ into itself: the special case in which the [codomain](/dictionary/definitions/codomain) is the same set as the domain.
   A function is determined by its domain and codomain as well as its formula, so $x \mapsto x$ alone does not say whether a function is an identity function or only an inclusion map.
 relation: identity function ⊂ inclusion map
+figure:
+  widget: set-map
+  aspect: 3 / 2
+  params:
+    domain: ["1", "2", "3"]
+    codomains: [["1", "2", "3"], ["1", "2", "3", "4"], ["1", "2", "3", "4", "5"]]
+    codomain: ["1", "2", "3", "4", "5"]
+    map: ["1", "2", "3"]
+    name: '\iota'
+    domain_name: A
+    codomain_name: Y
+    check: [identity]
+  caption: |-
+    The inclusion map $\iota$ of $A = \setdef{1, 2, 3}$ into a set $Y$.
+    Choose $Y$.
+  alt: "An oval of the elements 1, 2, and 3 with an arrow from each to the same element in a second oval, with a menu that chooses the second set and a key that says whether the map is an identity function."
 terms:
   - identity_function
   - inclusion_map

@@ -11,19 +11,14 @@ levels:
 
       $$\abs{z} = \sqrt{a^2 + b^2}.$$
     figure:
-      widget: plane
+      widget: complex-point
       aspect: 1 / 1
       params:
+        z: [3, 4]
         x: [-1, 4.5]
         y: [-1, 4.5]
-        shapes:
-          - { segment: [[3, 0], [3, 4]], dash: true, color: 6, label: "b = 4", label_at: [3.6, 2] }
-          - { segment: [[0, 0], [3, 0]], dash: true, color: 6, label: "a = 3", label_at: [1.5, -0.4] }
-          - { curve: ["0.9 cos(t)", "0.9 sin(t)"], t: [0, "atan(4/3)"], arrow: true, color: 2, label: "\\theta", label_at: [1.15, 0.5] }
-          - { vector: [3, 4], color: 1, label: "\\lvert z \\rvert = 5", label_at: [0.9, 2.3] }
-          - { point: [3, 4], label: "z = 3 + 4 i", label_at: [3, 4.3] }
       caption: |-
-        The complex number $z = 3 + 4 i$ in the complex plane, with its real part $a$, its imaginary part $b$, its modulus $\abs{z}$ (orange), and its [argument](/dictionary/definitions/complex-argument) $\theta$ (green), with an arrowhead showing the direction of rotation.
+        The complex number $z = 3 + 4 i$ in the complex plane, with its real part $a$ (blue), its imaginary part $b$ (dark red), its modulus $\abs{z}$ (orange), and its [argument](/dictionary/definitions/complex-argument) $\theta$ (green), with an arrowhead showing the direction of rotation.
       alt: "An arrow from the origin to the point 3 + 4i, labeled with its length 5, dashed segments of lengths 3 and 4 along the real axis and up to the point, and a counterclockwise arc with an arrowhead from the real axis to the arrow, labeled theta."
 properties:
   - |-

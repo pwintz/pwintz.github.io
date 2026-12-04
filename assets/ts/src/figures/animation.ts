@@ -6,7 +6,7 @@ import { Corner, FigureEnv, addButton } from "./widget";
 
 /**
  * Calls `step(dt)` (dt in seconds) once per animation frame, and redraws, while the figure is on screen and not
- * paused. A button below the canvas (or over the `corner` of the canvas, if given) pauses and plays. Readers who ask
+^ * paused. A button in the figure's control panel beside the canvas (or over the `corner` of the canvas, if given) pauses and plays. Readers who ask
  * for reduced motion start paused.
  */
 export function addAnimation(env: FigureEnv, step: (dt: number) => void, corner?: Corner): { paused(): boolean } {

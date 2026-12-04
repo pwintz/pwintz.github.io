@@ -1,3 +1,6 @@
+$figure-blue: #0072B2; // Okabe–Ito blue, the figures' color for things to click.
+$figure-ink: #2f3542;
+
 /* ==========================================================================
    Dictionary of Fine Distinctions
 ========================================================================== */
@@ -125,6 +128,184 @@
 
   .dict-figure__stage { position: relative; }
 
+  // A row of buttons above a figure's canvas, for the choice the figure is about (addChoices in
+  // assets/ts/src/figures/widget.ts). The pressed button is filled with its color.
+  .dict-figure__choices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4em;
+    margin: 0 0 0.5em;
+    font-size: $type-size-6;
+  }
+
+  .dict-figure__choices-label { font-weight: bold; }
+
+  .dict-figure__choice {
+    --choice-color: #{$primary-color};
+    min-height: 2.25rem;
+    padding: 0.3em 0.8em;
+    border: 2px solid var(--choice-color);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover { background: color-mix(in srgb, var(--choice-color) 12%, transparent); }
+
+    &[aria-pressed="true"] {
+      background: var(--choice-color);
+      color: #fff;
+      font-weight: bold;
+    }
+  }
+
+  // A panel along the right side of a figure's canvas, for its controls, calculations, and key (set_map.ts), so that the
+  // reader sees them beside the drawing. It scrolls if they don't fit, and goes below the canvas on a narrow screen.
+  .dict-figure__panel {
+    position: absolute;
+    top: 0.6em;
+    right: 0.6em;
+    bottom: 0.6em;
+    width: max(var(--panel-min, 0px), 15em);
+    max-width: 55%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    overflow-y: auto;
+
+    > .dict-figure__box {
+      position: static;
+      max-width: none;
+      pointer-events: auto;
+    }
+
+    // The checks in the key wrap within the panel's width.
+    .dict-figure__key { white-space: normal; }
+
+    &.is-below {
+      position: static;
+      width: auto;
+      max-width: none;
+      margin-top: 0.5em;
+      overflow: visible;
+    }
+  }
+
+  // Menus in a box, one per line, in the size of the text around the figure, each menu right after its "=".
+  // A grid with the labels right-aligned in one column and the menus in the next, so that the equals signs line up;
+  // headings and the note span both columns.
+  .dict-figure__options {
+    display: grid;
+    grid-template-columns: max-content minmax(0, max-content);
+    gap: 0.3em 0.35em;
+    align-items: center;
+    font-size: 1em;
+
+    > .dict-figure__options-heading, > .dict-figure__note { grid-column: 1 / -1; }
+    // The note wraps within the width of the menus. Otherwise, its unwrapped width stretches the label column and pushes
+    // the labels and menus out of the box.
+    > .dict-figure__note { contain: inline-size; }
+
+    .dict-figure__select {
+      display: contents;
+      font-size: inherit;
+
+      > span { justify-self: end; white-space: nowrap; }
+
+      // The values are math (outputs and sets), so they are set like the math in the label: "f(1) = 4" reads as one equation.
+      select { font-family: "Latin Modern Roman", "STIX Two Text", "Times New Roman", serif; font-size: 1.2em; }
+    }
+  }
+
+  // A heading over a group of menus in the options box, such as "Codomain" or "Definition of f".
+  .dict-figure__options-heading {
+    margin: 0.6em 0 -0.15em;
+    font-size: $type-size-6;
+    font-weight: 600;
+    line-height: 1.3;
+
+    &:first-child { margin-top: 0; }
+  }
+
+  .dict-figure__note {
+    margin: 0.3em 0 0;
+    font-size: $type-size-6;
+    line-height: 1.35;
+  }
+
+  // The hint above a figure's calculations that says what clicking does, with the dashed ring that marks the dots to
+  // click (drawn in the same blue as the chosen set in set_map.ts).
+  .dict-figure__hint { margin: 0; }
+
+  // A set of objects in the settings above a figure, drawn as the round tokens of the drawing (selections.ts).
+  .dict-figure__token-set { white-space: nowrap; }
+  .dict-figure__brace { font-family: "Latin Modern Roman", "STIX Two Text", "Times New Roman", serif; font-size: 1.3em; vertical-align: -0.08em; }
+  .dict-figure__token {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.55em;
+    height: 1.55em;
+    margin: 0 0.05em;
+    border: 2px solid var(--token-color);
+    border-radius: 50%;
+    background: var(--token-fill);
+    color: #2f3542;
+    font-family: "Times New Roman", serif;
+    font-style: italic;
+    line-height: 1;
+  }
+  .dict-figure__click-ring {
+    display: inline-block;
+    width: 0.95em;
+    height: 0.95em;
+    vertical-align: -0.12em;
+    border: 1.5px dashed #0072b2;
+    border-radius: 50%;
+  }
+
+  // The choices as a list in a box over a corner of the canvas: each option a row with a dot in its color.
+  .dict-figure__choices--box {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.15em;
+    margin: 0;
+    padding: 0.35em 0.45em;
+    pointer-events: auto;
+
+    .dict-figure__choices-label { padding: 0 0.3em; }
+
+    .dict-figure__choice {
+      display: flex;
+      align-items: center;
+      gap: 0.45em;
+      min-height: 2rem;
+      padding: 0.15em 0.5em 0.15em 0.4em;
+      border: 0;
+      border-radius: 4px;
+      text-align: left;
+      white-space: nowrap;
+
+      &::before {
+        content: "";
+        flex: none;
+        width: 0.8em;
+        height: 0.8em;
+        border: 2px solid var(--choice-color);
+        border-radius: 50%;
+      }
+
+      &[aria-pressed="true"] {
+        background: color-mix(in srgb, var(--choice-color) 16%, transparent);
+        color: inherit;
+
+        &::before { background: var(--choice-color); }
+      }
+    }
+  }
+
   // A math label of a figure, typeset by MathJax over the canvas (Scene.htmlLayer in assets/ts/src/common/scene3d.ts),
   // with a light halo (shadows in the background color) so that it stays readable over the grid and the shading.
   .scene-math-label {
@@ -205,16 +386,68 @@
     border-radius: 6px;
   }
 
+  // The canvas and, beside it, the panel of the figure's sliders, menus, and buttons (addSlider, addSelect, and addButton
+  // in assets/ts/src/figures/widget.ts), so that the reader sees them next to the drawing. A figure with controls is
+  // wider, to keep its drawing at the usual size. On a narrow screen, where there is no room beside the canvas, the
+  // panel goes below it.
+  .dict-figure {
+    container-type: inline-size;
+
+    &:has(.dict-figure__controls:not(:empty)) { max-width: calc(34rem + 11.6em); }
+  }
+
+  // On a full-width page (front matter `full_width: true`), figures use the extra room.
+  .full-width .dict-figure,
+  .full-width .dict-figure:has(.dict-figure__controls:not(:empty)) { max-width: 60rem; }
+
+  .dict-figure__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6em;
+  }
+
+  @container (min-width: 30em) {
+    .dict-figure__body:has(> .dict-figure__controls:not(:empty)) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+
+      // As wide as its widest control, within limits, so the drawing keeps most of the width.
+      > .dict-figure__controls { width: max-content; min-width: 10em; max-width: 11em; }
+    }
+  }
+
   .dict-figure__controls:empty { display: none; }
 
   .dict-figure__controls {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.2em 1em;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5em;
+    padding: 0.5em 0.7em;
+    background: rgba($background-color, 0.9);
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 
-    .dict-figure__slider { flex: 1 1 100%; }
+    // Labels in the size of the text around the figure. A slider goes under its label, and a menu does too if the two
+    // don't fit on a line of the panel.
+    .dict-figure__select, .dict-figure__slider { margin: 0; font-size: 1em; }
+    .dict-figure__select {
+      flex-wrap: wrap;
+      gap: 0.2em 0.35em;
+
+      select { min-width: 0; }
+    }
+    .dict-figure__slider {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.2em;
+
+      input { width: 100%; }
+    }
+    .dict-figure__button { margin: 0; width: 100%; }
   }
+
 
   .dict-figure__select {
     display: flex;
@@ -223,7 +456,173 @@
     margin: 0.4em 0 0;
     font-size: $type-size-6;
 
-    select { margin: 0; padding: 0.15em 0.3em; font-size: inherit; width: auto; max-width: 100%; }
+    // A menu is drawn as a slot to fill in: a light blue fill, a solid blue underline (the blank), and a blue chevron, in
+    // the figures' interactive blue (Okabe–Ito), since the site's primary color is too pale to stand out.
+    select {
+      appearance: none;
+      margin: 0;
+      padding: 0.05em 1.4em 0 0.4em;
+      font-size: inherit;
+      width: auto;
+      max-width: 100%;
+      color: $figure-ink;
+      border: 1px solid rgba($figure-blue, 0.35);
+      border-bottom: 2px solid $figure-blue;
+      border-radius: 4px 4px 2px 2px;
+      background: rgba($figure-blue, 0.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%230072B2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 0.45em center / 0.6em auto;
+      box-shadow: none;
+      cursor: pointer;
+
+      &:hover { background-color: rgba($figure-blue, 0.16); }
+      &:focus-visible { outline: 2px solid $figure-blue; outline-offset: 2px; }
+    }
+
+    // A label in math (mathLabel in widget.ts) sits right before its menu.
+    .dict-figure__math-label { margin-left: 0.15em; }
+  }
+
+  // Boxes to type numbers inside a formula, such as P([n], [k]) (permutation_count.ts).
+  .dict-figure__formula-inputs {
+    display: flex;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.15rem;
+
+    input {
+      width: 2.6em;
+      padding: 0.2rem 0.3rem;
+      text-align: center;
+    }
+  }
+
+  // n above k between tall parentheses (binomial_coefficient.ts).
+  .dict-figure__input-stack {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  // A sentence above a figure's drawing with menus in it, such as "From the n = [4] objects in the set {A, B, C, D},
+  // the permutations of k = [2] objects:" (selections.ts).
+  .dict-figure__sentence {
+    margin: 0 0 0.6em;
+    text-align: center;
+    line-height: 2;
+
+    select {
+      width: auto;
+      padding: 0.1rem 0.3rem;
+      cursor: pointer;
+    }
+  }
+
+  // The settings of a figure, above its drawing (settingsList in selections.ts): labels in a column on the left, and
+  // each row's menus and values on the right, lined up, as a block centered in the figure.
+  .dict-figure__settings {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.45em 0.8em;
+    margin: 0 0 0.4em;
+
+    dt {
+      margin: 0;
+      font-size: 1em;
+      font-weight: normal;
+      color: $muted-text-color;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    dd {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.3em 0.6em;
+      margin: 0;
+      // The theme makes the description of a list smaller; here it matches its label.
+      font-size: 1em;
+    }
+
+    select {
+      width: auto;
+      padding: 0.1rem 0.3rem;
+      cursor: pointer;
+    }
+
+    // Items such as "σ(1) = [A]" stay whole, with room between them.
+    .dict-figure__settings-items { display: flex; flex-wrap: wrap; gap: 0.3em 1em; }
+    .dict-figure__settings-items > span { white-space: nowrap; }
+    .dict-figure__math-label { margin-right: 0.15em; }
+  }
+
+  // A frame around a figure's drawing and the sentences and controls above and below it (frameFigure in selections.ts),
+  // so they read as one figure; the canvas inside it has no border of its own.
+  .dict-figure__frame {
+    padding: 0.6em 0.8em;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    border-radius: 6px;
+
+    .dict-figure__canvas { border: 0; }
+    .dict-figure__sentence { margin: 0; }
+    .dict-figure__result { margin: 0.3em 0 0; }
+    // Room for a line of readout even while it is empty, so the frame doesn't jump when the reader points at the drawing.
+    .dict-figure__readout { min-height: 1.5em; margin: 0.3em 0 0; text-align: center; }
+  }
+
+  // Words that stay on one line in a figure's text, such as "2-permutation".
+  .dict-figure__nowrap { white-space: nowrap; }
+
+  // A sentence below a figure's drawing with what follows from it, such as "There are 6 permutations, so P(3, 2) = 6."
+  // Lines of about equal length when it wraps, instead of a last line with a word or two.
+  .dict-figure__result { margin: 0.5em 0 0; text-wrap: balance; }
+  // A sentence of a figure's text on a line (or lines) of its own.
+  .dict-figure__line { display: block; }
+
+  // Numbers to set inside a formula or a sentence, like the boxes of the row operation in the Gaussian elimination
+  // practice tool: tinted in the color of the number in the calculation (--number-color), with the value in black, which
+  // is easier to read on the tint than the color itself.
+  .dict-figure__formula-inputs input,
+  .dict-figure__sentence select,
+  .dict-figure__settings select {
+    margin: 0 0.15rem;
+    font: inherit;
+    font-size: 0.85em;
+    font-weight: bold;
+    color: #000;
+    background: color-mix(in srgb, var(--number-color) 9%, #fff);
+    border: 1px solid color-mix(in srgb, var(--number-color) 55%, #fff);
+    border-radius: 6px;
+  }
+
+  // Calculations shown in place of a drawing (permutation_count.ts): a box in the flow of the page, not over a canvas.
+  .dict-figure__worked {
+    position: static;
+    max-width: none;
+    overflow-x: auto;
+    padding: 0.5em 0.8em;
+    font-size: 1em;
+    pointer-events: auto;
+
+    // P(n, k) with its menus on the left of the first line, and the right sides of the equations, each starting with
+    // "=", lined up in a column on the right.
+    .dict-figure__worked-grid {
+      display: grid;
+      grid-template-columns: auto auto;
+      // "safe": a calculation wider than the box starts at its left edge and scrolls, instead of being cut off there.
+      justify-content: safe center;
+      align-items: baseline;
+      column-gap: 0.3em;
+
+      > div, .dict-figure__worked-lines > div { margin: 0.4em 0; }
+    }
+    .dict-figure__worked-lines { display: contents; }
+
+    // An explanation below the equations (why P(n, k) is undefined), with room between them.
+    .dict-figure__note { margin: 0.9em 0 0.2em; text-align: center; }
   }
 
   .dict-figure__button {

@@ -19,9 +19,16 @@ layout: single
     why:         (Optional) A map from definition slugs to the reason for the verdict or value.
     detail:      (Optional) The full object or statement, when it is too large for the title, in Markdown.
                  Shown below the title, here and in the by-example layout of distinctions. A matrix goes in a $$...$$ paragraph.
+    figure:      (Optional) A figure (see _includes/dictionary-figure.html), shown below the detail, or in the body
+                 where it has {% raw %}{% include dictionary-figure.html %}{% endraw %} (with blank lines around it).
+    figures:     (Optional) A map from names to more figures, each shown in the body where it has
+                 {% raw %}{% include dictionary-figure.html name="..." %}{% endraw %}.
   The Markdown body is for a longer discussion.
 {% endcomment %}
 {% assign level = site.data.definition_levels | where: "id", page.level | first %}
+{% comment %} The body can place the figure itself with {% raw %}{% include dictionary-figure.html %}{% endraw %} (see that file). {% endcomment %}
+{% assign figure_at_top = false %}
+{% if page.figure %}{% unless content contains 'data-page-figure' %}{% assign figure_at_top = true %}{% endunless %}{% endif %}
 <div class="distinctions">
   {% include dictionary-unpublished-file.html %}
   <p class="distinction__meta">
@@ -34,7 +41,7 @@ layout: single
 
   {% include example-definition-link.html example=page full=true %}
 
-  {% if page.figure %}{% include dictionary-figure.html figure=page.figure %}{% endif %}
+  {% if figure_at_top %}{% include dictionary-figure.html figure=page.figure %}{% endif %}
 
   {% if page.description %}
     <div class="distinction__summary">{{ page.description | markdownify }}</div>
