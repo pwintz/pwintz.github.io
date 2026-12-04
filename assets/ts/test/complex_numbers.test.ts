@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { equals } from "../src/matrix/fraction";
 import {
-  F, KINDS, Problem, angleTex, argNumber, cTex, cdiv, cmul, cnormSq, cosSinTex, cpow, cx, decodeProblem, encodeProblem, ipow, niceArg,
+  CMat, F, KINDS, Problem, angleTex, argNumber, cNumbers, cTex, cdiv, ceq, cinverse, cmatEq, cmatMul, cmul, cnormSq, complexText, isReal, parseComplex, toC, cosSinTex, cpow, cx, decodeProblem, encodeProblem, ipow, niceArg,
   normAngle, parseRoot, pictureOf, problemError, randomProblem, rootEquals, rootPow, rootText, sameAngle, sqrtOf, toNumber,
 } from "../src/complex/complex_math";
 import { buildSteps } from "../src/complex/practice_page";
@@ -183,4 +183,35 @@ test("the picture: answers for each kind", () => {
   const polar = pictureOf({ kind: "polarmul", z: { r: F(2), t: F(1, 2) }, w: { r: F(1), t: F(1, 2) } });
   assertArrayClose(polar.answers[0].z, [-2, 0], 1e-12);
   assertArrayClose(polar.answers[1].z, [2, 0], 1e-12);
+});
+
+// ⋘──────── Complex entries and complex matrices (the diagonalization page) ────────⋙
+
+test("complex entries parse in the forms students type", () => {
+  const ok: [string, [number, number]][] = [["i", [0, 1]], ["-i", [0, -1]], ["2i", [0, 2]], ["1 - 2i", [1, -2]],
+    ["1/2+3/2i", [0.5, 1.5]], ["3", [3, 0]], [" -4 + i ", [-4, 1]], ["0.5-0.25i", [0.5, -0.25]], ["−2−i", [-2, -1]]];
+  for (const [text, [re, im]] of ok) assert.deepEqual(cNumbers(parseComplex(text)!), [re, im], text);
+  for (const bad of ["", "2+", "i2", "1+2j", "ii", "1+2i+3", "+", "-"]) assert.equal(parseComplex(bad), null, bad);
+  for (const z of [cx(1, -2), cx(0, -1), cx(3, 0), cx(F(1, 2), F(3, 2)), cx(0, 0), cx(F(-1, 3), 1)]) {
+    assert.ok(ceq(parseComplex(complexText(z))!, z), complexText(z));
+  }
+  assert.equal(complexText(cx(1, -2)), "1-2i");
+  assert.equal(complexText(cx(0, -1)), "-i");
+  // A fractional imaginary part is written in parentheses, so "1/2i" isn't read as 1/(2i).
+  assert.equal(complexText(cx(0, F(-1, 2))), "-(1/2)i");
+  assert.equal(complexText(cx(1, F(3, 2))), "1+(3/2)i");
+  assert.deepEqual(cNumbers(parseComplex("(1/2)i")!), [0, 0.5]);
+  assert.deepEqual(cNumbers(parseComplex("3 - (1/2)i")!), [3, -0.5]);
+  assert.equal(parseComplex("(1/2i"), null);
+});
+
+test("complex matrices: products and inverses", () => {
+  const P: CMat = [[cx(1, 0), cx(1, 0)], [cx(0, 1), cx(0, -1)]];
+  const Pi = cinverse(P)!;
+  assert.ok(cmatEq(cmatMul(P, Pi), toC([[F(1), F(0)], [F(0), F(1)]])));
+  assert.ok(cmatEq(cmatMul(Pi, P), toC([[F(1), F(0)], [F(0), F(1)]])));
+  assert.equal(cinverse([[cx(1, 1), cx(2, 2)], [cx(1, 0), cx(2, 0)]]), null);
+  const M3 = toC([[F(0), F(1), F(2)], [F(1), F(0), F(3)], [F(4), F(-3), F(8)]]);
+  assert.ok(cmatEq(cmatMul(M3, cinverse(M3)!), toC([[F(1), F(0), F(0)], [F(0), F(1), F(0)], [F(0), F(0), F(1)]])));
+  assert.ok(isReal(M3) && !isReal(P));
 });

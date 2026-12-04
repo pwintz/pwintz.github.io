@@ -401,7 +401,7 @@ const isTriangular = (M: FMat) =>
  * P J P⁻¹ for a random P with determinant ±1, with entries at most `maxEntry` and (for 2 × 2) not
  * triangular, so the problem isn't too easy. Null if no such matrix turns up.
  */
-function similar(J: FMat, rng: Rng, maxEntry: number): FMat | null {
+export function similar(J: FMat, rng: Rng, maxEntry: number): FMat | null {
   const n = J.length;
   for (let attempt = 0; attempt < 300; attempt++) {
     const P = randomUnimodular(n, rng);
@@ -413,7 +413,7 @@ function similar(J: FMat, rng: Rng, maxEntry: number): FMat | null {
   return null;
 }
 
-const diag = (values: number[]): FMat => values.map((x, i) => values.map((_, j) => F(i === j ? x : 0)));
+export const diag = (values: number[]): FMat => values.map((x, i) => values.map((_, j) => F(i === j ? x : 0)));
 
 /** A matrix with the given integer eigenvalues (a diagonalizable one), by retrying. */
 function withEigenvalues(rng: Rng, n: number, choose: () => number[], maxEntry: number): FMat {

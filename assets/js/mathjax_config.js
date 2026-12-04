@@ -141,7 +141,12 @@ regenerate: true
                 }
             },
         },
+        // The color package is loaded up front, not autoloaded on first use: MathJax.tex2svg (which draws math labels on
+        // canvases, such as the plots on the tool pages) is synchronous, so it can't autoload, and \color would show as
+        // red, undefined text.
+        loader: { load: ['[tex]/color'] },
         tex: {
+            packages: { '[+]': ['color'] },
             inlineMath: [
                 ['$', '$'],
                 ['\\(', '\\)'],

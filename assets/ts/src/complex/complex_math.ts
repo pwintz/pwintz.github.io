@@ -220,6 +220,73 @@ export const cParen = (z: C, display = false) => {
 /** a + bi as plain text, for the readout: "3 − 2i". */
 export const cText = (z: C) => cTex(z).replace(/-/g, "−");
 
+// ⋘──────── Complex entries and complex matrices ────────⋙
+// For answer boxes that take a + bi in one box (the diagonalization page).
+
+const PART = String.raw`(?:\d+(?:\.\d*)?|\.\d+)(?:/(?:\d+(?:\.\d*)?|\.\d+))?`;
+// The imaginary coefficient may be in parentheses: "(1/2)i".
+const IM = `(?:${PART}|\\(${PART}\\))`;
+const COMPLEX_RE = new RegExp(`^(?:([+-]?${PART})(?:([+-])(${IM})?i)?|([+-]?)(${IM})?i)$`);
+const unparen = (t: string | undefined) => (t === undefined ? undefined : t.replace(/^\((.*)\)$/, "$1"));
+
+/** An entry like "3", "2i", "-i", "1-2i", or "1/2+3/2i" (spaces and typographic minus signs allowed); null if it isn't one. */
+export function parseComplex(text: string): C | null {
+  const s = text.replace(/\s+/g, "").replace(/[−–]/g, "-");
+  const m = COMPLEX_RE.exec(s);
+  if (!m || s === "") return null;
+  const [, re, sign, imAbsText, onlySign, onlyImText] = m;
+  const imAbs = unparen(imAbsText), onlyIm = unparen(onlyImText);
+  if (re !== undefined) {
+    const a = parseEntry(re);
+    if (a === null) return null;
+    if (sign === undefined) return { re: reduce(a), im: ZERO };
+    const b = imAbs === undefined ? ONE : parseEntry(imAbs);
+    if (b === null) return null;
+    return { re: reduce(a), im: reduce(sign === "-" ? neg(b) : b) };
+  }
+  const b = onlyIm === undefined ? ONE : parseEntry(onlyIm);
+  if (b === null) return null;
+  return { re: ZERO, im: reduce(onlySign === "-" ? neg(b) : b) };
+}
+export const isComplexEntry = (text: string) => parseComplex(text) !== null;
+
+/** z as an entry that parseComplex reads back: "1-2i", "-i", "3", "1/2+(3/2)i". */
+export function complexText(z: C): string {
+  const re = reduce(z.re), im = reduce(z.im);
+  if (isZero(im)) return fracText(re);
+  const imAbs = absF(im);
+  const coef = equals(imAbs, ONE) ? "" : isInt(imAbs) ? fracText(imAbs) : `(${fracText(imAbs)})`;
+  const imPart = `${coef}i`;
+  if (isZero(re)) return `${im.num < 0n ? "-" : ""}${imPart}`;
+  return `${fracText(re)}${im.num < 0n ? "-" : "+"}${imPart}`;
+}
+
+export type CMat = C[][];
+export const toC = (M: Fraction[][]): CMat => M.map(row => row.map(x => ({ re: reduce(x), im: ZERO })));
+export const cmatMul = (a: CMat, b: CMat): CMat =>
+  a.map(row => b[0].map((_, j) => row.reduce((s, z, k) => cadd(s, cmul(z, b[k][j])), cx(0, 0))));
+export const cmatEq = (a: CMat, b: CMat) => a.length === b.length && a.every((row, i) => row.length === b[i].length && row.every((z, j) => ceq(z, b[i][j])));
+export const isReal = (M: CMat) => M.every(row => row.every(z => isZero(z.im)));
+
+/** M⁻¹ by Gauss–Jordan elimination over the complex numbers; null if M is singular. */
+export function cinverse(M: CMat): CMat | null {
+  const n = M.length;
+  const a = M.map((row, i) => [...row, ...row.map((_, j) => cx(i === j ? 1 : 0, 0))]);
+  for (let col = 0; col < n; col++) {
+    const pivot = a.findIndex((row, r) => r >= col && !cIsZero(row[col]));
+    if (pivot < 0) return null;
+    [a[col], a[pivot]] = [a[pivot], a[col]];
+    const p = a[col][col];
+    a[col] = a[col].map(z => cdiv(z, p));
+    for (let r = 0; r < n; r++) {
+      if (r === col || cIsZero(a[r][col])) continue;
+      const f = a[r][col];
+      a[r] = a[r].map((z, j) => csub(z, cmul(f, a[col][j])));
+    }
+  }
+  return a.map(row => row.slice(n));
+}
+
 /** An angle πt in TeX: "0", "\pi", "-\pi/2", "3\pi/4" (or \frac{3\pi}{4} in a display). */
 export function angleTex(t: Fraction, display = false): string {
   const x = reduce(t);

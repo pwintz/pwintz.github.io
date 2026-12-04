@@ -1,0 +1,434 @@
+---
+layout: single
+permalink: /tools/diagonalization/
+title: Diagonalization
+excerpt: "Practice diagonalizing matrices step by step, with hints and checks: write A = PDP⁻¹, check it, and use it to find powers of A, a formula for Aᵏ, and the matrix exponential e^{At}, including matrices with complex eigenvalues and 3 × 3 matrices. A picture shows A as three moves: P⁻¹, D, and P. Start with worked examples and work up to calculating every value yourself."
+tool_categories: [Linear Algebra, Math]
+full_width: true
+date_added: 2026-12-03
+published: false
+---
+
+{% include practice-styles.html %}
+
+<style>
+  .dg select,
+  .dg button {
+    font: inherit;
+    width: auto;
+    margin: 0;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid rgba(128, 128, 128, 0.4);
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+  }
+  .dg button:hover { background: rgba(128, 128, 128, 0.1); }
+  .dg button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .dg label, .dg input { margin: 0; }
+  .dg [hidden] { display: none !important; }
+  .dg .dg-related { margin: 0 0 0.8rem; font-size: 0.85em; color: #5f6368; }
+
+  /* Settings: menus beside their labels, as in the other tools. */
+  .dg .dg-design-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.1rem; margin: 0.6rem 0 0; }
+  .dg .dg-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: #5f6368; }
+  .dg .dg-field select { max-width: 100%; color: #202124; }
+  .dg #dg-example { max-width: 14rem; }
+  .dg .dg-design-item { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: #5f6368; }
+  .dg input.dg-design-entry {
+    width: 3.6rem;
+    padding: 0.2rem 0.3rem;
+    border: 1px solid rgba(128, 128, 128, 0.45);
+    border-radius: 4px;
+    font: inherit;
+    color: #202124;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .dg .dg-bracket {
+    position: relative;
+    display: inline-grid;
+    gap: 0.25rem 0.35rem;
+    padding: 0.3rem 0.55rem;
+    vertical-align: middle;
+  }
+  .dg .dg-bracket::before, .dg .dg-bracket::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0.35rem;
+    border: 2px solid #3c4043;
+  }
+  .dg .dg-bracket::before { left: 0; border-right: none; }
+  .dg .dg-bracket::after { right: 0; border-left: none; }
+  .dg .dg-design-error { margin: 0.5rem 0 0; padding: 0.4rem 0.6rem; border-left: 4px solid #c5221f; border-radius: 4px; background: rgba(197, 34, 31, 0.07); font-size: 0.92em; }
+
+  /* "?" buttons and their popup (common/help.ts). The popup is moved to <body>, so its styles don't
+     use the .dg prefix. */
+  .dg .dg-help {
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0;
+    border: 1px solid rgba(128, 128, 128, 0.5);
+    border-radius: 50%;
+    font-size: 0.75rem;
+    font-weight: bold;
+    line-height: 1;
+    color: #6b6b6b;
+    flex: none;
+  }
+  .dg .dg-help[aria-expanded="true"] { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .dg-help-popup {
+    position: absolute;
+    z-index: 30;
+    max-width: min(22rem, calc(100vw - 16px));
+    padding: 0.6rem 0.8rem;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    font-size: 0.85em;
+    line-height: 1.45;
+  }
+  .dg-help-popup p { margin: 0 0 0.4rem; }
+  .dg-help-popup p:last-child { margin: 0; }
+  .dg-help-popup dl { margin: 0 0 0.4rem; }
+  .dg-help-popup dl:last-child { margin: 0; }
+  .dg-help-popup dt { margin: 0.35rem 0 0; font-weight: bold; }
+  .dg-help-popup dt:first-child { margin-top: 0; }
+  .dg-help-popup dd { margin: 0 0 0 0.9rem; }
+
+  /* Pinnable panels (common/panels.ts), as in the other tools. */
+  .dg-panel { position: relative; padding: 0.4rem 2.4rem 0.4rem 0; margin-bottom: 0.6rem; background: #fff; }
+  .dg-panel.dg-pinned { position: sticky; z-index: 10; border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
+  .dg .dg-pin {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.35rem;
+    width: auto;
+    padding: 0.25rem;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: #8a919c;
+    line-height: 0;
+    opacity: 0.6;
+  }
+  .dg .dg-pin:hover { background: rgba(128, 128, 128, 0.1); opacity: 1; }
+  .dg .dg-pin svg { width: 18px; height: 18px; transform: rotate(45deg); transition: transform 150ms; }
+  .dg .dg-pinned .dg-pin { color: #1a73e8; opacity: 1; }
+  .dg .dg-pinned .dg-pin svg { transform: none; }
+
+  /* The plot, with the readout beside it (above it on narrow screens). */
+  /* The plot's column is exactly as wide as the plot, so the side panel sits right beside it, with no stretchy gap; the two are centered together. */
+  .dg-viz { display: grid; grid-template-columns: minmax(0, min(36rem, 70vh)) minmax(15rem, 24rem); justify-content: center; gap: 1rem; align-items: start; }
+  .dg-pinned .dg-viz { grid-template-columns: minmax(0, 42vh) minmax(15rem, 24rem); }
+  @media (max-width: 700px) {
+    .dg-viz, .dg-pinned .dg-viz { grid-template-columns: minmax(0, 1fr); }
+    .dg-side { order: -1; }
+  }
+  /* The theme lays figures out as flex rows with serif captions; the title goes above, centered. */
+  .dg .dg-figure { display: block; margin: 0; }
+  .dg .dg-figure figcaption { margin: 0 0 0.3rem; text-align: center; font-family: inherit; font-size: 0.95em; font-weight: bold; color: #3c4043; }
+  #dg-canvas {
+    display: block;
+    width: 100%;
+    max-width: min(36rem, 70vh);
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    border-radius: 8px;
+    background: #fff;
+    touch-action: none;
+  }
+  .dg-pinned #dg-canvas { max-width: 42vh; }
+  #dg-canvas.dg-dragging { cursor: grabbing !important; }
+  .dg-plot-hint { margin: 0; font-size: 0.85em; color: #5f6368; }
+  .dg-plot-hint:empty { display: none; }
+  .dg-readout {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    border-radius: 8px;
+    font-size: 0.92em;
+    font-variant-numeric: tabular-nums;
+  }
+  .dg-readout-row { display: flex; align-items: baseline; gap: 0.45rem; }
+  .dg-readout-name { min-width: 4.6rem; flex: none; }
+  .dg-swatch { display: inline-block; flex: none; width: 0.75rem; height: 0.75rem; border-radius: 50%; }
+  .dg-hidden { color: #6b6b6b; font-style: italic; }
+
+  .dg .dg-problem .sp-problem-box { margin-top: 0.9rem; }
+  .dg .sp-statement ul { margin: 0.3rem 0 0.6rem; }
+
+  /* The plot toolbar's Play button, and the caption that names each move of the animation. */
+  /* The side panel beside the plot: the timeline of the three moves, then the readout. */
+  .dg-side { display: flex; flex-direction: column; gap: 0.7rem; min-width: 0; }
+  .dg-timeline { padding: 0.6rem 0.8rem; border: 1px solid rgba(128, 128, 128, 0.35); border-radius: 8px; }
+  .dg-timeline-title { margin: 0; font-size: 0.9em; color: #5f6368; }
+  .dg-expr { margin: 0.2rem 0 0.4rem; text-align: center; font-size: 1.35em; white-space: nowrap; }
+  .dg-factor { transition: opacity 120ms linear; }
+  /* The colors of the picture: P, P⁻¹, and the eigenvectors in bluish green; D and the eigenvalues in orange; x blue; Ax vermillion. */
+  .dg-c-p { color: #009E73; }
+  .dg-c-d { color: #E69F00; }
+  .dg-c-x { color: #0072B2; }
+  .dg-c-ax { color: #D55E00; }
+  .dg .dg-play { min-width: 5.8rem; margin: 0 0 0.4rem; }
+  .dg-moves { display: flex; flex-direction: column; gap: 0.35rem; }
+  .dg .dg-move-row { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); align-items: center; gap: 0 0.5rem; padding: 0.15rem 0.4rem; border-left: 3px solid transparent; border-radius: 0 4px 4px 0; }
+  .dg .dg-move-row.dg-move-current { border-left-color: #0072B2; background: rgba(0, 114, 178, 0.06); }
+  .dg-move-name { font-size: 0.95em; color: #5f6368; white-space: nowrap; }
+  .dg-move-current .dg-move-name { font-weight: bold; color: #202124; }
+  .dg .dg-move-slider { width: 100%; margin: 0; }
+  .dg .dg-slider-p { accent-color: #009E73; }
+  .dg .dg-slider-d { accent-color: #E69F00; }
+  .dg-move-desc { grid-column: 2; font-size: 0.78em; color: #5f6368; }
+  .dg-stage-caption { min-height: 3em; margin: 0.5rem 0 0; font-size: 0.9em; line-height: 1.5; }
+
+  /* Display equations in the problem statement: left-aligned, slightly indented, rather than centered. */
+  .dg .sp-statement mjx-container[display="true"] { text-align: left !important; margin: 0.5em 0 0.5em 1.5em !important; }
+  .dg-readout p { margin: 0; }
+  .dg-readout-title { font-weight: bold; color: #3c4043; }
+  .dg-swatch-line { width: 1.1rem; height: 0; border-radius: 0; border-top: 3px dashed currentColor; background: none !important; margin-right: 0.35rem; vertical-align: middle; }
+  .dg-readout .dg-swatch { margin-right: 0.35rem; vertical-align: middle; }
+</style>
+{% include step-practice-styles.html %}
+
+<div class="dg">
+  <p>
+    A square matrix \(A\) is <em>diagonalizable</em> if \(A = PDP^{-1}\) for an invertible matrix \(P\) and a diagonal matrix \(D\).
+    The columns of \(P\) are eigenvectors of \(A\), and the diagonal entries of \(D\) are their eigenvalues.
+    A diagonalization turns powers and exponentials of \(A\) into powers and exponentials of numbers: \(A^k = PD^kP^{-1}\) and \(e^{At} = Pe^{Dt}P^{-1}\).
+    Below, practice diagonalizing matrices by hand and using the diagonalizations, while the picture shows each problem's matrix.
+  </p>
+  <p class="dg-related">
+    {%- assign related_terms = "diagonalization|eigenvalue|eigenvector|eigenspace|matrix exponential" | split: "|" %}
+    {%- assign related_defs = "" | split: "" %}
+    {%- for t in related_terms %}
+      {%- assign d = site.definitions | where: "term", t | first %}
+      {%- if d %}{% assign related_defs = related_defs | push: d %}{% endif %}
+    {%- endfor %}
+    To practice finding eigenvalues and eigenvectors first, try <a href="{{ '/tools/eigenvalues/' | relative_url }}">Eigenvalues and Eigenvectors</a>; to practice complex arithmetic, try <a href="{{ '/tools/complex_numbers/' | relative_url }}">Complex Numbers</a>
+    {%- if related_defs.size > 0 %}; see also the definitions of
+      {% for d in related_defs -%}
+        {%- if forloop.last and related_defs.size > 2 %}, and {% elsif forloop.last and related_defs.size > 1 %} and {% elsif forloop.index > 1 %}, {% endif -%}
+        <a href="{{ d.url | relative_url }}">{{ d.title | downcase }}</a>
+      {%- endfor %}
+    {%- endif %}.
+  </p>
+  {% include notation-note.html examples="vectors" class="dg-related" %}
+
+  <div class="sp-practice">
+    <details class="sp-instructions">
+      <summary>Instructions</summary>
+      <p>To diagonalize an \(n \times n\) matrix \(A\):</p>
+      <ol>
+        <li>Find the eigenvalues of \(A\): the roots of the characteristic polynomial \(\det(A - \lambda I)\).</li>
+        <li>For each eigenvalue \(\lambda\), find a basis of its eigenspace, the null space of \(A - \lambda I\).</li>
+        <li>
+          If the bases have \(n\) vectors in all, then put them in the columns of \(P\), and put their eigenvalues on the diagonal of \(D\), in the same order.
+          Then \(AP = PD\), so \(A = PDP^{-1}\).
+          If the bases have fewer than \(n\) vectors, then \(A\) isn't diagonalizable.
+        </li>
+        <li>
+          Use the diagonalization: \(A^k = PD^kP^{-1}\), where \(D^k\) has \(\lambda^k\) on its diagonal, and \(e^{At} = Pe^{Dt}P^{-1}\), where \(e^{Dt}\) has \(e^{\lambda t}\) on its diagonal.
+        </li>
+      </ol>
+      <p>
+        A formula for \(A^k\) or \(e^{At}\) is entered as one matrix for each eigenvalue.
+        For example, \(e^{At} = e^{2t} C_1 + e^{3t} C_2\), where \(C_1 = P E_1 P^{-1}\) and \(E_1\) has 1 on the diagonal where \(D\) has 2, and 0 elsewhere.
+        These matrices are the same for every choice of \(P\).
+      </p>
+      <p>
+        <strong>Guided Learning</strong> chooses the problems for you, in levels from easy to hard: \(2 \times 2\) matrices with the eigenvalues and eigenvectors given, then found by you, formulas for \(A^k\) and \(e^{At}\), complex eigenvalues, and then \(3 \times 3\) matrices.
+        After two problems at a level with no hints, the page suggests the next level.
+        <strong>Design your own problems</strong> lets you choose the kind of problem, type its matrix (and the power \(k\)), or load an example.
+      </p>
+      <p>
+        <strong>Support</strong> sets how much of each problem the page works for you.
+        With full support, the page works every step, as a worked example.
+        With partial support, the page does the routine calculations (the characteristic polynomial, \(P^{-1}\), \(AP\) and \(PD\), \(D^k\), and the dimensions of eigenspaces), and you do the main steps.
+        With no support, you solve the whole problem by hand, on paper, and enter only the answers; the page shows every step once your answers are finished.
+      </p>
+      <p>
+        Fill in the boxes and click <strong>Check</strong> (or press Enter); Tab moves between the boxes.
+        Entries can be integers, decimals, or fractions such as <code>-3</code>, <code>0.5</code>, or <code>1/2</code>, and on the complex level, complex numbers such as <code>2i</code>, <code>-i</code>, <code>1-2i</code>, or <code>(1/2)i</code> (with parentheses around a fraction before <code>i</code>).
+        You can choose \(P\) freely: the eigenvectors in whichever order you like, scaled by nonzero numbers, as long as \(D\) lists their eigenvalues in the same order.
+        The steps after \(P\) and \(D\) use the \(P\) and \(D\) you entered.
+        Stuck? <strong>Hint</strong> suggests what to do, and clicking it again gives a more specific hint.
+        <strong>Show</strong> fills in the answer.
+        The page counts the hints you use for each problem; shown answers and wrong checks count as hints too (checking the same wrong answer again doesn't count twice).
+        Later steps appear once the steps they use are right (or shown).
+        The problem is saved in this page's address, so you can reload the page or share a link.
+      </p>
+      <p>
+        The picture shows \(A\) acting on a vector \(\vect{x}\): in the plane for a \(2 \times 2\) matrix, and in space for a \(3 \times 3\) matrix.
+        Drag \(\vect{x}\) to move it.
+        Once you finish the steps, the picture shows the eigenvectors, and the panel beside it shows \(A\vect{x} = PDP^{-1}\vect{x}\) as three moves, applied from right to left, using the coordinates of \(\vect{x}\) with respect to the eigenvectors: \(P^{-1}\) changes the standard coordinates of \(\vect{x}\) into its eigenvector coordinates \([\vect{x}]_{\mathcal{B}}\), \(D\) multiplies each eigenvector coordinate by its eigenvalue, giving \([A\vect{x}]_{\mathcal{B}}\), and \(P\) changes those back into standard coordinates, giving \(A\vect{x}\).
+        Press <strong>Play</strong>, or drag the move's own slider back and forth (one slider for each factor); each factor of \(PDP^{-1}\vect{x}\) fades in as its move is applied, and the text below the sliders works out the move with the numbers for your \(\vect{x}\).
+        On the levels that ask for \(e^{At}\), the picture also shows the curve \(e^{At}\vect{x}\); on the levels that ask for \(A^k\), the panel gives the value of \(A^k\vect{x}\).
+      </p>
+    </details>
+
+    <div class="dg-settings dg-panel" id="dg-settings" data-fullscreen="false">
+      <section class="pr-box" aria-labelledby="dg-practice-title">
+        <h2 id="dg-practice-title" class="pr-box-title">Practice</h2>
+        <div id="dg-practice"></div>
+        <div id="dg-custom-controls" hidden>
+          <hr class="pr-divider">
+          <div class="dg-design-row">
+            <label class="dg-field"><span data-help="#dg-help-kind">Problem</span>
+              <select id="dg-kind">
+                <optgroup label="2 × 2">
+                  <option value="given2">Eigenvalues given</option>
+                  <option value="full2" selected>Diagonalize, then find Aᵏ</option>
+                  <option value="power2">A formula for Aᵏ</option>
+                  <option value="exp2">The matrix exponential</option>
+                  <option value="complex2">Complex eigenvalues</option>
+                </optgroup>
+                <optgroup label="3 × 3">
+                  <option value="given3">Eigenvalues given</option>
+                  <option value="diag3">Diagonalize, then find eᴬᵗ</option>
+                </optgroup>
+              </select>
+            </label>
+            <label class="dg-field">
+              <select id="dg-example" aria-label="Load an example">
+                <option value="" selected>Examples</option>
+                <optgroup label="Eigenvalues given (2 × 2)">
+                  <option value="given23">[4, −2; 1, 1]: eigenvalues 2 and 3</option>
+                  <option value="givenSym">Symmetric: [2, 1; 1, 2]</option>
+                </optgroup>
+                <optgroup label="Diagonalize, then find Aᵏ">
+                  <option value="full12">[0, 1; −2, 3]: eigenvalues 1 and 2</option>
+                  <option value="fullNeg">[1, 2; 2, 1]: a negative eigenvalue</option>
+                </optgroup>
+                <optgroup label="A formula for Aᵏ">
+                  <option value="fib">[1, 1; 2, 0]: eigenvalues 2 and −1</option>
+                  <option value="power13">[2, 1; 1, 2]: eigenvalues 1 and 3</option>
+                </optgroup>
+                <optgroup label="The matrix exponential">
+                  <option value="expDamped">[0, 1; −2, −3]: a damped system</option>
+                  <option value="expSaddle">[1, 2; 2, 1]: a saddle</option>
+                </optgroup>
+                <optgroup label="Complex eigenvalues">
+                  <option value="rotation">Rotation by 90°: [0, −1; 1, 0]</option>
+                  <option value="spiral">[1, −1; 1, 1]: eigenvalues 1 ± i</option>
+                </optgroup>
+                <optgroup label="3 × 3">
+                  <option value="given3Distinct">Eigenvalues given: three different ones</option>
+                  <option value="given3Repeated">Eigenvalues given: a repeated one</option>
+                  <option value="diag3Distinct">Diagonalize: three different eigenvalues</option>
+                  <option value="diag3Repeated">Diagonalize: a repeated eigenvalue</option>
+                </optgroup>
+              </select>
+            </label>
+          </div>
+          <div class="dg-design-row" id="dg-design" role="group" aria-label="Your problem"></div>
+          <p class="dg-design-error" id="dg-design-error" role="alert" hidden></p>
+        </div>
+      </section>
+    </div>
+
+    <section class="dg-problem dg-panel" id="dg-problem-panel" data-fullscreen="false" aria-labelledby="dg-problem-title">
+      <div class="sp-problem-box">
+        <h3 id="dg-problem-title" class="sp-problem-title">Problem</h3>
+        <div id="dg-statement" class="sp-statement" aria-live="polite"></div>
+        <div class="sp-problem-nav">
+          <button id="dg-prev" type="button">← Previous problem</button>
+          <button id="dg-next" class="sp-primary" type="button">Next problem →</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="dg-plot dg-panel" id="dg-plot-panel" data-fullscreen="false">
+      <div class="dg-viz" id="dg-viz">
+        <figure class="dg-figure">
+          <figcaption id="dg-caption">The vector \(\vect{x}\) and its image \(A\vect{x}\)</figcaption>
+          <canvas id="dg-canvas" aria-label="The vector x and its image Ax, with the eigenvectors of A once the steps are finished"></canvas>
+        </figure>
+        <div class="dg-side">
+          <p class="dg-plot-hint" id="dg-plot-hint"></p>
+          <div class="dg-timeline" id="dg-timeline" hidden>
+            <p class="dg-timeline-title"><span data-help="After you finish the steps, shows A = PDP⁻¹ as three moves, applied to x from right to left, using coordinates with respect to the eigenvector basis B (the columns of P). P⁻¹ changes the standard coordinates of x into its eigenvector coordinates [x]_B: the eigenvector grid (in space, the box spanned by the columns of P) straightens into a square grid. D multiplies each eigenvector coordinate by its eigenvalue, giving [Ax]_B. P changes those eigenvector coordinates back into standard coordinates, giving Ax. Each move has its own slider, from the start of the move to its end; dragging a later slider finishes the moves before it. A matrix with complex eigenvalues has no real eigenvector directions, so it has no moves to show.">The three moves of \(A = PDP^{-1}\)</span></p>
+            <!-- The product grows from the right as each move is applied: x, then P⁻¹x, then DP⁻¹x, then PDP⁻¹x = Ax. -->
+            <p class="dg-expr" id="dg-expr" aria-hidden="true"><span class="dg-factor dg-c-p" data-from="2">\(P\)</span><span class="dg-factor dg-c-d" data-from="1">\(D\)</span><span class="dg-factor dg-c-p" data-from="0">\(P^{-1}\)</span><span class="dg-c-x">\(\vect{x}\)</span><span class="dg-factor" data-from="2.6" data-length="0.4">\(\;=\)&nbsp;<span class="dg-c-ax">\(A\vect{x}\)</span></span></p>
+            <button type="button" id="dg-play" class="dg-play" aria-pressed="false">▶ Play</button>
+            <!-- One slider for each move, in the order they are applied to x. Each runs from the start of its move (0) to its end (1). -->
+            <div class="dg-moves">
+              <label class="dg-move-row">
+                <span class="dg-move-name">1. <span class="dg-c-p">\(P^{-1}\)</span></span>
+                <input type="range" class="dg-move-slider dg-slider-p" min="0" max="1" step="0.01" value="0" aria-label="Move 1, P inverse: from x to P⁻¹x">
+                <span class="dg-move-desc">Standard coordinates to eigenvector coordinates: \(\vect{x} \to [\vect{x}]_{\mathcal{B}}\)</span>
+              </label>
+              <label class="dg-move-row">
+                <span class="dg-move-name">2. <span class="dg-c-d">\(D\)</span></span>
+                <input type="range" class="dg-move-slider dg-slider-d" min="0" max="1" step="0.01" value="0" aria-label="Move 2, D: from P⁻¹x to DP⁻¹x">
+                <span class="dg-move-desc">Multiply each eigenvector coordinate by its eigenvalue: \([\vect{x}]_{\mathcal{B}} \to [A\vect{x}]_{\mathcal{B}}\)</span>
+              </label>
+              <label class="dg-move-row">
+                <span class="dg-move-name">3. <span class="dg-c-p">\(P\)</span></span>
+                <input type="range" class="dg-move-slider dg-slider-p" min="0" max="1" step="0.01" value="0" aria-label="Move 3, P: from DP⁻¹x to PDP⁻¹x, which is Ax">
+                <span class="dg-move-desc">Eigenvector coordinates back to standard coordinates: \([A\vect{x}]_{\mathcal{B}} \to A\vect{x}\)</span>
+              </label>
+            </div>
+            <p class="dg-stage-caption" id="dg-stage-caption" aria-live="polite"></p>
+          </div>
+          <div class="dg-readout" id="dg-readout" aria-live="off"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sp-solution-head">
+      <h3>Solution</h3>
+      <span id="dg-hint-count" class="sp-hint-count" role="status"></span>
+    </div>
+    {% include by-hand-note.html %}
+    <div id="dg-steps"></div>
+    <div id="dg-done" class="sp-done" role="status" hidden>
+      <strong id="dg-done-text"></strong>
+      <button id="dg-done-new" class="sp-primary" type="button">Next problem</button>
+      <p id="dg-done-suggest" class="sp-done-suggest" hidden>
+        <span id="dg-done-suggest-text"></span>
+        <button id="dg-done-next-level" type="button"></button>
+      </p>
+    </div>
+
+    <section id="dg-progress" aria-label="Your progress"></section>
+  </div>
+
+  <template id="dg-help-support">
+    <p>How much of each problem the page works for you:</p>
+    <dl>
+      <dt>Full</dt>
+      <dd>The page works every step and shows every value, as a worked example.</dd>
+      <dt>Partial</dt>
+      <dd>The page does the routine calculations: the characteristic polynomial, <em>P</em><sup>−1</sup>, <em>AP</em> and <em>PD</em>, <em>D</em><sup><em>k</em></sup>, and the dimensions of eigenspaces. You do the main steps: the eigenvalues, the eigenvectors, <em>P</em> and <em>D</em>, and the last answer.</dd>
+      <dt>None</dt>
+      <dd>You solve the whole problem by hand, on paper, and enter only the answers. The page shows every step once your answers are finished. The picture still shows the problem, but its eigenvectors and the animation appear only when you finish.</dd>
+    </dl>
+  </template>
+  <template id="dg-help-kind">
+    <p>The kind of problem:</p>
+    <dl>
+      <dt>Eigenvalues given</dt>
+      <dd>The eigenvalues and eigenvectors are given. Write <em>P</em> and <em>D</em>, find <em>P</em><sup>−1</sup>, check that <em>AP</em> = <em>PD</em>, and find a power of <em>A</em>. For a 2 × 2 or a 3 × 3 matrix.</dd>
+      <dt>Diagonalize, then find Aᵏ</dt>
+      <dd>The whole process for a 2 × 2 matrix: the characteristic polynomial, the eigenvalues, the eigenvectors, <em>P</em> and <em>D</em>, and a power of <em>A</em>.</dd>
+      <dt>A formula for Aᵏ</dt>
+      <dd>Diagonalize a 2 × 2 matrix, then write <em>A</em><sup><em>k</em></sup> = λ<sub>1</sub><sup><em>k</em></sup> <em>C</em><sub>1</sub> + λ<sub>2</sub><sup><em>k</em></sup> <em>C</em><sub>2</sub> for every <em>k</em>.</dd>
+      <dt>The matrix exponential</dt>
+      <dd>Diagonalize a 2 × 2 matrix, then write <em>e</em><sup><em>At</em></sup> = <em>e</em><sup>λ<sub>1</sub><em>t</em></sup> <em>C</em><sub>1</sub> + <em>e</em><sup>λ<sub>2</sub><em>t</em></sup> <em>C</em><sub>2</sub>.</dd>
+      <dt>Complex eigenvalues</dt>
+      <dd>Diagonalize a 2 × 2 matrix with eigenvalues <em>a</em> ± <em>b</em>i, using complex <em>P</em> and <em>D</em>, and find a power of <em>A</em>, which is real.</dd>
+      <dt>Diagonalize, then find eᴬᵗ</dt>
+      <dd>For a 3 × 3 matrix, given its characteristic polynomial: the eigenvalues, a basis of each eigenspace, <em>P</em> and <em>D</em>, and <em>e</em><sup><em>At</em></sup>.</dd>
+    </dl>
+  </template>
+  <div id="dg-help-popup" class="dg-help-popup" role="note" hidden></div>
+</div>
+
+<script src="{{ '/assets/ts/out/diagonalization.js' | relative_url }}" type="module"></script>

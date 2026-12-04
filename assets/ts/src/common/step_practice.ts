@@ -34,10 +34,10 @@ export type Group =
   // joined: close to the group before it, as one expression. accept: whether the box can read an
   // entry (by default, a number; see parseEntry), with acceptHelp saying what it can read.
   | { type: "scalar"; before?: string; after?: string; whenYes?: boolean; joined?: boolean; accept?: (value: string) => boolean; acceptHelp?: string; wide?: boolean }  // wide: a wider box, for entries such as "3√5/2"
-  | { type: "vec"; n: number; before?: string; after?: string }
+  | { type: "vec"; n: number; before?: string; after?: string; accept?: (value: string) => boolean; acceptHelp?: string }
   // bars: |…| (a determinant), not […]. skipIfZero: the index of a scalar group (such as the matrix's
   // coefficient); while that box holds 0, this matrix's boxes are grayed out and skipped.
-  | { type: "mat"; rows: number; cols: number; before?: string; after?: string; bars?: boolean; skipIfZero?: number }
+  | { type: "mat"; rows: number; cols: number; before?: string; after?: string; bars?: boolean; skipIfZero?: number; accept?: (value: string) => boolean; acceptHelp?: string }
   | { type: "yesno"; before?: string };
 
 // marks: for each box, true (right), false (wrong), or null (not marked).
@@ -58,6 +58,15 @@ export interface Step {
   final?: boolean;                        // An answer to the problem, entered at the last level (by hand)
   autoCheck?: "yes" | "no";               // Choosing this in a Yes/No box checks the step, without Check
   optional?: boolean;                     // Can be skipped: no step waits for it, the problem is finished without it, and Show isn't a hint
+  // A step whose answer depends on what the student entered in earlier steps (such as P⁻¹ for the
+  // student's own P). earlier[i] holds the entries of prereqs[i]: the student's entries if that step
+  // is right, else that step's answer (worked by the page, shown, or hidden at the last level).
+  refine?: (earlier: string[][]) => Partial<Pick<Step, "intro" | "answer" | "check" | "hints" | "worked">>;
+}
+
+/** The step, with its answer (and check, hints, and worked solution) for the earlier entries. */
+export function refineStep(base: Step, earlier: string[][]): Step {
+  return base.refine ? { ...base, ...base.refine(earlier) } : base;
 }
 
 export const parseAll = (values: string[]) => values.map(v => parseEntry(v));
@@ -245,6 +254,9 @@ export function setupStepPractice<P, K extends string>(o: StepPracticeOptions<P,
   let problem: P | null = null;
   let code = "";                          // The problem's encoding, or "" for none
   let steps: Step[] = [];
+  let baseSteps: Step[] = [];             // As built; `steps` holds them refined for the earlier entries
+  let refineKeys: string[] = [];          // The earlier entries each step was last refined for
+  let introBoxes: (HTMLDivElement | null)[] = [];
   let work!: Work;
   let inputs: HTMLInputElement[][] = [];
   let cards: HTMLElement[] = [];
@@ -287,6 +299,22 @@ export function setupStepPractice<P, K extends string>(o: StepPracticeOptions<P,
   // works, such as Aᵀ before AᵀA, and the steps after it wait too).
   const isDone = (s: number): boolean => work.status[s] !== "" || (given(s) && steps[s].prereqs.every(isDone));
   const unlocked = (s: number) => steps[s].prereqs.every(isDone);
+
+  // Refines the steps that depend on earlier entries, once those steps are done, in order (so a
+  // refined step can feed a later one). Returns the steps that changed.
+  function refineSteps(): number[] {
+    const changed: number[] = [];
+    baseSteps.forEach((base, s) => {
+      if (!base.refine || !unlocked(s)) return;
+      const earlier = base.prereqs.map(q => (work.status[q] === "right" && !given(q) ? work.entries[q] ?? [] : steps[q].answer));
+      const key = JSON.stringify(earlier);
+      if (refineKeys[s] === key) return;
+      refineKeys[s] = key;
+      steps[s] = refineStep(base, earlier);
+      changed.push(s);
+    });
+    return changed;
+  }
 
   // ⋘──────── Building the steps ────────⋙
   function entryInput(label: string, s: number): HTMLInputElement {
@@ -333,6 +361,10 @@ export function setupStepPractice<P, K extends string>(o: StepPracticeOptions<P,
       for (let k = 0; k < rows * cols; k++) {
         const name = g.type === "vec" ? `entry ${k + 1}` : `row ${Math.floor(k / cols) + 1}, column ${(k % cols) + 1}`;
         const input = entryInput(`${label}, ${name}`, s);
+        if (g.accept) {
+          input.inputMode = "text";  // Such as "1-2i", which a number keypad can't type
+          input.classList.add("sp-entry-wide");
+        }
         input.dataset.group = `${gi}`;
         inputs[s].push(input);
         bracket.append(input);
@@ -378,15 +410,21 @@ export function setupStepPractice<P, K extends string>(o: StepPracticeOptions<P,
   };
 
   function renderSteps(): void {
+    refineKeys = [];
+    steps = [...baseSteps];
+    refineSteps();
     syncLevelRadios();
     stepsBox.innerHTML = "";
     inputs = steps.map(() => []);
     yesNoBoxes = steps.map(() => []);
-    cards = []; feedbacks = []; hintBoxes = []; workedBoxes = []; checkButtons = []; actionRows = [];
+    cards = []; feedbacks = []; hintBoxes = []; workedBoxes = []; checkButtons = []; actionRows = []; introBoxes = [];
     steps.forEach((step, s) => {
       const card = element("section", "sp-step");
       card.append(element("h4", "sp-step-title", `Step ${s + 1}. ${step.title}${step.optional ? ` <span class="sp-optional">(optional)</span>` : ""}`));
-      if (step.intro) card.append(element("div", "sp-step-intro", step.intro));
+      const intro = element("div", "sp-step-intro", step.intro ?? "");
+      intro.hidden = !step.intro;
+      card.append(intro);
+      introBoxes.push(intro);
       const entries = element("div", "sp-entries");
       if (step.lead) entries.append(element("div", "sp-entries-lead", step.lead));
       step.groups.forEach((g, gi) => entries.append(buildGroup(g, s, gi)));
@@ -503,6 +541,20 @@ export function setupStepPractice<P, K extends string>(o: StepPracticeOptions<P,
 
   function update(justAnswered = false): void {
     const changed: Element[] = [];
+    // Steps that use earlier entries: new answers (filled in where the page works the step) and intros.
+    for (const s of refineSteps()) {
+      const intro = introBoxes[s];
+      if (intro && intro.innerHTML !== (steps[s].intro ?? "")) {
+        intro.innerHTML = steps[s].intro ?? "";
+        intro.hidden = !steps[s].intro;
+        changed.push(intro);
+      }
+      if (given(s)) {
+        inputs[s].forEach((input, i) => { input.value = steps[s].answer[i] ?? ""; });
+        syncYesNo(s);
+      }
+      if (work.hintLevel[s] > 0) renderHint(s);
+    }
     let anyHidden = false;
     // By hand, the steps that aren't answers appear (worked) once the answers are finished.
     const answered = steps.every((_, s) => isDone(s) || !!steps[s].optional);
@@ -568,13 +620,13 @@ export function setupStepPractice<P, K extends string>(o: StepPracticeOptions<P,
     const groupOf = (input: HTMLInputElement) => steps[s].groups[Number(input.dataset.group)];
     const readable = (input: HTMLInputElement, value: string) => {
       const g = groupOf(input);
-      return g.type === "scalar" && g.accept ? g.accept(value) : parseEntry(value) !== null;
+      return g.type !== "yesno" && g.accept ? g.accept(value) : parseEntry(value) !== null;
     };
     const bad = inputs[s].filter((input, i) => input.type !== "hidden" && !input.disabled && values[i] !== "" && !readable(input, values[i]));
     if (bad.length > 0) {
       bad.forEach(i => i.classList.add("sp-wrong"));
-      const special = bad.map(groupOf).find(g => g.type === "scalar" && g.acceptHelp);
-      const help = special?.type === "scalar" && special.acceptHelp
+      const special = bad.map(groupOf).find(g => g.type !== "yesno" && g.acceptHelp);
+      const help = special && special.type !== "yesno" && special.acceptHelp
         ? special.acceptHelp : `Enter numbers like <code>-3</code>, <code>0.5</code>, or <code>1/2</code>.`;
       feedbacks[s].innerHTML = `<p class="sp-feedback-wrong">${help}</p>`;
       return;
@@ -655,7 +707,9 @@ export function setupStepPractice<P, K extends string>(o: StepPracticeOptions<P,
   function load(p: P | null, restore: boolean, fromStage: number | null, remember = true, notify = true): void {
     problem = p;
     practice.setProblemStage(p === null ? null : fromStage);
-    steps = p === null ? [] : o.buildSteps(p);
+    baseSteps = p === null ? [] : o.buildSteps(p);
+    steps = [...baseSteps];
+    refineKeys = [];
     code = p === null ? "" : o.encode(p);
     if (p === null) {
       replaceQuery(["st"], []);

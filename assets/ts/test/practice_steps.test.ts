@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildSteps as projectionSteps } from "../src/projection/practice_page";
 import { buildSteps as eigenSteps } from "../src/eigen/practice_page";
-import { byHandNote } from "../src/common/step_practice";
+import { Step, byHandNote, refineStep } from "../src/common/step_practice";
 import { KINDS as PROJ_KINDS, F, Problem, randomProblem as projectionProblem } from "../src/projection/practice_math";
 import { KINDS as EIGEN_KINDS, randomProblem as eigenProblem } from "../src/eigen/eigen_math";
 
@@ -94,4 +94,19 @@ test("by-hand note: names the hidden steps", () => {
   assert.ok(byHandNote([0, 1, 2, 4]).endsWith(" Steps 1–3 and 5 are" + tail));
   assert.ok(byHandNote([0, 2, 4, 5, 6]).endsWith(" Steps 1, 3, and 5–7 are" + tail));
   assert.ok(!byHandNote([]).includes("hidden"));
+});
+
+test("refineStep: later steps use the entries of the steps they depend on", () => {
+  const base: Step = {
+    title: "t", groups: [{ type: "scalar" }], answer: ["0"], check: () => ({ ok: false }), hints: [], worked: "", prereqs: [0],
+    refine: ([[x]]) => ({ answer: [`${Number(x) * 2}`], check: v => ({ ok: v[0] === `${Number(x) * 2}` }) }),
+  };
+  const r = refineStep(base, [["3"]]);
+  assert.deepEqual(r.answer, ["6"]);
+  assert.ok(r.check(["6"]).ok);
+  assert.equal(r.title, "t");
+  // The same entries give the same step (a reload rebuilds it from the saved entries).
+  assert.deepEqual(refineStep(base, [["3"]]).answer, r.answer);
+  const plain: Step = { ...base, refine: undefined };
+  assert.equal(refineStep(plain, [["3"]]), plain);   // Without refine, the same object
 });
