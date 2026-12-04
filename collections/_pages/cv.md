@@ -307,7 +307,7 @@ service-work:
     date: September 2026
 
   - title: Letters of Recommendation Written for Students
-    location: University of California, Santa Cruz (five students) and Hartnell College (three students)
+    location: University of California, Santa Cruz (six students) and Hartnell College (four students)
 
   - title: Informal Teaching Mentor for a First-time Lecturer
     location: Applied Mathematics Department, University of California, Santa Cruz
@@ -322,7 +322,7 @@ service-work:
     date: 2024-2025
     # Bargaining convention was Nov. 2024
 
-  - title: 'Successfully Petitioned to Change Unclear Course Names(AM&nbsp;10: "Mathematical Methods for Engineers&nbsp;I" to "Linear Algebra for Engineers", AM&nbsp;20: "Mathematical Methods for Engineers&nbsp;II" to "Differential Equations for Engineers")'
+  - title: 'Successfully Petitioned to Change Unclear Course Names (AM&nbsp;10: "Mathematical Methods for Engineers&nbsp;I" to "Linear Algebra for Engineers", AM&nbsp;20: "Mathematical Methods for Engineers&nbsp;II" to "Differential Equations for Engineers")'
     location: Applied Mathematics Department, University of California, Santa Cruz
     date: 2024-2025
   
