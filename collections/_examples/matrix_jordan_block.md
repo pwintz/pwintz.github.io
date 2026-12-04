@@ -13,7 +13,7 @@ values:
   singular_value_decomposition: '$\Sigma = \operatorname{diag}(\varphi, 1 / \varphi)$'
   polar_decomposition: '$$Q = \frac{1}{\sqrt{5}} \begin{bmatrix} 2 & 1 \\ -1 & 2 \end{bmatrix}$$, $$S = \frac{1}{\sqrt{5}} \begin{bmatrix} 2 & 1 \\ 1 & 3 \end{bmatrix}$$'
   cholesky_decomposition: 'None'
-  eigendecomposition: 'None'
+  diagonalization: 'None'
   schur_decomposition: '$Q = I$, $T = A$'
   jordan_normal_form: '$P = I$, $J = A$'
   toeplitz_decomposition: '$$H = \begin{bmatrix} 1 & 1/2 \\ 1/2 & 1 \end{bmatrix}$$, $$K = \begin{bmatrix} 0 & 1/2 \\ -1/2 & 0 \end{bmatrix}$$'
@@ -41,8 +41,8 @@ why:
   polar_decomposition: >-
     The polar factor $S$ of $$A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ is the positive semidefinite square root of $$A\trans A = \begin{bmatrix} 1 & 1 \\ 1 & 2 \end{bmatrix}$$, and $Q = A S^{-1}$ is a rotation.
     The eigenvalues of $S$ are the singular values $\varphi$ and $1 / \varphi$ of $A$.
-  eigendecomposition: >-
-    The matrix $$A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ has no eigendecomposition, because its only eigenvalue is $1$ and its eigenvectors are the multiples of $(1, 0)$, so it does not have two independent eigenvectors.
+  diagonalization: >-
+    The matrix $$A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ has no diagonalization, because its only eigenvalue is $1$ and its eigenvectors are the multiples of $(1, 0)$, so it does not have two independent eigenvectors.
   jordan_normal_form: >-
     The matrix $$A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ is already a Jordan block, so it is its own Jordan normal form.
   toeplitz_decomposition: >-

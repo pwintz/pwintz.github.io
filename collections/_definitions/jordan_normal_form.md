@@ -22,7 +22,7 @@ properties:
     Every square complex matrix $A$ has a Jordan normal form, and $J$ is unique up to the order of the blocks.
     The numbers $\lambda$ in the blocks are the [eigenvalues](/dictionary/definitions/eigenvalue) of $A$.
   - |-
-    The matrix $A$ is diagonalizable exactly when every Jordan block in $J$ is $1 \times 1$, and then the Jordan normal form is an [eigendecomposition](/dictionary/definitions/eigendecomposition).
+    The matrix $A$ is diagonalizable exactly when every Jordan block in $J$ is $1 \times 1$, and then the Jordan normal form is a [diagonalization](/dictionary/definitions/diagonalization).
   - |-
     Splitting $J$ into its diagonal and the $1$s above the diagonal gives the [Jordan–Chevalley decomposition](/dictionary/definitions/jordan-chevalley-decomposition) of $A$.
   - |-

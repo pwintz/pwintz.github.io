@@ -23,9 +23,9 @@ properties:
     The diagonal entries of $T$ are the [eigenvalues](/dictionary/definitions/eigenvalue) of $A$.
   - |-
     The upper triangular factor $T$ is diagonal exactly when $A$ is normal ($A A^{\ast} = A^{\ast} A$).
-    For a real [symmetric matrix](/dictionary/definitions/symmetric-matrix), a Schur decomposition is an [eigendecomposition](/dictionary/definitions/eigendecomposition) $A = Q \Lambda Q\trans$.
+    For a real [symmetric matrix](/dictionary/definitions/symmetric-matrix), a Schur decomposition is a [diagonalization](/dictionary/definitions/diagonalization) $A = Q \Lambda Q\trans$.
   - |-
-    Unlike an [eigendecomposition](/dictionary/definitions/eigendecomposition), a Schur decomposition exists for every matrix and uses an orthogonal (or unitary) $Q$, so it can be computed stably.
+    Unlike a [diagonalization](/dictionary/definitions/diagonalization), a Schur decomposition exists for every matrix and uses an orthogonal (or unitary) $Q$, so it can be computed stably.
     The QR algorithm for [eigenvalues](/dictionary/definitions/eigenvalue) computes a Schur decomposition.
 ---
 A real matrix with complex [eigenvalues](/dictionary/definitions/eigenvalue) has a _real Schur decomposition_ $A = Q T Q\trans$ with $Q$ real orthogonal, in which $T$ is upper triangular except for $2 \times 2$ blocks on its diagonal, one for each pair of complex-conjugate eigenvalues.

@@ -19,7 +19,7 @@ levels:
       $$\dim(\nullspaceOf{A - \lambda I}) < \mathrm{AM}(\lambda).$$
 properties:
   - |-
-    An $n \times n$ matrix is defective if and only if the matrix has fewer than $n$ [linearly independent](/dictionary/definitions/linearly-independent) [eigenvectors](/dictionary/definitions/eigenvector), if and only if it has no [eigendecomposition](/dictionary/definitions/eigendecomposition) (the matrix is not diagonalizable).
+    An $n \times n$ matrix is defective if and only if the matrix has fewer than $n$ [linearly independent](/dictionary/definitions/linearly-independent) [eigenvectors](/dictionary/definitions/eigenvector), if and only if the matrix is not [diagonalizable](/dictionary/definitions/diagonalization).
   - |-
     A matrix with $n$ distinct [eigenvalues](/dictionary/definitions/eigenvalue) is not defective.
   - |-

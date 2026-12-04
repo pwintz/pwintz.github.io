@@ -4,7 +4,7 @@ kind: siblings
 areas: [linear-algebra, computing]
 summary: >
   A matrix decomposition writes a matrix in terms of simpler matrices.
-  Most are products: LU, PLU, and [Cholesky decompositions](/dictionary/definitions/cholesky-decomposition) use triangular factors, QR and [singular value decompositions](/dictionary/definitions/singular-value-decomposition) use orthogonal factors, and [eigendecompositions](/dictionary/definitions/eigendecomposition), [Schur decompositions](/dictionary/definitions/schur-decomposition), and [Jordan normal forms](/dictionary/definitions/jordan-normal-form) are similarities $A = P M P^{-1}$ to a simpler matrix $M$ (diagonal, triangular, or made of Jordan blocks).
+  Most are products: LU, PLU, and [Cholesky decompositions](/dictionary/definitions/cholesky-decomposition) use triangular factors, QR and [singular value decompositions](/dictionary/definitions/singular-value-decomposition) use orthogonal factors, and [diagonalizations](/dictionary/definitions/diagonalization), [Schur decompositions](/dictionary/definitions/schur-decomposition), and [Jordan normal forms](/dictionary/definitions/jordan-normal-form) are similarities $A = P M P^{-1}$ to a simpler matrix $M$ (diagonal, triangular, or made of Jordan blocks).
   In contrast, the [Jordan–Chevalley decomposition](/dictionary/definitions/jordan-chevalley-decomposition) is a sum of commuting diagonalizable and nilpotent parts, and the [Toeplitz decomposition](/dictionary/definitions/toeplitz-decomposition) is a sum $H + K$ of a [symmetric matrix](/dictionary/definitions/symmetric-matrix) $H$ and a [skew-symmetric](/dictionary/definitions/skew-symmetric-matrix) matrix $K$.
 terms:
   - lu_decomposition
@@ -12,7 +12,7 @@ terms:
   - cholesky_decomposition
   - qr_decomposition
   - singular_value_decomposition
-  - eigendecomposition
+  - diagonalization
   - schur_decomposition
   - jordan_normal_form
   - jordan_chevalley_decomposition
@@ -24,12 +24,12 @@ examples:
   - example: matrix_4_2_2_3
     why: >-
       The matrix $$A = \begin{bmatrix} 4 & 2 \\ 2 & 3 \end{bmatrix}$$ is symmetric positive definite, so it has every decomposition in the table, including a Cholesky decomposition.
-      Its eigendecomposition, Schur decomposition, Jordan normal form, and singular value decomposition all coincide, and its polar and Toeplitz decompositions are trivial.
+      Its diagonalization, Schur decomposition, Jordan normal form, and singular value decomposition all coincide, and its polar and Toeplitz decompositions are trivial.
   - example: matrix_swap_rows
   - example: matrix_jordan_block
   - example: diagonal_split_not_jc
   - example: polar_decomposition
-  - example: eigendecomposition
+  - example: diagonalization
 see_also:
   - types_of_array_quantities
   - poles_vs_eigenvalues_vs_zeros
@@ -50,9 +50,9 @@ see_also:
 
 - **Cholesky:** solving $A x = b$ when $A$ is symmetric positive definite, as in least squares and optimization, at half the cost of LU, and sampling from a multivariate [normal distribution](/dictionary/definitions/normal-distribution).
 
-- **Eigendecomposition:** computing powers and exponentials of a diagonalizable matrix, and decoupling linear systems into independent modes.
+- **Diagonalization:** computing powers and exponentials of a diagonalizable matrix, and decoupling linear systems into independent modes.
 
-- **Schur:** computing eigenvalues stably; it exists for every matrix, unlike an [eigendecomposition](/dictionary/definitions/eigendecomposition).
+- **Schur:** computing eigenvalues stably; it exists for every matrix, unlike a [diagonalization](/dictionary/definitions/diagonalization).
 
 - **Jordan normal form:** classifying matrices up to similarity, and computing $e^{A t}$ for matrices that are not diagonalizable, by hand.
 

@@ -20,9 +20,9 @@ values:
   singular_value_decomposition: '$\Sigma = \operatorname{diag}\bigl(\sqrt{15 + \sqrt{221}}, \sqrt{15 - \sqrt{221}}\bigr) \approx \operatorname{diag}(5.46, 0.37)$'
   polar_decomposition: '$$Q = \frac{1}{\sqrt{34}} \begin{bmatrix} 5 & -3 \\ 3 & 5 \end{bmatrix}$$, $$S = \frac{1}{\sqrt{34}} \begin{bmatrix} 22 & 14 \\ 14 & 12 \end{bmatrix}$$'
   cholesky_decomposition: 'None'
-  eigendecomposition: '$$P = \begin{bmatrix} 1 & 1 \\ \frac{1 + \sqrt{17}}{2} & \frac{1 - \sqrt{17}}{2} \end{bmatrix}$$, $D = \operatorname{diag}\bigl(\frac{5 + \sqrt{17}}{2}, \frac{5 - \sqrt{17}}{2}\bigr)$'
+  diagonalization: '$$P = \begin{bmatrix} 1 & 1 \\ \frac{1 + \sqrt{17}}{2} & \frac{1 - \sqrt{17}}{2} \end{bmatrix}$$, $D = \operatorname{diag}\bigl(\frac{5 + \sqrt{17}}{2}, \frac{5 - \sqrt{17}}{2}\bigr)$'
   schur_decomposition: '$$T = \begin{bmatrix} \frac{5 + \sqrt{17}}{2} & -3 \\ 0 & \frac{5 - \sqrt{17}}{2} \end{bmatrix}$$'
-  jordan_normal_form: '$J = D$, as in the eigendecomposition'
+  jordan_normal_form: '$J = D$, as in the diagonalization'
   toeplitz_decomposition: '$$H = \begin{bmatrix} 2 & 5/2 \\ 5/2 & 3 \end{bmatrix}$$, $$K = \begin{bmatrix} 0 & -3/2 \\ 3/2 & 0 \end{bmatrix}$$'
   transpose: '$$A\trans = \begin{bmatrix} 2 & 4 \\ 1 & 3 \end{bmatrix}$$'
   determinant: '$\det A = 2 \cdot 3 - 1 \cdot 4 = 2$'
@@ -52,8 +52,8 @@ why:
     Their product is $\abs{\det A} = 2$.
   polar_decomposition: >-
     The polar factor $S$ of $$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$ is the positive semidefinite square root of $$A\trans A = \begin{bmatrix} 20 & 14 \\ 14 & 10 \end{bmatrix}$$, and $Q = A S^{-1}$ is a rotation.
-  eigendecomposition: >-
-    The matrix $$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$ has the distinct eigenvalues $\lambda = \frac{5 \pm \sqrt{17}}{2}$, with eigenvectors $(1, \lambda - 2)$, so it has an eigendecomposition.
+  diagonalization: >-
+    The matrix $$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$ has the distinct eigenvalues $\lambda = \frac{5 \pm \sqrt{17}}{2}$, with eigenvectors $(1, \lambda - 2)$, so it has a diagonalization.
     The eigenvectors are not perpendicular, because $A$ is not symmetric.
   schur_decomposition: >-
     In the Schur decomposition of $$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$, the first column of $Q$ is a unit eigenvector for $\frac{5 + \sqrt{17}}{2}$, and the second column is perpendicular to it.
