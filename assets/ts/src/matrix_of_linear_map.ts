@@ -399,7 +399,7 @@ interface Stage { id: string; title: string; note: string; spaces: SpaceId[]; ba
 export const STAGES: Stage[] = [
   { id: "std", title: "Standard bases", spaces: ["r2r2"], bases: "std", form: "formula",
     note: "With the standard basis, coordinates are just entries, so each column of A is T applied to a standard basis vector." },
-  { id: "on-basis", title: "A map given on a basis", spaces: ["r2r2"], bases: "std", form: "basis",
+  { id: "on-basis", title: "A map given on the standard basis", spaces: ["r2r2"], bases: "std", form: "basis",
     note: "The map is given by what it does to the standard basis vectors." },
   { id: "nonstandard", title: "Nonstandard bases", spaces: ["r2r2"], bases: "any", form: "any",
     note: "One or both bases are nonstandard: a nonstandard domain basis 𝒱, a nonstandard target basis 𝒲, one basis ℬ for both, or two different bases." },
@@ -687,16 +687,22 @@ function initPage(): void {
   const m = () => W().dim;
   const vStd = () => isIdentity(problem.B);
   const wStd = () => !isSubspace(W()) && isIdentity(problem.C);
-  // Names: 𝒱 and 𝒲 with vⱼ and wⱼ, or ℬ with bⱼ for one basis.
-  const Vset = () => (problem.same ? "\\mathcal{B}" : "\\mathcal{V}");
-  const Wset = () => (problem.same ? "\\mathcal{B}" : "\\mathcal{W}");
+  // Names: 𝒱 and 𝒲 with vⱼ and wⱼ, or ℬ with bⱼ for one basis. The standard basis of ℝⁿ is ℰ with
+  // eⱼ; when V and W are different spaces that both have their standard bases, ℰₙ and ℰₘ.
+  const vIsE = () => vStd() && V().kind === "R";
+  const wIsE = () => wStd() && W().kind === "R";
+  const eSet = (space: Space) => (vIsE() && wIsE() && !problem.same ? `\\calE_{${space.ambient}}` : "\\calE");
+  const Vset = () => (vIsE() ? eSet(V()) : problem.same ? "\\mathcal{B}" : "\\mathcal{V}");
+  const Wset = () => (problem.same ? Vset() : wIsE() ? eSet(W()) : "\\mathcal{W}");
+  const vLetter = () => (vIsE() ? "e" : problem.same ? "b" : "v");
+  const wLetter = () => (problem.same ? vLetter() : wIsE() ? "e" : "w");
   // Colors (as in the vector span tool): each basis vector has its own color, used for its name,
   // its entries (or polynomial), its arrow in the picture, and the things that come from it:
   // [T(vⱼ)]_𝒲, and column j of A. A coordinate vector relative to a basis has each entry in the
   // color of the basis vector it multiplies. With one basis ℬ, both use the colors of 𝒱.
   const wColors = () => (problem.same ? V_COLORS : W_COLORS);
-  const v = (j: number) => colorTex(V_COLORS[j], `\\vect{${problem.same ? "b" : "v"}}_{${j + 1}}`);
-  const w = (j: number) => colorTex(wColors()[j], `\\vect{${problem.same ? "b" : "w"}}_{${j + 1}}`);
+  const v = (j: number) => colorTex(V_COLORS[j], `\\vect{${vLetter()}}_{${j + 1}}`);
+  const w = (j: number) => colorTex(wColors()[j], `\\vect{${wLetter()}}_{${j + 1}}`);
   const xName = () => (V().kind === "P" ? "p" : "\\vect{x}");
   const coordTex = (inner: string, set: string) => `\\left[${inner}\\right]_{${set}}`;
   const TvTex = (j: number) => `T(${v(j)})`;  // Only the basis vector is colored
@@ -728,7 +734,7 @@ function initPage(): void {
     Array.from({ length: k }, (_, i) => `${cName(i, colors)}${name(i)}`).join(" + ");
   const xCombo = () => coordCombo(problem.x, v, V_COLORS);
   const xTex = () => elementTex(V(), sol.xVec);  // The vector x itself
-  const vj = () => `\\vect{${problem.same ? "b" : "v"}}_j`;  // A generic basis vector, uncolored
+  const vj = () => `\\vect{${vLetter()}}_j`;  // A generic basis vector, uncolored
   const TvjTex = () => `T(${vj()})`;
   // Whether a step's answer is known: the page works it, or the student got it right or shown.
   const isDone = (s: number) => !tasks()[s] || work.status[s] !== "";
@@ -755,7 +761,11 @@ function initPage(): void {
 
   function mapTex(): string {
     const { V: sv } = SPACES[problem.spaces];
-    if (problem.form === "named") return `${NAMED[problem.named].text}.`;
+    if (problem.form === "named") {
+      return withAction()
+        ? `${NAMED[problem.named].text}, so ${$$(actionTex())}${actionWhere()}`
+        : `${NAMED[problem.named].text}.`;
+    }
     if (problem.form === "matrix") {
       return `defined by ${$$(`T(\\vect{x}) = ${matTex(problem.M)}\\vect{x}.`)}`;
     }
@@ -763,19 +773,42 @@ function initPage(): void {
     return `defined by ${$$(`${formulaTex(sv)}.`)}`;
   }
 
+  // Whether a map described geometrically also comes with what it does to the standard basis.
+  // Finding that is the point of the "geometric" stage (and of choosing the "Description" form in
+  // Design your own problems), so it's left out there and at later stages; before that stage, a
+  // geometric map would be premature, so the problem gives the values.
+  function withAction(): boolean {
+    if (V().kind !== "R") return false;
+    const stage = practice.problemStage();
+    if (stage === null) return formSelect.value !== "named";
+    return stage < STAGES.findIndex(st => st.id === "geometric");
+  }
+
+  // Whether the problem gives T on the basis 𝒱 (or ℬ) of the problem rather than on the standard
+  // basis: at the "nonstandard" stage, when 𝒱 is nonstandard and T is given by its values (or by a
+  // geometric description with its values). That stage is about coordinates relative to
+  // nonstandard bases, so the values come on the basis the question is about.
+  function onDomainBasis(): boolean {
+    const stage = practice.problemStage();
+    return stage !== null && STAGES[stage]?.id === "nonstandard" && !vStd()
+      && (problem.form === "basis" || (problem.form === "named" && withAction()));
+  }
+
   // The standard basis vectors of V: e₁, e₂, … for column vectors, or 1, x, x², … for polynomials.
   const stdName = (k: number) => (V().kind === "P" ? (POWERS[k] || "1") : `\\vect{e}_{${k + 1}}`);
 
-  // What T does to the standard basis of V, one line each: T(e₁) = …, or T(1) = ….
+  // What T does to the standard basis of V, one line each: T(e₁) = …, or T(1) = …; or, when
+  // onDomainBasis, what T does to the basis of the problem: T(v₁) = ….
   // When 𝒱 (or ℬ) is the standard basis, each input is in the color of its basis vector, as in the bases.
   function actionTex(): string {
     const sv = V(), sw = W();
-    const input = (k: number) => (vStd() ? colorTex(V_COLORS[k], stdName(k)) : stdName(k));
-    const lines = Array.from({ length: sv.ambient }, (_, k) =>
-      `T(${input(k)}) &= ${elementTex(sw, column(problem.M, k))}`);
+    const lines = onDomainBasis()
+      ? Array.from({ length: n() }, (_, j) => `${TvTex(j)} &= ${elementTex(sw, sol.TV[j])}`)
+      : Array.from({ length: sv.ambient }, (_, k) =>
+        `T(${vStd() ? colorTex(V_COLORS[k], stdName(k)) : stdName(k)}) &= ${elementTex(sw, column(problem.M, k))}`);
     return `\\begin{aligned} ${lines.join(", \\\\ ")}. \\end{aligned}`;
   }
-  const actionWhere = () => (V().kind === "R"
+  const actionWhere = () => (V().kind === "R" && !onDomainBasis()
     ? ` Here, ${$(Array.from({ length: V().ambient }, (_, k) => stdName(k)).join(", "))} are the standard basis vectors of ${$(spaceTex(V()))}.`
     : "");
 
@@ -804,7 +837,7 @@ function initPage(): void {
 
   // The two parts of the problem, (a) and (b), as worded in the statement and above their steps.
   function partQuestion(part: number): string {
-    const relative = problem.same ? "\\(\\mathcal{B}\\)" : "\\(\\mathcal{V}\\) and \\(\\mathcal{W}\\)";
+    const relative = problem.same ? $(Vset()) : `${$(Vset())} and ${$(Wset())}`;
     if (part === 2) return "Use the rank and nullity of \\(A\\) to determine whether \\(T\\) is onto and whether \\(T\\) is one-to-one";
     return part === 0
       ? `Find the matrix \\(A\\) of \\(T\\) relative to ${relative}`
@@ -816,21 +849,20 @@ function initPage(): void {
     const parts: string[] = [];
     if (isSubspace(sw)) {
       const kind = sw.dim === 2 ? "plane" : "line";
-      parts.push(`<p>Let \\(W\\) be the ${kind} in \\(\\reals^{${sw.ambient}}\\) with basis ${$$(`\\mathcal{W} := ${basisTex(sw, problem.C, wColors(), w)}.`)}</p>`);
+      parts.push(`<p>Let \\(W\\) be the ${kind} in \\(\\reals^{${sw.ambient}}\\) with basis ${$$(`${Wset()} := ${basisTex(sw, problem.C, wColors(), w)}.`)}</p>`);
     }
     const mapPart = `<p>Let ${$(`T : ${spaceTex(sv)} \\to ${spaceTex(sw)}`)} be ${mapTex()}</p>`;
     // A map given by its values on basis vectors comes after the bases, so the reader has the bases first.
-    const basesFirst = problem.form === "basis";
+    const basesFirst = problem.form === "basis" || onDomainBasis();
     if (!basesFirst) parts.push(mapPart);
     const std = (space: Space) => (space.kind === "P" ? "the standard basis of monomials" : "the standard basis");
     const note = (isStd: boolean, space: Space) => (isStd ? `\\quad \\text{(${std(space)})}` : "");
     if (problem.same || isSubspace(sw)) {
-      const name = problem.same ? "\\mathcal{B}" : "\\mathcal{V}";
-      parts.push(`<p>Consider the basis ${$$(`${name} := ${basisTex(sv, problem.B, V_COLORS, v)} \\text{ of } ${spaceTex(sv)}${note(vStd(), sv)}.`)}</p>`);
+      parts.push(`<p>Consider the basis ${$$(`${Vset()} := ${basisTex(sv, problem.B, V_COLORS, v)} \\text{ of } ${spaceTex(sv)}${note(vStd(), sv)}.`)}</p>`);
     } else {
       parts.push(`<p>Consider the bases ${$$(`\\begin{aligned}
-        \\mathcal{V} &:= ${basisTex(sv, problem.B, V_COLORS, v)} \\text{ of } ${spaceTex(sv)}${note(vStd(), sv)}, \\\\
-        \\mathcal{W} &:= ${basisTex(sw, problem.C, wColors(), w)} \\text{ of } ${spaceTex(sw)}${note(wStd(), sw)}.
+        ${Vset()} &:= ${basisTex(sv, problem.B, V_COLORS, v)} \\text{ of } ${spaceTex(sv)}${note(vStd(), sv)}, \\\\
+        ${Wset()} &:= ${basisTex(sw, problem.C, wColors(), w)} \\text{ of } ${spaceTex(sw)}${note(wStd(), sw)}.
         \\end{aligned}`)}</p>`);
     }
     if (basesFirst) parts.push(mapPart);
@@ -877,7 +909,7 @@ function initPage(): void {
     const pt = (vec: Vec): [number, number] => [num(vec[0]), num(vec[1])];
     // By hand, the images would give away step 1(a), so they wait until part 1 is finished.
     const showImages = byHand() ? work.status[2] !== "" : isDone(0);
-    const vName = problem.same ? "b" : "v", wName = problem.same ? "b" : "w";
+    const vName = vLetter(), wName = wLetter();
     interface Arrow { p: [number, number]; color: string; label: string; dashed: boolean }
     const arrows: Arrow[] = [];
     for (let j = 0; j < 2; j++) arrows.push({ p: pt(column(problem.B, j)), color: V_COLORS[j], label: `${vName}${SUB[j]}`, dashed: false });
@@ -954,7 +986,7 @@ function initPage(): void {
     }
     svg.push(`</svg>`);
     figureSvg.innerHTML = svg.join("");
-    const gridName = problem.same ? "ℬ" : "𝒲";
+    const gridName = wIsE() ? "ℰ" : problem.same ? "ℬ" : "𝒲";
     figureNote.textContent = `Gray lines: the grid of ${gridName}.`
       + (showImages ? " Dashed: the images under T." : byHand() ? " The images under T appear after part 1." : " The images under T appear after step 1(a).");
   }
@@ -1213,6 +1245,8 @@ function initPage(): void {
     const b = column(problem.B, j), y = sol.TV[j];
     const value = `T\\left(${coloredElement(sv, b, color)}\\right)`;
     let middle: string[];
+    // Given in the problem: nothing to calculate.
+    if (onDomainBasis()) return [TvTex(j), elementTex(sw, y)];
     if (problem.form === "basis") {
       const coefs = (name: (k: number) => string) => coordCombo(b, name, b.map(() => color));
       const image = (k: number) => (sw.kind === "P" ? `(${elementTex(sw, column(problem.M, k))})` : elementTex(sw, column(problem.M, k)));
@@ -1630,6 +1664,9 @@ function initPage(): void {
     const Wn = Wset(), Vn = Vset();
     switch (s) {
       case 0: {
+        if (onDomainBasis()) {
+          return [`The problem gives ${$(TvjTex())} for each basis vector ${$(vj())} in ${$(Vn)}: copy them.`];
+        }
         const stdList = Array.from({ length: sv.ambient }, (_, k) => stdName(k)).join(", ");
         const first = problem.form === "named"
           ? NAMED[problem.named].hint

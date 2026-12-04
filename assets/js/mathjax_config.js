@@ -37,6 +37,8 @@ regenerate: true
         rationals: "{\\numberset{Q}}",
         complexes: "{\\numberset{C}}",
         invs: "^{-1}",
+        // The standard basis of R^n, as in "\calE = \setdef{e_1, ..., e_n}".
+        calE: "{\\mathcal{E}}",
         // Set-builder notation, as in /latex-macros/set-builder-notation: "\setdef{x \suchthat x > 0}".
         // The braces and the bar grow to the height of the contents.
         // \suchthat (below) works only inside \setdef (\middle needs an enclosing \left ... \right).
