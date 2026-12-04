@@ -206,6 +206,9 @@ exclude:
   - "**/README.md"
   - tmp
   - assets/ts/test
+  - .test-build # Compiled unit tests from `npm test`; excluding also stops `jekyll serve` from watching it.
+  - .superpowers # Claude's working files (logs, plans); not part of the site.
+  - docs/superpowers # Claude's design notes; not part of the site.
 keep_files:
   - .git
   - .svn

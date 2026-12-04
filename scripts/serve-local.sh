@@ -17,4 +17,8 @@ npm run --silent watch &
 watcher=$!
 trap 'kill "$watcher" 2>/dev/null || true' EXIT
 
+# The Jekyll watcher ignores an excluded folder only if it exists at startup,
+# so create the folders that `npm test` and Claude write to before starting it.
+mkdir -p .test-build .superpowers
+
 bundle exec jekyll serve --incremental --unpublished "$@"
