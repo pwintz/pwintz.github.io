@@ -11,14 +11,17 @@
 // Params:
 //   axis:   [x, y, z], the direction of the axis of rotation (default [0, 0, 1]).
 //   angle:  The angle of rotation, in degrees, counterclockwise when viewed from the tip of the axis (default 0).
+//   euler:  [yaw, pitch, roll], z-y-x Euler angles in degrees, in place of `axis` and `angle`: the airplane turns through
+//           the three angles together, and a box over the top-right corner gives them, in the colors of their gimbal
+//           rings, in place of the axis of rotation and its angle.
 //   gimbal: true to draw the rings of a gimbal for the z-y-x Euler angles (yaw, pitch, roll) (default false).
 //   view:   [azimuth, elevation], the camera's direction from the origin, in degrees (default [35, 22]).
 
 import { Rotator } from "../common/scene3d";
 import { AXIS_COLORS, AirplaneView } from "../rotation/airplane_view";
-import { Vec3, matToEuler, normalize, qFromAxisAngle, qToMat } from "../rotation/rotation_math";
+import { Vec3, eulerToMat, matToEuler, matToQuat, normalize, qFromAxisAngle, qToAxisAngle, qToMat, scale } from "../rotation/rotation_math";
 import { addAnimation } from "./animation";
-import { Widget, degrees, texNumber } from "./widget";
+import { Widget, degrees, showCalc, steadyDegreesTex, texColor, texNumber } from "./widget";
 
 const DEG = Math.PI / 180;
 const HOLD_START_SECONDS = 0.8;  // The airplane waits in its starting position,
@@ -37,6 +40,14 @@ const isNumber = (v: unknown): v is number => typeof v === "number" && Number.is
  * `angle`, converted to radians (0 when missing).
  */
 export function rotationFromParams(params: Record<string, unknown>): { axis: Vec3; angle: number } {
+  // Euler angles (yaw, pitch, roll, about z, y, x, as the gimbal draws them) give the same rotation as an axis and angle.
+  const euler = params.euler;
+  if (Array.isArray(euler) && euler.length === 3 && euler.every(isNumber)) {
+    const r = eulerToMat([2, 1, 0], (euler as number[]).map(v => v * DEG) as Vec3, false);
+    const { axis, angle } = qToAxisAngle(matToQuat(r));
+    if (angle > 1e-12) return { axis: normalize(axis), angle };
+    return { axis: [0, 0, 1], angle: 0 };
+  }
   const given = params.axis;
   let axis: Vec3 = [0, 0, 1];
   if (Array.isArray(given) && given.length === 3 && given.every(isNumber)) {
@@ -61,6 +72,10 @@ export const turned = (time: number) => ease((time - HOLD_START_SECONDS) / TURN_
 
 export const rotation: Widget = env => {
   const { axis, angle } = rotationFromParams(env.params);
+  // With Euler angles, the airplane turns through the yaw, the pitch, and the roll together (each from 0 to its value),
+  // and a box gives the three angles, in the colors of their gimbal rings, in place of the axis and the angle.
+  const euler = Array.isArray(env.params.euler) && env.params.euler.length === 3 && env.params.euler.every(isNumber)
+    ? (env.params.euler as number[]).map(v => v * DEG) as Vec3 : null;
   const camera = cameraFromParams(env.params);
   const gimbal = env.params.gimbal === true;
 
@@ -98,18 +113,30 @@ export const rotation: Widget = env => {
     const el = Math.max(-MAX_ELEVATION, Math.min(MAX_ELEVATION, camera.el + view.pitch));
     const v = new AirplaneView(s.ctx, s.width, s.height, { az: camera.az - view.yaw, el });
     const shown = angle * turned(time);
-    const r = qToMat(qFromAxisAngle(axis, shown));
+    const r = euler ? eulerToMat([2, 1, 0], scale(euler, turned(time)), false) : qToMat(qFromAxisAngle(axis, shown));
 
     v.worldAxes();
     if (angle !== 0) v.airplane(IDENTITY_MATRIX, 0.13);
     v.airplane(r, 1);
-    v.bodyAxes(r);
+    // The "R" in the labels of the airplane's axes fades in as the airplane turns into its final position.
+    v.bodyAxes(r, angle === 0 ? 1 : turned(time));
     if (gimbal) {
       const [yaw, pitch, roll] = matToEuler(r, [2, 1, 0], false);
       v.gimbals([2, 1, 0], [yaw, pitch, roll], [AXIS_COLORS[2], AXIS_COLORS[1], AXIS_COLORS[0]]);
     }
-    const angleText = degrees(shown);
-    v.rotationAxis(axis, shown, { text: "u", tex: "\\vect{u}" }, { text: angleText, tex: texNumber(angleText) }, ARC_AT);
+    if (euler) {
+      const [yaw, pitch, roll] = matToEuler(r, [2, 1, 0], false);
+      const line = (name: string, word: string, value: number, end: number, color: string) =>
+        texColor(color, `${name} = ${steadyDegreesTex(value, 0, end)} \\text{ (${word})}`);
+      showCalc(env, [
+        line("\\psi", "yaw", yaw, euler[0], AXIS_COLORS[2]),
+        line("\\theta", "pitch", pitch, euler[1], AXIS_COLORS[1]),
+        line("\\phi", "roll", roll, euler[2], AXIS_COLORS[0]),
+      ], "top-right");
+    } else {
+      const angleText = degrees(shown);
+      v.rotationAxis(axis, shown, { text: "u", tex: "\\vect{u}" }, { text: angleText, tex: texNumber(angleText) }, ARC_AT);
+    }
 
     const font = `${s.px(15)}px system-ui, sans-serif`;
     for (const { x, y, label, color } of v.paint()) s.labelAway(label, [[x, y, 0, 0]], color, font, 0);

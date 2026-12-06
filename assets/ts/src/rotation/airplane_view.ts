@@ -90,6 +90,16 @@ export const circle = (center: Vec3, u: Vec3, v: Vec3, radius: number, from = 0,
 /** The camera's direction from the origin: its azimuth (from the x-axis, about the z-axis) and its elevation. */
 export interface Camera { az: number; el: number; }
 
+/**
+ * The label of the airplane's axis R e_{j+1}, with the "R" at the opacity `rOpacity`, rounded to tenths (so that a
+ * fading label is typeset at most eleven times). The "R" keeps its space while it is faint, so the label doesn't shift.
+ */
+export function bodyAxisLabel(j: number, rOpacity: number): { text: string; tex: string } {
+  const opacity = Math.round(Math.max(0, Math.min(1, rOpacity)) * 10) / 10;
+  const r = opacity === 1 ? "R" : `\\style{opacity: ${opacity}}{R}`;
+  return { text: opacity < 0.5 ? `e${SUBSCRIPTS[j]}` : `Re${SUBSCRIPTS[j]}`, tex: `${r} \\vect{e}_${j + 1}` };
+}
+
 /** A label, and where it is: at the point `p` in space (from `add…`), or at (x, y) on the canvas (from `paint`). */
 export interface ViewLabel { p: Vec3; label: PlotLabel; color: string; }
 export interface PlacedLabel { x: number; y: number; label: PlotLabel; color: string; }
@@ -214,11 +224,14 @@ export class AirplaneView {
     this.line(circle([0, 0, 0], E[0], E[1], 1.9), "rgba(60, 64, 67, 0.15)", 1);
   }
 
-  /** The airplane's axes, R e₁, R e₂, and R e₃, for the rotation matrix R. */
-  bodyAxes(r: Mat3): void {
+  /**
+   * The airplane's axes, R e₁, R e₂, and R e₃, for the rotation matrix R, with the "R" in their labels at the opacity
+   * `rOpacity` (so that it can fade in as the airplane turns into its final position).
+   */
+  bodyAxes(r: Mat3, rOpacity = 1): void {
     E.forEach((e, j) => {
       this.arrow([0, 0, 0], matVec(r, scale(e, 1.55)), AXIS_COLORS[j], 2.5);
-      this.label(matVec(r, scale(e, 1.72)), { text: `Re${SUBSCRIPTS[j]}`, tex: `R \\vect{e}_${j + 1}` }, AXIS_COLORS[j]);
+      this.label(matVec(r, scale(e, 1.72)), bodyAxisLabel(j, rOpacity), AXIS_COLORS[j]);
     });
   }
 

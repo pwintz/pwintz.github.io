@@ -7,7 +7,14 @@ levels:
   undergraduate:
     text: |-
       Consider a [rotation](/dictionary/definitions/rotation) $R$ of $\reals^3$ about the origin.
-      An _axis–angle representation_ of $R$ is a pair $(\vect{u}, \theta)$ of a [unit vector](/dictionary/definitions/unit-vector) $\vect{u}$ and an [angle](/dictionary/definitions/angle-of-rotation) $\theta$ such that $R$ turns space by $\theta$ about the [line](/dictionary/definitions/line) through the origin in the direction of $\vect{u}$, counterclockwise when viewed from the tip of $\vect{u}$ (the right-hand rule).
+      An _axis–angle representation_ of $R$ is a pair $(\vect{u}, \theta)$ of a [unit vector](/dictionary/definitions/unit-vector) $\vect{u}$ and an [angle of rotation](/dictionary/definitions/angle-of-rotation) $\theta$ such that $R$ turns space by $\theta$ about the [line](/dictionary/definitions/line) through the origin in the direction of $\vect{u}$, counterclockwise when viewed from the tip of $\vect{u}$ (the right-hand rule).
+    figure:
+      widget: rotation
+      params:
+        axis: [1, 1, 1]
+        angle: 120
+      caption: |-
+        An airplane before a rotation (faint) and after it, with the axis of rotation $\vect{u}$ and the angle of rotation.
 properties:
   - |-
     Every [rotation](/dictionary/definitions/rotation) of $\reals^3$ has an axis–angle representation, by Euler's rotation theorem.

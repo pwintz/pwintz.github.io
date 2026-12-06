@@ -41,3 +41,22 @@ test("turned: waits at 0, turns smoothly, and waits at 1", () => {
   assert.equal(turned(0.8 + 2.5), 1);
   assert.equal(turned(4.5), 1);
 });
+
+test("rotationFromParams: Euler angles give the rotation whose yaw, pitch, and roll they are", async () => {
+  const { eulerToMat, matToEuler, qFromAxisAngle, qToMat } = await import("../src/rotation/rotation_math");
+  const { axis, angle } = rotationFromParams({ euler: [40, 25, 30] });
+  const r = qToMat(qFromAxisAngle(axis, angle));
+  const back = matToEuler(r, [2, 1, 0], false).map(v => (v * 180) / Math.PI);
+  [40, 25, 30].forEach((v, i) => assert.ok(Math.abs(back[i] - v) < 1e-9, `angle ${i}: ${back[i]}`));
+  const expected = eulerToMat([2, 1, 0], [40, 25, 30].map(v => (v * Math.PI) / 180) as [number, number, number], false);
+  r.forEach((row, i) => row.forEach((v, j) => assert.ok(Math.abs(v - expected[i][j]) < 1e-9)));
+});
+
+test("bodyAxisLabel: the R fades in by tenths and is plain at full opacity", async () => {
+  const { bodyAxisLabel } = await import("../src/rotation/airplane_view");
+  assert.deepEqual(bodyAxisLabel(0, 1), { text: "Re₁", tex: "R \\vect{e}_1" });
+  assert.equal(bodyAxisLabel(1, 0).tex, "\\style{opacity: 0}{R} \\vect{e}_2");
+  assert.equal(bodyAxisLabel(1, 0).text, "e₂");
+  assert.equal(bodyAxisLabel(2, 0.34).tex, "\\style{opacity: 0.3}{R} \\vect{e}_3");
+  assert.equal(bodyAxisLabel(2, 1.5).tex, "R \\vect{e}_3");
+});
