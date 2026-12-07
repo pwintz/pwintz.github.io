@@ -10,6 +10,13 @@ levels:
       The _complex conjugate_ of $z$ is the complex number with the sign of the imaginary part flipped:
 
       $$\conj{z} = a - b i.$$
+    figure:
+      widget: complex-point
+      params:
+        z: [3, 2]
+        conjugate: true
+      caption: |-
+        A complex number $z$ and its complex conjugate $\conj{z}$ in the complex plane. Drag $z$.
 properties:
   - |-
     In the complex plane, $\conj{z}$ is the [reflection](/dictionary/definitions/reflection-geometry) of $z$ across the real axis.

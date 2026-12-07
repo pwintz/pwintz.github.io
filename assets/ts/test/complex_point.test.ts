@@ -28,3 +28,39 @@ test("the calculation of the modulus", () => {
   assert.equal(modulusTex(3, 4), "\\lvert z \\rvert = \\sqrt{a^2 + b^2} = \\sqrt{3^2 + 4^2} = \\sqrt{25} = 5");
   assert.equal(modulusTex(-2, 3), "\\lvert z \\rvert = \\sqrt{a^2 + b^2} = \\sqrt{(-2)^2 + 3^2} = \\sqrt{13} \\approx 3.61");
 });
+
+test("piMultipleTex: nice fractions before π, and otherwise a cut-off decimal", async () => {
+  const { piMultipleTex } = await import("../src/figures/complex_point");
+  assert.deepEqual(piMultipleTex((3 * Math.PI) / 4), { tex: "\\frac{3}{4} \\pi", exact: true });
+  assert.deepEqual(piMultipleTex(-Math.PI / 2), { tex: "-\\frac{1}{2} \\pi", exact: true });
+  assert.deepEqual(piMultipleTex(Math.PI), { tex: "\\pi", exact: true });
+  assert.deepEqual(piMultipleTex(-Math.PI), { tex: "-\\pi", exact: true });
+  assert.deepEqual(piMultipleTex(0), { tex: "0", exact: true });
+  assert.deepEqual(piMultipleTex(Math.PI / 3), { tex: "\\frac{1}{3} \\pi", exact: true });
+  // atan2(1, 2) = 0.1475… π: cut off, not rounded.
+  assert.deepEqual(piMultipleTex(Math.atan2(1, 2)), { tex: "0.14 \\pi", exact: false });
+  assert.deepEqual(piMultipleTex(Math.atan2(-1, -2)), { tex: "-0.85 \\pi", exact: false });
+});
+
+test("argumentPair: the counterclockwise and the clockwise arguments, a full turn apart", async () => {
+  const { argumentPair } = await import("../src/figures/complex_point");
+  const close = (got: [number, number] | null, want: [number, number]) => {
+    assert.ok(got);
+    assert.ok(Math.abs(got[0] - want[0]) < 1e-12 && Math.abs(got[1] - want[1]) < 1e-12, `${got} vs. ${want}`);
+  };
+  close(argumentPair(-2, 2), [(3 * Math.PI) / 4, (-5 * Math.PI) / 4]);
+  close(argumentPair(0, -1), [(3 * Math.PI) / 2, -Math.PI / 2]);
+  close(argumentPair(-1, 0), [Math.PI, -Math.PI]);
+  // On the positive real axis: no turn, or a full turn clockwise.
+  close(argumentPair(3, 0), [0, -2 * Math.PI]);
+  assert.equal(argumentPair(0, 0), null);
+});
+
+test("thetaTex: θ as a multiple of π, or in degrees", async () => {
+  const { thetaTex, argumentTex } = await import("../src/figures/complex_point");
+  assert.equal(thetaTex((-5 * Math.PI) / 4, true), "\\theta = -\\frac{5}{4} \\pi");
+  assert.equal(thetaTex((3 * Math.PI) / 2, false), "\\theta = 270^{\\circ}");
+  assert.equal(thetaTex(Math.atan2(4, 3), false), "\\theta \\approx 53.1^{\\circ}");
+  assert.equal(argumentTex(0, -1), "\\theta = -90^{\\circ}");
+  assert.equal(argumentTex(0, 0), null);
+});

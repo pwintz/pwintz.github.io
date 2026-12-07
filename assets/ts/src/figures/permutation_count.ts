@@ -10,6 +10,7 @@
 //   n, k:   the numbers at the start (default 7 and 3).
 //   max_n:  the largest n the figure works out (default 30).
 
+import { integerChars, keepNumberChars } from "../common/number_input";
 import { OKABE_ITO } from "../common/scene3d";
 import { mathHTML } from "../common/mathjax";
 import { FigureEnv, Widget, texColor } from "./widget";
@@ -158,6 +159,7 @@ export function countFigure(env: FigureEnv, spec: CountFigureSpec): () => void {
     Object.assign(input, { type: "text", inputMode: "numeric", value: String(value), autocomplete: "off" });
     input.setAttribute("aria-label", label);
     input.style.setProperty("--number-color", color);
+    keepNumberChars(input, integerChars);
     input.addEventListener("input", render);
     return input;
   };
@@ -176,15 +178,20 @@ export function countFigure(env: FigureEnv, spec: CountFigureSpec): () => void {
   note.setAttribute("aria-live", "polite");
   box.append(grid, note);
 
+  // The last calculation shown, kept (hidden) while a box is blank or holds no number, so that the formula with the
+  // boxes keeps its place instead of jumping to the middle of the figure.
+  let lastCalc: string[] = [];
+
   function render() {
     // Until MathJax is ready, mathHTML gives hidden placeholders, and calls render again once it is.
     for (const span of head.querySelectorAll<HTMLElement>("[data-tex]")) span.innerHTML = mathHTML(span.dataset.tex!, render);
     const color = { n: (t: string) => texColor(N_COLOR, t), k: (t: string) => texColor(K_COLOR, t) };
     const problem = inputProblem(nField.value, kField.value, maxN);
     const n = parseWhole(nField.value) ?? 0, k = parseWhole(kField.value) ?? 0;
-    const calc = problem ? [] : spec.calc(n, k, color);
+    if (!problem) lastCalc = spec.calc(n, k, color);
     // Below the first line, the left column is empty.
-    const html = calc.map((line, i) => `${i ? "<div></div>" : ""}<div>${mathHTML(`\\displaystyle ${line}`, render)}</div>`).join("");
+    const hide = problem ? ' style="visibility: hidden" aria-hidden="true"' : "";
+    const html = lastCalc.map((line, i) => `${i ? "<div></div>" : ""}<div${hide}>${mathHTML(`\\displaystyle ${line}`, render)}</div>`).join("");
     if (lines.dataset.html !== html) {
       lines.dataset.html = html;
       lines.innerHTML = html;

@@ -86,6 +86,30 @@ function begin(env: FigureEnv, center: Pt, extent: number, grid: boolean): void 
 }
 
 /** Lets the reader drag the named points, keeping each at least `minR` from the vertex at the origin. */
+/** A box on the canvas, in CSS pixels from its top-left corner. */
+export interface Box { left: number; top: number; right: number; bottom: number }
+
+/**
+ * The point (x, y), moved out of `box` grown by `margin` on every side, to its nearest edge, so that a dragged point
+ * (and its label) can't go behind a box over the canvas. Edges that would put the point off the canvas (`width` by
+ * `height`), such as the top of a box in a top corner, are skipped. A point outside is unchanged.
+ */
+export function outsideBox(x: number, y: number, box: Box, margin: number, width: number, height: number): [number, number] {
+  const l = box.left - margin, t = box.top - margin, r = box.right + margin, b = box.bottom + margin;
+  if (x <= l || x >= r || y <= t || y >= b) return [x, y];
+  const moves: [number, [number, number]][] = [[x - l, [l, y]], [r - x, [r, y]], [y - t, [x, t]], [b - y, [x, b]]];
+  const onCanvas = moves.filter(([, [mx, my]]) => mx >= 0 && mx <= width && my >= 0 && my <= height);
+  return (onCanvas.length ? onCanvas : moves).reduce((best, m) => (m[0] < best[0] ? m : best))[1];
+}
+
+/** The box of calculations over the canvas, in CSS pixels from the canvas's top-left corner, or null if it is hidden. */
+function calcBox(env: FigureEnv): Box | null {
+  const box = env.calc;
+  if (!box || box.hidden || box.offsetHeight === 0) return null;
+  const c = env.canvas.getBoundingClientRect(), b = box.getBoundingClientRect();
+  return { left: b.left - c.left, top: b.top - c.top, right: b.right - c.left, bottom: b.bottom - c.top };
+}
+
 function dragPoints(env: FigureEnv, points: Record<string, Pt>, minR: number, moved: (k: string) => void): void {
   enableDrag(env.canvas, {
     pick: (px, py) => {
@@ -99,6 +123,9 @@ function dragPoints(env: FigureEnv, points: Record<string, Pt>, minR: number, mo
     },
     move: (k, px, py) => {
       const s = env.scene;
+      // The point and its label stay clear of the box of calculations.
+      const box = calcBox(env);
+      if (box) [px, py] = outsideBox(px, py, box, 26, s.width, s.height);
       const m = 10 / s.pxPerUnit;
       let p = s.unproject2D(px, py);
       p = [Math.min(s.hi[0] - m, Math.max(s.lo[0] + m, p[0])), Math.min(s.hi[1] - m, Math.max(s.lo[1] + m, p[1]))];
@@ -124,12 +151,15 @@ function angleFigure(env: FigureEnv, measure: boolean): () => void {
       pts[k] = polar(len, snapDirection(direction(p), direction(other), [Math.PI / 2, Math.PI], 2.5 * DEG));
     });
   }
-  const center: Pt = square ? [0.45, 0.45] : [0.2, 0.35];
+  // In the "measure" mode, the view is larger and higher, so that the box of calculations in the top-left corner
+  // stays clear of C and its label.
+  const center: Pt = square ? [0.45, 0.45] : measure ? [0.25, 0.45] : [0.2, 0.35];
+  const extent = square ? 0.85 : measure ? 1.2 : 1.05;
   const B: Pt = [0, 0];
 
   return () => {
     const s = env.scene;
-    begin(env, center, square ? 0.85 : 1.05, false);
+    begin(env, center, extent, false);
     const tA = direction(pts.A), tC = direction(pts.C);
     const delta = signedAngle(pts.A, pts.C);
     const theta = Math.abs(delta);

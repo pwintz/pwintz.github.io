@@ -415,6 +415,12 @@ export class Scene {
       mathHTML(tex, requestRedraws);
       return;
     }
+    // Reuse the element that showed this TeX last time, if it is still free, so that when a label comes or goes (such
+    // as θ), the labels after it keep their elements instead of each taking the one before it.
+    const same = this.htmlLabels.findIndex((e, i) => i >= this.htmlUsed && e.dataset.tex === tex);
+    if (same > this.htmlUsed) {
+      [this.htmlLabels[this.htmlUsed], this.htmlLabels[same]] = [this.htmlLabels[same], this.htmlLabels[this.htmlUsed]];
+    }
     let el = this.htmlLabels[this.htmlUsed];
     if (!el) {
       el = document.createElement('span');

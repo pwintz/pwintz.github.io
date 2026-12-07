@@ -18,7 +18,7 @@ levels:
         x: [-1, 4.5]
         y: [-1, 4.5]
       caption: |-
-        The complex number $z = 3 + 4 i$ in the complex plane, with its real part $a$ (blue), its imaginary part $b$ (dark red), its modulus $\abs{z}$ (orange), and its [argument](/dictionary/definitions/complex-argument) $\theta$ (green), with an arrowhead showing the direction of rotation.
+        The complex number $z = 3 + 4 i$ in the complex plane, with its real part $a$ (blue), its imaginary part $b$ (dark red), its modulus $\abs{z}$ (orange), and its [argument](/dictionary/definitions/complex-argument) $\theta$ (pink), with an arrowhead showing the direction of rotation.
       alt: "An arrow from the origin to the point 3 + 4i, labeled with its length 5, dashed segments of lengths 3 and 4 along the real axis and up to the point, and a counterclockwise arc with an arrowhead from the real axis to the arrow, labeled theta."
 properties:
   - |-

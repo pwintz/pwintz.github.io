@@ -328,6 +328,8 @@ $figure-ink: #2f3542;
   // can still be dragged.
   .dict-figure__box {
     position: absolute;
+    // Above the math labels, which are also over the canvas.
+    z-index: 1;
     max-width: calc(100% - 1.2em);
     padding: 0.3em 0.65em;
     font-size: $type-size-5;
@@ -360,6 +362,7 @@ $figure-ink: #2f3542;
   // Information about a point of a figure, above it, while the pointer is over it (HoverTips in widget.ts).
   .dict-figure__tip {
     position: absolute;
+    z-index: 2;
     transform: translate(-50%, calc(-100% - 10px));
     padding: 0.15em 0.5em;
     font-size: $type-size-6;

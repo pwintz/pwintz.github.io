@@ -12,14 +12,28 @@
 //   z:     [a, b], the number at the start (default [3, 4]).
 //   x, y:  the ranges to show (default [-4.5, 4.5] each); z stays inside them.
 //   snap:  the grid step that z snaps to (default 1), so that a and b are whole numbers.
+//   argument: pi to give θ on the arc as a multiple of π (such as θ = 3π/4, written with \frac, or θ ≈ 0.14π with the
+//          decimal cut off after 2 places) instead of in degrees.
+//   parts: false to leave out the real and imaginary parts a and b (default true).
+//   calc:  false to leave out the box that calculates |z| (default true).
+//   negative: true to draw two arcs for the argument: the positive angle (counterclockwise, from 0 to 2π) and the negative
+//          angle (clockwise, from −2π to 0, so a full turn for a number on the positive real axis) that differs from it by a full turn, each labeled with its value (default
+//          false: one arc, for the angle from −π to π).
+//   conjugate: true to draw the complex conjugate a − b i too (the reflection of z across the real axis, joined to z by a
+//          dotted segment), and to work it out in the box (default false).
 
 import { enableDrag } from "../common/drag_points";
 import { PLOT_COLORS } from "./function_plot";
 import { Plot2D, canvasRect, equalRanges } from "./plot2d";
 import { Widget, showCalc, texColor } from "./widget";
 
-// a and b each in their own color (in the drawing and in the calculation), like |z| and θ.
-const MODULUS = PLOT_COLORS[1], ARGUMENT = PLOT_COLORS[2], A_COLOR = PLOT_COLORS[0], B_COLOR = "#a51d2d", POINT = "#2f3542";
+// a and b each in their own color (in the drawing and in the calculation), like |z| and θ. θ is reddish purple, not
+// green, because b is dark red, which readers with red–green color blindness can't tell from green.
+const MODULUS = PLOT_COLORS[1], ARGUMENT = PLOT_COLORS[4], A_COLOR = PLOT_COLORS[0], B_COLOR = "#a51d2d", POINT = "#2f3542";
+const CONJUGATE = PLOT_COLORS[3];
+
+/** The line of TeX for the conjugate of a + b i: "\conj{z} = a - b i = 3 - 4 i". */
+export const conjugateTex = (a: number, b: number) => `\\conj{z} = a - b i = ${complexTex(a, -b)}`;
 
 /** A number as TeX, with a minus sign, and with at most 2 decimals (none for a whole number). */
 export const numTex = (v: number): string => {
@@ -50,10 +64,47 @@ export function modulusTex(a: number, b: number, colors: { a?: string; b?: strin
 
 /** The argument θ of a + b i in degrees, from −180° to 180°: "\theta = 90^{\circ}", or "≈" with 1 decimal. Null for 0. */
 export function argumentTex(a: number, b: number): string | null {
+  return a === 0 && b === 0 ? null : thetaTex(Math.atan2(b, a), false);
+}
+
+/**
+ * The positive and the negative arguments of a + b i (in radians): θ in (0, 2π) and θ − 2π in (−2π, 0), so that one
+ * turns counterclockwise and the other clockwise from the positive real axis to the number. On the positive real axis, the two are 0 (no turn) and −2π
+ * (a full turn clockwise). Null for 0, which has no argument.
+ */
+export function argumentPair(a: number, b: number): [number, number] | null {
   if (a === 0 && b === 0) return null;
-  const deg = (Math.atan2(b, a) * 180) / Math.PI;
-  const whole = Math.abs(deg - Math.round(deg)) < 1e-9;
+  const theta = Math.atan2(b, a), pos = theta >= 0 ? theta : theta + 2 * Math.PI;
+  return [pos, pos - 2 * Math.PI];
+}
+
+/** The TeX for θ = (an angle in radians), as a multiple of π with `pi`, or else in degrees with 1 decimal when not whole. */
+export function thetaTex(theta: number, pi: boolean): string {
+  if (pi) {
+    const m = piMultipleTex(theta);
+    return `\\theta ${m.exact ? "=" : "\\approx"} ${m.tex}`;
+  }
+  const deg = (theta * 180) / Math.PI, whole = Math.abs(deg - Math.round(deg)) < 1e-9;
   return `\\theta ${whole ? "=" : "\\approx"} ${whole ? numTex(Math.round(deg)) : deg.toFixed(1)}^{\\circ}`;
+}
+
+/**
+ * θ (radians) as a multiple of π in TeX: a fraction with the denominator 1, 2, 3, 4, or 6 before π when θ is one, such as
+ * "\frac{3}{4} \pi", "-\pi", or "0", and otherwise the multiple with its decimal cut off after 2 places, such as
+ * "0.14 \pi". `exact` says which.
+ */
+export function piMultipleTex(theta: number): { tex: string; exact: boolean } {
+  const m = theta / Math.PI;
+  for (const d of [1, 2, 3, 4, 6]) {
+    const n = Math.round(m * d);
+    if (Math.abs(m * d - n) > 1e-9) continue;
+    if (n === 0) return { tex: "0", exact: true };
+    const sign = n < 0 ? "-" : "", k = Math.abs(n);
+    if (d === 1) return { tex: `${sign}${k === 1 ? "" : k} \\pi`.replace(/^(-?) \\pi/, "$1\\pi"), exact: true };
+    return { tex: `${sign}\\frac{${k}}{${d}} \\pi`, exact: true };
+  }
+  const cut = Math.trunc(m * 100) / 100;
+  return { tex: `${cut.toFixed(2)} \\pi`, exact: false };
 }
 
 export const complexPoint: Widget = env => {
@@ -86,8 +137,9 @@ export const complexPoint: Widget = env => {
   return () => {
     const s = env.scene;
     const [a, b] = z;
-    const thetaTex = argumentTex(a, b);
-    showCalc(env, [modulusTex(a, b, { a: A_COLOR, b: B_COLOR, modulus: MODULUS })], "top-left");
+    const conjugate = p.conjugate === true;
+    const parts = p.parts !== false;
+    showCalc(env, p.calc === false ? [] : [modulusTex(a, b, { a: A_COLOR, b: B_COLOR, modulus: MODULUS }), ...(conjugate ? [texColor(CONJUGATE, conjugateTex(a, b))] : [])], "top-left");
     env.readout.innerHTML = "";
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
@@ -100,20 +152,26 @@ export const complexPoint: Widget = env => {
     const r = Math.hypot(a, b), theta = Math.atan2(b, a);
 
     // The real part along the real axis, and the imaginary part up (or down) to z.
-    if (a !== 0) plot.segment([0, 0], [a, 0], A_COLOR, 1.75, [5, 4]);
-    if (b !== 0) plot.segment([a, 0], [a, b], B_COLOR, 1.75, [5, 4]);
-    // The argument: an arc from the positive real axis to the arrow, with an arrowhead at its end.
-    if (r > 0 && theta !== 0) {
-      const ar = Math.min(0.9, 0.6 * r);
+    if (parts && a !== 0) plot.segment([0, 0], [a, 0], A_COLOR, 1.75, [5, 4]);
+    if (parts && b !== 0) plot.segment([a, 0], [a, b], B_COLOR, 1.75, [5, 4]);
+    // The argument: an arc from the positive real axis to the arrow, with an arrowhead at its end, and a label with its
+    // value outside its middle.
+    const arc = (angle: number, ar: number, tex: string) => {
       const [cx, cy] = plot.px(0, 0);
+      if (angle === 0) {
+        // No turn, so no arc: only the label, above (or below) the arrow.
+        const [lx, ly] = plot.px(ar, 0);
+        s.labelAway({ text: "θ", tex }, [[lx, ly, 0, -1], [lx, ly, 0, 1]], ARGUMENT, `${s.px(16)}px serif`, 6);
+        return;
+      }
       ctx.beginPath();
-      ctx.arc(cx, cy, ar * unit, 0, -theta, theta > 0);
+      ctx.arc(cx, cy, ar * unit, 0, -angle, angle > 0);
       ctx.strokeStyle = ARGUMENT;
       ctx.lineWidth = 2;
       ctx.stroke();
       // The arrowhead, along the arc's direction at its end.
-      const hx = cx + ar * unit * Math.cos(theta), hy = cy - ar * unit * Math.sin(theta);
-      const dir = Math.sign(theta), tx = -Math.sin(theta) * dir, ty = -Math.cos(theta) * dir;
+      const hx = cx + ar * unit * Math.cos(angle), hy = cy - ar * unit * Math.sin(angle);
+      const dir = Math.sign(angle), tx = -Math.sin(angle) * dir, ty = -Math.cos(angle) * dir;
       const h = s.px(9);
       ctx.beginPath();
       ctx.moveTo(hx, hy);
@@ -122,10 +180,24 @@ export const complexPoint: Widget = env => {
       ctx.closePath();
       ctx.fillStyle = ARGUMENT;
       ctx.fill();
-      const mid = theta / 2, lr = ar + 0.3;
+      // (The middle of a full turn is on the real axis, among the tick labels: that label goes between the axes, at the
+      // bottom left, instead.)
+      const mid = Math.abs(Math.abs(angle) - 2 * Math.PI) < 1e-9 ? (-3 * Math.PI) / 4 : angle / 2, lr = ar + 0.3;
       const [lx, ly] = plot.px(lr * Math.cos(mid), lr * Math.sin(mid));
-      // The arc's label gives θ's value, such as θ ≈ 53.1°.
-      s.labelAway({ text: "θ", tex: thetaTex ?? "\\theta" }, [[lx, ly, Math.cos(mid), -Math.sin(mid)], [lx, ly, 0, 0]], ARGUMENT, `${s.px(16)}px serif`, 2);
+      s.labelAway({ text: "θ", tex }, [[lx, ly, Math.cos(mid), -Math.sin(mid)], [lx, ly, 0, 0]], ARGUMENT, `${s.px(16)}px serif`, 2);
+    };
+    const usePi = p.argument === "pi";
+    if (p.negative === true) {
+      // Both turns: counterclockwise on the outside, and clockwise on the inside. (They cover the two sides of the
+      // arrow, so their labels don't meet.)
+      const pair = argumentPair(a, b);
+      if (pair) {
+        const ar = Math.min(0.9, 0.6 * r);
+        arc(pair[0], ar, thetaTex(pair[0], usePi));
+        arc(pair[1], 0.6 * ar, thetaTex(pair[1], usePi));
+      }
+    } else if (r > 0) {
+      arc(theta, Math.min(0.9, 0.6 * r), thetaTex(theta, usePi));
     }
     // The modulus: the arrow from 0 to z.
     if (r > 0) {
@@ -151,11 +223,11 @@ export const complexPoint: Widget = env => {
     // side away from the parts.
     const mod = Math.sqrt(a * a + b * b);
     const modText = Math.abs(mod - Math.round(mod)) < 1e-9 ? numTex(mod) : `${mod.toFixed(2)}`;
-    if (a !== 0) {
+    if (parts && a !== 0) {
       const [mx, my] = plot.px(a / 2, 0), down = b >= 0 ? 1 : -1;
       plot.label({ text: `a = ${numTex(a)}`, tex: `a = ${numTex(a)}` }, a / 2, 0, A_COLOR, [[mx, my, 0, down], [mx, my, 0, -down]], 6);
     }
-    if (b !== 0) {
+    if (parts && b !== 0) {
       const [mx, my] = plot.px(a, b / 2), out = a >= 0 ? 1 : -1;
       plot.label({ text: `b = ${numTex(b)}`, tex: `b = ${numTex(b)}` }, a, b / 2, B_COLOR, [[mx, my, out, 0], [mx, my, -out, 0]], 6);
     }
@@ -171,12 +243,23 @@ export const complexPoint: Widget = env => {
       const tex = Math.abs(mod - Math.round(mod)) < 1e-9 ? `\\lvert z \\rvert = ${modText}` : `\\lvert z \\rvert \\approx ${modText}`;
       plot.label({ text: `|z| = ${modText}`, tex }, a / 2, b / 2, MODULUS, [[mx, my, nx, ny], [mx, my, -nx, -ny]], 6);
     }
+    // The conjugate: z reflected across the real axis.
+    if (conjugate && b !== 0) {
+      plot.segment([a, b], [a, -b], CONJUGATE, 1.5, [2, 4]);
+      plot.dot(a, -b, 6, CONJUGATE);
+      const [cx, cy] = plot.px(a, -b);
+      const ux = r > 0 ? a / r : 0, uy = r > 0 ? -b / r : -1;
+      plot.label({ text: `z̄ = ${complexTex(a, -b)}`, tex: `\\conj{z} = ${complexTex(a, -b)}` }, a, -b, CONJUGATE,
+        [[cx, cy, ux, -uy], [cx, cy, 0, 1], [cx, cy, 1, 0], [cx, cy, -1, 0]], 8);
+    }
     // z, on top, as a handle to drag.
     plot.dot(a, b, 6, POINT);
     const [zx, zy] = plot.px(a, b);
     const ux = r > 0 ? a / r : 0, uy = r > 0 ? b / r : 1;
+    // On the real axis, the label goes above it, not along it.
+    const [lx, ly] = b === 0 && r > 0 ? [ux * Math.SQRT1_2, -Math.SQRT1_2] : [ux, -uy];
     plot.label({ text: `z = ${complexTex(a, b)}`, tex: `z = ${complexTex(a, b)}` }, a, b, POINT,
-      [[zx, zy, ux, -uy], [zx, zy, 0, -1], [zx, zy, 0, 1], [zx, zy, 1, 0], [zx, zy, -1, 0]], 8);
+      [[zx, zy, lx, ly], [zx, zy, 0, -1], [zx, zy, 0, 1], [zx, zy, 1, 0], [zx, zy, -1, 0]], 8);
     s.finish();
   };
 };

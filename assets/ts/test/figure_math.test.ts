@@ -364,3 +364,14 @@ test("areaCentroid is the centroid of the region under the graph, below the axis
 test("texColor colors TeX with an HTML color", () => {
   assert.equal(texColor("#0072b2", "0.68"), "{\\color[RGB]{0,114,178}{0.68}}");
 });
+
+test("outsideBox: a point behind a box moves to the box's nearest edge on the canvas", async () => {
+  const { outsideBox } = await import("../src/figures/angle");
+  const box = { left: 10, top: 10, right: 210, bottom: 60 };
+  assert.deepEqual(outsideBox(300, 30, box, 5, 400, 400), [300, 30], "outside: unchanged");
+  assert.deepEqual(outsideBox(100, 55, box, 5, 400, 400), [100, 65], "near the bottom: below the box");
+  assert.deepEqual(outsideBox(205, 30, box, 5, 400, 400), [215, 30], "near the right: right of the box");
+  // Near the top of a box at the top of the canvas: above it would be off the canvas, so below or beside it.
+  const top = { left: 0, top: 0, right: 200, bottom: 50 };
+  assert.deepEqual(outsideBox(100, 6, top, 8, 400, 400), [100, 58]);
+});

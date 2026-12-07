@@ -14,18 +14,20 @@ levels:
       where $\abs{z}$ is the [modulus](/dictionary/definitions/complex-modulus) of $z$.
       The argument is determined only up to adding a multiple of $2 \pi$ (a full turn).
     figure:
-      widget: plane
+      widget: complex-point
       aspect: 1 / 1
       params:
-        x: [-3, 1.5]
-        y: [-1, 3]
-        shapes:
-          - { curve: ["0.8 cos(t)", "0.8 sin(t)"], t: [0, "3 pi / 4"], arrow: true, color: 2, label: "\\theta = 3 \\pi / 4", label_at: [0.75, 0.95] }
-          - { vector: [-2, 2], color: 1 }
-          - { point: [-2, 2], label: "z = -2 + 2 i", label_at: [-2, 2.35] }
+        z: [-2, 2]
+        x: [-3.5, 3.5]
+        y: [-3.5, 3.5]
+        argument: pi
+        negative: true
+        parts: false
+        calc: false
       caption: |-
-        The complex number $z = -2 + 2 i$ in the complex plane, with its argument $\theta$ (green), with an arrowhead showing the direction of rotation.
-      alt: "An arrow from the origin up and to the left to the point -2 + 2i, and a counterclockwise arc with an arrowhead from the positive real axis to the arrow, labeled theta = 3 pi / 4."
+        The complex number $z$ in the complex plane, with its modulus $\abs{z}$ (the arrow) and two of its arguments $\theta$ (the arcs): one counterclockwise and one clockwise, with arrowheads showing the directions of rotation.
+        Drag $z$.
+      alt: "An arrow from the origin to a point z that can be dragged, starting at -2 + 2i, and two arcs with arrowheads from the positive real axis to the arrow, one counterclockwise and one clockwise, each labeled with its argument theta as a multiple of pi, such as theta = 3 pi / 4 and theta = -5 pi / 4."
   undergraduate:
     context: complex analysis
     text: |-
