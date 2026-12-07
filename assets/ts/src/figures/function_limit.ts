@@ -13,7 +13,7 @@
 
 import { OKABE_ITO } from "../common/scene3d";
 import { Plot2D, canvasRect } from "./plot2d";
-import { Widget, addSelect, addSlider, fixed, mathLabel, showCalc, texColor } from "./widget";
+import { Widget, addSelect, addSlider, fixed, mathLabel, showCalc, texColor, showReadout } from "./widget";
 
 export interface LimitCase { text: string; tex: string; a: number; L: number; f: (x: number) => number; x: [number, number]; y: [number, number] }
 export const CASES: Record<string, LimitCase> = {
@@ -61,7 +61,7 @@ export const functionLimit: Widget = env => {
       texColor(BAND_EDGE, `\\abs{f(x) - ${c.L}} < ${fixed(epsilon, 2)}`),
       `\\text{whenever } ${texColor(DELTA_EDGE, `0 < \\abs{x - ${c.a}} < ${fixed(delta, 3)}`)}`,
     ].map(l => `\\displaystyle ${l}`), "top-left");
-    env.readout.innerHTML = "";
+    showReadout(env, "");
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
     const plot = new Plot2D(s, canvasRect(s, 4, env.calc), c.x, c.y);

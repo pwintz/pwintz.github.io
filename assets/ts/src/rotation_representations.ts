@@ -25,6 +25,7 @@
 // velocity in body coordinates, &free=1 for the torque-free motion, and &ahead=1 for the seconds of
 // motion previewed.
 
+import { keepNumberChars } from "./common/number_input";
 import {
   IDENTITY, Mat3, Quat, Sequence, Vec3, addV, cross, det, eulerRates, eulerToMat, isProper,
   matMul, matToEuler, matToQuat, matVec, nearestRotation, norm, normalize,
@@ -139,6 +140,7 @@ function buildEulerSliders() {
     num.type = "text";
     num.inputMode = "decimal";
     num.setAttribute("aria-label", `Angle ${ANGLE_NAMES[n]} in degrees`);
+    keepNumberChars(num);
     row.append(label, range, num);
     box.append(row);
     eulerRows.push({ label, range, num });
@@ -284,6 +286,7 @@ function buildQuat() {
     box.append(label, input, bar);
     quatInputs.push(input);
     quatBars.push(fill);
+    keepNumberChars(input);
     input.addEventListener("change", applyQuat);
   }
 }
@@ -339,6 +342,7 @@ function buildMatrix() {
       input.inputMode = "decimal";
       input.style.borderLeftColor = AXIS_COLORS[j];
       input.setAttribute("aria-label", `Row ${i + 1}, column ${j + 1}`);
+      keepNumberChars(input);
       input.addEventListener("change", applyMatrix);
       box.append(input);
       matrixInputs[i][j] = input;
@@ -824,6 +828,7 @@ document.querySelectorAll<HTMLInputElement>('input[name="rot-frame"]').forEach(i
     setSequence();
   }));
 
+[...axisInputs(), $<HTMLInputElement>("rot-angle"), ...omegaInputs(), ...omegaBInputs()].forEach(input => keepNumberChars(input));
 axisInputs().forEach(input => input.addEventListener("change", applyAxisAngle));
 $("rot-angle").addEventListener("change", applyAxisAngle);
 $<HTMLInputElement>("rot-angle-range").addEventListener("input", () => {

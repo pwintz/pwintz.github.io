@@ -25,6 +25,7 @@
 // The problem is saved in the page's URL (see encodeProblem), and the student's entries and hints
 // are saved in this browser for that URL.
 
+import { keepNumberChars } from "./common/number_input";
 import {
   Fraction, add, equals, formatFraction, fraction, isOne, isZero, mul, neg, parseEntry, sub, div,
 } from "./matrix/fraction";
@@ -1010,6 +1011,7 @@ function initPage(): void {
     input.autocomplete = "off";
     input.spellcheck = false;
     input.setAttribute("aria-label", label);
+    if (step !== YES_NO_STEP) keepNumberChars(input);
     input.addEventListener("input", () => {
       input.classList.remove("mm-right", "mm-wrong", "mm-shown");
       answerNotes[step] = "";  // About the answer before this change

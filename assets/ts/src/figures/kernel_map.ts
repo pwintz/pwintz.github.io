@@ -17,7 +17,7 @@
 import { enableDrag } from "../common/drag_points";
 import { PLOT_COLORS } from "./function_plot";
 import { Plot2D, canvasRect, equalRanges } from "./plot2d";
-import { Widget, showCalc, showKey, texColor, texHTML } from "./widget";
+import { Widget, showCalc, showKey, texColor, texHTML, showReadout } from "./widget";
 
 type Mat = [[number, number], [number, number]];
 const X_COLOR = PLOT_COLORS[0], AX_COLOR = PLOT_COLORS[1], KERNEL = PLOT_COLORS[2], FAINT = "rgba(0, 114, 178, 0.5)";
@@ -125,7 +125,7 @@ export const kernelMap: Widget = env => {
       // kernel, the line through x is the kernel itself).
       { symbol: "┄┄", color: FAINT, label: `The vectors with the same image as ${tex("\\vect{x}")}` },
     ], "bottom-right");
-    env.readout.innerHTML = "";
+    showReadout(env, "");
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
     // The calculation keeps its height (its columns keep their widths) and the key keeps its entries, so the plot

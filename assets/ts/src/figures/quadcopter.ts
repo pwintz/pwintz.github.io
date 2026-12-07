@@ -18,7 +18,7 @@
 
 import { OKABE_ITO, Scene, Vec3 } from "../common/scene3d";
 import { Pt } from "./geometry";
-import { Widget, addButton, addSlider, showKey, steady } from "./widget";
+import { Widget, addButton, addSlider, showKey, steady, showReadout } from "./widget";
 
 const BODY = "#2f3542";
 const GHOST = "rgba(47, 53, 66, 0.55)";
@@ -288,10 +288,7 @@ export const quadcopter: Widget = env => {
       const [fx] = sim.control();
       drawQuadcopter(s, at, Math.max(-0.35, Math.min(0.35, 0.15 * fx)));
       s.finish();
-      env.readout.innerHTML = g < 0.02
-        ? "With no wind, the drone hovers at its target."
-        : "The wind pushes the drone around its target (dashed), and the flight controller keeps pulling it back. " +
-          "The wind changes where the drone actually is, which is part of the drone's state.";
+      showReadout(env, g < 0.02 ? "No wind: the drone hovers at its target." : "", "top-left");
       return;
     }
 
@@ -336,9 +333,7 @@ export const quadcopter: Widget = env => {
         { symbol: "×", color: READING, label: "GPS reading" },
         { symbol: "●", color: BODY, label: "True position" },
       ], "top-left");
-      env.readout.innerHTML = level < 0.01
-        ? "Without noise, every GPS reading is where the drone actually was."
-        : "The GPS readings jump around the drone's path, but the drone itself flies straight: the noise changes what the flight controller sees, not where the drone is.";
+      showReadout(env, level < 0.01 ? "No noise: each GPS reading is where the drone was." : "", "bottom-right");
       return;
     }
 
@@ -363,16 +358,15 @@ export const quadcopter: Widget = env => {
     s.finish();
 
     if (payload) {
-      env.readout.innerHTML = level < 0.005
-        ? "With no payload, the drone's mass matches its model, and the thrust, set for the modeled mass, balances the weight."
-        : `The thrust is set for the modeled mass, but the payload makes the drone ${pct(level)} heavier, so the weight is ${pct(level)} more than the thrust. ` +
-          "The payload changes a parameter of the drone (its mass), not a signal going into it.";
+      showReadout(env, level < 0.005
+        ? "No payload: the thrust balances the weight."
+        : `The weight is ${pct(level)} more than the thrust.`, "top-right");
       return;
     }
     const d = Math.round(level * 100) - 50;
-    env.readout.innerHTML = `The flight controller chooses a motor command of ${pct(level)}. ` + (d === 0
-      ? "The thrust balances the weight, so the drone hovers."
-      : d > 0 ? "The thrust is more than the weight, so the drone speeds up upward."
-      : "The thrust is less than the weight, so the drone speeds up downward.");
+    showReadout(env, `Motor command: ${pct(level)}<br>` + (d === 0
+      ? "Thrust = weight: the drone hovers."
+      : d > 0 ? "Thrust > weight: the drone speeds up upward."
+      : "Thrust < weight: the drone speeds up downward."), "top-right");
   };
 };

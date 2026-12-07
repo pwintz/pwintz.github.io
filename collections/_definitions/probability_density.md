@@ -1,5 +1,4 @@
 ---
-published: false
 title: Probability Density Function
 term: probability density
 applies_to: continuous random variables
@@ -8,7 +7,7 @@ levels:
   undergraduate:
     text: |-
       Consider a [random variable](/dictionary/definitions/random-variable) $X$ with real values.
-      A function $f \geq 0$ is a _probability density_ of $X$ if probabilities are areas under the graph of $f$:
+      A function $f \geq 0$ is a _probability density_ of $X$ if 
 
       $$P(a \leq X \leq b) = \int_a^b f(x) \dx \quad \text{for all } a \leq b.$$
     figure:

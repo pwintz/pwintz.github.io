@@ -22,7 +22,7 @@ import { OKABE_ITO, tickLabel, ticks } from "../common/scene3d";
 import { Fraction, mul, parseEntry, reduce } from "../matrix/fraction";
 import { exactRoot, exactTex, productTex, roundedTex, toNumber } from "./exact";
 import { AXIS_COLOR, GRID_COLOR, Plot2D, canvasRect, stepFor } from "./plot2d";
-import { HoverTips, Widget, addSelect, mathLabel, showCalc, showKey, snapDecimals, steadyTex, texColor, texHTML } from "./widget";
+import { HoverTips, Widget, addSelect, mathLabel, showCalc, showKey, snapDecimals, steadyTex, texColor, texHTML, showReadout } from "./widget";
 
 // The factors, which the reader drags, in blue; the geometric mean in vermillion (the order of the color guide).
 const FACTOR = OKABE_ITO.blue, MEAN = OKABE_ITO.vermillion;
@@ -159,7 +159,7 @@ export const geometricScaling: Widget = env => {
       { symbol: "■", color: FACTOR, label: `scaled by ${texHTML(env, subs)} in turn` },
       { symbol: "■", color: MEAN, label: `scaled by ${texHTML(env, "g")} each time` },
     ]);
-    env.readout.innerHTML = "";
+    showReadout(env, "");
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
     const ctx = s.ctx;
     const tickFont = `${s.px(13)}px system-ui, sans-serif`;

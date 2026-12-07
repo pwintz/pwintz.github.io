@@ -13,6 +13,7 @@
 // (a pair of complex eigenvalues) or scales (a repeated eigenvalue). The 3D math is in
 // discrete_system/system_math3.ts.
 
+import { keepNumberChars } from "./common/number_input";
 import { setupHelp } from "./common/help";
 import { mathHTML, typeset } from "./common/mathjax";
 import { setupPanels } from "./common/panels";
@@ -146,6 +147,7 @@ function initPage(): void {
   const example3 = byId<HTMLSelectElement>("dls-example3");
   const a3Inputs = [0, 1, 2].flatMap(i => [0, 1, 2].map(j => byId<HTMLInputElement>(`dls-b${i}${j}`)));
   const x3Inputs = [0, 1, 2].map(i => byId<HTMLInputElement>(`dls-y${i}`));
+  [...aInputs, ...xInputs, ...a3Inputs, ...x3Inputs].forEach(input => keepNumberChars(input));
   const coordLegend = byId<HTMLParagraphElement>("dls-coord-legend");
 
   // ⋘──────── State ────────⋙

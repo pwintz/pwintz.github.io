@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'A standard normal random variable $X$'
 detail: |-
   A standard normal random variable $X$ is a [normal](/dictionary/definitions/normal-distribution) [random variable](/dictionary/definitions/random-variable) with mean $0$ and variance $1$.

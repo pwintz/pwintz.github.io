@@ -1,5 +1,4 @@
 ---
-published: false
 title: Nullity of a Matrix
 term: nullity (of a matrix)
 applies_to: matrices

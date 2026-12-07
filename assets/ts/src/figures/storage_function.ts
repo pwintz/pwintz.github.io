@@ -22,7 +22,7 @@ import { OKABE_ITO, Scene } from "../common/scene3d";
 import { addAnimation, fitHeight, rungeKutta } from "./animation";
 import { arrow } from "./lyapunov";
 import { AXIS_COLOR, Plot2D, Rect } from "./plot2d";
-import { Widget, addSelect, addSlider, showCalc, showKey, steadyFixedTex, texColor, texHTML } from "./widget";
+import { Widget, addSelect, addSlider, showCalc, showKey, steadyFixedTex, texColor, texHTML, showReadout } from "./widget";
 
 export interface StorageInput {
   /** The menu's text, the force as a function of time, its TeX, and the state (q, y) at t = 0. */
@@ -173,7 +173,7 @@ export const storageFunction: Widget = env => {
     plot.dot(past[k], V[k], 4.5, STORED);
     plot.dot(past[k], V[0] + run.supplied[k], 4.5, SUPPLY);
     s.finish();
-    env.readout.innerHTML = "";
+    showReadout(env, "");
   };
 };
 

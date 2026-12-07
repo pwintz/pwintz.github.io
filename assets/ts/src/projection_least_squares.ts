@@ -1,3 +1,4 @@
+import { keepNumberChars } from './common/number_input';
 import { mathHTML, typeset } from './common/mathjax';
 import { setupPanels } from './common/panels';
 import { setupHelp } from './common/help';
@@ -574,6 +575,7 @@ function buildCompare(): void {
     text.type = 'text';
     text.inputMode = 'decimal';
     text.setAttribute('aria-label', proj ? `coefficient c${i + 1}` : `entry x${i + 1}`);
+    keepNumberChars(text);
     const slider = document.createElement('input');
     slider.type = 'range';
     slider.min = '-4';
@@ -1037,6 +1039,7 @@ function entryInput(value: string, label: string, onChange: (text: string) => vo
   if (locked) input.title = 'Given by the practice path. To change the problem, choose “Design your own problems”.';
   const mark = () => input.classList.toggle('pl-bad', parseEntry(input.value) === null);
   mark();
+  keepNumberChars(input);
   input.addEventListener('input', () => {
     mark();
     onChange(input.value);

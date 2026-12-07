@@ -7,7 +7,7 @@
 
 import { OKABE_ITO } from "../common/scene3d";
 import { ARENS_FORT_SETS } from "./arens_fort_sets";
-import { Widget, addSelect } from "./widget";
+import { Widget, addSelect, showReadout } from "./widget";
 
 const SIZE = 8;
 const IN = OKABE_ITO.blue;
@@ -77,6 +77,6 @@ export const arensFort: Widget = env => {
     ctx.lineWidth = 2;
     ctx.stroke();
     s.finish();
-    env.readout.innerHTML = set.says;
+    showReadout(env, set.says);
   };
 };

@@ -39,6 +39,7 @@
 // (by clicking row labels), and these marks are graded along with the answers. If the matrix is
 // in REF, a second part then asks for the rank, nullity, and number of solutions.
 
+import { integerChars, keepNumberChars } from "./common/number_input";
 import { setupPractice } from "./common/practice";
 import { Fraction, formatFraction, parseEntry } from "./matrix/fraction";
 import {
@@ -427,6 +428,7 @@ function initPage(): void {
     input.autocomplete = "off";
     input.spellcheck = false;
     input.setAttribute("aria-label", `Row ${r + 1}, column ${c + 1}`);
+    keepNumberChars(input);
     input.addEventListener("input", () => {
       entries[r][c] = input.value.trim();
       setLength();
@@ -905,6 +907,7 @@ function initPage(): void {
     input.type = "text";
     input.inputMode = "numeric";
     input.autocomplete = "off";  // Otherwise browsers suggest earlier answers
+    keepNumberChars(input, integerChars);
     const item = addItem(list, text, input, "");
     return {
       item, key, describe,

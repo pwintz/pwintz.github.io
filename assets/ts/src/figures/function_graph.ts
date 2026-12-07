@@ -11,7 +11,7 @@
 import { FUNCTIONS, texAt } from "./functions";
 import { CURVE, HANDLE, dragEndpoints } from "./integral";
 import { Plot2D, canvasRect } from "./plot2d";
-import { Widget, anchorsAround, fixed, showCalc, steadyFixedTex, texNumber } from "./widget";
+import { Widget, anchorsAround, fixed, showCalc, steadyFixedTex, texNumber, showReadout } from "./widget";
 
 export const functionGraph: Widget = env => {
   const named = FUNCTIONS[String(env.params.fn ?? "square")] ?? FUNCTIONS["square"];
@@ -58,6 +58,6 @@ export const functionGraph: Widget = env => {
     const X = steadyFixedTex(x, ...named.x);
     showCalc(env, [`${equation ? "y" : `f(${X})`} = ${texAt(named.tex, X)} = ${texNumber(fixed(y))}`]);
     // The calculation is in the box over the canvas, so there is nothing more to say below it.
-    env.readout.innerHTML = "";
+    showReadout(env, "");
   };
 };

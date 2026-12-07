@@ -13,6 +13,9 @@
 //   rotate:      an angle in degrees, such as 90: a button turns the shapes (but not the lines) by it,
 //                counterclockwise about `rotate_center` (default the origin), as for rotational symmetry.
 //                With `reflect` or `rotate`, a button puts the shapes back.
+//   spin:        an angle in degrees, such as 90: the shapes marked `spin: true` turn by it, over and over,
+//                counterclockwise about `spin_center` (default the origin): they rest where they start, turn,
+//                rest where they end, and start again. A button pauses the turning.
 //   shapes:      a list, drawn in order. Each has one of these keys:
 //     disk: [cx, cy, r]        a filled disk; `hole: r0` makes it an annulus.
 //     circle: [cx, cy, r]      a circle.
@@ -39,13 +42,15 @@
 //     label:    TeX, placed beside the shape, or at `label_at: [x, y]`. With `words: true`, the label is
 //               words instead, in the page's font, like the text around the figure.
 //     map:      [[a, b], [c, d]], to draw the image of the shape under the linear map with this matrix.
+//     spin:     true, to turn the shape (after its `map`) with the figure's `spin`.
 
 import { PlotLabel, SPAN_COLOR, SPAN_GRID, Vec3, gridStep, tickLabel, ticks } from "../common/scene3d";
 import { FnN, parseFormula, parseFormulaIn } from "./expression";
 import { PLOT_COLORS } from "./function_plot";
 import { Pt, circlePoints } from "./geometry";
+import { addAnimation } from "./animation";
 import { AXIS_COLOR } from "./plot2d";
-import { Widget, addButton, anchorsAround, labelFont } from "./widget";
+import { Widget, addButton, anchorsAround, labelFont, showReadout } from "./widget";
 
 type Matrix = [[number, number], [number, number]];
 // The radius of a point's dot, in pixels.
@@ -64,6 +69,23 @@ export interface ShapeSpec {
   interval?: [number, number]; ends?: string; height?: number;
   trajectory?: Pt;
   open?: boolean; color?: number; dash?: boolean; label?: string; label_at?: Pt; map?: Matrix; words?: boolean;
+  spin?: boolean;
+}
+
+/** The seconds that a spinning shape rests where it starts, turns, and rests where it ends, in one cycle. */
+export const SPIN_TIMES = { start: 0.6, turn: 1.6, end: 1.8 };
+
+/**
+ * The angle by which a spinning shape is turned at `time` seconds into the animation, for a turn by `total`: 0 while it
+ * rests at the start, easing to `total` while it turns, and `total` while it rests at the end, repeating.
+ */
+export function spinAngle(time: number, total: number): number {
+  const { start, turn, end } = SPIN_TIMES;
+  const t = ((time % (start + turn + end)) + start + turn + end) % (start + turn + end);
+  if (t <= start) return 0;
+  if (t >= start + turn) return total;
+  const u = (t - start) / turn;
+  return total * u * u * (3 - 2 * u);
 }
 
 /** An affine map p ↦ m p + b. */
@@ -249,6 +271,11 @@ export const planeFigure: Widget = env => {
       animateTo(next, from => t => lerpAffine(from, next, t));
     });
   }
+  // Turning the shapes marked `spin`, over and over.
+  const spinTotal = typeof p.spin === "number" ? (p.spin * Math.PI) / 180 : 0;
+  const spinCenter = (p.spin_center as Pt | undefined) ?? [0, 0];
+  let spinTime = 0;
+  if (spinTotal) addAnimation(env, dt => { spinTime += dt; });
   // The vector field, if any.
   let field: ((q: Pt) => Pt) | null = null;
   if (Array.isArray(p.field)) {
@@ -299,7 +326,8 @@ export const planeFigure: Widget = env => {
       const fill = translucent(color, 0.2);
       const m = sh.map;
       // The shape's own map, then the reflections so far (the lines themselves stay put).
-      const map = (q: Pt) => (sh.line ? applyMap(m, q) : applyAffine(placed, applyMap(m, q)));
+      const spun = sh.spin && spinTotal ? rotationAbout(spinCenter, spinAngle(spinTime, spinTotal)) : IDENTITY;
+      const map = (q: Pt) => (sh.line ? applyMap(m, q) : applyAffine(placed, applyAffine(spun, applyMap(m, q))));
       const dash = sh.dash ? DASH : [];
       let at: Pt | null = sh.label_at ?? null;
       let anchors: [number, number, number, number][] | null = null;
@@ -403,7 +431,7 @@ export const planeFigure: Widget = env => {
       }
     }
     s.finish();
-    env.readout.innerHTML = "";
+    showReadout(env, "");
 
     function trace(pts: Pt[]): void {
       const c = ctx();

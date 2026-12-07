@@ -23,7 +23,7 @@
 //                   group of its combination is highlighted, so that the other orders of its objects show.
 
 import { OKABE_ITO } from "../common/scene3d";
-import { Widget, mathLabel, texColor, texHTML } from "./widget";
+import { Widget, mathLabel, texColor, texHTML, showReadout } from "./widget";
 
 // ⋘──────── Counting ────────⋙
 
@@ -161,7 +161,7 @@ export function tokenSetHTML(items: string[], colorOf: (x: string) => string): s
 
 /**
  * Puts the figure's drawing (its body) in a bordered frame, with text and controls above it (such as a list of
- * settings) and below it (such as a sentence with the result, and the readout) inside the frame too, so they read as
+ * settings) and below it (such as a sentence with the result) inside the frame too, so they read as
  * part of the figure: nothing interactive is left below the frame.
  * Returns the frame.
  */
@@ -176,9 +176,6 @@ export function frameFigure(figure: HTMLElement, above: HTMLElement | null, belo
   }
   if (above) body.before(above);
   if (below) body.after(below);
-  // The readout (text that changes as the reader points at the drawing) goes last, inside the frame too.
-  const readout = figure.querySelector<HTMLElement>(".dict-figure__readout");
-  if (readout) frame.append(readout);
   return frame;
 }
 
@@ -394,11 +391,11 @@ export const selections: Widget = env => {
       const ps = perms.filter(q => sameItems(q, c));
       const words = ps.map(q => tex(listTex(q)));
       const listed = words.length <= 2 ? words.join(" and ") : `${words.slice(0, -1).join(", ")}, and ${words[words.length - 1]}`;
-      env.readout.innerHTML = list
+      showReadout(env, list
         ? `The permutation ${tex(listTex(list))} is one of the ${tex(`${k}! = ${kf}`)} permutations of the objects in the combination ${tex(setTex(c))}: ${listed}.`
-        : `The combination ${tex(setTex(c))} corresponds to ${tex(`${k}! = ${kf}`)} permutation${kf === 1 ? "" : "s"}: ${listed}.`;
+        : `The combination ${tex(setTex(c))} corresponds to ${tex(`${k}! = ${kf}`)} permutation${kf === 1 ? "" : "s"}: ${listed}.`);
     } else {
-      env.readout.innerHTML = "";
+      showReadout(env, "");
     }
 
     // ── Layout: a grid of equal cells (groups, lists, or bags) ──

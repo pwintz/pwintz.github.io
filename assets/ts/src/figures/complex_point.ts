@@ -25,7 +25,7 @@
 import { enableDrag } from "../common/drag_points";
 import { PLOT_COLORS } from "./function_plot";
 import { Plot2D, canvasRect, equalRanges } from "./plot2d";
-import { Widget, showCalc, snapDecimals, steadyNumTex, texColor } from "./widget";
+import { Widget, showCalc, snapDecimals, steadyNumTex, texColor, showReadout } from "./widget";
 
 // a and b each in their own color (in the drawing and in the calculation), like |z| and θ, in the order of the color
 // guide (/style-guide/color/): a is blue, |z| is vermillion, and θ is bluish green, with its labels in the same color.
@@ -148,7 +148,7 @@ export const complexPoint: Widget = env => {
     const parts = p.parts !== false;
     const room = { decimals: snapDecimals(snap), max: Math.floor(Math.max(...xr.map(Math.abs), ...yr.map(Math.abs))) };
     showCalc(env, p.calc === false ? [] : [modulusTex(a, b, { a: A_COLOR, b: B_COLOR, modulus: MODULUS }, room), ...(conjugate ? [texColor(CONJUGATE, conjugateTex(a, b))] : [])], "top-left");
-    env.readout.innerHTML = "";
+    showReadout(env, "");
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
     const rect = canvasRect(s, 4, env.calc);

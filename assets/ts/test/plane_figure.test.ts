@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { assertClose } from "./helpers";
 import { parseFormulaIn } from "../src/figures/expression";
 import { integersIn } from "../src/figures/function_plot";
-import { Affine, IDENTITY, applyAffine, applyMap, clipHalfPlane, composeAffine, constantValue, distanceToLine, fitExtent, integrate, lerpAffine, reflectionAcross, rotationAbout, translucent } from "../src/figures/plane_figure";
+import { Affine, IDENTITY, SPIN_TIMES, applyAffine, applyMap, clipHalfPlane, composeAffine, constantValue, distanceToLine, fitExtent, integrate, lerpAffine, reflectionAcross, rotationAbout, spinAngle, translucent } from "../src/figures/plane_figure";
 
 test("parseFormulaIn reads formulas of several variables", () => {
   const f = parseFormulaIn("x^2 - 3 y", ["x", "y"]);
@@ -113,4 +113,16 @@ test("rotationAbout turns about the given point", () => {
   const c = applyAffine(r, [1, 1]);
   assertClose(c[0], 1, 1e-12);
   assertClose(c[1], 1, 1e-12);
+});
+
+test("spinAngle rests at the start, eases through the turn, rests at the end, and repeats", () => {
+  const { start, turn, end } = SPIN_TIMES;
+  const cycle = start + turn + end;
+  assert.equal(spinAngle(0, 90), 0);
+  assert.equal(spinAngle(start / 2, 90), 0);
+  assertClose(spinAngle(start + turn / 2, 90), 45);
+  assert.ok(spinAngle(start + turn / 4, 90) < 22.5);
+  assert.equal(spinAngle(start + turn + end / 2, 90), 90);
+  assert.equal(spinAngle(cycle + start / 2, 90), 0);
+  assertClose(spinAngle(2 * cycle + start + turn / 2, -45), -22.5);
 });

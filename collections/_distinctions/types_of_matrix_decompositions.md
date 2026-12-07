@@ -4,7 +4,7 @@ kind: siblings
 areas: [linear-algebra, computing]
 summary: >
   A matrix decomposition writes a matrix in terms of simpler matrices.
-  Most are products: LU, PLU, and [Cholesky decompositions](/dictionary/definitions/cholesky-decomposition) use triangular factors, QR and [singular value decompositions](/dictionary/definitions/singular-value-decomposition) use orthogonal factors, and [diagonalizations](/dictionary/definitions/diagonalization), [Schur decompositions](/dictionary/definitions/schur-decomposition), and [Jordan normal forms](/dictionary/definitions/jordan-normal-form) are similarities $A = P M P^{-1}$ to a simpler matrix $M$ (diagonal, triangular, or made of Jordan blocks).
+  Most are products: LU, PLU, and [Cholesky decompositions](/dictionary/definitions/cholesky-decomposition) use triangular factors, QR and [singular value decompositions](/dictionary/definitions/singular-value-decomposition) use orthogonal factors, and [diagonalizations](/dictionary/definitions/diagonalization), [Schur decompositions](/dictionary/definitions/schur-decomposition), and [Jordan normal forms](/dictionary/definitions/jordan-normal-form) are similarities $A = P M P\invs$ to a simpler matrix $M$ (diagonal, triangular, or made of Jordan blocks).
   In contrast, the [Jordan–Chevalley decomposition](/dictionary/definitions/jordan-chevalley-decomposition) is a sum of commuting diagonalizable and nilpotent parts, and the [Toeplitz decomposition](/dictionary/definitions/toeplitz-decomposition) is a sum $H + K$ of a [symmetric matrix](/dictionary/definitions/symmetric-matrix) $H$ and a [skew-symmetric](/dictionary/definitions/skew-symmetric-matrix) matrix $K$.
 terms:
   - lu_decomposition

@@ -32,6 +32,7 @@
 // student computes the new rows, &hints=N for the hints used, and &ops=... with the steps
 // separated by "," (see encodeStep).
 
+import { complexEntryChars, keepNumberChars } from "./common/number_input";
 import {
   Entry, I, add, complex, div, equals, formatEntry, fraction, isNegative, isOne, isReal, isUnit, isZero, mul, neg,
   parseEntry, plainEntry,
@@ -565,6 +566,7 @@ function initPage(): void {
   const fields = (kind: string) => form.querySelector<HTMLElement>(`.ge-fields[data-kind=${kind}]`)!;
   const rowSelect = (kind: string, name: string) => fields(kind).querySelector<HTMLSelectElement>(`select[name=${name}]`)!;
   const multiplier = (kind: string) => fields(kind).querySelector<HTMLInputElement>("input[name=c]")!;
+  for (const k of ["replace", "scale"]) keepNumberChars(multiplier(k), complexEntryChars);
 
   let start: Matrix = [];
   let augmented = true;
@@ -856,6 +858,7 @@ function initPage(): void {
       input.autocomplete = "off";
       input.spellcheck = false;
       input.setAttribute("aria-label", `New row ${op.i + 1}, column ${c + 1}`);
+      keepNumberChars(input, complexEntryChars);
       input.addEventListener("input", () => input.classList.remove("ge-right", "ge-wrong"));
       return input;
     });
@@ -1374,6 +1377,7 @@ function initPage(): void {
         input.autocomplete = "off";
         input.spellcheck = false;
         input.setAttribute("aria-label", `Final matrix, row ${r + 1}, column ${c + 1}`);
+        keepNumberChars(input, complexEntryChars);
         input.addEventListener("input", () => {
           input.classList.remove("ge-right", "ge-wrong", "ge-shown");
           updateHandButtons();

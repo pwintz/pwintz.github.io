@@ -24,7 +24,7 @@ levels:
 
       $$\hat{x}_k = \hat{x}_k^- + K_k (y_k - C \hat{x}_k^-), \qquad P_k = (I - K_k C) P_k^-,$$
 
-      where $K_k = P_k^- C\trans (C P_k^- C\trans + R)^{-1}$ is the _Kalman gain_.
+      where $K_k = P_k^- C\trans (C P_k^- C\trans + R)\invs$ is the _Kalman gain_.
 properties:
   - |-
     For a linear system with Gaussian noise, the Kalman filter's estimate $\hat{x}_k$ is the conditional mean of $x_k$ given the measurements $y_1, \dots, y_k$, so it has the smallest mean-square error of every [estimator](/dictionary/definitions/estimator) of $x_k$ from those measurements.

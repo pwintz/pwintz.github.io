@@ -21,13 +21,18 @@
 //   branch_labels: "values" (default: the probability, such as 0.3), "symbols" (such as P(B | A)), or
 //             "both" (P(B | A) = 0.9).
 //   leaf_probabilities: whether each leaf shows its path's probability beside it (default true).
+//   sliders:  (optional) branches whose probabilities the reader sets with sliders, each given by the events on the
+//             path to it, such as [A, B] for the branch B after A. The branch must have one sibling, whose
+//             probability is set to 1 minus the slider's value.
+//   independence: (optional) two events [A, B]: a line above the tree says whether A and B are independent,
+//             comparing P(B | A) with P(B | A^c).
 //   show:     the menu's first choice: a number (0 for the first query, or for the first leaf when there
 //             are no queries), or "none" for nothing highlighted.
 
 import { mathHTML, mathHTMLReady } from "../common/mathjax";
 import { OKABE_ITO } from "../common/scene3d";
 import { Fraction, add, div, formatFraction, fraction, mul, parseEntry } from "../matrix/fraction";
-import { FigureEnv, Widget, addSelect, showCalc, texColor } from "./widget";
+import { FigureEnv, Widget, addSelect, addSlider, controlsAbove, fixed, mathLabel, showCalc, texColor, texHTML, showReadout } from "./widget";
 
 export interface BranchSpec { event: string; p: number | string; children?: BranchSpec[] }
 export interface QuerySpec { find: string[]; given?: string[]; label?: string }
@@ -98,6 +103,34 @@ export const intersectionTex = (events: string[]) => events.join(" \\cap ");
 /** The conditional probability of the k-th branch of a path, in TeX: "P(C \mid A \cap B)". */
 export const branchSymbolTex = (events: string[], k: number) =>
   k === 0 ? `P(${events[0]})` : `P(${events[k]} \\mid ${intersectionTex(events.slice(0, k))})`;
+
+/** The branch at the end of a path of events, with its siblings (the branches from the same node), or null. */
+export function findBranch(tree: BranchSpec[], path: string[]): { branch: BranchSpec; siblings: BranchSpec[] } | null {
+  let level = tree;
+  for (let k = 0; k < path.length; k++) {
+    const branch = level.find(b => b.event.trim() === path[k].trim());
+    if (!branch) return null;
+    if (k === path.length - 1) return { branch, siblings: level.filter(b => b !== branch) };
+    level = branch.children ?? [];
+  }
+  return null;
+}
+
+const sameFraction = (x: Fraction, y: Fraction) => x.num * y.den === y.num * x.den;
+
+/**
+ * Whether the events a and b are independent: P(a ∩ b) = P(a) P(b). Also P(b | a) and P(b | a^c), which are equal
+ * exactly when a and b are independent (when 0 < P(a) < 1), or null where the condition has probability 0.
+ */
+export function independence(leaves: Leaf[], a: string, b: string): { independent: boolean; givenA: Fraction | null; givenNotA: Fraction | null } {
+  const p = (events: string[]) => matchingLeaves(leaves, events).reduce((sum, i) => add(sum, leafProbability(leaves[i])), fraction(0));
+  const pA = p([a]), pB = p([b]), pAB = p([a, b]), pNotA = p([`${a}^c`]), pNotAB = p([`${a}^c`, b]);
+  return {
+    independent: sameFraction(pAB, mul(pA, pB)),
+    givenA: pA.num === 0n ? null : div(pAB, pA),
+    givenNotA: pNotA.num === 0n ? null : div(pNotAB, pNotA),
+  };
+}
 
 /** The events of `find` and then those of `given` that aren't already in it. */
 const union = (find: string[], given: string[]) => [...find, ...given.filter(g => !find.includes(g))];
@@ -238,7 +271,48 @@ export const probabilityTree: Widget = env => {
   } catch (error) {
     console.warn(String(error));
   }
-  const fractions = allFractions(leaves);
+  let fractions = allFractions(leaves);
+  // The options go above the tree, so that the tree gets the figure's whole width.
+  controlsAbove(env);
+  // Sliders for the probabilities of some branches (the sibling of each gets the rest), and whether two events are
+  // independent for the values chosen.
+  const sliderPaths = ((env.params.sliders as string[][] | undefined) ?? []).map(path => path.map(String));
+  for (const path of sliderPaths) {
+    const found = findBranch(tree, path);
+    if (!found || found.siblings.length !== 1) {
+      console.warn(`Probability tree: no branch ${path.join(", ")} with one sibling for a slider.`);
+      continue;
+    }
+    const { branch, siblings: [sibling] } = found;
+    const symbol = branchSymbolTex(path, path.length - 1);
+    const input = addSlider(env, "", { min: 0, max: 1, step: 0.1, value: Number(parseProbability(branch.p).num) / Number(parseProbability(branch.p).den) }, v => {
+      branch.p = fixed(v, 1);
+      sibling.p = fixed(1 - v, 1);
+      leaves = treeLeaves(tree);
+      fractions = allFractions(leaves);
+      label();
+    });
+    const span = input.previousElementSibling as HTMLElement;
+    const label = () => { span.innerHTML = mathLabel(`${symbol} = ${fixed(Number(input.value), 1)}`); };
+    label();
+  }
+  const pair = (env.params.independence as string[] | undefined)?.map(String);
+  const verdict = document.createElement("p");
+  verdict.className = "dict-figure__note";
+  verdict.setAttribute("aria-live", "polite");
+  if (pair?.length === 2) env.controls.append(verdict);
+  let verdictShown = "";
+  const showVerdict = () => {
+    if (pair?.length !== 2) return;
+    const [a, b] = pair;
+    const r = independence(leaves, a, b);
+    const num = (x: Fraction | null) => (x === null ? "?" : probabilityTex(x, fractions).tex);
+    const tex = r.givenA !== null && r.givenNotA !== null
+      ? `P(${b} \\mid ${a}) = ${num(r.givenA)} ${r.independent ? "=" : "\\neq"} ${num(r.givenNotA)} = P(${b} \\mid ${a}^c)`
+      : `P(${a} \\cap ${b}) ${r.independent ? "=" : "\\neq"} P(${a}) \\, P(${b})`;
+    const html = `${texHTML(env, tex)}, so ${texHTML(env, a)} and ${texHTML(env, b)} are <b>${r.independent ? "independent" : "dependent"}</b>.`;
+    if (html !== verdictShown) { verdictShown = html; verdict.innerHTML = html; }
+  };
   // The canvas's width / height from the front matter (or the default 4 / 3), before a narrow canvas grows taller.
   const [aw, ah] = (env.canvas.style.aspectRatio || "4 / 3").split("/").map(Number);
   const baseAspect = aw > 0 && ah > 0 ? aw / ah : 4 / 3;
@@ -273,6 +347,7 @@ export const probabilityTree: Widget = env => {
 
   return () => {
     const s = env.scene;
+    showVerdict();
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
     const ctx = s.ctx;
     const query = choice >= 0 ? choices[choice] : null;
@@ -381,6 +456,6 @@ export const probabilityTree: Widget = env => {
       rows[to.leaf] = { x: to.x, y: to.y, half: rowH / 2 };
     }
     s.finish();
-    env.readout.innerHTML = "";
+    showReadout(env, "");
   };
 };

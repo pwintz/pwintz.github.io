@@ -9,7 +9,7 @@ values:
   transpose: '$$A\trans = \begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}$$'
   determinant: '$\det A = 0 \cdot 0 - (-1) \cdot 1 = 1$'
   trace: '$\trace{A} = 0 + 0 = 0$'
-  invertible_matrix: '$$A^{-1} = \begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}$$'
+  invertible_matrix: '$$A\invs = \begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}$$'
   entrywise_exponential: '$$\begin{bmatrix} 1 & 1/e \\ e & 1 \end{bmatrix}$$'
   matrix_exponential: '$$\begin{bmatrix} \cos 1 & -\sin 1 \\ \sin 1 & \cos 1 \end{bmatrix}$$'
 is: [

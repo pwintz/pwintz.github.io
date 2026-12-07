@@ -26,7 +26,7 @@ levels:
 
       $$\hat{x}_k = \hat{x}_k^- + K_k \bigl(y_k - h(\hat{x}_k^-)\bigr), \qquad P_k = (I - K_k H_k) P_k^-,$$
 
-      where $H_k$ is the Jacobian of $h$ at $\hat{x}_k^-$ and $K_k = P_k^- H_k\trans (H_k P_k^- H_k\trans + R)^{-1}$.
+      where $H_k$ is the Jacobian of $h$ at $\hat{x}_k^-$ and $K_k = P_k^- H_k\trans (H_k P_k^- H_k\trans + R)\invs$.
 properties:
   - |-
     If $f$ and $h$ are linear, then the extended Kalman filter is the [Kalman filter](/dictionary/definitions/kalman-filter).

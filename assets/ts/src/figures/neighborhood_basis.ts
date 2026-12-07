@@ -11,7 +11,7 @@
 import { enableDrag } from "../common/drag_points";
 import { OKABE_ITO, PlotLabel, SPAN_COLOR, SPAN_EDGE, Vec3 } from "../common/scene3d";
 import { Blob, Pt, blobBoundary, circlePoints, distanceToBoundary, firstBasisBall, pointInPolygon, scaleAbout, translate } from "./geometry";
-import { Widget, anchorsAround, beginPlane, labelFont, steady } from "./widget";
+import { Widget, anchorsAround, beginPlane, labelFont, steady, showReadout } from "./widget";
 
 const U_BLOB: Blob = { center: [0.3, 0.1], radius: 1.2, wobble: [[2, 0.2, 1.1], [3, 0.12, 0.3]] };
 const VIEW_EXTENT = 1.6;
@@ -111,10 +111,10 @@ export const neighborhoodBasis: Widget = env => {
 
     // (A subscript keeps its plain width: room for more digits there would read as a gap in the name.)
     const nk = `<i>N</i><sub>${k}</sub>`;
-    env.readout.innerHTML = !inside
-      ? `${X} ∉ ${S}, so ${S} is not a neighborhood of ${X}. Drag ${S} back over ${X}.`
+    showReadout(env, !inside
+      ? `${X} ∉ ${S}, so ${S} is not a neighborhood of ${X}.`
       : k > MAX_BALLS
-        ? `The balls are too small to draw here, but some ball of radius 1/<i>k</i> lies inside ${S}.`
-        : `${nk}, the open ball of radius 1/${steady(String(k), String(MAX_BALLS))} around ${X}, lies inside ${S}${k > 1 ? `, but <i>N</i><sub>${k - 1}</sub> doesn't` : ""}.`;
+        ? `Some ball <i>N</i><sub><i>k</i></sub> ⊆ ${S}, too small to draw.`
+        : `${nk} ⊆ ${S}${k > 1 ? `, but <i>N</i><sub>${k - 1}</sub> ⊈ ${S}` : ""}.`);
   };
 };

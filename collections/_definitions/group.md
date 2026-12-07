@@ -20,7 +20,7 @@ levels:
 
       1. $\ast$ is [associative](/dictionary/definitions/associative): $(a \ast b) \ast c = a \ast (b \ast c)$ for all $a, b, c \in G$,
       2. $G$ has an [identity element](/dictionary/definitions/identity-element) $e$ such that $e \ast g = g \ast e = g$ for all $g \in G$, and
-      3. every element $g \in G$ has an [inverse](/dictionary/definitions/inverse-element) $g^{-1}$ such that $g \ast g^{-1} = g^{-1} \ast g = e$.
+      3. every element $g \in G$ has an [inverse](/dictionary/definitions/inverse-element) $g\invs$ such that $g \ast g\invs = g\invs \ast g = e$.
 properties:
   - |-
     The [identity element](/dictionary/definitions/identity-element) of a group is unique, and so is the inverse of each element.

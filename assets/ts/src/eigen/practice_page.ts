@@ -20,6 +20,7 @@
 // problem is saved in the URL (eigen_math.ts: encodeProblem), and the student's entries, hints, and
 // checks are saved in this browser for that problem.
 
+import { keepNumberChars } from "../common/number_input";
 import { setupPractice, Stage } from "../common/practice";
 import { typeset as typesetMath } from "../common/mathjax";
 import { loadJSON, saveJSON } from "../common/storage";
@@ -823,6 +824,7 @@ export function setupPracticePage(hooks: PracticeHooks): void {
   // ⋘──────── Building the steps ────────⋙
   function entryInput(label: string, s: number): HTMLInputElement {
     const input = element("input", "ev-entry");
+    keepNumberChars(input);
     input.type = "text";
     input.inputMode = "decimal";
     input.autocomplete = "off";
@@ -1212,6 +1214,7 @@ export function setupPracticePage(hooks: PracticeHooks): void {
   const vItem = byId<HTMLSpanElement>("ev-design-v-item");
   const lItem = byId<HTMLLabelElement>("ev-design-l-item");
   const lInput = byId<HTMLInputElement>("ev-design-l");
+  keepNumberChars(lInput);
   const designError = byId<HTMLParagraphElement>("ev-design-error");
   let aInputs: HTMLInputElement[][] = [];
   let vInputs: HTMLInputElement[] = [];
@@ -1223,6 +1226,7 @@ export function setupPracticePage(hooks: PracticeHooks): void {
 
   function designInput(label: string, value: string): HTMLInputElement {
     const input = element("input", "ev-matrix-entry");
+    keepNumberChars(input);
     input.inputMode = "decimal";
     input.autocomplete = "off";
     input.setAttribute("aria-label", label);

@@ -18,7 +18,7 @@
 import { OKABE_ITO, Vec3 } from "../common/scene3d";
 import { SIERPINSKI_CORNERS, SelfSimilarShape, cantorIntervals, coverBalls, coverSum, kochCurve, sierpinskiTriangles, similarityDimension } from "./fractals";
 import { Pt } from "./geometry";
-import { Widget, addSelect, addSlider, fixed, it, showCalc, steadyFixedTex, steadyTex } from "./widget";
+import { Widget, addSelect, addSlider, fixed, it, showCalc, steadyFixedTex, steadyTex, showReadout } from "./widget";
 
 type Shape = SelfSimilarShape;
 
@@ -137,11 +137,8 @@ export const selfSimilar: Widget = env => {
     const exact = Number.isInteger(Math.round(d * 1e9) / 1e9);
     const dim = exact ? `${it("d")} = ${info.dim}` : `${it("d")} = ${info.dim} ≈ ${fixed(d)}`;
     showCalc(env, [`${N} = ${r}^{d}`, exact ? `d = ${Math.round(d)}` : `d = \\log ${N} / \\log ${r} \\approx ${fixed(d)}`]);
-    const step = info.maxSteps === 0 ? "" : steps === 0
-      ? ` The construction starts from the ${shape === "sierpinski" ? "solid triangle" : "segment"} shown here; slide to a later step to see the copies.`
-      : ` Step ${steps} of the construction is made of ${N} copies of step ${steps - 1} in the same way.`;
-    env.readout.innerHTML = `The ${name} is made of ${N} copies of itself (in colors), each scaled down by a factor of ${r}. ` +
-      `So scaling the ${name} up by a factor of ${r} multiplies its size by ${N}, and its dimension ${it("d")} solves ${N} = ${r}<sup>${it("d")}</sup>.` + step;
+    // The calculations say how the copies give the dimension; the caption and the page explain it.
+    showReadout(env, "");
 
     /** The set (finely drawn), the balls of the cover after `steps` steps, and the sum of their diameters to the power s. */
     function drawCover(): void {
@@ -179,10 +176,10 @@ export const selfSimilar: Widget = env => {
       };
       const num = (v: number) => (v >= 1e4 || (v < 1e-3 && v > 0) ? v.toExponential(2).replace("e+", " × 10^").replace("e-", " × 10^−") : v.toPrecision(3));
       const trend = Math.abs(q - 1) < 0.005
-        ? `This ${it("s")} is the dimension ${it("d")} ≈ ${fixed(d)}, where each step leaves the sum the same`
+        ? `${it("s")} = ${it("d")}: the sum stays the same.`
         : q > 1
-          ? `Each step multiplies the sum by ${N}/${r}<sup>${it("s")}</sup> ≈ ${fixed(q)}, so as ${it("δ")} → 0 the sum grows without bound: this ${it("s")} is less than the dimension ${it("d")} ≈ ${fixed(d)}`
-          : `Each step multiplies the sum by ${N}/${r}<sup>${it("s")}</sup> ≈ ${fixed(q)}, so as ${it("δ")} → 0 the sum shrinks to 0: this ${it("s")} is more than the dimension ${it("d")} ≈ ${fixed(d)}`;
+          ? `${it("s")} &lt; ${it("d")} ≈ ${fixed(d)}: the sum grows without bound.`
+          : `${it("s")} &gt; ${it("d")} ≈ ${fixed(d)}: the sum shrinks to 0.`;
       // Room for the most balls and the smallest diameter that the slider reaches (see steady).
       const finest = coverBalls(shape, COVER_STEPS[shape]);
       const count = steadyTex(String(balls.length), String(finest.length));
@@ -191,8 +188,7 @@ export const selfSimilar: Widget = env => {
         `N = ${count} \\text{ balls}, \\quad \\delta = ${diameter}`,
         `N \\delta^{s} = ${count} \\times ${diameter}^{${steadyFixedTex(power, 0, 2)}} = ${numTex(sum)}`,
       ]);
-      env.readout.innerHTML = `${it("N")} balls of diameter ${it("δ")} cover the ${name}, and the sum of their diameters to the power ${it("s")} = ${fixed(power)} is ${it("N")}${it("δ")}<sup>${it("s")}</sup>. ` +
-        `${trend}.`;
+      showReadout(env, trend);
     }
   };
 };

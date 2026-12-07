@@ -2,7 +2,7 @@
 // │            What a dictionary figure's widget is given           │
 // ╰───────────────────────────────────────────────────────────────╯
 // _includes/dictionary-figure.html makes a <figure> with a canvas, a box for controls (such as a
-// slider), and a line of live text (the readout). ../dictionary_figures.ts finds the widget named
+// slider), and a box over the canvas for live text (the readout). ../dictionary_figures.ts finds the widget named
 // in the figure's data-widget attribute and calls it once with this environment; the widget sets
 // up its state and controls and returns the function that draws a frame.
 
@@ -19,7 +19,10 @@ export interface FigureEnv {
    * beside it), so that the reader sees the controls next to the drawing.
    */
   controls: HTMLElement;
-  /** A line of text below the canvas that describes what the figure shows now. */
+  /**
+   * A box over a corner of the canvas for text that describes what the figure shows now (see `showReadout`). Text that
+   * changes with the figure goes on the figure, never in a line below it.
+   */
   readout: HTMLElement;
   /** A box over a corner of the canvas for the calculations behind the figure (see `showCalc`). */
   calc: HTMLElement;
@@ -78,6 +81,14 @@ export function addSlider(
   label.append(slider);
   env.controls.append(label);
   return slider;
+}
+
+/**
+ * Puts the figure's controls in a box above the canvas instead of beside it, so that the drawing gets the figure's
+ * whole width (for a wide drawing, such as a probability tree).
+ */
+export function controlsAbove(env: FigureEnv): void {
+  env.controls.classList.add("dict-figure__controls--above");
 }
 
 /** A menu in the figure's control panel (beside the canvas), with its label (HTML) beside it. Calls `change` with each new choice. */
@@ -202,6 +213,27 @@ export function showCalc(env: FigureEnv, lines: string[], corner: Corner = "top-
 }
 const calcHeight = new WeakMap<HTMLElement, number>();
 const calcShown = new WeakMap<HTMLElement, string>();
+
+/**
+ * Shows text (HTML) that describes what the figure shows now, on the figure (live text never goes in a line below the
+ * figure): in the panel of controls, under the sliders and menus, if the figure has any, and otherwise in a box over a
+ * corner of the canvas. Empty text hides the box. The figure's `readout_corner` param, if given, overrides `corner`,
+ * for a drawing that would be covered there. Over the canvas, the box overlays the drawing without moving it, so that
+ * the plot doesn't jump when the text appears, disappears, or wraps differently.
+ */
+export function showReadout(env: FigureEnv, html: string, corner: Corner = "bottom-left"): void {
+  const box = env.readout;
+  const home = [...env.controls.children].some(c => c !== box) ? env.controls : env.canvas.parentElement!;
+  if (box.parentElement !== home) home.append(box);
+  box.hidden = html === "";
+  box.dataset.corner = String(env.params.readout_corner ?? corner);
+  // Rewriting the box only when it changes keeps it from flickering and from repeating itself to screen readers.
+  if (readoutShown.get(box) !== html) {
+    readoutShown.set(box, html);
+    box.innerHTML = html;
+  }
+}
+const readoutShown = new WeakMap<HTMLElement, string>();
 
 /**
  * Shows a key to the figure's symbols in a box over a corner of the canvas: each entry is a symbol (HTML, drawn in its

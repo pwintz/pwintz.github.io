@@ -26,7 +26,7 @@
 
 import { OKABE_ITO } from "../common/scene3d";
 import { Plot2D, canvasRect, equalRanges } from "./plot2d";
-import { Widget, addSlider, fixed, mathLabel, showCalc, showKey, steadyTex, texColor, texHTML } from "./widget";
+import { Widget, addSlider, fixed, mathLabel, showCalc, showKey, steadyTex, texColor, texHTML, showReadout } from "./widget";
 
 export type Method = "forward" | "backward";
 // Blue and then vermillion, the first two colors of the color style guide. The backward values are also hollow dots, so
@@ -136,9 +136,9 @@ const rotationFigure: Widget = env => {
     ], "bottom-right");
     // The distance from the origin, which the solution keeps at 1, changes by the factor √(1 + h²) at each step.
     const factor = Math.sqrt(1 + h * h);
-    env.readout.innerHTML = methods.map(m => m === "forward"
-      ? `Each forward Euler step multiplies the distance from the origin by √(1 + <i>h</i>²) = ${fixed(factor, 2)}, so the values spiral outward.`
-      : `Each backward Euler step divides the distance from the origin by √(1 + <i>h</i>²) = ${fixed(factor, 2)}, so the values spiral inward.`).join(" ");
+    showReadout(env, methods.map(m => m === "forward"
+      ? `Forward: |<i>x</i>| grows by √(1 + <i>h</i>²) = ${fixed(factor, 2)} per step.`
+      : `Backward: |<i>x</i>| shrinks by √(1 + <i>h</i>²) = ${fixed(factor, 2)} per step.`).join("<br>"), "bottom-right");
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
     const rect = canvasRect(s, 4, env.calc, env.key);
@@ -344,7 +344,7 @@ export const eulerMethod: Widget = env => {
       ...methods.map(m => ({ symbol: SYMBOL[m], color: COLORS[m], label: `${m === "forward" ? "Forward" : "Backward"} Euler` })),
     ], "bottom-right");
     const grows = methods.includes("forward") && lambda < 0 && Math.abs(1 + h * lambda) > 1;
-    env.readout.innerHTML = grows ? `The solution decays, but |1 + <i>h</i>λ| = ${fixed(Math.abs(1 + h * lambda), 2)} > 1, so the forward Euler values grow: the step size is too large.` : "";
+    showReadout(env, grows ? `|1 + <i>h</i>λ| = ${fixed(Math.abs(1 + h * lambda), 2)} > 1: the forward Euler values grow.` : "", "bottom-right");
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
     const rect = canvasRect(s, 4, env.calc, env.key);

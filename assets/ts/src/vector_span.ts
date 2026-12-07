@@ -1,3 +1,4 @@
+import { keepNumberChars } from './common/number_input';
 import { mathHTML, typeset } from './common/mathjax';
 import { setupPanels } from './common/panels';
 import {
@@ -545,6 +546,7 @@ function buildInputs() {
     text.inputMode = 'decimal';
     text.value = fixedInput(state.coeffs[i]);
     text.setAttribute('aria-label', `coefficient c${i + 1}`);
+    keepNumberChars(text);
     const slider = document.createElement('input');
     slider.type = 'range';
     slider.min = '-3';

@@ -17,7 +17,7 @@
 import { OKABE_ITO, gridStep, tickLabel, ticks } from "../common/scene3d";
 import { binomialCoefficient } from "./binomial_coefficient";
 import { AXIS_COLOR, GRID_COLOR, Plot2D, canvasRect } from "./plot2d";
-import { HoverTips, Widget, addSlider, fixed, mathLabel, showCalc, smallSciTex, steadyTex, texColor, texNumber } from "./widget";
+import { HoverTips, Widget, addSlider, fixed, mathLabel, showCalc, smallSciTex, steadyTex, texColor, texNumber, showReadout } from "./widget";
 
 export type Dist = "binomial" | "bernoulli" | "geometric" | "poisson";
 export interface DistParams { n: number; p: number; lambda: number }
@@ -148,7 +148,7 @@ export const discreteDistribution: Widget = env => {
     return { input, label };
   };
   if (dist === "binomial") slider("n", N_RANGE, () => o.n, v => { o.n = v; });
-  if (dist === "poisson") slider("\\lambda", { min: 0.5, max: 10, step: 0.5 }, () => o.lambda, v => { o.lambda = v; }, 1);
+  if (dist === "poisson") slider("\\lambda", { min: 0.1, max: 10, step: 0.1 }, () => o.lambda, v => { o.lambda = v; }, 1);
   else slider("p", P_RANGE, () => o.p, v => { o.p = v; }, 2);
   const kSlider = slider("k", { min: 0, max: 30, step: 1 }, () => k, v => { k = v; });
 
@@ -233,6 +233,6 @@ export const discreteDistribution: Widget = env => {
     }
     s.finish();
     tips.update();
-    env.readout.innerHTML = "";
+    showReadout(env, "");
   };
 };

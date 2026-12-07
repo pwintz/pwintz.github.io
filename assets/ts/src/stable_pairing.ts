@@ -24,6 +24,7 @@
 // Distances are in "world" pixels. The canvas shows the world at a zoom of 1 (CSS pixels) or more:
 // a few people in a large canvas are drawn larger, so they fill the space better.
 
+import { keepNumberChars } from './common/number_input';
 import { setupHelp } from './common/help';
 import { setupPanels } from './common/panels';
 import { loadJSON, saveJSON } from './common/storage';
@@ -1129,6 +1130,7 @@ function buildTable(): void {
       input.placeholder = '0';
       input.value = attraction[i][j] > 0 ? attraction[i][j].toFixed(2) : '';
       input.setAttribute('aria-label', `${name(i)}'s attraction to ${name(j)}`);
+      keepNumberChars(input);
       td.style.background = cellColor(attraction[i][j]);
       input.addEventListener('change', () => {
         const v = Number(input.value);

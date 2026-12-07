@@ -16,7 +16,7 @@ import { add, div, fraction } from "../matrix/fraction";
 import { decimalText, exactTex, toNumber } from "./exact";
 import { snapTo } from "./plane_arrows";
 import { Plot2D, canvasRect } from "./plot2d";
-import { Widget, fixed, showCalc, steadyTex, texColor, texNumber } from "./widget";
+import { Widget, fixed, showCalc, steadyTex, texColor, texNumber, showReadout } from "./widget";
 
 // In the order of the color guide (/style-guide/color/): the numbers in blue, and their mean in vermillion. The box
 // writes them in the same colors, and the rest of it in black.
@@ -85,7 +85,7 @@ export const meanPoints: Widget = env => {
   return () => {
     const s = env.scene;
     showCalc(env, [`\\displaystyle ${meanCalc(values, t => texColor(POINT, t), t => texColor(MEAN, t), top)}`], "top-left");
-    env.readout.innerHTML = "";
+    showReadout(env, "");
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
     plot = new Plot2D(s, canvasRect(s, 4, env.calc), xRange, yRange);
     // No ticks on the x-axis: the places 1, 2, 3 under the points would read as more numbers of the list.

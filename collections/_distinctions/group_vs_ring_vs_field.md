@@ -24,6 +24,7 @@ examples:
 see_also:
   - associative_vs_commutative
   - vector_space_vs_module_vs_algebra
+  - group_vs_group_action
 ---
 ## Notes
 

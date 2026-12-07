@@ -32,7 +32,7 @@ import { OKABE_ITO } from "../common/scene3d";
 import { PLOT_COLORS } from "./function_plot";
 import { Plot2D, canvasRect, equalRanges } from "./plot2d";
 import { drawArrow, dragPoints } from "./plane_arrows";
-import { Widget, fixed, showCalc, snapDecimals, steadyTex, texColor } from "./widget";
+import { Widget, fixed, showCalc, snapDecimals, steadyTex, texColor, showReadout } from "./widget";
 import { n2 } from "./distances";
 
 const X_COLOR = PLOT_COLORS[0], Y_COLOR = PLOT_COLORS[1], ANGLE_COLOR = OKABE_ITO.bluishGreen;
@@ -216,7 +216,7 @@ export const dotProduct: Widget = env => {
     showCalc(env, dotLines(x, y, { angle: params.angle !== false, cs: params.cauchy_schwarz === true, decimals, vectors, steps: !values }, color), values ? "bottom-left" : "top-left");
     // When x · y = 0, the readout says so.
     const zero = Math.abs(dot(x, y)) < 1e-9 && Math.hypot(...x) > 0 && Math.hypot(...y) > 0;
-    env.readout.innerHTML = zero ? "<i>x</i> · <i>y</i> = 0, so <i>x</i> and <i>y</i> are orthogonal." : "";
+    showReadout(env, zero ? "<i>x</i> · <i>y</i> = 0, so <i>x</i> and <i>y</i> are orthogonal." : "");
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
     const rect = canvasRect(s, 4, env.calc);

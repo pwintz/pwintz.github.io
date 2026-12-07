@@ -25,10 +25,11 @@ examples:
 see_also:
   - equal_signs
   - type_of_function_correspondence
+  - homomorphism_vs_isomorphism_vs_endomorphism_vs_automorphism
 ---
 ## Notes
 
 - "Similar" has two meanings in this family.
-  [Similar figures](/dictionary/definitions/similar-figures), such as similar triangles, have the same shape but possibly different sizes, and [similar matrices](/dictionary/definitions/similar-matrices) $A$ and $B = P^{-1} A P$ represent the same [linear map](/dictionary/definitions/linear-map) in different bases.
+  [Similar figures](/dictionary/definitions/similar-figures), such as similar triangles, have the same shape but possibly different sizes, and [similar matrices](/dictionary/definitions/similar-matrices) $A$ and $B = P\invs A P$ represent the same [linear map](/dictionary/definitions/linear-map) in different bases.
 
 - Equality, congruence, isomorphism, and similarity are all [equivalence relations](/dictionary/definitions/equivalence-relation), so each one splits objects into classes of "same in that respect."

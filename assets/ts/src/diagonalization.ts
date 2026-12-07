@@ -9,6 +9,7 @@
 // One problem: the practice problem is the one drawn. With "Design your own problems", the matrix
 // (and the power k) can be typed in the form below the kind of problem, or an example loaded.
 
+import { keepNumberChars } from "./common/number_input";
 import { setupHelp } from "./common/help";
 import { setupPanels } from "./common/panels";
 import { loadJSON, saveJSON } from "./common/storage";
@@ -33,6 +34,7 @@ function initPage(): void {
   function entry(label: string): HTMLInputElement {
     const input = document.createElement("input");
     input.className = "dg-design-entry";
+    keepNumberChars(input);
     input.inputMode = "decimal";
     input.autocomplete = "off";
     input.setAttribute("aria-label", label);

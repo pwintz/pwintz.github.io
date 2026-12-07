@@ -25,7 +25,7 @@
 import { OKABE_ITO } from "../common/scene3d";
 import { Plot2D, canvasRect, equalRanges } from "./plot2d";
 import { drawArrow, dragPoints } from "./plane_arrows";
-import { FigureEnv, Widget, fixed, showCalc, showKey, snapDecimals, steadyNumTex, texColor, texHTML } from "./widget";
+import { FigureEnv, Widget, fixed, showCalc, showKey, snapDecimals, steadyNumTex, texColor, texHTML, showReadout } from "./widget";
 
 export type Kind = "euclidean" | "taxicab" | "chebyshev";
 export const KINDS: readonly Kind[] = ["euclidean", "taxicab", "chebyshev"];
@@ -150,7 +150,7 @@ function unitBallsAlone(env: FigureEnv, show: Kind[]): () => void {
       symbol: "━", color: COLORS[k],
       label: texHTML(env, `\\norm{x}_{${k === "euclidean" ? "2" : k === "taxicab" ? "1" : "\\infty"}} = 1`),
     })));
-    env.readout.innerHTML = "";
+    showReadout(env, "");
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
     const rect = canvasRect(s, 4, env.calc);
     const [ex, ey] = equalRanges([-1.75, 1.75], [-1.75, 1.75], rect.w, rect.h);
@@ -187,7 +187,7 @@ export const distances: Widget = env => {
     // The numbers keep their widths while the reader drags: the plot shows coordinates of one digit.
     const room: Room = { decimals: snapDecimals(snap), max: 9 };
     showCalc(env, show.flatMap(k => distanceLines(k, p, q, norm, show.length > 1, room).map(l => colorNameAndValue(l, distanceName(k, norm), COLORS[k]))), "top-left");
-    env.readout.innerHTML = "";
+    showReadout(env, "");
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
     const rect = canvasRect(s, 4, env.calc);

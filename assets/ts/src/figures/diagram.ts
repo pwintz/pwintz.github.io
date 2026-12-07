@@ -18,7 +18,7 @@
 
 import { OKABE_ITO } from "../common/scene3d";
 import { Pt } from "./geometry";
-import { Widget } from "./widget";
+import { Widget, showReadout } from "./widget";
 
 export type NodeShape = "box" | "terminal" | "diamond" | "circle" | "dot" | "text";
 
@@ -167,7 +167,7 @@ export const diagram: Widget = env => {
       ctx.textBaseline = "alphabetic";
     }
     s.finish();
-    env.readout.innerHTML = "";
+    showReadout(env, "");
   };
 };
 

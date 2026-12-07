@@ -6,20 +6,22 @@
 // rotation, the airplane after it, its axes R e₁, R e₂, and R e₃ (the columns of the rotation matrix R), and the axis
 // of the rotation with an arc that turns through the angle. Optionally, the rings of a z-y-x gimbal.
 //
-// The airplane turns from the faint copy about the axis, over and over (a button over the top-left corner pauses it). Dragging turns the view.
+// The airplane turns from the faint copy about the axis (or through the yaw, the pitch, and the roll, one after another), over and over (a button over the top-left corner pauses it). Dragging turns the view.
 //
 // Params:
 //   axis:   [x, y, z], the direction of the axis of rotation (default [0, 0, 1]).
 //   angle:  The angle of rotation, in degrees, counterclockwise when viewed from the tip of the axis (default 0).
 //   euler:  [yaw, pitch, roll], z-y-x Euler angles in degrees, in place of `axis` and `angle`: the airplane turns through
-//           the three angles together, and a box over the top-right corner gives them, in the colors of their gimbal
+//           the yaw, then the pitch, then the roll, one after another, and a box over the top-right corner gives them, in the colors of their gimbal
 //           rings, in place of the axis of rotation and its angle.
+//   show_axis: false to hide the axis of rotation and its angle (default true), on pages about something else, such as
+//           the rotation matrix.
 //   gimbal: true to draw the rings of a gimbal for the z-y-x Euler angles (yaw, pitch, roll) (default false).
 //   view:   [azimuth, elevation], the camera's direction from the origin, in degrees (default [35, 22]).
 
 import { Rotator } from "../common/scene3d";
 import { AXIS_COLORS, AirplaneView } from "../rotation/airplane_view";
-import { Vec3, eulerToMat, matToEuler, matToQuat, normalize, qFromAxisAngle, qToAxisAngle, qToMat, scale } from "../rotation/rotation_math";
+import { Vec3, eulerToMat, matToEuler, matToQuat, normalize, qFromAxisAngle, qToAxisAngle, qToMat } from "../rotation/rotation_math";
 import { addAnimation } from "./animation";
 import { Widget, degrees, showCalc, steadyDegreesTex, texColor, texNumber } from "./widget";
 
@@ -28,6 +30,11 @@ const HOLD_START_SECONDS = 0.8;  // The airplane waits in its starting position,
 const TURN_SECONDS = 2.5;        // turns,
 const HOLD_END_SECONDS = 1.5;    // and waits in its final position, over and over.
 const CYCLE_SECONDS = HOLD_START_SECONDS + TURN_SECONDS + HOLD_END_SECONDS;
+// With Euler angles, the airplane turns through the yaw, the pitch, and the roll one after another, with a short wait
+// between the turns.
+const EULER_TURN_SECONDS = 1.6;
+const EULER_GAP_SECONDS = 0.4;
+const EULER_CYCLE_SECONDS = HOLD_START_SECONDS + 3 * EULER_TURN_SECONDS + 2 * EULER_GAP_SECONDS + HOLD_END_SECONDS;
 const MAX_ELEVATION = 89 * DEG;
 // The arc of the angle is lower on the axis than in the tool, clear of the label of an airplane's axis along it.
 const ARC_AT = 1.05;
@@ -70,23 +77,32 @@ const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 0.5 - 0.5 * Math.cos(Math
 /** The fraction of the rotation shown at `time` seconds into the cycle of the animation, from 0 to 1. */
 export const turned = (time: number) => ease((time - HOLD_START_SECONDS) / TURN_SECONDS);
 
+/**
+ * The fractions of the yaw, the pitch, and the roll shown at `time` seconds into the cycle of the Euler-angle
+ * animation, each from 0 to 1: the yaw turns first, then the pitch, then the roll.
+ */
+export const eulerTurned = (time: number): Vec3 => [0, 1, 2].map(i => ease(
+  (time - HOLD_START_SECONDS - i * (EULER_TURN_SECONDS + EULER_GAP_SECONDS)) / EULER_TURN_SECONDS)) as Vec3;
+
 export const rotation: Widget = env => {
   const { axis, angle } = rotationFromParams(env.params);
-  // With Euler angles, the airplane turns through the yaw, the pitch, and the roll together (each from 0 to its value),
+  // With Euler angles, the airplane turns through the yaw, then the pitch, then the roll (each from 0 to its value),
   // and a box gives the three angles, in the colors of their gimbal rings, in place of the axis and the angle.
   const euler = Array.isArray(env.params.euler) && env.params.euler.length === 3 && env.params.euler.every(isNumber)
     ? (env.params.euler as number[]).map(v => v * DEG) as Vec3 : null;
   const camera = cameraFromParams(env.params);
   const gimbal = env.params.gimbal === true;
+  const showAxis = env.params.show_axis !== false;
 
   // The rotation plays over and over: the airplane waits in its starting position, turns about the axis, and waits
   // in its final position. A button pauses it; paused at the start (for readers who ask for reduced motion), the
   // figure shows the final position.
+  const cycle = euler ? EULER_CYCLE_SECONDS : CYCLE_SECONDS;
   let time = 0;
   const animation = angle === 0 ? null : addAnimation(env, dt => {
-    time = (time + dt) % CYCLE_SECONDS;
+    time = (time + dt) % cycle;
   }, "top-left");
-  if (animation?.paused()) time = HOLD_START_SECONDS + TURN_SECONDS;
+  if (animation?.paused()) time = cycle - HOLD_END_SECONDS;
 
   // Dragging turns the view. Vertical swipes scroll the page; sideways ones turn the view.
   const view = { yaw: 0, pitch: 0 };
@@ -113,19 +129,28 @@ export const rotation: Widget = env => {
     const el = Math.max(-MAX_ELEVATION, Math.min(MAX_ELEVATION, camera.el + view.pitch));
     const v = new AirplaneView(s.ctx, s.width, s.height, { az: camera.az - view.yaw, el });
     const shown = angle * turned(time);
-    const r = euler ? eulerToMat([2, 1, 0], scale(euler, turned(time)), false) : qToMat(qFromAxisAngle(axis, shown));
+    // The Euler angles shown so far: each turns from 0 to its value in its own part of the cycle.
+    const fractions = eulerTurned(time);
+    const shownEuler = euler ? euler.map((v, i) => v * fractions[i]) as Vec3 : null;
+    const r = shownEuler ? eulerToMat([2, 1, 0], shownEuler, false) : qToMat(qFromAxisAngle(axis, shown));
 
     v.worldAxes();
     if (angle !== 0) v.airplane(IDENTITY_MATRIX, 0.13);
     v.airplane(r, 1);
-    // The "R" in the labels of the airplane's axes fades in as the airplane turns into its final position.
-    v.bodyAxes(r, angle === 0 ? 1 : turned(time));
+    // The "R" in the labels of the airplane's axes fades in as the airplane turns into its final position. With Euler
+    // angles, the axes have no labels (R isn't defined on those pages); instead, the axis of each gimbal ring is labeled
+    // with its angle and the angle's value, such as ψ = 40°.
+    v.bodyAxes(r, angle === 0 ? 1 : turned(time), !euler);
     if (gimbal) {
-      const [yaw, pitch, roll] = matToEuler(r, [2, 1, 0], false);
-      v.gimbals([2, 1, 0], [yaw, pitch, roll], [AXIS_COLORS[2], AXIS_COLORS[1], AXIS_COLORS[0]]);
+      const angles = shownEuler ?? matToEuler(r, [2, 1, 0], false);
+      const labels = euler ? [["ψ", "\\psi"], ["θ", "\\theta"], ["φ", "\\phi"]].map(([text, tex], m) => ({
+        text: `${text} = ${degrees(angles[m])}`,
+        tex: `${tex} = ${steadyDegreesTex(angles[m], 0, euler[m])}`,
+      })) : undefined;
+      v.gimbals([2, 1, 0], angles, [AXIS_COLORS[2], AXIS_COLORS[1], AXIS_COLORS[0]], labels);
     }
-    if (euler) {
-      const [yaw, pitch, roll] = matToEuler(r, [2, 1, 0], false);
+    if (euler && shownEuler) {
+      const [yaw, pitch, roll] = shownEuler;
       const line = (name: string, word: string, value: number, end: number, color: string) =>
         texColor(color, `${name} = ${steadyDegreesTex(value, 0, end)} \\text{ (${word})}`);
       showCalc(env, [
@@ -133,13 +158,17 @@ export const rotation: Widget = env => {
         line("\\theta", "pitch", pitch, euler[1], AXIS_COLORS[1]),
         line("\\phi", "roll", roll, euler[2], AXIS_COLORS[0]),
       ], "top-right");
-    } else {
+    } else if (showAxis) {
       const angleText = degrees(shown);
       v.rotationAxis(axis, shown, { text: "u", tex: "\\vect{u}" }, { text: angleText, tex: texNumber(angleText) }, ARC_AT);
     }
 
     const font = `${s.px(15)}px system-ui, sans-serif`;
-    for (const { x, y, label, color } of v.paint()) s.labelAway(label, [[x, y, 0, 0]], color, font, 0);
+    // Each label is centered on its point, or, if something is already there (such as the label of the z-axis where
+    // the label of the yaw is), beside it.
+    for (const { x, y, label, color } of v.paint()) {
+      s.labelAway(label, [[x, y, 0, 0], [x, y, 1, 0], [x, y, -1, 0], [x, y, 0, 1], [x, y, 0, -1]], color, font, 12);
+    }
     s.finish();
   };
 };

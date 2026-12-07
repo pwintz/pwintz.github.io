@@ -21,7 +21,7 @@ properties:
   - |-
     Every nonzero quaternion $q$ has a multiplicative inverse
 
-    $$q^{-1} = \frac{\conj{q}}{\norm{q}^2},$$
+    $$q\invs = \frac{\conj{q}}{\norm{q}^2},$$
 
     where $\conj{q} = a - b \, \mathbf{i} - c \, \mathbf{j} - d \, \mathbf{k}$ is the conjugate of $q$ and $\norm{q}^2 = a^2 + b^2 + c^2 + d^2$.
     So the quaternions form a division [ring](/dictionary/definitions/ring), but not a field.

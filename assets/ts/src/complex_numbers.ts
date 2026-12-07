@@ -8,6 +8,7 @@
 // One problem: the practice problem is the one drawn. With "Design your own problems", the numbers
 // can be typed in the form below the kind of problem, dragged in the plane, or loaded from Examples.
 
+import { keepNumberChars } from "./common/number_input";
 import { setupHelp } from "./common/help";
 import { setupPanels } from "./common/panels";
 import { loadJSON, saveJSON } from "./common/storage";
@@ -90,6 +91,7 @@ function initPage(): void {
         name.textContent = f.label;
         const input = document.createElement("input");
         input.className = "cx-design-entry";
+        keepNumberChars(input);
         input.inputMode = "decimal";
         input.autocomplete = "off";
         input.setAttribute("aria-label", f.label);

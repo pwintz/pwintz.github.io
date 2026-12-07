@@ -20,7 +20,7 @@ import { addAnimation, fitHeight } from "./animation";
 import { Pt } from "./geometry";
 import { integrate } from "./plane_figure";
 import { Plot2D, Rect } from "./plot2d";
-import { Widget, addSelect, anchorsAround, showCalc, steadyFixedTex, texColor } from "./widget";
+import { Widget, addSelect, anchorsAround, showCalc, steadyFixedTex, texColor, showReadout } from "./widget";
 
 export interface LyapunovSystem {
   /** The menu's text. */
@@ -535,7 +535,7 @@ export const lyapunov: Widget = env => {
     graph.clipped(() => graph.path(values.slice(0, k + 1).map((value, i): Pt => [i * STEP, value]), VALUE, 2.25, [], true));
     graph.dot(k * STEP, v, 5.5, STATE);
     s.finish();
-    env.readout.innerHTML = "";
+    showReadout(env, "");
   };
 };
 

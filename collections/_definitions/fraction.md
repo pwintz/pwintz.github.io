@@ -27,9 +27,9 @@ levels:
       Let $F$ be a [field](/dictionary/definitions/field), and let $a$ and $b$ be elements of $F$ such that $b \neq 0$.
       The _fraction_ $a / b$ is the element of $F$ defined by
 
-      $$\frac{a}{b} = a b^{-1},$$
+      $$\frac{a}{b} = a b\invs,$$
 
-      where $b^{-1}$ is the multiplicative [inverse](/dictionary/definitions/inverse-element) of $b$.
+      where $b\invs$ is the multiplicative [inverse](/dictionary/definitions/inverse-element) of $b$.
       The element $a$ is the _numerator_, and the element $b$ is the _denominator_.
 ---
 A fraction is a way of _writing_ a number.

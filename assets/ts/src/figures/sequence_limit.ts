@@ -14,7 +14,7 @@
 
 import { OKABE_ITO } from "../common/scene3d";
 import { Plot2D, canvasRect } from "./plot2d";
-import { Widget, addSelect, addSlider, fixed, mathLabel, showCalc, texColor, texHTML } from "./widget";
+import { Widget, addSelect, addSlider, fixed, mathLabel, showCalc, texColor, texHTML, showReadout } from "./widget";
 
 export interface Sequence { tex: string; text: string; limit: number; term: (n: number) => number }
 export const SEQUENCES: Record<string, Sequence> = {
@@ -70,7 +70,7 @@ export const sequenceLimit: Widget = env => {
       `\\abs{a_{\\rlap{${N}}\\phantom{${Math.max(N, findN(seq, EPSILON_MIN))}}} - L} = ${fixed(Math.abs(aN - seq.limit), 3)} < ${fixed(epsilon, 2)}`,
     ], "top-right");
     const tex = (t: string) => texHTML(env, t);
-    env.readout.innerHTML = N > count ? `The terms from ${tex(`a_{${N}}`)} on are in the band, beyond the terms drawn.` : "";
+    showReadout(env, N > count ? `The terms from ${tex(`a_{${N}}`)} on are in the band, beyond the terms drawn.` : "");
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
     const rect = canvasRect(s, 4, env.calc);

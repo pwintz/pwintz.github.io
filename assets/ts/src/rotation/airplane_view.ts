@@ -226,12 +226,13 @@ export class AirplaneView {
 
   /**
    * The airplane's axes, R e₁, R e₂, and R e₃, for the rotation matrix R, with the "R" in their labels at the opacity
-   * `rOpacity` (so that it can fade in as the airplane turns into its final position).
+   * `rOpacity` (so that it can fade in as the airplane turns into its final position). With `labeled` false, the
+   * axes are drawn without labels.
    */
-  bodyAxes(r: Mat3, rOpacity = 1): void {
+  bodyAxes(r: Mat3, rOpacity = 1, labeled = true): void {
     E.forEach((e, j) => {
       this.arrow([0, 0, 0], matVec(r, scale(e, 1.55)), AXIS_COLORS[j], 2.5);
-      this.label(matVec(r, scale(e, 1.72)), bodyAxisLabel(j, rOpacity), AXIS_COLORS[j]);
+      if (labeled) this.label(matVec(r, scale(e, 1.72)), bodyAxisLabel(j, rOpacity), AXIS_COLORS[j]);
     });
   }
 
@@ -259,9 +260,10 @@ export class AirplaneView {
   /**
    * The rings of a gimbal: one ring per rotation about a coordinate axis (`axes[m]`, by the angle `angles[m]`, in the
    * color `colors[m]`), nested from the outermost (the first rotation) inward. Each ring turns about its own axis,
-   * carrying the rings inside it, and a knob on the ring shows how far it has turned.
+   * carrying the rings inside it, and a knob on the ring shows how far it has turned. With `labels`, each ring's axis
+   * is drawn, dashed in the ring's color, with the label `labels[m]` (such as the ring's angle) at its tip.
    */
-  gimbals(axes: number[], angles: number[], colors: string[]): void {
+  gimbals(axes: number[], angles: number[], colors: string[], labels?: PlotLabel[]): void {
     let frame: Mat3 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
     [1.95, 1.8, 1.65].forEach((radius, m) => {
       frame = matMul(frame, axisRotation(axes[m], angles[m]));
@@ -269,6 +271,11 @@ export class AirplaneView {
       const u = matVec(frame, E[ui]), v = matVec(frame, E[vi]);
       this.line(circle([0, 0, 0], u, v, radius), colors[m], 3);
       this.line([scale(u, radius - 0.08), scale(u, radius + 0.08)], colors[m], 6);
+      if (labels) {
+        const axis = matVec(frame, E[axes[m]]);
+        this.line([[0, 0, 0], scale(axis, 2.0)], colors[m], 1.5, [6, 4]);
+        this.label(scale(axis, 2.25), labels[m], colors[m]);
+      }
     });
   }
 

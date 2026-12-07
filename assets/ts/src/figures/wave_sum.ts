@@ -127,7 +127,7 @@ export const waveSum: Widget = env => {
     if (p.fixed === true) { /* No slider. */ }
     else if (p.amplitude === true) slider("A_2", { min: 0, max: 1.5, step: 0.05 }, "a2", "", 2);
     else if (usePath) slider("\\Delta d", { min: 0, max: 2 * o.wavelength, step: o.wavelength / 20 }, "difference", "\\text{ m}", 2);
-    else slider("\\phi", { min: 0, max: 360, step: 5 }, "phase", "^{\\circ}");
+    else slider("\\phi", { min: 0, max: 360, step: 1 }, "phase", "^{\\circ}");
   } else addAnimation(env, dt => { time += dt; });
 
   return () => {
@@ -150,8 +150,14 @@ export const waveSum: Widget = env => {
     const bottom: Rect = { ...whole, y: top.y + top.h + gap + title, h: room - top.h };
     const titleFont = `bold ${s.px(13)}px system-ui, sans-serif`;
     s.ctx.textBaseline = "middle";
+    // With the amplitude slider, the phases decide the kind of interference, whatever the amplitudes.
+    const d = ((phaseDeg % 360) + 360) % 360;
+    const constructive = p.amplitude === true ? d < 1e-9 : Math.abs(sumAmplitude((phaseDeg * Math.PI) / 180) - 2) < 1e-6;
+    const destructive = p.amplitude === true ? Math.abs(d - 180) < 1e-9 : sumAmplitude((phaseDeg * Math.PI) / 180) < 1e-6;
+    // The kind of interference, in the title of the sum, where the reader sees it beside the sum's graph.
+    const kind = mode !== "interference" ? "" : constructive ? ": constructive interference" : destructive ? ": destructive interference" : "";
     s.haloText("The two waves", whole.x + 4, top.y - title / 2, "#5f6368", titleFont, "left");
-    s.haloText("Their sum", whole.x + 4, bottom.y - title / 2, SUM, titleFont, "left");
+    s.haloText(`Their sum${kind}`, whole.x + 4, bottom.y - title / 2, SUM, titleFont, "left");
     s.ctx.textBaseline = "alphabetic";
     // Time (beats) or position (interference, standing) along the horizontal axis.
     const span = mode === "beats" ? 1 : 2;
@@ -199,10 +205,5 @@ export const waveSum: Widget = env => {
     });
     if (mode === "standing") for (let k = 0; k <= 2 * span; k++) w2.dot(k / 2, 0, 5, NODE);
     s.finish();
-    // With the amplitude slider, the phases decide the kind of interference, whatever the amplitudes.
-    const d = ((phaseDeg % 360) + 360) % 360;
-    const constructive = p.amplitude === true ? d < 1e-9 : Math.abs(sumAmplitude((phaseDeg * Math.PI) / 180) - 2) < 1e-6;
-    const destructive = p.amplitude === true ? Math.abs(d - 180) < 1e-9 : sumAmplitude((phaseDeg * Math.PI) / 180) < 1e-6;
-    env.readout.innerHTML = mode !== "interference" ? "" : constructive ? "The phases agree, so the waves add up: constructive interference." : destructive ? (p.amplitude === true && Math.abs(o.a2 - 1) > 1e-9 ? "The phases are opposite, so the waves partly cancel: destructive interference." : "The phases are opposite, so the waves cancel: destructive interference.") : "";
   };
 };

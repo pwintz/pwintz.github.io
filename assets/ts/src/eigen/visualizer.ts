@@ -13,6 +13,7 @@
 // steps are finished, the picture shows the eigenvector lines but not the eigenvalues, the values
 // of Ax, or the calculations (`setNumbersShown`).
 
+import { keepNumberChars } from "../common/number_input";
 import { typeset } from "../common/mathjax";
 import { loadJSON, saveJSON } from "../common/storage";
 import { Fraction, isZero, parseEntry } from "../matrix/fraction";
@@ -62,6 +63,7 @@ export function setupVisualizer(): Visualizer {
   const canvas = byId<HTMLCanvasElement>("ev-canvas");
   const ctx = canvas.getContext("2d")!;
   const inputs = ["ev-a00", "ev-a01", "ev-a10", "ev-a11"].map(id => byId<HTMLInputElement>(id));
+  inputs.forEach(input => keepNumberChars(input));
   const showLines = byId<HTMLInputElement>("ev-show-lines");
   const showEllipse = byId<HTMLInputElement>("ev-show-ellipse");
   const showGrid = byId<HTMLInputElement>("ev-show-grid");

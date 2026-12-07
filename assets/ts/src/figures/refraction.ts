@@ -17,7 +17,7 @@ import { OKABE_ITO } from "../common/scene3d";
 import { Plot2D, canvasRect, equalRanges } from "./plot2d";
 import { drawArrow } from "./plane_arrows";
 import { enableDrag } from "../common/drag_points";
-import { Widget, addSelect, showCalc, steadyTex, texColor } from "./widget";
+import { Widget, addSelect, showCalc, steadyTex, texColor, showReadout } from "./widget";
 
 export const MATERIALS: Record<string, number> = { air: 1.0, water: 1.33, glass: 1.5, diamond: 2.42 };
 const RAY = OKABE_ITO.orange, REFRACTED = OKABE_ITO.vermillion, REFLECTED = "rgba(230, 159, 0, 0.45)", ANGLE = OKABE_ITO.bluishGreen;
@@ -91,7 +91,7 @@ export const refraction: Widget = env => {
     const n1 = MATERIALS[top], n2 = MATERIALS[bottom];
     const t2 = refractedAngle(n1, n2, theta1);
     showCalc(env, snellLines(n1, n2, theta1).map((l, i) => (i >= 2 ? texColor(REFRACTED, l) : l)), "top-left");
-    env.readout.innerHTML = t2 === null ? "Total internal reflection: all of the light reflects." : "";
+    showReadout(env, t2 === null ? "Total internal reflection: all of the light reflects." : "");
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
     // The box has four lines, each with the same kind of math, whether or not the light reflects totally, so it keeps

@@ -60,3 +60,20 @@ test("bodyAxisLabel: the R fades in by tenths and is plain at full opacity", asy
   assert.equal(bodyAxisLabel(2, 0.34).tex, "\\style{opacity: 0.3}{R} \\vect{e}_3");
   assert.equal(bodyAxisLabel(2, 1.5).tex, "R \\vect{e}_3");
 });
+
+test("eulerTurned: the yaw, the pitch, and the roll turn one after another", async () => {
+  const { eulerTurned } = await import("../src/figures/rotation");
+  assert.deepEqual(eulerTurned(0), [0, 0, 0]);
+  // Halfway through the yaw: the pitch and the roll wait.
+  const yawHalf = eulerTurned(0.8 + 0.8);
+  assertClose(yawHalf[0], 0.5);
+  assert.deepEqual(yawHalf.slice(1), [0, 0]);
+  // Halfway through the pitch: the yaw is done and the roll waits.
+  const pitchHalf = eulerTurned(0.8 + 2.0 + 0.8);
+  assert.equal(pitchHalf[0], 1);
+  assertClose(pitchHalf[1], 0.5);
+  assert.equal(pitchHalf[2], 0);
+  // Halfway through the roll, and done at the end of the roll.
+  assertClose(eulerTurned(0.8 + 4.0 + 0.8)[2], 0.5);
+  assert.deepEqual(eulerTurned(0.8 + 4.0 + 1.6), [1, 1, 1]);
+});

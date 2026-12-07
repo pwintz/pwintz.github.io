@@ -31,7 +31,7 @@
 
 import { OKABE_ITO } from "../common/scene3d";
 import { Pt } from "./geometry";
-import { HoverTips, Widget, addChoices, addSelect, nearestWithin, showCalc, showKey, texColor, texHTML } from "./widget";
+import { HoverTips, Widget, addChoices, addSelect, nearestWithin, showCalc, showKey, texColor, texHTML, showReadout } from "./widget";
 
 // ⋘──────── The sets ────────⋙
 
@@ -381,7 +381,7 @@ export const setMap: Widget = env => {
       : "";
     if (hint.dataset.html !== hintHtml) { hint.dataset.html = hintHtml; hint.innerHTML = hintHtml; }
     hint.hidden = !hintHtml;
-    env.readout.innerHTML = "";
+    showReadout(env, "");
 
     // ── Layout ──
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });

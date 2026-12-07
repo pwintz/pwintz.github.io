@@ -40,7 +40,7 @@ import { OKABE_ITO } from "../common/scene3d";
 import { Fn, parseFormula } from "./expression";
 import { distanceToPolyline } from "./geometry";
 import { Plot2D, canvasRect, equalRanges, stepFor } from "./plot2d";
-import { HoverTips, Widget, addButton, hoverKey, markKey, showKey, texHTML, texNumber } from "./widget";
+import { HoverTips, Widget, addButton, hoverKey, markKey, showKey, texHTML, texNumber, showReadout } from "./widget";
 
 interface CurveSpec {
   f: string; from?: number; to?: number; ends?: string; label?: string; label_at?: number;
@@ -306,6 +306,6 @@ export const functionPlot: Widget = env => {
       markKey(env, hovered);
     }
     s.finish();
-    env.readout.innerHTML = "";
+    showReadout(env, "");
   };
 };

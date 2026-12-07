@@ -421,6 +421,28 @@ $figure-ink: #2f3542;
 
   .dict-figure__controls:empty { display: none; }
 
+  // Controls in a box above the canvas instead of beside it (controlsAbove in
+  // assets/ts/src/figures/widget.ts), for a drawing that needs the whole width, such as a probability tree. The
+  // controls sit in a row, wrapping onto more rows as needed.
+  .dict-figure__body:has(> .dict-figure__controls--above:not(:empty)) {
+    grid-template-columns: minmax(0, 1fr);
+
+    > .dict-figure__controls {
+      order: -1;
+      width: auto;
+      max-width: none;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 0.5em 1.5em;
+
+      > * { flex: 0 1 auto; }
+      .dict-figure__slider { min-width: 12em; }
+      // A line of live text in the box (such as whether two events are independent) takes a row of its own.
+      .dict-figure__note, .dict-figure__readout { flex-basis: 100%; margin: 0; }
+    }
+  }
+
   // A key moved into the control panel (geometric_scaling.ts), where the canvas has no free corner for it.
   .dict-figure__controls > .dict-figure__box {
     position: static;
@@ -579,8 +601,6 @@ $figure-ink: #2f3542;
     .dict-figure__canvas { border: 0; }
     .dict-figure__sentence { margin: 0; }
     .dict-figure__result { margin: 0.3em 0 0; }
-    // Room for a line of readout even while it is empty, so the frame doesn't jump when the reader points at the drawing.
-    .dict-figure__readout { min-height: 1.5em; margin: 0.3em 0 0; text-align: center; }
   }
 
   // Words that stay on one line in a figure's text, such as "2-permutation".
@@ -863,13 +883,12 @@ $figure-ink: #2f3542;
     input { flex: 1; margin: 0; }
   }
 
-  .dict-figure__readout {
-    margin: 0.4em 0 0;
-    min-height: 3em;
+  // Live text over a corner of the canvas (showReadout in assets/ts/src/figures/widget.ts): a sentence about what the
+  // figure shows now. It wraps, in a narrower box than the calculations, so that it covers little of the drawing.
+  .dict-figure__box.dict-figure__readout {
+    max-width: min(20em, calc(100% - 1.2em));
     font-size: $type-size-6;
-
-    // A figure without live text (a static drawing) doesn't keep room for it.
-    &:empty { display: none; }
+    line-height: 1.4;
   }
 
   // A changing number in a readout (steady() in assets/ts/src/figures/widget.ts): the number and invisible copies of

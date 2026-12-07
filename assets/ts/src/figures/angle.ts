@@ -30,7 +30,7 @@ import { enableDrag } from "../common/drag_points";
 import { OKABE_ITO, PlotLabel, SPAN_COLOR, SPAN_EDGE, SPAN_GRID, Scene, Vec3 } from "../common/scene3d";
 import { accumulate, angleBetween, angleKind, direction, signedAngle, snapDirection, turnSpiral, wrap } from "./angles";
 import { Pt } from "./geometry";
-import { FigureEnv, Widget, addButton, addSlider, anchorsAround, degrees, it, labelFont, showCalc, steadyDegrees, steadyDegreesTex, steadyFixed, steadyFixedTex, texNumber } from "./widget";
+import { FigureEnv, Widget, addButton, addSlider, anchorsAround, degrees, it, labelFont, showCalc, steadyDegrees, steadyDegreesTex, steadyFixed, steadyFixedTex, texNumber, showReadout } from "./widget";
 
 const v3 = ([x, y]: Pt): Vec3 => [x, y, 0];
 const tex = (t: string): PlotLabel => ({ text: t, tex: t });
@@ -248,10 +248,10 @@ function angleFigure(env: FigureEnv, measure: boolean): () => void {
         `s = ${steadyFixedTex(theta * r, 0, 1.2 * Math.PI)}, \\quad r = ${steadyFixedTex(r, 0.3, 1.2)}`,
         `\\theta = s/r = ${steadyFixedTex(theta, 0, Math.PI)} \\text{ radians} = ${texNumber(degrees(theta))}`,
       ]);
-      env.readout.innerHTML = `Changing ${it("r")} changes ${it("s")}, but not ${it("θ")}.`;
+      showReadout(env, `Changing ${it("r")} changes ${it("s")}, but not ${it("θ")}.`);
       return;
     }
-    if (square || !showMeasure) { env.readout.innerHTML = ""; return; }
+    if (square || !showMeasure) { showReadout(env, ""); return; }
     const angle = "∠<i>ABC</i>";
     const says: Record<string, string> = {
       zero: `${angle} measures 0°, because the two sides are the same ray.`,
@@ -260,7 +260,7 @@ function angleFigure(env: FigureEnv, measure: boolean): () => void {
       obtuse: `${angle} measures ${deg} (${rad}), which is between 90° and 180°, so ${angle} is obtuse.`,
       straight: `${angle} measures 180° (π radians), because the sides point in opposite directions, so ${angle} is a straight angle.`,
     };
-    env.readout.innerHTML = says[kind];
+    showReadout(env, says[kind]);
   };
 }
 
@@ -292,10 +292,10 @@ function signedFigure(env: FigureEnv): () => void {
 
     const X = "<b>x</b>", Y = "<b>y</b>";
     const d = Math.round(theta / DEG);
-    env.readout.innerHTML =
-      d === 0 ? `The signed angle from ${X} to ${Y} is 0°, because ${X} and ${Y} point in the same direction.`
-      : d === 180 ? `The signed angle from ${X} to ${Y} is 180°: ${X} and ${Y} point in opposite directions, so both ways around are the same, and the signed angle is taken to be 180° rather than −180°.`
-      : `The signed angle from ${X} to ${Y} is ${steadyDegrees(theta, -Math.PI, Math.PI)}, because turning ${X} toward ${Y} the short way is ${d > 0 ? "counterclockwise" : "clockwise"}.`;
+    // Only the two special cases need words: otherwise the arc's color and label show the turn.
+    showReadout(env, d === 0 ? `${X} and ${Y} point in the same direction: 0°.`
+      : d === 180 ? `${X} and ${Y} point in opposite directions: the signed angle is taken to be 180°, not −180°.`
+      : "");
   };
 }
 
@@ -393,10 +393,8 @@ function rotationFigure(env: FigureEnv): () => void {
 
     const between = steadyDegrees(angleBetween(polar(1, start), polar(1, dir)), 0, Math.PI);
     const what = clock ? "hand" : wheel ? "spoke" : "segment";
-    env.readout.innerHTML = Math.abs(total) < 0.5 * DEG
-      ? `Drag the end of the ${what} around the center to turn it.`
-      : `The angle of rotation is ${steadyDegrees(total)} (${total > 0 ? "counterclockwise" : "clockwise"}). ` +
-        `The angle between the starting position (dashed) and the final position of the ${what} measures ${between}.`;
+    showReadout(env, Math.abs(total) < 0.5 * DEG ? ""
+      : `Rotation: ${steadyDegrees(total)} (${total > 0 ? "counterclockwise"  : "clockwise"})<br>Angle between start and end: ${between}`, "top-left");
   };
 }
 

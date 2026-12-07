@@ -16,7 +16,7 @@
 import { OKABE_ITO } from "../common/scene3d";
 import { Plot2D, canvasRect } from "./plot2d";
 import { dragPoints } from "./plane_arrows";
-import { Widget, showCalc, steadyTex, texColor } from "./widget";
+import { Widget, showCalc, steadyTex, texColor, showReadout } from "./widget";
 
 const POINT = OKABE_ITO.blue, LINE = OKABE_ITO.orange, RESIDUAL = OKABE_ITO.vermillion;
 export type Show = "line" | "covariance" | "correlation";
@@ -79,7 +79,7 @@ export const regression: Widget = env => {
     const points = Object.values(pts);
     const f = fit(points);
     showCalc(env, fitLines(f, show).map(l => (l.startsWith("y =") ? texColor(LINE, l) : l.startsWith("\\sum") ? texColor(RESIDUAL, l) : l)), "top-left");
-    env.readout.innerHTML = "";
+    showReadout(env, "");
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
     const rect = canvasRect(s, 4, env.calc);
     plot = new Plot2D(s, rect, [-0.5, 6.5], [-0.5, 6.5]);

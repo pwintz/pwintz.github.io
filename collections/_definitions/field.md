@@ -15,7 +15,7 @@ levels:
       1. $F$ is a [ring](/dictionary/definitions/ring) with $+$ and $\cdot$,
       2. multiplication is [commutative](/dictionary/definitions/commutative),
       3. There exists an additive identity $0$ and a multiplicative identity $1$ such that $0 \neq 1$, and
-      4. every element $a \neq 0$ has a multiplicative [inverse](/dictionary/definitions/inverse-element) $a^{-1}$ such that $a a^{-1} = 1$.
+      4. every element $a \neq 0$ has a multiplicative [inverse](/dictionary/definitions/inverse-element) $a\invs$ such that $a a\invs = 1$.
 properties:
   - |-
     A field has no zero divisors: if $a b = 0$, then $a = 0$ or $b = 0$.

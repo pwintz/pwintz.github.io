@@ -17,7 +17,7 @@ import { Fn } from "./expression";
 import { sampleRuns } from "./function_plot";
 import { HANDLE, dragEndpoints, drawEndpoint } from "./integral";
 import { Plot2D, canvasRect } from "./plot2d";
-import { Widget, addSlider, fixed, it, showCalc, showKey, texHTML, texNumber } from "./widget";
+import { Widget, addSlider, fixed, it, showCalc, showKey, texHTML, texNumber, showReadout } from "./widget";
 
 const CURVE = OKABE_ITO.blue;
 const POLY = OKABE_ITO.vermillion;
@@ -178,6 +178,6 @@ export const taylor: Widget = env => {
       { symbol: "╍", color: POLY, label: `Taylor polynomial ${texHTML(env, "P_n")}` },
     ], "bottom-right");
     s.finish();
-    env.readout.innerHTML = "";
+    showReadout(env, "");
   };
 };

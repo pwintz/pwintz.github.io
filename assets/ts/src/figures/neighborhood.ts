@@ -14,7 +14,7 @@
 import { enableDrag } from "../common/drag_points";
 import { OKABE_ITO, PlotLabel, SPAN_COLOR, SPAN_EDGE, Vec3 } from "../common/scene3d";
 import { Blob, Pt, blobBoundary, circlePoints, distanceToBoundary, nearestOnBoundary, pointInPolygon } from "./geometry";
-import { Widget, anchorsAround, beginPlane, fixed, labelFont, steady, texHTML } from "./widget";
+import { Widget, anchorsAround, beginPlane, fixed, labelFont, steady, texHTML, showReadout } from "./widget";
 
 const SET: Blob = { center: [0, 0], radius: 1.35, wobble: [[2, 0.22, 0.5], [3, 0.14, 2.2]] };
 const VIEW_EXTENT = 1.75;
@@ -98,6 +98,6 @@ export const neighborhood: Widget = env => {
     s.labelAway(tex(name, name), anchorsAround(cx, cy), SPAN_EDGE, labelFont(s), 6);
     s.finish();
 
-    env.readout.innerHTML = say(where, eps);
+    showReadout(env, say(where, eps));
   };
 };

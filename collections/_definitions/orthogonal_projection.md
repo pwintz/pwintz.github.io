@@ -39,7 +39,7 @@ properties:
   - |-
     If the columns of a matrix $A$ form a basis of a subspace $W$ of $\reals^n$, then
 
-    $$\operatorname{proj}_W \vect{x} = A (A\trans A)^{-1} A\trans \vect{x}.$$
+    $$\operatorname{proj}_W \vect{x} = A (A\trans A)\invs A\trans \vect{x}.$$
   - |-
     Projecting a vector that is already in $W$ does not change the vector, so the orthogonal projection onto $W$ is [idempotent](/dictionary/definitions/idempotent): projecting twice gives the same vector as projecting once,
 

@@ -29,4 +29,4 @@ see_also:
 ## Notes
 
 - A matrix $A$ defines the linear map $x \mapsto A x$ from $\reals^n$ to $\reals^m$, and every linear map between these spaces has this form. This is why matrices and [linear maps](/dictionary/definitions/linear-map) are easily identified.
-- For a linear map $T : V \to V$, changing the [basis](/dictionary/definitions/vector-basis) by an [invertible](/dictionary/definitions/invertible-matrix) matrix $P$ changes its matrix from $A$ to $P^{-1} A P$. Properties of $T$ (such as [eigenvalues](/dictionary/definitions/eigenvalue), trace, and [determinant](/dictionary/definitions/determinant)) are those that all of these matrices share.
+- For a linear map $T : V \to V$, changing the [basis](/dictionary/definitions/vector-basis) by an [invertible](/dictionary/definitions/invertible-matrix) matrix $P$ changes its matrix from $A$ to $P\invs A P$. Properties of $T$ (such as [eigenvalues](/dictionary/definitions/eigenvalue), trace, and [determinant](/dictionary/definitions/determinant)) are those that all of these matrices share.

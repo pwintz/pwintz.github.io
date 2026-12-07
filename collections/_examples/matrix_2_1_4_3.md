@@ -27,7 +27,7 @@ values:
   transpose: '$$A\trans = \begin{bmatrix} 2 & 4 \\ 1 & 3 \end{bmatrix}$$'
   determinant: '$\det A = 2 \cdot 3 - 1 \cdot 4 = 2$'
   trace: '$\trace{A} = 2 + 3 = 5$'
-  invertible_matrix: '$$A^{-1} = \frac{1}{2} \begin{bmatrix} 3 & -1 \\ -4 & 2 \end{bmatrix}$$'
+  invertible_matrix: '$$A\invs = \frac{1}{2} \begin{bmatrix} 3 & -1 \\ -4 & 2 \end{bmatrix}$$'
   minor: '$M_{11} = 3$, $M_{12} = 4$, $M_{21} = 1$, $M_{22} = 2$'
   cofactor: '$C_{11} = 3$, $C_{12} = -4$, $C_{21} = -1$, $C_{22} = 2$'
 why:
@@ -51,7 +51,7 @@ why:
     The singular values of $$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$ are the square roots of the eigenvalues $15 \pm \sqrt{221}$ of $$A\trans A = \begin{bmatrix} 20 & 14 \\ 14 & 10 \end{bmatrix}$$.
     Their product is $\abs{\det A} = 2$.
   polar_decomposition: >-
-    The polar factor $S$ of $$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$ is the positive semidefinite square root of $$A\trans A = \begin{bmatrix} 20 & 14 \\ 14 & 10 \end{bmatrix}$$, and $Q = A S^{-1}$ is a rotation.
+    The polar factor $S$ of $$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$ is the positive semidefinite square root of $$A\trans A = \begin{bmatrix} 20 & 14 \\ 14 & 10 \end{bmatrix}$$, and $Q = A S\invs$ is a rotation.
   diagonalization: >-
     The matrix $$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$ has the distinct eigenvalues $\lambda = \frac{5 \pm \sqrt{17}}{2}$, with eigenvectors $(1, \lambda - 2)$, so it has a diagonalization.
     The eigenvectors are not perpendicular, because $A$ is not symmetric.

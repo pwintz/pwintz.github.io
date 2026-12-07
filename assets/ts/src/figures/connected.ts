@@ -18,7 +18,7 @@
 import { OKABE_ITO } from "../common/scene3d";
 import { enableDrag } from "../common/drag_points";
 import { Pt } from "./geometry";
-import { Widget, showKey } from "./widget";
+import { Widget, showKey, showReadout } from "./widget";
 
 /** The radius of each round piece, and how close two pieces must come (between their edges) to merge. */
 export const RADIUS = 0.75;
@@ -203,6 +203,6 @@ export const connected: Widget = env => {
           : { symbol: "✗", color: OKABE_ITO.vermillion, label: `Not simply connected: the ${shape} has ${holes === 1 ? "a hole" : `${holes} holes`} (shaded).` });
     }
     showKey(env, entries, "top-left");
-    env.readout.innerHTML = "";
+    showReadout(env, "");
   };
 };

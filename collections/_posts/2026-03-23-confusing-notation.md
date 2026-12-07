@@ -71,8 +71,7 @@ Mathematical notation often provides multiple ways to express the same concept, 
 
 #### Multiple ways to write fractions:
 - $\displaystyle x^{-1} = \frac{1}{x} = 1/x$
-<!-- TODO: Add a note about mixed fractions. -->
-<!-- - Mixed fractions: $1\frac{1}{2}$ vs $1 \cdot \frac{1}{2}$ -->
+- $\displaystyle \frac{3}{2} = 1\tfrac{1}{2} = 1.5$, where the mixed number $1\tfrac{1}{2}$ means $1 + \tfrac{1}{2}$, even though writing two things side by side usually means multiplying them, as in $2x$.
 
 #### Multiple ways to write multiplication:
 - $ab = a\cdot b = a \times b = (a)(b) = a(b)$

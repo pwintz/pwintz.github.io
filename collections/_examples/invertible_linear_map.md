@@ -2,9 +2,11 @@
 title: 'An invertible linear map $V \to V$'
 level: undergraduate
 is: [
-  automorphism,
-  endomorphism,
+  bijective,
   linear_map,
-  bijective
+  homomorphism,
+  isomorphism,
+  endomorphism,
+  automorphism
 ]
 ---

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { formatFraction } from "../src/matrix/fraction";
 import {
-  BranchSpec, allFractions, breakSums, branchSymbolTex, leafProbability, matchingLeaves, parseProbability, plainText,
+  BranchSpec, allFractions, breakSums, branchSymbolTex, findBranch, independence, leafProbability, matchingLeaves, parseProbability, plainText,
   probabilityTex, queryLines, queryText, treeLeaves, unbalancedNodes,
 } from "../src/figures/probability_tree";
 
@@ -134,4 +134,23 @@ test("queryLines paints each leaf's numbers, to tie them to the leaf's path in t
 
 test("breakSums puts each term of a sum after the first on its own line", () => {
   assert.deepEqual(breakSums(["P(B)", "= 0.27 + 0.14 = 0.41"]), ["P(B)", "= 0.27", "\\quad {} + 0.14 = 0.41"]);
+});
+
+test("findBranch finds a branch by the events on its path, with its siblings", () => {
+  const found = findBranch(DISEASE, ["A^c", "B"]);
+  assert.equal(found?.branch.p, 0.2);
+  assert.deepEqual(found?.siblings.map(b => b.event), ["B^c"]);
+  assert.equal(findBranch(DISEASE, ["A", "C"]), null);
+});
+
+test("independence compares P(B | A) with P(B | A^c)", () => {
+  const dependent = independence(treeLeaves(DISEASE), "A", "B");
+  assert.equal(dependent.independent, false);
+  assert.equal(formatFraction(dependent.givenA!), "9/10");
+  assert.equal(formatFraction(dependent.givenNotA!), "1/5");
+  const same: BranchSpec[] = [
+    { event: "A", p: 0.3, children: [{ event: "B", p: 0.6 }, { event: "B^c", p: 0.4 }] },
+    { event: "A^c", p: 0.7, children: [{ event: "B", p: 0.6 }, { event: "B^c", p: 0.4 }] },
+  ];
+  assert.equal(independence(treeLeaves(same), "A", "B").independent, true);
 });

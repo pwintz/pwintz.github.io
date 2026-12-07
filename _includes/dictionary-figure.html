@@ -10,8 +10,8 @@
     figure: (Optional; default: the figure named by `name`, or else page.figure) A `figure` from the front matter of a definition level or an example, with
               widget:  The drawing (a key of WIDGETS in dictionary_figures.ts).
               params:  (Optional) Settings passed to the widget. `calc_corner` (top-left, top-right,
-                       bottom-left, or bottom-right) moves the box of calculations over the canvas, and
-                       `key_corner` the key.
+                       bottom-left, or bottom-right) moves the box of calculations over the canvas,
+                       `key_corner` the key, and `readout_corner` the box of live text.
               caption: (Optional) Markdown shown below the figure.
               alt:     (Optional) A description of the picture, for screen readers.
               aspect:  (Optional) The canvas's width / height, such as "1 / 1" (default 4 / 3).
@@ -33,10 +33,10 @@
       <canvas class="dict-figure__canvas" role="img"{% if f.aspect %} style="aspect-ratio: {{ f.aspect | escape }}"{% endif %}{% if f.alt %} aria-label="{{ f.alt | escape }}"{% endif %}></canvas>
       <div class="dict-figure__box dict-figure__calc" aria-live="polite" hidden></div>
       <div class="dict-figure__box dict-figure__key" hidden></div>
+      <div class="dict-figure__box dict-figure__readout" aria-live="polite" hidden></div>
     </div>
     <div class="dict-figure__controls"></div>
   </div>
-  <p class="dict-figure__readout" aria-live="polite"></p>
   {% if f.caption %}<figcaption>{{ f.caption | markdownify }}</figcaption>{% endif %}
 </figure>
 {% assign page_figure_marker = "" %}

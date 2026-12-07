@@ -20,6 +20,6 @@ see_also:
 ## Notes
 
 - Unit [complex numbers](/dictionary/definitions/complex-number) rotate the plane by multiplication: $z \mapsto e^{i \theta} z$.
-  [Unit quaternions](/dictionary/definitions/unit-quaternion) rotate space by conjugation: $\vect{v} \mapsto q \vect{v} q^{-1}$, where the vector $\vect{v}$ is written as the quaternion $v_1 \mathbf{i} + v_2 \mathbf{j} + v_3 \mathbf{k}$.
+  [Unit quaternions](/dictionary/definitions/unit-quaternion) rotate space by conjugation: $\vect{v} \mapsto q \vect{v} q\invs$, where the vector $\vect{v}$ is written as the quaternion $v_1 \mathbf{i} + v_2 \mathbf{j} + v_3 \mathbf{k}$.
 - The [real numbers](/dictionary/definitions/real-number), the complex numbers, and the [quaternions](/dictionary/definitions/quaternion) are the only [associative](/dictionary/definitions/associative) division algebras over the real numbers (Frobenius's theorem).
   Each step loses a property: the complex numbers are not ordered, and the quaternions are not [commutative](/dictionary/definitions/commutative).

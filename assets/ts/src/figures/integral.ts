@@ -15,7 +15,7 @@ import { enableDrag } from "../common/drag_points";
 import { OKABE_ITO, Scene } from "../common/scene3d";
 import { FUNCTIONS, Tag, areaCentroid, integrate, riemannRects, riemannSum, signPieces } from "./functions";
 import { Plot2D, canvasRect } from "./plot2d";
-import { FigureEnv, Widget, addSelect, addSlider, fixed, it, HoverTips, showCalc, showKey, steadyFixedTex, steadyTex, texColor, texHTML, texNumber } from "./widget";
+import { FigureEnv, Widget, addSelect, addSlider, fixed, it, HoverTips, showCalc, showKey, steadyFixedTex, steadyTex, texColor, texHTML, texNumber, showReadout } from "./widget";
 
 export const CURVE = OKABE_ITO.blue;
 export const ABOVE = { fill: "rgba(0, 114, 178, 0.22)", stroke: "rgba(0, 114, 178, 0.75)", text: OKABE_ITO.blue };
@@ -170,9 +170,7 @@ export const integral: Widget = env => {
         { symbol: "●", color: ENDS, label: `${texHTML(env, "x_k")}: ends of the subintervals` },
         { symbol: "●", color: SAMPLE, label: `${texHTML(env, "t_k")}: sample points (${where})` },
       ], "bottom-right");
-      env.readout.innerHTML = `The Riemann sum adds the signed areas of ${it("n")} = ${n} rectangles from ${it("a")} to ${it("b")}, ` +
-        `each of width Δ${it("x")} = (${it("b")} − ${it("a")})/${it("n")} = ${fixed((b - a) / n)} and of height ${it("f")}(${it("t")}<sub>${it("k")}</sub>) at its sample point ${it("t")}<sub>${it("k")}</sub>. ` +
-        `As ${it("n")} grows, it approaches the integral.`;
+      showReadout(env, `Δ${it("x")} = (${it("b")} − ${it("a")})/${it("n")} = ${fixed((b - a) / n)}`);
       return;
     }
     // Each shaded piece's area, in the piece and in the calculation, in the piece's color, so that the two match.
@@ -194,13 +192,10 @@ export const integral: Widget = env => {
     const terms = areas.map((p, i) => `${p.sign < 0 ? "-" : i > 0 ? "+" : ""} ${texColor((p.sign > 0 ? ABOVE : BELOW).text, texNumber(fixed(p.area)))}`);
     if (areas.length <= 1) {
       showCalc(env, [integralLine(areas.length === 1 ? terms[0] : area(value))]);
-      env.readout.innerHTML = areas.some(p => p.sign < 0)
-        ? `The area below the ${it("x")}-axis counts as negative.`
-        // The calculation is in the box over the canvas, so there is nothing more to say below it.
-        : "";
+      showReadout(env, areas.some(p => p.sign < 0) ? `Area below the ${it("x")}-axis counts as negative.` : "");
     } else {
       showCalc(env, [integralLine(`${terms.join(" ")} = ${area(value)}`)]);
-      env.readout.innerHTML = `The area above the ${it("x")}-axis counts as positive, and the area below it counts as negative.`;
+      showReadout(env, `Area below the ${it("x")}-axis counts as negative.`);
     }
   };
 };

@@ -18,7 +18,7 @@ import { PLOT_COLORS } from "./function_plot";
 import { productTex } from "./kernel_map";
 import { Plot2D, canvasRect, equalRanges } from "./plot2d";
 import { drawArrow } from "./plane_arrows";
-import { Widget, showCalc, texColor } from "./widget";
+import { Widget, showCalc, texColor, showReadout } from "./widget";
 
 type Mat = [[number, number], [number, number]];
 const V_COLOR = PLOT_COLORS[0], AV_COLOR = PLOT_COLORS[1], LINE_COLOR = OKABE_ITO.bluishGreen;
@@ -83,7 +83,7 @@ export const eigenDrag: Widget = env => {
     const lines = [productTex(m, v, V_COLOR, AV_COLOR).replace(/\\vect\{x\}/g, "\\vect{v}")];
     if (e) lines.push(`${texColor(AV_COLOR, "A \\vect{v}")} = ${num(e.value)} ${texColor(V_COLOR, "\\vect{v}")}, \\text{ so } \\lambda = ${num(e.value)}`);
     showCalc(env, lines, "top-left");
-    env.readout.innerHTML = e ? `<i>A</i><b>v</b> lies along <b>v</b>, so <b>v</b> is an eigenvector of <i>A</i>, with the eigenvalue ${num(e.value)}.` : "";
+    showReadout(env, e ? `<i>A</i><b>v</b> lies along <b>v</b>, so <b>v</b> is an eigenvector of <i>A</i>, with the eigenvalue ${num(e.value)}.` : "");
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
     // The whole canvas, under the box: the box grows a line when v is an eigenvector, and the plot must not move then

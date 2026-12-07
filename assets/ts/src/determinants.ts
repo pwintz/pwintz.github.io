@@ -9,6 +9,7 @@
 // One problem: the practice problem is the one drawn. With "Design your own problems", the matrix
 // can be typed in the form below the kind of problem, its columns dragged (2 × 2), or an example loaded.
 
+import { keepNumberChars } from "./common/number_input";
 import { setupHelp } from "./common/help";
 import { setupPanels } from "./common/panels";
 import { loadJSON, saveJSON } from "./common/storage";
@@ -65,6 +66,7 @@ function initPage(): void {
   function entry(label: string, onChange = applyDesign): HTMLInputElement {
     const input = document.createElement("input");
     input.className = "dt-design-entry";
+    keepNumberChars(input);
     input.inputMode = "decimal";
     input.autocomplete = "off";
     input.setAttribute("aria-label", label);

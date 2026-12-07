@@ -15,7 +15,7 @@ properties:
 
     $$q = \cos\frac{\theta}{2} + \sin\frac{\theta}{2} \, (u_1 \mathbf{i} + u_2 \mathbf{j} + u_3 \mathbf{k}).$$
 
-    The rotation moves each vector $\vect{v}$, written as the [quaternion](/dictionary/definitions/quaternion) $v_1 \mathbf{i} + v_2 \mathbf{j} + v_3 \mathbf{k}$, to $q \vect{v} q^{-1}$.
+    The rotation moves each vector $\vect{v}$, written as the [quaternion](/dictionary/definitions/quaternion) $v_1 \mathbf{i} + v_2 \mathbf{j} + v_3 \mathbf{k}$, to $q \vect{v} q\invs$.
   - |-
     The unit quaternions $q$ and $-q$ represent the same [rotation](/dictionary/definitions/rotation), so each rotation is represented by exactly two unit quaternions.
   - |-

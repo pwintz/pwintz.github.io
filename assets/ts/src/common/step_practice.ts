@@ -22,6 +22,7 @@
 // this code loads a problem, `show` loads a problem the student designed there, and `onStatus` tells
 // it whether the steps are finished (so it can keep the answers hidden until then).
 
+import { keepNumberChars } from "./number_input";
 import { setupPractice, Stage } from "./practice";
 import { typeset as typesetMath } from "./mathjax";
 import { replaceQuery } from "./query";
@@ -317,8 +318,10 @@ export function setupStepPractice<P, K extends string>(o: StepPracticeOptions<P,
   }
 
   // ⋘──────── Building the steps ────────⋙
-  function entryInput(label: string, s: number): HTMLInputElement {
+  // A box for an answer. Without `accept`, it takes only the characters of a real number.
+  function entryInput(label: string, s: number, accept?: unknown): HTMLInputElement {
     const input = element("input", "sp-entry");
+    if (!accept) keepNumberChars(input);
     input.type = "text";
     input.inputMode = "decimal";
     input.autocomplete = "off";
@@ -348,7 +351,7 @@ export function setupStepPractice<P, K extends string>(o: StepPracticeOptions<P,
       .replace(/[{}]/g, "").replace(/\s+/g, " ").trim();
     const label = plain(g.before ?? steps[s].title);
     if (g.type === "scalar") {
-      const input = entryInput(label || "Answer", s);
+      const input = entryInput(label || "Answer", s, g.accept);
       if (g.accept) input.inputMode = "text";  // Such as "√2", which a number keypad can't type
       if (g.wide) input.classList.add("sp-entry-wide");
       input.dataset.group = `${gi}`;
@@ -360,7 +363,7 @@ export function setupStepPractice<P, K extends string>(o: StepPracticeOptions<P,
       bracket.style.gridTemplateColumns = `repeat(${cols}, auto)`;
       for (let k = 0; k < rows * cols; k++) {
         const name = g.type === "vec" ? `entry ${k + 1}` : `row ${Math.floor(k / cols) + 1}, column ${(k % cols) + 1}`;
-        const input = entryInput(`${label}, ${name}`, s);
+        const input = entryInput(`${label}, ${name}`, s, g.accept);
         if (g.accept) {
           input.inputMode = "text";  // Such as "1-2i", which a number keypad can't type
           input.classList.add("sp-entry-wide");

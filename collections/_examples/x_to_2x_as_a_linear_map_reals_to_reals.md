@@ -17,10 +17,18 @@ is: [
   injective,
   surjective,
   bijective,
+  homomorphism,
+  isomorphism,
   endomorphism,
   automorphism
 ]
 why:
+  homomorphism: >-
+    $x \mapsto 2x$ is a linear map, so it is a homomorphism of vector spaces.
+
+  isomorphism: >-
+    $x \mapsto 2x$ is an isomorphism because it is a bijective linear map, and its inverse $x \mapsto x / 2$ is also linear.
+
   endomorphism: >-
     $x \mapsto 2x$ is a linear map from $\reals$ to itself, so it is an endomorphism.
 
@@ -34,5 +42,5 @@ why:
     $x \mapsto 2x$ is injective because it is bijective.
 
   automorphism: >-
-    $x \mapsto 2x$ is an automorphism on $\reals$$ because it is a linear map $\reals \to \reals$ and is bijective.
+    $x \mapsto 2x$ is an automorphism on $\reals$ because it is a linear map $\reals \to \reals$ and is bijective.
 ---

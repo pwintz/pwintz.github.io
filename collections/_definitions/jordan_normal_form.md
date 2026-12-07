@@ -14,7 +14,7 @@ levels:
       Consider a square complex [matrix](/dictionary/definitions/matrix) $A$.
       A _Jordan normal form_ of $A$ is a factorization
 
-      $$A = P J P^{-1},$$
+      $$A = P J P\invs,$$
 
       where $P$ is [invertible](/dictionary/definitions/invertible-matrix) and $J$ is block diagonal with Jordan blocks on its diagonal.
 properties:
@@ -29,5 +29,5 @@ properties:
     The Jordan normal form is not [continuous](/dictionary/definitions/continuous) in $A$: an arbitrarily small change in $A$ can change the sizes of the blocks.
     For this reason, it is not computed numerically; the [Schur decomposition](/dictionary/definitions/schur-decomposition) is used instead.
 ---
-Strictly, the _Jordan normal form_ is the matrix $J$; the factorization $A = P J P^{-1}$ is sometimes called the _Jordan decomposition_.
+Strictly, the _Jordan normal form_ is the matrix $J$; the factorization $A = P J P\invs$ is sometimes called the _Jordan decomposition_.
 That name is also used for the [Jordan–Chevalley decomposition](/dictionary/definitions/jordan-chevalley-decomposition), so this page avoids it.
