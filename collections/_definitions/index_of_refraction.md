@@ -11,6 +11,14 @@ levels:
       The _index of refraction_ of the material is the ratio of the speed of light in a vacuum, $c_0$, to the speed of light in the material, $c$:
 
       $$n = \frac{c_0}{c}.$$
+    figure:
+      widget: refraction
+      params:
+        top: air
+        bottom: glass
+        angle: 40
+      caption: |-
+        A ray of light passing from one material into another. Drag the start of the ray.
 properties:
   - |-
     (Snell's law.)

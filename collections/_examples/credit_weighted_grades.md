@@ -2,6 +2,14 @@
 published: false
 title: 'An A ($4.0$) in a $3$-credit course and a C ($2.0$) in a $1$-credit course'
 level: high-school
+figure:
+  widget: weighted-average
+  params:
+    fixed: true
+    values: [4, 2]
+    weights: [3, 1]
+  caption: |-
+    The grade points, weighted by the credits of their courses.
 is: [weighted_average]
 values:
   weighted_average: '$\frac{3 \cdot 4.0 + 1 \cdot 2.0}{3 + 1} = 3.5$'

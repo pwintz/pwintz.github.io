@@ -11,7 +11,7 @@ figure:
     reflect: true
     rotate: 90
     shapes:
-      - { polygon: [[-1, -1], [1, -1], [1, 1], [-1, 1]], edges: [0, 2, 3, 4] }
+      - { polygon: [[-1, -1], [1, -1], [1, 1], [-1, 1]], edges: [0, 2, 4, 3] }
       - { line: [[0, 0], [1, 0]], color: 6, dash: true }
       - { line: [[0, 0], [0, 1]], color: 6, dash: true }
       - { line: [[0, 0], [1, 1]], color: 6, dash: true }

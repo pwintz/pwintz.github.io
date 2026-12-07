@@ -5,12 +5,12 @@ description: >-
   The minute hand of a clock turns clockwise, from pointing at 12 to pointing at 3, in fifteen minutes.
 figure:
   widget: angle
-  params: { mode: rotation, face: clock, play: -90 }
+  params: { mode: rotation, face: clock, play: -90, fixed: true }
   aspect: 1 / 1
   caption: |-
     A clock's minute hand, with its starting position at 12 (dashed) and its turn so far (orange for clockwise), labeled with the angle of rotation.
-    Play the turn from 12 to 3, or drag the hand.
-  alt: A clock face with a blue minute hand that can be dragged around the center, a dashed line at 12 marking its starting position, and a curved arrow showing how far it has turned.
+    Play the turn from 12 to 3.
+  alt: A clock face with a blue minute hand that a button turns from 12 to 3, a dashed line at 12 marking its starting position, and a curved arrow showing how far it has turned.
 is: [rotation]
 is_not: [orientation_rigid_body]
 values:

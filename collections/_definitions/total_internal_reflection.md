@@ -10,6 +10,14 @@ levels:
       _Total internal reflection_ is the [reflection](/dictionary/definitions/reflection-wave) of all of the wave back into the first material, which occurs when the [angle](/dictionary/definitions/angular-measure) of incidence $\theta$, measured from the [normal vector](/dictionary/definitions/normal-vector) of the boundary, is greater than the _critical angle_ $\theta_c$ such that
 
       $$\sin \theta_c = \frac{c_1}{c_2}.$$
+    figure:
+      widget: refraction
+      params:
+        top: water
+        bottom: air
+        angle: 55
+      caption: |-
+        A ray of light meeting the boundary of a material with a smaller index of refraction. Drag the start of the ray.
 properties:
   - |-
     Total internal reflection follows from Snell's law $\sin \theta_2 = (c_2 / c_1) \sin \theta_1$: when $\theta_1 > \theta_c$, no [angle](/dictionary/definitions/angular-measure) $\theta_2$ satisfies Snell's law, so no [wave](/dictionary/definitions/wave) is [transmitted](/dictionary/definitions/transmission-wave).

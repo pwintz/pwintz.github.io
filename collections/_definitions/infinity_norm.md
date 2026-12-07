@@ -10,6 +10,14 @@ levels:
       The _infinity norm_ of $x$ is the largest absolute value of its entries:
 
       $$\norm{x}_{\infty} = \max_i \abs{x_i}.$$
+    figure:
+      widget: distances
+      params:
+        of: norm
+        show: [chebyshev]
+        x: [3, 4]
+      caption: |-
+        The infinity norm of $x$. Drag $x$.
 properties:
   - |-
     The infinity norm is the limit of the $p$-norms $\norm{x}_p = (\abs{x_1}^p + \dots + \abs{x_n}^p)^{1/p}$ as $p \to \infty$, which explains its name.

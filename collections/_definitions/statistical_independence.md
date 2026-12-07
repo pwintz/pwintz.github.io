@@ -1,4 +1,5 @@
 ---
+published: false
 title: Statistical Independence
 term: statistical independence
 applies_to: events and random variables
@@ -8,6 +9,27 @@ levels:
     text: |-
       Consider two [events](/dictionary/definitions/event), such as "the first coin lands heads" and "the second coin lands heads."
       The events are _independent_ if the [probability](/dictionary/definitions/probability) of each event is the same whether or not the other event occurs.
+    figure:
+      widget: probability-tree
+      params:
+        tree:
+          - event: A
+            p: 0.3
+            children:
+              - { event: B, p: 0.6 }
+              - { event: B^c, p: 0.4 }
+          - event: A^c
+            p: 0.7
+            children:
+              - { event: B, p: 0.6 }
+              - { event: B^c, p: 0.4 }
+        queries:
+          - { find: [B], given: [A] }
+          - { find: [B] }
+          - { find: [A, B] }
+        branch_labels: both
+      caption: |-
+        A probability tree for two independent events $A$ and $B$, where $A^c$ and $B^c$ are their complements.
   undergraduate:
     context: events
     text: |-
@@ -15,6 +37,27 @@ levels:
       Two [events](/dictionary/definitions/event) $A$ and $B$ are _independent_ if
 
       $$P(A \cap B) = P(A) \, P(B).$$
+    figure:
+      widget: probability-tree
+      params:
+        tree:
+          - event: A
+            p: 0.3
+            children:
+              - { event: B, p: 0.6 }
+              - { event: B^c, p: 0.4 }
+          - event: A^c
+            p: 0.7
+            children:
+              - { event: B, p: 0.6 }
+              - { event: B^c, p: 0.4 }
+        queries:
+          - { find: [B], given: [A] }
+          - { find: [B] }
+          - { find: [A, B] }
+        branch_labels: both
+      caption: |-
+        A probability tree for two independent events $A$ and $B$, where $A^c$ and $B^c$ are their complements.
 
   graduate:
     context: random variables

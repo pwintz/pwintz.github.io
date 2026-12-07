@@ -33,7 +33,7 @@ properties:
     If $f$ is [continuous](/dictionary/definitions/continuous), then each sublevel set of $f$ is a [closed set](/dictionary/definitions/closed-set), because $(-\infty, c]$ is closed.
   - |-
     If $f$ is a [convex function](/dictionary/definitions/convex-function), then each sublevel set of $f$ is a [convex set](/dictionary/definitions/convex-set).
-    The converse is false: a function whose sublevel sets are all convex is called _quasiconvex_.
+    The converse is false: a function whose sublevel sets are all convex is called [quasiconvex](/dictionary/definitions/quasiconvex-function), and some quasiconvex functions are not convex.
   - |-
     If $V : \reals^n \to \reals$ is a [Lyapunov function](/dictionary/definitions/lyapunov-function) for $\dot{x} = f(x)$ and $\dot{V}(x) \leq 0$ for every $x \in \reals^n$, then each sublevel set of $V$ is [forward invariant](/dictionary/definitions/forward-invariant), because $V$ does not increase along solutions.
   - |-

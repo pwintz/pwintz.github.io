@@ -1,4 +1,5 @@
 ---
+published: false
 title: Expected Value
 term: expected value
 applies_to: random variables
@@ -8,6 +9,16 @@ levels:
     text: |-
       Consider a random quantity with several possible values, each with a [probability](/dictionary/definitions/probability).
       The _expected value_ of the quantity is its long-run average: the average of its possible values, weighted by how likely each one is.
+    figure:
+      widget: discrete-distribution
+      params:
+        dist: binomial
+        n: 10
+        p: 0.3
+        k: 3
+        mean: true
+      caption: |-
+        The probabilities $P(X = k)$ of a binomial random variable $X$, and its expected value $\mathbb{E}[X]$.
   undergraduate:
     context: probability
     text: |-
@@ -20,6 +31,14 @@ levels:
       If $X$ is a continuous random variable with a [density](/dictionary/definitions/probability-density) $f$, then the _expected value_ of $X$ is
 
       $$\mathbb{E}[X] = \int x f(x) \dx$$
+    figure:
+      widget: weighted-average
+      params:
+        mode: expected
+        values: [1, 2, 3, 4, 5, 6]
+        weights: [1/6, 1/6, 1/6, 1/6, 1/6, 1/6]
+      caption: |-
+        The calculation of the expected value of a discrete random variable $X$.
 
 properties:
   - |-

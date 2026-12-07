@@ -1,4 +1,5 @@
 ---
+published: false
 title: Rational Number
 term: rational number
 applies_to: numbers
@@ -9,6 +10,13 @@ levels:
   high-school:
     text: |-
       A _rational number_ is a number that can be written as $p/q$, where $p$ and $q$ are [integers](/dictionary/definitions/integer) and $q \neq 0$.
+    figure:
+      widget: decimal-expansion
+      params:
+        p: 1
+        q: 7
+      caption: |-
+        The decimal expansion of a fraction $p/q$, by long division.
   undergraduate:
     text: |-
       A _rational number_ is an element of $\rationals$, constructed as equivalence classes of pairs $(p, q)$ of [integers](/dictionary/definitions/integer) such that $q \neq 0$, where $(p, q) \sim (r, s)$ if $p s = q r$.

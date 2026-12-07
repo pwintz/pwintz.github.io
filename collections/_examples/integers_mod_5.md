@@ -1,6 +1,18 @@
 ---
+published: false
 title: 'The integers modulo $5$, $\setdef{0, 1, 2, 3, 4}$, with addition and multiplication modulo $5$'
 level: undergraduate
+figure:
+  widget: operation-table
+  params:
+    fixed: [set, n]
+    ops: [add, multiply]
+    n: 5
+    op: multiply
+    set: all
+    checks: [identity, inverses]
+  caption: |-
+    The table of multiplication modulo $5$.
 is: [
   group,
   ring,

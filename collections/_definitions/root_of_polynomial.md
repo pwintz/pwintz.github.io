@@ -1,4 +1,5 @@
 ---
+published: false
 title: Root of a Polynomial
 term: root (of a polynomial)
 applies_to: polynomials
@@ -9,6 +10,12 @@ levels:
       A _root_ of $p$ is a number $a$, real or complex, such that
 
       $$p(a) = 0.$$
+    figure:
+      widget: polynomial-roots
+      params:
+        coefficients: [1, -2, 5]
+      caption: |-
+        The roots of a polynomial $p$, on its graph and in the complex plane.
   undergraduate:
     context: algebra
     text: |-
@@ -16,6 +23,12 @@ levels:
       A _root_ of $p$ in $E$ is an element $a \in E$ such that
 
       $$p(a) = 0.$$
+    figure:
+      widget: polynomial-roots
+      params:
+        coefficients: [1, 0, 0, -1]
+      caption: |-
+        The roots of a polynomial $p$, on its graph and in the complex plane.
 properties:
   - |-
     A polynomial can have no roots in the field $F$ of its coefficients but have roots in a larger field $E$.

@@ -1,4 +1,5 @@
 ---
+published: false
 title: Hausdorff Dimension
 term: Hausdorff dimension
 applies_to: subsets of $\reals^n$ and metric spaces
@@ -9,6 +10,11 @@ levels:
       Consider a shape, such as a segment, a square, or a cube.
       Scaling the shape up by a factor of $2$ multiplies its "size" by $2^d$, where $d$ is its dimension: by $2$ for a segment, $4$ for a square, and $8$ for a cube.
       The _Hausdorff dimension_ makes this precise. 
+    figure:
+      widget: self-similar
+      params: { shape: koch }
+      caption: |-
+        The first steps of the construction of the Koch curve, with its four copies in colors.
 
   graduate:
     context: metric spaces
@@ -21,6 +27,11 @@ levels:
       The _Hausdorff dimension_ of $A$ is the number at which $\mathcal{H}^s(A)$ jumps from $\infty$ to $0$:
 
       $$\dim_H(A) = \inf \setdef{s \geq 0 \suchthat \mathcal{H}^s(A) = 0}.$$
+    figure:
+      widget: self-similar
+      params: { shape: koch }
+      caption: |-
+        The first steps of the construction of the Koch curve, with its four copies in colors.
 properties:
   - |-
     For a smooth curve, surface, or solid, the Hausdorff dimension is $1$, $2$, or $3$, its usual dimension.

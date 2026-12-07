@@ -14,10 +14,11 @@ levels:
       The common endpoint is called the _vertex_ of the angle, and the rays are called the _sides_ of the angle.
     figure:
       widget: angle
+      params: { show_measure: false, parts: true }
       caption: |-
-        The angle $\angle ABC$, with the vertex $B$ and the sides through $A$ and $C$.
+        The angle $\angle ABC$, with the vertex $B$ and the sides $\overrightarrow{BA}$ and $\overrightarrow{BC}$.
         Drag $A$ or $C$.
-      alt: Two rays from a vertex B, through points A and C that can be dragged, with an arc marking the angle between them and its measure in degrees.
+      alt: Two rays from a vertex B, labeled Side BA and Side BC, through points A and C that can be dragged, with the vertex in red-orange and a gray arc between the sides labeled with its measure in degrees and the words "(Angular measure)".
 
 properties:
   - |-
@@ -35,6 +36,5 @@ properties:
   - |-
     An angle is a [right angle](/dictionary/definitions/right-angle) if its measure is $90^\circ$, _acute_ if its measure is less than $90^\circ$, _obtuse_ if its measure is between $90^\circ$ and $180^\circ$, and _straight_ if its measure is $180^\circ$.
 ---
-## Notes
 
 - Outside of geometry, "angle" usually means the [angular measure](/dictionary/definitions/angular-measure) of an angle, as in "the angle $\theta = \pi/4$" or "the angle between $\vect{x}$ and $\vect{y}$ is $90^\circ$."

@@ -1,4 +1,5 @@
 ---
+published: false
 title: Probability Density Function
 term: probability density
 applies_to: continuous random variables
@@ -10,6 +11,11 @@ levels:
       A function $f \geq 0$ is a _probability density_ of $X$ if probabilities are areas under the graph of $f$:
 
       $$P(a \leq X \leq b) = \int_a^b f(x) \dx \quad \text{for all } a \leq b.$$
+    figure:
+      widget: density
+      params: { mode: interval }
+      caption: |-
+        The density $f$ of a standard normal random variable $X$, and the probability $P(a \le X \le b)$ as the area under $f$ from $a$ to $b$. Drag $a$ and $b$.
 properties:
   - |-
     The integral of every probability density $f(x)$ over its domain is 1:

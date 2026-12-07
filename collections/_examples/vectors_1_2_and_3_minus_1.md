@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'The vectors $x = (1, 2)$ and $y = (3, -1)$, with the weight matrix $W = [2, 0; 0, 1]$'
 detail: |-
   $$x = \begin{bmatrix} 1 \\ 2 \end{bmatrix}, \quad y = \begin{bmatrix} 3 \\ -1 \end{bmatrix}, \quad W = \begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}.$$

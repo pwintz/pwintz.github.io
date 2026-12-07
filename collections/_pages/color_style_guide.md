@@ -162,13 +162,14 @@ The colors are defined in `assets/ts/src/figures/complex_point.ts`.
 | <span class="cg-swatch" style="background:#0072B2"></span> | The real part $a$ | `#0072B2` (blue) | 5.19 | A dashed segment along the real axis |
 | <span class="cg-swatch" style="background:#a51d2d"></span> | The imaginary part $b$ | `#a51d2d` (dark red) | 7.5 | A dashed segment parallel to the imaginary axis, up or down to $z$ |
 | <span class="cg-swatch" style="background:#D55E00"></span> | The modulus $\abs{z}$ | `#D55E00` (vermillion) | 3.87 | A solid arrow from $0$ to $z$ |
-| <span class="cg-swatch" style="background:#CC79A7"></span> | The argument $\theta$ | `#CC79A7` (reddish purple) | 3.06 | An arc with an arrowhead, from the positive real axis to the arrow |
-| <span class="cg-swatch" style="background:#E69F00"></span> | The complex conjugate $\conj{z}$ | `#E69F00` (orange) | 2.25 | A dot, joined to $z$ by a dotted segment, with its label in the figure ink (orange is too light for text) |
+| <span class="cg-swatch" style="background:#009E73"></span> | The argument $\theta$ | `#009E73` (bluish green) | 3.42 | An arc with an arrowhead, from the positive real axis to the arrow, with its label in the same color |
+| <span class="cg-swatch" style="background:#CC79A7"></span> | The complex conjugate $\conj{z}$ | `#CC79A7` (reddish purple) | 3.06 | A dot, joined to $z$ by a dotted segment, with its label in the same color |
 
 - The real and imaginary parts are blue and dark red, the colors of the two objects in [Combinations](#combinations-mix-the-colors), because together they make up $z$.
-  So a figure of complex numbers has no green: readers with red–green color blindness can't tell dark red from green.
+  The argument is bluish green even so, an exception to [using dark red only with no green](#combinations-mix-the-colors): it is an arc with its own label $\theta$, and $b$ is a dashed segment, so readers who can't tell dark red from green don't confuse them.
 - $z$ itself is in the figure ink, so that the parts and the polar coordinates (the modulus and the argument) stand out against it.
-- The modulus and the argument, the polar coordinates of $z$, are a warm pair (vermillion and reddish purple), apart from the parts.
+- The colors follow the [order of the palette](#data-colors-the-okabeito-palette): blue for $a$, vermillion for the modulus, and bluish green for the argument.
+  The conjugate is reddish purple.
 - Each part also has its own line style (dashed for the parts, solid for the modulus, an arc for the argument) and its own label, so the figure can be read without color.
 - In the calculation box, $\abs{z} = \sqrt{a^2 + b^2}$ writes $a$ in blue, $b$ in dark red, and $\abs{z}$ in vermillion.
 
@@ -181,17 +182,19 @@ The colors are `COLORS` in `assets/ts/src/figures/distances.ts`.
 | Swatch | Distance | Norm | Hex | Contrast on white | Drawn as |
 |:------:|----------|------|-----|:-----------------:|----------|
 | <span class="cg-swatch" style="background:#0072B2"></span> | Euclidean distance $d_2$ | Euclidean norm $\norm{x}_2$ | `#0072B2` (blue) | 5.19 | A straight segment from $p$ to $q$ (for a norm, an arrow from $0$ to $x$) |
-| <span class="cg-swatch" style="background:#56B4E9"></span> | [Taxicab distance](/dictionary/definitions/taxicab-distance) $d_1$ | 1-norm $\norm{x}_1$ | `#56B4E9` (sky blue) | 2.31 | A wide path along the grid lines from $p$ to $q$: across, then up or down |
-| <span class="cg-swatch" style="background:#009E73"></span> | Chebyshev distance $d_\infty$ | Infinity norm $\norm{x}_\infty$ | `#009E73` (bluish green) | 3.42 | The longer of the two legs of the taxicab path, drawn over it; the shorter leg is faint gray |
+| <span class="cg-swatch" style="background:#D55E00"></span> | [Taxicab distance](/dictionary/definitions/taxicab-distance) $d_1$ | 1-norm $\norm{x}_1$ | `#D55E00` (vermillion) | 3.87 | A wide path along the grid lines from $p$ to $q$ (or from the origin to $x$): up or down, then across |
+| <span class="cg-swatch" style="background:#009E73"></span> | Chebyshev distance $d_\infty$ | Infinity norm $\norm{x}_\infty$ | `#009E73` (bluish green) | 3.42 | The longer of the two legs from $p$ to $q$ (or from the origin to $x$): across, then up or down; the shorter leg is faint gray |
 | <span class="cg-swatch" style="background:#2f3542"></span> | The points $p$ and $q$ | The point $x$ | `#2f3542` (figure ink) | 12.3 | Dots that can be dragged |
 
 - The Euclidean distance is the main object, so it is blue, the first Okabe–Ito color.
-- The taxicab path is wide and sky blue, so that the narrower green Chebyshev leg drawn on top of it stands out.
+- The taxicab path is wide and vermillion.
+  It goes up or down first and the Chebyshev legs go across first, so the two are on opposite sides of the segment from $p$ to $q$ and never overlap.
+  Each path goes the same way in every distance and norm figure.
 - The shorter Chebyshev leg is faint gray because it is not part of the distance: the Chebyshev distance is the longer leg.
 - The unit ball of each distance (a circle, a diamond, and a square) is a thin dashed line in the color of its distance.
 - Each distance also has its own shape (a straight segment, a path along the grid, one leg of that path) and its own label, such as $d_\infty$, so the figure can be read without color.
-- In the calculation box, each distance's formula is written in its color.
-- Sky blue is too light for text, so the taxicab distance's label, the lengths of its legs, and its formula in the calculation box are in the figure ink (`TEXT_COLORS` in `distances.ts`).
+- In the calculation box, only the name of each distance and its value are in its color, such as $d_1(p, q)$ and the final number in vermillion; the rest of the formula is in the figure ink.
+- The label $d_1$ beside the taxicab path is vermillion, but the lengths of its legs are in the figure ink, because they are not the distance.
 
 ## Interface colors on tool pages
 

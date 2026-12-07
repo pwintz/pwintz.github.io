@@ -4,6 +4,16 @@ title: Two speakers playing the same $340$ Hz tone in phase, heard at a point $2
 level: high-school
 description: >-
   The speed of sound in the air is $340$ m/s, so the wavelength of the tone is $1$ m.
+figure:
+  widget: wave-sum
+  params:
+    fixed: true
+    mode: interference
+    path: true
+    difference: 1
+    wavelength: 1
+  caption: |-
+    The two sound waves at the listener, whose paths differ by $\Delta d$, and their sum.
 is: [
   interference,
   constructive_interference

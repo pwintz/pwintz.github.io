@@ -1,5 +1,4 @@
 ---
-published: false
 title: Measurement Noise
 term: measurement noise
 applies_to: control systems

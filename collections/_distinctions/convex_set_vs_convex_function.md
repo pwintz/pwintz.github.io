@@ -16,5 +16,6 @@ examples:
   - example: abs_x
   - example: x_to_sin_x
 see_also:
+  - convex_vs_pseudoconvex_vs_quasiconvex_functions
   - types_of_differentiability
 ---

@@ -200,13 +200,13 @@ def process(path, terms):
     lines = front.split("\n")
     out = []
     i = 0
-    # Block scalars to process: text, caveat, summary, and the items under properties.
+    # Block scalars to process: text, caveat, summary, and the items under properties (strings, or maps with text).
     in_properties = False
     while i < len(lines):
         line = lines[i]
         if re.match(r"^\S", line):
             in_properties = line.startswith("properties:")
-        m = re.match(r"^(\s*)(?:(text|caveat|summary):|(- )) *[|>]-?\s*$", line)
+        m = re.match(r"^(\s*(?:- )?)(?:(text|caveat|summary):|(- )) *[|>]-?\s*$", line)
         if m and (m.group(2) or (m.group(3) and in_properties)):
             indent = len(m.group(1))
             out.append(line)

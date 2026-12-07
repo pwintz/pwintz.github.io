@@ -364,13 +364,15 @@ export class Scene {
    * in order of preference; the first whose box is clear of the arrows and labels drawn so far is
    * used, or else the one that covers the least (covering a label is worse than crossing an arrow).
    * The text is kept inside the canvas.
+   * A `background` label (such as a faint note) still keeps clear of what is there, but labels placed after it don't
+   * avoid it, and a math label in `htmlLayer` goes under the other labels.
    */
-  labelAway(label: PlotLabel, anchors: [number, number, number, number][], color: string, font: string, gap: number): void {
+  labelAway(label: PlotLabel, anchors: [number, number, number, number][], color: string, font: string, gap: number, background = false): void {
     const ctx = this.ctx;
     const text = typeof label === 'string' ? label : label.text;
     const size = parseFloat(font.match(/(\d+(?:\.\d+)?)px/)?.[1] ?? '14');
     if (this.htmlLayer && typeof label !== 'string') {
-      this.htmlLabel(label.tex, anchors, color, size, gap);
+      this.htmlLabel(label.tex, anchors, color, size, gap, background);
       return;
     }
     // TeX is drawn a little larger than the text, so its letters look the same size.
@@ -395,7 +397,7 @@ export class Scene {
     // The cheapest spot, keeping the earliest among ties.
     const spot = anchors.map(place).map(c => ({ ...c, cost: cost(c.box) }))
       .reduce((best, c) => (c.cost < best.cost ? c : best));
-    this.labelBoxes.push(spot.box);
+    if (!background) this.labelBoxes.push(spot.box);
     if (math) {
       this.haloImage(math, spot.lx, spot.ly);
       return;
@@ -409,7 +411,7 @@ export class Scene {
    * A math label as HTML in `htmlLayer`, placed like `labelAway` places text: typeset by MathJax (once it is ready;
    * until then, nothing shows), in the page's font size `size`, so that it matches the math around the plot.
    */
-  private htmlLabel(tex: string, anchors: [number, number, number, number][], color: string, size: number, gap: number): void {
+  private htmlLabel(tex: string, anchors: [number, number, number, number][], color: string, size: number, gap: number, background: boolean): void {
     if (!mathHTMLReady()) {
       // Typesets nothing yet, but redraws the plots once MathJax is ready.
       mathHTML(tex, requestRedraws);
@@ -432,18 +434,23 @@ export class Scene {
     el.hidden = false;
     el.style.color = color;
     el.style.fontSize = `${size}px`;
+    // A background label goes first in the layer, so that the other labels are drawn over it (and an element that
+    // showed one goes back to the end when it shows another label).
+    if (background && el !== this.htmlLayer!.firstElementChild) this.htmlLayer!.prepend(el);
+    if (!background && el.dataset.background) this.htmlLayer!.append(el);
+    if (background) el.dataset.background = "1"; else delete el.dataset.background;
     if (el.dataset.tex !== tex) {
       el.dataset.tex = tex;
       el.innerHTML = mathHTML(tex, requestRedraws);
     }
     const hw = el.offsetWidth / 2, hh = el.offsetHeight / 2;
-    const spot = this.placeLabel(anchors, hw, hh, gap);
+    const spot = this.placeLabel(anchors, hw, hh, gap, background);
     el.style.left = `${spot.lx - hw}px`;
     el.style.top = `${spot.ly - hh}px`;
   }
 
   /** The spot for a label box of half-size (hw, hh) near one of `anchors` (see `labelAway`), recorded as taken. */
-  private placeLabel(anchors: [number, number, number, number][], hw: number, hh: number, gap: number): { lx: number; ly: number } {
+  private placeLabel(anchors: [number, number, number, number][], hw: number, hh: number, gap: number, background: boolean): { lx: number; ly: number } {
     const place = ([x, y, ux, uy]: [number, number, number, number]) => {
       const d = gap * this.textScale + Math.abs(ux) * hw + Math.abs(uy) * hh;
       const lx = Math.max(hw + 2, Math.min(this.width - hw - 2, x + ux * d));
@@ -455,7 +462,7 @@ export class Scene {
       + 10 * this.labelBoxes.filter(o => o.x0 < b.x1 && b.x0 < o.x1 && o.y0 < b.y1 && b.y0 < o.y1).length;
     const spot = anchors.map(place).map(c => ({ ...c, cost: cost(c.box) }))
       .reduce((best, c) => (c.cost < best.cost ? c : best));
-    this.labelBoxes.push(spot.box);
+    if (!background) this.labelBoxes.push(spot.box);
     return spot;
   }
 

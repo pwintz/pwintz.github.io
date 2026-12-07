@@ -13,6 +13,13 @@ levels:
     text: |-
       Consider two [waves](/dictionary/definitions/wave) that travel through the same place at the same time, such as the sound waves from two speakers.
       _Interference_ is the combination of the two waves in which the displacement at each point and time is the sum of the [displacements](/dictionary/definitions/displacement) of the two waves.
+    figure:
+      widget: wave-sum
+      params:
+        mode: interference
+        phase: 60
+      caption: |-
+        Two waves whose phases differ by $\phi$, and their sum.
   undergraduate:
     context: linear waves
     text: |-
@@ -23,6 +30,13 @@ levels:
 
       where $\phi_1 = \arg A_1$ and $\phi_2 = \arg A_2$.
       _Interference_ is the difference between the intensity of the sum and the sum $\abs{A_1}^2 + \abs{A_2}^2$ of the separate intensities, which is given by the last term, called the _interference term_.
+    figure:
+      widget: wave-sum
+      params:
+        mode: interference
+        phase: 60
+      caption: |-
+        Two waves whose phases differ by $\phi$, and their sum.
 properties:
   - |-
     Two [waves](/dictionary/definitions/wave) have [constructive interference](/dictionary/definitions/constructive-interference) at a point where the waves are in [phase](/dictionary/definitions/phase-wave), so the amplitude of the sum is the sum of the [amplitudes](/dictionary/definitions/amplitude) $\abs{A_1} + \abs{A_2}$.

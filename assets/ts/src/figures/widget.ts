@@ -57,6 +57,12 @@ export const fixed = (v: number, digits = 2) => {
   return (Number(s) === 0 ? s.replace("-", "") : s).replace("-", "−");
 };
 
+/** The number of decimals in a grid step such as a drag's `snap`: 0 for 1, 1 for 0.5 or 0.1, and 2 for 0.25. */
+export function snapDecimals(snap: number): number {
+  for (let d = 0; d < 6; d++) if (Math.abs(snap * 10 ** d - Math.round(snap * 10 ** d)) < 1e-9) return d;
+  return 6;
+}
+
 /** A slider in the figure's control panel (beside the canvas), with its label (HTML) beside it. Calls `input` with each new value. */
 export function addSlider(
   env: FigureEnv, labelHtml: string, o: { min: number; max: number; step: number; value: number },
@@ -320,6 +326,12 @@ export function steadyTex(text: string, ...widest: string[]): string {
   const room = widest.map(unsigned).reduce((a, b) => (texNumberWidth(b) > texNumberWidth(a) ? b : a), text);
   return room === text ? `{${texNumber(text)}}` : `{\\phantom{${texNumber(room)}}\\llap{${texNumber(text)}}}`;
 }
+
+/**
+ * `fixed(v, decimals)` in TeX, as wide as `fixed(max, decimals)` (see `steadyTex`): for a number in the middle of a line
+ * of showCalc that changes while the reader drags, with `max` the largest size it can have.
+ */
+export const steadyNumTex = (v: number, decimals: number, max: number) => steadyTex(fixed(v, decimals), fixed(max, decimals));
 
 /**
  * A number that `fixed(v, digits)` would round to 0, but that isn't 0, in scientific notation (such as

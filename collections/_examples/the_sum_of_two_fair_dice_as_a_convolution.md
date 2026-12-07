@@ -4,6 +4,15 @@ title: 'The probabilities of the sum of two fair dice, as the convolution of the
 level: high-school
 description: >-
   Each fair die shows $1$, $2$, $3$, $4$, $5$, or $6$, each with probability $1/6$, and the dice are rolled independently.
+figure:
+  widget: list-convolution
+  params:
+    fixed: true
+    a: [1/6, 1/6, 1/6, 1/6, 1/6, 1/6]
+    b: [1/6, 1/6, 1/6, 1/6, 1/6, 1/6]
+    k: 5
+  caption: |-
+    The convolution of the probabilities of the faces of two dice.
 is: [convolution]
 values:
   convolution: '$(1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1) / 36$, for the sums $2$ through $12$'

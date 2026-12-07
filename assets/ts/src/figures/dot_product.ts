@@ -1,0 +1,283 @@
+// ╭───────────────────────────────────────────────────────────────╮
+// │      The dot product of two vectors that the reader drags       │
+// ╰───────────────────────────────────────────────────────────────╯
+// The reader drags the tips of two vectors x and y in ℝ² (they snap to a grid), and a box works out x · y from the
+// entries, x₁y₁ + x₂y₂, and, with `angle`, from the lengths and the angle θ between them, ‖x‖ ‖y‖ cos θ, which the
+// figure marks with an arc. When x · y = 0, the arc becomes a right-angle mark, and a line below the figure says that x
+// and y are orthogonal. With `cauchy_schwarz`, the box also compares |x · y| with ‖x‖ ‖y‖. With `values`, the figure's
+// labels give the lengths, and a box at the bottom gives only the comparison.
+//
+// Params:
+//   x, y:            the vectors at the start (default [3, 1] and [1, 2]).
+//   angle:           true to mark the angle θ between x and y and work out ‖x‖ ‖y‖ cos θ too (default true).
+//   cauchy_schwarz:  true to compare |x · y| with ‖x‖ ‖y‖ (default false).
+//   vectors:         true to write x and y in vector notation, \vect{x} and \vect{y} (default false).
+//   coordinates:     true to write each vector's coordinates in its tip's label, as in x = (3, 1) (default false).
+//   lengths:         true to label the lengths ‖x‖ and ‖y‖ beside the arrows (default false).
+//   projection:      true to draw the projection of y onto the line of x, with its length ‖y‖ |cos θ| marked beside
+//                    it (default false).
+//   rectangles:      true to draw two rectangles beside the line of x, on the side away from y, that share the side
+//                    ‖x‖ (x turned a quarter turn): one with the side ‖y‖ along the line of x (y turned onto it), with
+//                    area ‖x‖ ‖y‖, and one with the projection's length ‖y‖ |cos θ| along it, with area |x · y|
+//                    (default false).
+//   values:          true to write the values in the figure's labels (‖x‖ = 3.16, the projection's length, and the
+//                    rectangles' areas) and, in a box at the bottom, only the Cauchy–Schwarz inequality, without the
+//                    steps that work out x · y (default false).
+//   snap:            the grid step that the tips snap to (default 0.5).
+//   decimals:        the entries are written with this many decimals and the products and lengths with twice as many
+//                    (at least 2), with steady widths, so the box holds still while the reader drags (default: the
+//                    decimals of `snap`, so 1 for 0.5).
+
+import { OKABE_ITO } from "../common/scene3d";
+import { PLOT_COLORS } from "./function_plot";
+import { Plot2D, canvasRect, equalRanges } from "./plot2d";
+import { drawArrow, dragPoints } from "./plane_arrows";
+import { Widget, fixed, showCalc, snapDecimals, steadyTex, texColor } from "./widget";
+import { n2 } from "./distances";
+
+const X_COLOR = PLOT_COLORS[0], Y_COLOR = PLOT_COLORS[1], ANGLE_COLOR = OKABE_ITO.bluishGreen;
+
+/**
+ * The label at a vector's tip: its name, and, with `coordinates`, its coordinates with `decimals` decimals, as in
+ * x = (3.0, 1.0), so that the label keeps its width while the reader drags.
+ */
+export function tipLabel(name: string, v: [number, number], coordinates: boolean, decimals: number): string {
+  if (!coordinates) return name;
+  const f = (n: number) => fixed(n, decimals).replace("−", "-");
+  return `${name} = (${f(v[0])}, ${f(v[1])})`;
+}
+
+export const dot = (x: [number, number], y: [number, number]) => x[0] * y[0] + x[1] * y[1];
+
+/**
+ * The lines of TeX that work out x · y (and, with `angle`, ‖x‖ ‖y‖ cos θ; with `cs`, the Cauchy–Schwarz inequality).
+ * With `steps: false`, there are no lines that work out x · y, only the line for the Cauchy–Schwarz inequality.
+ * With `decimals`, the entries have that many decimals, and the products and lengths twice as many (at least 2), each
+ * as wide as its widest value, so the lines keep their widths; without it, numbers drop zeros at the end.
+ * The names and entries of x and y are written with `c.x` and `c.y` (to color them).
+ */
+export function dotLines(x: [number, number], y: [number, number], o: { angle?: boolean; cs?: boolean; decimals?: number; vectors?: boolean; steps?: boolean } = {}, c: { x: (t: string) => string; y: (t: string) => string } = { x: t => t, y: t => t }): string[] {
+  const X = c.x(o.vectors ? "\\vect{x}" : "x"), Y = c.y(o.vectors ? "\\vect{y}" : "y");
+  const steady = o.decimals !== undefined;
+  const pd = steady ? Math.max(2, 2 * o.decimals!) : 2;
+  // An entry, a product (such as x · y, up to two digits before the point), and a length (one digit).
+  const entry = (v: number) => (steady ? fixed(v, o.decimals!).replace("−", "-") : n2(v));
+  const product = (v: number) => (steady ? steadyTex(fixed(v, pd).replace("−", "-"), fixed(88, pd)) : n2(v));
+  const length = (v: number) => v.toFixed(2);
+  // A number in parentheses when it is negative, as a factor: 2(−1).
+  // Each entry in its vector's color, as its name x₁, y₁, … is.
+  const factor = (v: number, first: boolean, col: (t: string) => string) => (v < 0 || !first ? `(${col(entry(v))})` : col(entry(v)));
+  const d = dot(x, y);
+  const steps = o.steps !== false;
+  const value = steady ? fixed(d, pd).replace("−", "-") : n2(d);
+  const lines = steps ? [`${X} \\cdot ${Y} = ${c.x("x_1")} ${c.y("y_1")} + ${c.x("x_2")} ${c.y("y_2")} = ${factor(x[0], true, c.x)}${factor(y[0], false, c.y)} + ${factor(x[1], true, c.x)}${factor(y[1], false, c.y)} = ${value}`] : [];
+  const nx = Math.hypot(...x), ny = Math.hypot(...y);
+  if (steps && o.angle && nx > 0 && ny > 0) {
+    const theta = Math.acos(Math.max(-1, Math.min(1, d / (nx * ny))));
+    const deg = Math.round((theta * 180) / Math.PI);
+    const degTex = steady ? steadyTex(String(deg), "180") : String(deg);
+    lines.push(`\\norm{${X}} \\norm{${Y}} \\cos \\theta = (${length(nx)})(${length(ny)}) \\cos ${degTex}^{\\circ} = ${(nx * ny * Math.cos(theta)).toFixed(2).replace(/^-0\.00$/, "0.00")}`);
+  }
+  if (o.cs) lines.push(`\\abs{${X} \\cdot ${Y}} = ${product(Math.abs(d))} \\le ${steady ? steadyTex((nx * ny).toFixed(pd), fixed(88, pd)) : (nx * ny).toFixed(2)} = \\norm{${X}} \\norm{${Y}}`);
+  return lines;
+}
+
+const INK = "#2f3542", GUIDE = "#9aa0a6", PROJECTION = OKABE_ITO.orange;
+
+/** The unit normal in pixels to the plot direction v, turned a quarter turn counterclockwise (side 1) or clockwise (−1). */
+function pixelNormal(plot: Plot2D, v: [number, number], side: number): [number, number] {
+  const [ox, oy] = plot.px(0, 0), [vx, vy] = plot.px(...v);
+  const l = Math.hypot(vx - ox, vy - oy) || 1;
+  // On the screen y points down, so counterclockwise in the plot is (dy, −dx) in pixels.
+  return [(side * (vy - oy)) / l, (-side * (vx - ox)) / l];
+}
+
+/**
+ * The label `tex` beside the arrow from 0 to v, at the fraction `at` of the way along it, on the given side (1:
+ * counterclockwise), or else on the other side at its middle.
+ */
+function lengthLabel(plot: Plot2D, v: [number, number], tex: string, color: string, side: number, at = 0.5): void {
+  const [ax, ay] = plot.px(at * v[0], at * v[1]), [mx, my] = plot.px(v[0] / 2, v[1] / 2);
+  const [nx, ny] = pixelNormal(plot, v, side);
+  plot.label({ text: tex, tex }, at * v[0], at * v[1], color, [[ax, ay, nx, ny], [mx, my, -nx, -ny]], 6);
+}
+
+/**
+ * The projection of y onto the line of x: a dashed line from the tip of y that meets the line of x at a right angle,
+ * the line of x extended (dashed) to the foot when the foot is past either end of x, and, beside the line of x on the
+ * side away from y, a bracket from 0 to the foot labeled with its length ‖y‖ |cos θ|.
+ */
+export function projectionFoot(x: [number, number], y: [number, number]): [number, number] | null {
+  const xx = dot(x, x);
+  if (xx === 0) return null;
+  const t = dot(x, y) / xx;
+  return [t * x[0], t * x[1]];
+}
+
+function drawProjection(plot: Plot2D, x: [number, number], y: [number, number], values: boolean, bracket = true): void {
+  const foot = projectionFoot(x, y);
+  if (!foot || Math.hypot(...foot) < 1e-9 || Math.hypot(...y) === 0) return;
+  const t = dot(x, y) / dot(x, x);
+  if (t > 1) plot.segment(x, foot, GUIDE, 1.5, [5, 4]);
+  if (t < 0) plot.segment([0, 0], foot, GUIDE, 1.5, [5, 4]);
+  plot.segment(y, foot, GUIDE, 1.5, [5, 4]);
+  // With the rectangles, the side of the one for |x · y| along the line of x marks the projection instead.
+  if (!bracket) return;
+  // The bracket: offset from the line of x, on the side away from y, with a tick at each end.
+  const s = plot.scene;
+  const side = -(Math.sign(x[0] * y[1] - x[1] * y[0]) || 1);
+  const [nx, ny] = pixelNormal(plot, x, side);
+  const off = s.px(9), tick = s.px(5);
+  const [ax, ay] = plot.px(0, 0), [bx, by] = plot.px(...foot);
+  const at = (px: number, py: number, d: number) => plot.fromPx(px + nx * d, py + ny * d);
+  plot.segment(at(ax, ay, off), at(bx, by, off), PROJECTION, 2.5);
+  plot.segment(at(ax, ay, off - tick), at(ax, ay, off + tick), PROJECTION, 2);
+  plot.segment(at(bx, by, off - tick), at(bx, by, off + tick), PROJECTION, 2);
+  const [mx, my] = [(ax + bx) / 2 + nx * off, (ay + by) / 2 + ny * off];
+  // Orange is too light for text, so the label is in the figure's ink.
+  const len = Math.hypot(...foot).toFixed(2);
+  const tex = `\\norm{\\vect{y}} \\abs{\\cos(\\theta)}${values ? ` = ${len}` : ""}`;
+  s.labelAway({ text: `‖y‖ |cos θ|${values ? ` = ${len}` : ""}`, tex }, [[mx, my, nx, ny]], INK, `${s.px(14)}px serif`, 3);
+}
+
+/**
+ * The corners of the rectangles for ‖x‖ ‖y‖ and |x · y|: both start at 0 and run along the line of x, toward the
+ * projection's foot (or along x when the foot is 0), for ‖y‖ and for ‖y‖ |cos θ|, and a distance ‖x‖ across it, on the
+ * side away from y. Null when x or y is 0.
+ */
+export function productRectangles(x: [number, number], y: [number, number]): { outer: [number, number][]; inner: [number, number][] } | null {
+  const nx = Math.hypot(...x), ny = Math.hypot(...y);
+  if (nx === 0 || ny === 0) return null;
+  const d = dot(x, y), sign = d < 0 ? -1 : 1;
+  const u: [number, number] = [(sign * x[0]) / nx, (sign * x[1]) / nx];
+  // Across the line of x, away from y (or clockwise from x when y is on the line of x).
+  const side = -(Math.sign(x[0] * y[1] - x[1] * y[0]) || 1);
+  const n: [number, number] = [-side * x[1], side * x[0]];
+  const box = (l: number): [number, number][] => [[0, 0], [l * u[0], l * u[1]], [l * u[0] + n[0], l * u[1] + n[1]], [n[0], n[1]]];
+  return { outer: box(ny), inner: box(Math.abs(d) / nx) };
+}
+
+const OUTER_FILL = "rgba(47, 53, 66, 0.10)", INNER_FILL = "rgba(230, 159, 0, 0.35)";
+
+/** An arc about 0 from p to q (the shorter way), dashed: the path of p turned onto q. */
+function turnArc(plot: Plot2D, p: [number, number], q: [number, number]): void {
+  const a = Math.atan2(p[1], p[0]), r = Math.hypot(...p);
+  let delta = Math.atan2(q[1], q[0]) - a;
+  while (delta > Math.PI) delta -= 2 * Math.PI;
+  while (delta < -Math.PI) delta += 2 * Math.PI;
+  if (Math.abs(delta) < 1e-6) return;
+  plot.path(Array.from({ length: 49 }, (_, i) => {
+    const t = a + (delta * i) / 48;
+    return [r * Math.cos(t), r * Math.sin(t)] as [number, number];
+  }), GUIDE, 1.5, [4, 4]);
+}
+
+function drawRectangles(plot: Plot2D, x: [number, number], y: [number, number], xTex: string, yTex: string, values: boolean): void {
+  const rects = productRectangles(x, y);
+  if (!rects) return;
+  const { outer, inner } = rects;
+  const nx = Math.hypot(...x), ny = Math.hypot(...y), d = Math.abs(dot(x, y));
+  plot.clipped(() => {
+    plot.polygon(outer, OUTER_FILL, INK, 1);
+    if (d > 1e-9) plot.polygon(inner, INNER_FILL, PROJECTION, 1.5);
+    // y turned onto the line of x, and x turned a quarter turn, to the sides of the rectangles.
+    turnArc(plot, y, outer[1]);
+    turnArc(plot, x, outer[3]);
+  });
+  const s = plot.scene, font = `${s.px(14)}px serif`;
+  const center = (a: [number, number], b: [number, number]) => plot.px((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+  // ‖x‖ ‖y‖ outside the outer rectangle's far corner (or else in the part of it past the inner one), and |x · y| in
+  // the inner one.
+  const [cx, cy] = plot.px(...outer[2]), [mx, my] = center(outer[0], outer[2]), [sx, sy] = center(inner[1], outer[2]);
+  const l = Math.hypot(cx - mx, cy - my) || 1;
+  const [ix, iy] = center(inner[0], inner[2]);
+  const outerTex = `\\norm{${xTex}} \\norm{${yTex}}${values ? ` = ${(nx * ny).toFixed(2)}` : ""}`;
+  const innerTex = `\\abs{${xTex} \\cdot ${yTex}}${values ? ` = ${d.toFixed(2)}` : ""}`;
+  s.labelAway({ text: "‖x‖ ‖y‖", tex: outerTex }, [[cx, cy, (cx - mx) / l, (cy - my) / l], [sx, sy, 0, 0]], INK, font, 4);
+  if (d > 1e-9) s.labelAway({ text: "|x · y|", tex: innerTex }, [[ix, iy, 0, 0]], INK, font, 0);
+}
+
+export const dotProduct: Widget = env => {
+  const params = env.params;
+  const pts: Record<string, [number, number]> = {
+    x: ((params.x as number[] | undefined) ?? [3, 1]).map(Number) as [number, number],
+    y: ((params.y as number[] | undefined) ?? [1, 2]).map(Number) as [number, number],
+  };
+  let plot = new Plot2D(env.scene, { x: 0, y: 0, w: 1, h: 1 }, [-4, 4], [-4, 4]);
+  dragPoints(env, () => plot, pts, Number(params.snap ?? 0.5));
+
+  return () => {
+    const s = env.scene;
+    const { x, y } = pts;
+    const vectors = params.vectors === true, values = params.values === true;
+    const xTex = vectors ? "\\vect{x}" : "x", yTex = vectors ? "\\vect{y}" : "y";
+    const color = { x: (t: string) => texColor(X_COLOR, t), y: (t: string) => texColor(Y_COLOR, t) };
+    const decimals = params.decimals === undefined ? snapDecimals(Number(params.snap ?? 0.5)) : Number(params.decimals);
+    showCalc(env, dotLines(x, y, { angle: params.angle !== false, cs: params.cauchy_schwarz === true, decimals, vectors, steps: !values }, color), values ? "bottom-left" : "top-left");
+    // When x · y = 0, the readout says so.
+    const zero = Math.abs(dot(x, y)) < 1e-9 && Math.hypot(...x) > 0 && Math.hypot(...y) > 0;
+    env.readout.innerHTML = zero ? "<i>x</i> · <i>y</i> = 0, so <i>x</i> and <i>y</i> are orthogonal." : "";
+
+    s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
+    const rect = canvasRect(s, 4, env.calc);
+    const [ex, ey] = equalRanges([-4, 4], [-4, 4], rect.w, rect.h);
+    plot = new Plot2D(s, rect, ex, ey);
+    plot.axes({ xStep: 1, yStep: 1 });
+    // With `angle`, the angle between x and y: an arc, or a right-angle mark when they are orthogonal.
+    const nx = Math.hypot(...x), ny = Math.hypot(...y);
+    if (params.angle !== false && nx > 0 && ny > 0) {
+      const ax = Math.atan2(x[1], x[0]), ay = Math.atan2(y[1], y[0]);
+      let delta = ay - ax;
+      while (delta > Math.PI) delta -= 2 * Math.PI;
+      while (delta < -Math.PI) delta += 2 * Math.PI;
+      const r = Math.min(0.7, 0.45 * Math.min(nx, ny));
+      const theta = { text: "θ", tex: "\\theta" };
+      if (Math.abs(dot(x, y)) < 1e-9) {
+        const u: [number, number] = [x[0] / nx * r * 0.7, x[1] / nx * r * 0.7], v: [number, number] = [y[0] / ny * r * 0.7, y[1] / ny * r * 0.7];
+        plot.path([u, [u[0] + v[0], u[1] + v[1]], v], ANGLE_COLOR, 2);
+        // θ beside the mark, on the far side of its corner.
+        const c: [number, number] = [u[0] + v[0], u[1] + v[1]];
+        const [cx, cy] = plot.px(...c), [ox, oy] = plot.px(0, 0), l = Math.hypot(cx - ox, cy - oy);
+        plot.label(theta, c[0], c[1], ANGLE_COLOR, [[cx, cy, (cx - ox) / l, (cy - oy) / l]]);
+      } else {
+        plot.path(Array.from({ length: 41 }, (_, i) => {
+          const t = ax + (delta * i) / 40;
+          return [r * Math.cos(t), r * Math.sin(t)] as [number, number];
+        }), ANGLE_COLOR, 2);
+        const mid = ax + delta / 2;
+        plot.label(theta, r * Math.cos(mid), r * Math.sin(mid), ANGLE_COLOR);
+      }
+    }
+    if (params.rectangles === true) drawRectangles(plot, x, y, xTex, yTex, values);
+    if (params.projection === true) drawProjection(plot, x, y, values, params.rectangles !== true);
+    drawArrow(plot, [0, 0], y, Y_COLOR);
+    drawArrow(plot, [0, 0], x, X_COLOR);
+    plot.dot(x[0], x[1], 5, X_COLOR);
+    plot.dot(y[0], y[1], 5, Y_COLOR);
+    const coords = params.coordinates === true;
+    plot.label({ text: tipLabel("x", x, coords, decimals), tex: tipLabel(xTex, x, coords, decimals) }, x[0], x[1], X_COLOR);
+    plot.label({ text: tipLabel("y", y, coords, decimals), tex: tipLabel(yTex, y, coords, decimals) }, y[0], y[1], Y_COLOR);
+    if (params.lengths === true) {
+      // Each length beside its arrow, on the side away from the other vector (or else on the other side).
+      const xLen = `\\norm{${xTex}}${values ? ` = ${nx.toFixed(2)}` : ""}`, yLen = `\\norm{${yTex}}${values ? ` = ${ny.toFixed(2)}` : ""}`;
+      const turn = Math.sign(x[0] * y[1] - x[1] * y[0]) || 1;
+      // The projection's bracket runs beside x from 0 to the foot (the fraction t of x), on the side away from y, so
+      // the length of x goes beside the rest of x, or on the side of y when the bracket covers all of x.
+      const t = params.projection === true && dot(x, x) > 0 ? dot(x, y) / dot(x, x) : 0;
+      const rects = params.rectangles === true ? productRectangles(x, y) : null;
+      if (rects) {
+        // The length of x beside the rectangles' side ‖x‖ (x turned a quarter turn), outside them.
+        const [ax, ay] = plot.px(0, 0), [cx, cy] = plot.px(rects.outer[3][0] / 2, rects.outer[3][1] / 2), [fx, fy] = plot.px(...rects.outer[1]);
+        const l = Math.hypot(fx - ax, fy - ay) || 1;
+        plot.label({ text: xLen, tex: xLen }, rects.outer[3][0] / 2, rects.outer[3][1] / 2, X_COLOR, [[cx, cy, (ax - fx) / l, (ay - fy) / l]], 6);
+      } else if (t >= 0.8) lengthLabel(plot, x, xLen, X_COLOR, turn);
+      else lengthLabel(plot, x, xLen, X_COLOR, -turn, t > 0 ? (t + 1) / 2 : 0.5);
+      // The length of y goes on the side away from x, or, with the projection, on the side away from the dashed line
+      // from its tip to the foot (which, for an obtuse angle, is the side away from x).
+      const foot = params.projection === true ? projectionFoot(x, y) : null;
+      const ySide = foot ? (dot([-y[1], y[0]], [foot[0] - y[0] / 2, foot[1] - y[1] / 2]) > 0 ? -1 : 1) : turn;
+      lengthLabel(plot, y, yLen, Y_COLOR, ySide);
+    }
+    s.finish();
+  };
+};

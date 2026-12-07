@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fromInts } from "../src/determinants/det_math";
-import { cofactorBlock, cofactorOf, det2Lines, det3Lines, expansionBlock, minorBlock, parseMatrix, struckMatrixTex } from "../src/figures/determinant";
+import { cofactorBlock, cofactorOf, det2Lines, det3Lines, detBlocks, expansionBlock, minorBlock, parseMatrix, struckMatrixTex } from "../src/figures/determinant";
 import { fraction } from "../src/matrix/fraction";
 
 const A = fromInts([[1, 2, 3], [4, 5, 6], [7, 8, 10]]);
@@ -80,4 +80,12 @@ test("typed entries", () => {
   assert.deepEqual(parseMatrix([["1", "1/2"], ["-3", "0.25"]]), { A: [[fraction(1), fraction(1, 2)], [fraction(-3), fraction(1, 4)]], bad: null, empty: false });
   assert.deepEqual(parseMatrix([["1", ""], ["2", "3"]]), { A: [[fraction(1), null], [fraction(2), fraction(3)]], bad: null, empty: true });
   assert.deepEqual(parseMatrix([["1", "2"], ["x", "y"]]), { A: [[fraction(1), fraction(2)], [null, null]], bad: [1, 0], empty: false });
+});
+
+test("headings on the blocks when there are several", () => {
+  const titles = (mode: "det" | "minor" | "cofactor", expand = false) => detBlocks(A, mode, 1, 2, expand).map(b => b.title);
+  assert.deepEqual(titles("det"), [undefined]);
+  assert.deepEqual(titles("minor"), [undefined]);
+  assert.deepEqual(titles("cofactor"), ["Minor", "Cofactor"]);
+  assert.deepEqual(titles("cofactor", true), ["Minor", "Cofactor", "Determinant"]);
 });

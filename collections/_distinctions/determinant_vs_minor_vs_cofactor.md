@@ -1,5 +1,4 @@
 ---
-published: false
 title: Determinant vs. Minor vs. Cofactor
 kind: siblings
 areas: [linear-algebra]

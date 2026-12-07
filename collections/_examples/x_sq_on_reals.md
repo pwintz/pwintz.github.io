@@ -20,6 +20,8 @@ is: [
   relation,
   positive_definite_function,
   convex_function,
+  pseudoconvex_function,
+  quasiconvex_function,
   locally_Lipschitz_continuous
 ]
 is_not: [
@@ -40,6 +42,10 @@ values:
 why:
   convex_function: >-
     The function $x \mapsto x^2$ is convex, because its second derivative is $2 \geq 0$.
+  pseudoconvex_function: >-
+    The function $x \mapsto x^2$ is pseudoconvex, because it is convex and differentiable.
+  quasiconvex_function: >-
+    The function $x \mapsto x^2$ is quasiconvex, because each sublevel set $\setdef{x \suchthat x^2 \leq c}$ is the interval $[-\sqrt{c}, \sqrt{c}]$ if $c \geq 0$ and is empty if $c < 0$.
   domain: >-
     $f$ is declared as a function $\reals \to \reals$.
   codomain: >-

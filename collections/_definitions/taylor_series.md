@@ -10,12 +10,22 @@ levels:
       Consider a function $f$ and a point $a$.
       The _Taylor series_ of $f$ at $a$ is the "[polynomial](/dictionary/definitions/polynomial) with infinitely many terms" whose value and derivatives of every order at $a$ are the same as those of $f$.
       For example, the Taylor series of $e^x$ at $0$ is $1 + x + x^2/2 + x^3/6 + \dots$.
+    figure:
+      widget: taylor
+      params: { fn: exp, degree: 3 }
+      caption: |-
+        The graph of $f(x) = e^x$ and the sum $P_n$ of the terms of its Taylor series up to degree $n$ (dashed).
   undergraduate:
     text: |-
       Consider a function $f : I \to \reals$ on an open interval $I$ and a point $a \in I$ such that $f$ has derivatives of every order at $a$.
       The _Taylor series_ of $f$ at $a$ is the power series
 
       $$\sum_{n=0}^{\infty} \frac{f^{(n)}(a)}{n!} (x - a)^n.$$
+    figure:
+      widget: taylor
+      params: { fn: exp, degree: 3 }
+      caption: |-
+        The graph of $f(x) = e^x$ and the sum $P_n$ of the terms of its Taylor series up to degree $n$ (dashed).
 properties:
   - |-
     The partial sums of the Taylor series of $f$ at $a$ are the [Taylor polynomials](/dictionary/definitions/taylor-polynomial) of $f$ at $a$.

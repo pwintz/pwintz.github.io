@@ -1,4 +1,5 @@
 ---
+published: false
 title: Function
 term: function
 applies_to: mappings
@@ -12,6 +13,16 @@ levels:
       Consider two sets $X$ and $Y$.
       A _function_ $f : X \to Y$ assigns to each element $x$ of $X$ exactly one element $f(x)$ of $Y$.
       The set $X$ is called the [domain](/dictionary/definitions/domain) of $f$, and $Y$ is called the [codomain](/dictionary/definitions/codomain) of $f$.
+    figure:
+      widget: set-map
+      aspect: 4 / 3
+      params:
+        domain: ["1", "2", "3"]
+        codomain: ["4", "5", "6", "7"]
+        map: ["4", "6", "5"]
+        edit: true
+      caption: |-
+        A function $f$ from $\setdef{1, 2, 3}$ to $\setdef{4, 5, 6, 7}$. Choose the output of each input.
   graduate:
     context: set theory
     text: |-

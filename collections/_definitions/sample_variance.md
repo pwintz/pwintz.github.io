@@ -1,4 +1,5 @@
 ---
+published: false
 title: Sample Variance
 term: sample variance
 applies_to: data sampled from a population
@@ -12,6 +13,13 @@ levels:
       $$s^2 = \frac{1}{n - 1} \sum_{i = 1}^{n} (x_i - \bar{x})^2.$$
 
       The sample variance estimates the [variance](/dictionary/definitions/variance) of the whole population.
+    figure:
+      widget: data-summary
+      params:
+        data: [2, 4, 9]
+        show: [mean, sample_variance]
+      caption: |-
+        The calculation of the sample mean $\bar{x}$ and the sample variance $s^2$.
   undergraduate:
     context: statistics
     text: |-

@@ -12,10 +12,24 @@ levels:
   high-school:
     text: |-
       Consider a [sequence](/dictionary/definitions/sequence) of numbers $a_1, a_2, a_3, \dots$ The _limit_ of the sequence is the number $L$ that its terms $a_n$ approach as $n$ grows.
+    figure:
+      widget: sequence-limit
+      params:
+        sequence: one_over_n
+        epsilon: 0.2
+      caption: |-
+        The terms of a sequence, its limit $L$, and the numbers within $\varepsilon$ of $L$.
   undergraduate:
     text: |-
       Consider a sequence $(a_n)$ of [real numbers](/dictionary/definitions/real-number) and a number $L$.
       The number $L$ is the _limit_ of $(a_n)$ if for every $\varepsilon > 0$ there exists $N$ such that
 
       $$\abs{a_n - L} < \varepsilon \quad \text{for all } n \geq N.$$
+    figure:
+      widget: sequence-limit
+      params:
+        sequence: one_over_n
+        epsilon: 0.2
+      caption: |-
+        The terms of a sequence, its limit $L$, and the numbers within $\varepsilon$ of $L$.
 ---

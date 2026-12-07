@@ -11,6 +11,15 @@ levels:
       The _convolution_ of the two lists is the list $(c_0, c_1, \dots, c_{m + n})$ such that each entry $c_k$ is the sum of the products $a_j b_{k - j}$ for every $j$ such that both $a_j$ and $b_{k - j}$ are in the lists:
 
       $$c_k = \sum_{j} a_j b_{k - j}.$$
+    figure:
+      widget: list-convolution
+      params:
+        a: [1, 2]
+        b: [1, 3]
+        k: 1
+        polynomials: true
+      caption: |-
+        The calculation of the convolution $c$ of two lists $a$ and $b$.
   undergraduate:
     text: |-
       Consider two functions $f : \reals \to \complexes$ and $g : \reals \to \complexes$ such that $\int_{-\infty}^{\infty} \abs{f(t)} \dt$ and $\int_{-\infty}^{\infty} \abs{g(t)} \dt$ are finite.

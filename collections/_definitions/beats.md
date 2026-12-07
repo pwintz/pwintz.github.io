@@ -13,6 +13,14 @@ levels:
       _Beats_ are the [periodic](/dictionary/definitions/periodic) rise and fall of the amplitude of the sum of the sinusoids, which repeats at the _beat frequency_
 
       $$f_{\text{beat}} = \abs{f_1 - f_2}.$$
+    figure:
+      widget: wave-sum
+      params:
+        mode: beats
+        f1: 10
+        f2: 12
+      caption: |-
+        Two sinusoids with nearly the same frequency, and their sum.
 properties:
   - |-
     By the sum-to-product identity,

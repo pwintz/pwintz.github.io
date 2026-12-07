@@ -14,7 +14,8 @@ figure:
   alt: "A horizontal line at height 0 for negative x ending in a hollow dot at the origin, and a horizontal line at height 1 starting with a filled dot at x = 0."
 is: [
   jump_discontinuity,
-  upper_semicontinuous
+  upper_semicontinuous,
+  quasiconvex_function
 ]
 is_not: [
   sequentially_continuous, 
@@ -22,7 +23,8 @@ is_not: [
   removable_discontinuity, 
   infinite_discontinuity, 
   oscillating_discontinuity,
-  lower_semicontinuous
+  lower_semicontinuous,
+  convex_function
 ]
 values:
   limit_of_function: '$\lim_{x \to 0} f(x)$ does not exist'
@@ -48,4 +50,8 @@ why:
     Away from $0$, the step function is constant near each point.
   lower_semicontinuous: >-
     The step function is not lower semicontinuous at $0$, because $f(-1/n) = 0$ for every $n$, which is not greater than $f(0) - 1/2$.
+  convex_function: >-
+    The step function is not convex, because the segment from $(-1, 0)$ to $(1, 1)$ passes through $(0, 1/2)$, which is below the point $(0, 1)$ on the graph.
+  quasiconvex_function: >-
+    The step function is quasiconvex, because each sublevel set $\setdef{x \suchthat f(x) \leq c}$ is empty if $c < 0$, is $(-\infty, 0)$ if $0 \leq c < 1$, and is $\reals$ if $c \geq 1$.
 ---

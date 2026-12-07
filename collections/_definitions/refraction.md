@@ -12,6 +12,14 @@ levels:
     text: |-
       Consider a [wave](/dictionary/definitions/wave) that crosses the boundary between two materials in which the wave travels at different speeds, such as light passing from air into glass.
       _Refraction_ is the change in the direction of the wave as the wave crosses the boundary.
+    figure:
+      widget: refraction
+      params:
+        top: air
+        bottom: water
+        angle: 40
+      caption: |-
+        A ray of light passing from one material into another. Drag the start of the ray.
 properties:
   - |-
     (Snell's law.)

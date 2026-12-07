@@ -32,9 +32,8 @@ levels:
         matrix: [[1, 2, 3], [4, 5, 6], [7, 8, 10]]
         i: 2
         j: 3
-        expand: true
       caption: |-
-        The calculation of the cofactor $C_{ij}$, and of $\det A$ by expanding along row $i$.
+        The calculation of the cofactor $C_{ij}$.
 properties:
   - |-
     The [determinant](/dictionary/definitions/determinant) of $A$ is the sum of the entries of one row times their cofactors (the Laplace, or cofactor, expansion): $\det A = \sum_{j = 1}^{n} a_{ij} C_{ij}$ for each row $i$, where $a_{ij}$ is the $(i, j)$ entry of $A$, and similarly for each column.

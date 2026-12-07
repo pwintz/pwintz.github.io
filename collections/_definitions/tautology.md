@@ -1,4 +1,5 @@
 ---
+published: false
 title: Tautology
 term: tautology
 applies_to: propositional formulas
@@ -7,6 +8,14 @@ levels:
     text: |-
       Consider a statement built from letters $p, q, r, \dots$ that each stand for a whole statement, such as $p \lor \neg p$ ("$p$ or not $p$").
       The statement is a _tautology_ if the statement is true for every choice of true or false for each of the letters.
+    figure:
+      widget: truth-table
+      params:
+        formula: "p ∨ ¬p"
+        noun: statement
+        checks: [tautology]
+      caption: |-
+        The truth table of a statement.
   undergraduate:
     context: propositional logic
     text: |-
@@ -14,6 +23,14 @@ levels:
       This is written
 
       $$\models \varphi.$$
+    figure:
+      widget: truth-table
+      params:
+        formula: "p ⟹ (q ⟹ p)"
+        noun: formula
+        checks: [tautology]
+      caption: |-
+        The truth table of a propositional formula.
 properties:
   - |-
     A [propositional formula](/dictionary/definitions/propositional-formula) is a tautology if and only if every row of its [truth table](/dictionary/definitions/truth-table) gives the value true.

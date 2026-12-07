@@ -5,12 +5,12 @@ description: >-
   A wheel turns two full turns counterclockwise about its axle, so each spoke ends where the spoke started.
 figure:
   widget: angle
-  params: { mode: rotation, face: wheel, play: 720 }
+  params: { mode: rotation, face: wheel, play: 720, fixed: true }
   aspect: 1 / 1
   caption: |-
     A wheel, with the starting position of the blue spoke (dashed) and its turn so far (spiral), labeled with the angle of rotation.
-    Play two counterclockwise turns, or drag the blue spoke.
-  alt: A wheel with six spokes, one of them blue, which can be dragged around the axle. A dashed line marks its starting position, and a spiral arrow shows how far it has turned.
+    Play two counterclockwise turns.
+  alt: A wheel with six spokes, one of them blue, which a button turns twice around the axle. A dashed line marks its starting position, and a spiral arrow shows how far it has turned.
 values:
   angle_geometric_figure: 'A zero angle'
   angular_measure: '$0^\circ$'

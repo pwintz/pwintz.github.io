@@ -11,6 +11,12 @@ levels:
       _Linear regression_ is the method of fitting a straight line $y = a + b x$ to the data points by choosing the numbers $a$ and $b$ that minimize the sum of the squared vertical distances from the data points to the line:
 
       $$\sum_{i = 1}^{n} \bigl(y_i - (a + b x_i)\bigr)^2.$$
+    figure:
+      widget: regression
+      params:
+        show: [line]
+      caption: |-
+        Data points and their least squares line. Drag the points.
   undergraduate:
     context: statistics
     text: |-
@@ -18,6 +24,12 @@ levels:
       _Linear regression_ is the method of modeling each output as $y_i \approx \beta_0 + \beta\trans x_i$ and choosing the parameters $\beta_0 \in \reals$ and $\beta \in \reals^d$ that minimize the sum of squared errors:
 
       $$\sum_{i = 1}^{n} \bigl(y_i - \beta_0 - \beta\trans x_i\bigr)^2.$$
+    figure:
+      widget: regression
+      params:
+        show: [line]
+      caption: |-
+        Data points and their least squares line. Drag the points.
 properties:
   - |-
     The word "linear" in linear regression refers to the parameters, not the inputs, so fitting a [polynomial](/dictionary/definitions/polynomial) $y = \beta_0 + \beta_1 x + \beta_2 x^2$ by least squares is linear regression with the features $x$ and $x^2$.

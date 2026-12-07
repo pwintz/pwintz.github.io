@@ -1,4 +1,5 @@
 ---
+published: false
 title: Complex Conjugate
 term: complex conjugate
 applies_to: complex numbers

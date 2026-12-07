@@ -1,4 +1,5 @@
 ---
+published: false
 title: Mode
 term: mode
 applies_to: data and distributions
@@ -8,6 +9,14 @@ levels:
       Think of a list of values, some of which may appear more than once.
       The _mode_ of the list is the value that appears most often.
       A list can have several modes.
+    figure:
+      widget: data-summary
+      params:
+        data: [4, 1, 4, 2, 1, 4]
+        show: [mode]
+        label: Numbers
+      caption: |-
+        The calculation of the mode of a list of numbers.
   undergraduate:
     context: probability
     text: |-

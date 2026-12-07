@@ -12,6 +12,12 @@ levels:
       $$\operatorname{Cov} = \frac{1}{n} \sum_{i = 1}^{n} (x_i - \bar{x})(y_i - \bar{y}).$$
 
       The covariance is positive if $x$ and $y$ tend to be above their means together and below their means together, and the covariance is negative if one tends to be above its mean when the other is below.
+    figure:
+      widget: regression
+      params:
+        show: [covariance]
+      caption: |-
+        Data points and their covariance. Drag the points.
   undergraduate:
     text: |-
       Consider [random variables](/dictionary/definitions/random-variable) $X$ and $Y$ with [expected values](/dictionary/definitions/expected-value) $\mu_X = \mathbb{E}[X]$ and $\mu_Y = \mathbb{E}[Y]$.

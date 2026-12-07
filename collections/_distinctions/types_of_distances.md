@@ -4,12 +4,20 @@ kind: siblings
 areas: [geometry, topology]
 summary: >
   A [metric](/dictionary/definitions/metric) measures how far apart two points are, and the same two points can be at different distances under different metrics.
-  The Euclidean distance is the [straight-line distance](/dictionary/definitions/euclidean-distance), the [taxicab distance](/dictionary/definitions/taxicab-distance) travels along the axes, and the [Chebyshev distance](/dictionary/definitions/chebyshev-distance) takes the largest difference in one coordinate.
+  The [taxicab distance](/dictionary/definitions/taxicab-distance) travels along the axes, the Euclidean distance is the [straight-line distance](/dictionary/definitions/euclidean-distance), and the [Chebyshev distance](/dictionary/definitions/chebyshev-distance) takes the largest difference in one coordinate.
   The [geodesic distance](/dictionary/definitions/geodesic-distance) is the length of the shortest path that stays on a surface, such as the great-circle distance on the Earth.
   The [discrete metric](/dictionary/definitions/discrete-metric) only says whether two points are equal.
+figure:
+  widget: distances
+  params:
+    of: distance
+    show: [taxicab, euclidean, chebyshev]
+    leg_labels: false
+  caption: |-
+    The taxicab, Euclidean, and Chebyshev distances between $p$ and $q$. Drag $p$ and $q$.
 terms:
-  - euclidean_distance
   - taxicab_distance
+  - euclidean_distance
   - chebyshev_distance
   - geodesic_distance
   - discrete_metric
@@ -34,8 +42,8 @@ see_also:
 ---
 ## Notes
 
-- The Euclidean, taxicab, and [Chebyshev distances](/dictionary/definitions/chebyshev-distance) come from the [Euclidean norm](/dictionary/definitions/euclidean-norm), the [1-norm](/dictionary/definitions/one-norm), and the [infinity norm](/dictionary/definitions/infinity-norm), as $d(p, q) = \norm{p - q}$.
-- The unit "[circles](/dictionary/definitions/circle)" $\setdef{q \in \reals^2 \suchthat d(0, q) = 1}$ are a circle, a diamond, and a square, and for the [discrete metric](/dictionary/definitions/discrete-metric), every point other than $0$.
+- The taxicab, Euclidean, and [Chebyshev distances](/dictionary/definitions/chebyshev-distance) come from the [1-norm](/dictionary/definitions/one-norm), the [Euclidean norm](/dictionary/definitions/euclidean-norm), and the [infinity norm](/dictionary/definitions/infinity-norm), as $d(p, q) = \norm{p - q}$.
+- The unit "[circles](/dictionary/definitions/circle)" $\setdef{q \in \reals^2 \suchthat d(0, q) = 1}$ are a diamond, a circle, and a square, and for the [discrete metric](/dictionary/definitions/discrete-metric), every point other than $0$.
 - Great-circle distance is the [geodesic distance](/dictionary/definitions/geodesic-distance) on a [sphere](/dictionary/definitions/sphere). It does not come from a [norm](/dictionary/definitions/norm), because a sphere is not a [vector space](/dictionary/definitions/vector-space); see [norm vs. metric vs. inner product](/dictionary/distinctions/norm-vs-metric-vs-inner-product).
 - A distance needs only a set of points, not a vector space.
-  The Euclidean, taxicab, and Chebyshev distances use the coordinates of $\reals^n$, the geodesic distance needs a surface (or [manifold](/dictionary/definitions/manifold)) along which to measure paths, and the discrete metric works on every set.
+  The taxicab, Euclidean, and Chebyshev distances use the coordinates of $\reals^n$, the geodesic distance needs a surface (or [manifold](/dictionary/definitions/manifold)) along which to measure paths, and the discrete metric works on every set.

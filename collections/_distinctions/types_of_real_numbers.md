@@ -1,4 +1,5 @@
 ---
+published: false
 title: Rational vs. Irrational vs. Algebraic vs. Transcendental Numbers
 kind: hierarchy
 areas: [numbers]
@@ -8,6 +9,13 @@ summary: >
   Separately, every number is either algebraic or transcendental.
   Irrational does not mean transcendental: $\sqrt{2}$ is irrational but algebraic.
 relation: rational numbers ⊂ algebraic numbers and transcendental numbers ⊂ irrational numbers (for real numbers).
+figure:
+  widget: decimal-expansion
+  params:
+    p: 22
+    q: 7
+  caption: |-
+    The decimal expansion of a fraction $p/q$, by long division.
 terms:
   - rational_number
   - irrational_number

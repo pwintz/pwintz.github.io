@@ -1,4 +1,5 @@
 ---
+published: false
 title: Median
 term: median
 applies_to: data and distributions
@@ -8,6 +9,14 @@ levels:
       Think of a list of numbers, sorted from smallest to largest.
       The _median_ of the list is the middle value.
       With an even number of values, it is the [mean](/dictionary/definitions/arithmetic-mean) of the two middle values.
+    figure:
+      widget: data-summary
+      params:
+        data: [7, 2, 9, 4, 5]
+        show: [median]
+        label: Numbers
+      caption: |-
+        The calculation of the median of a list of numbers.
   undergraduate:
     context: probability
     text: |-

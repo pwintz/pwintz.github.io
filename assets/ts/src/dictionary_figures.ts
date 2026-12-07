@@ -20,20 +20,32 @@ import { angle } from "./figures/angle";
 import { arensFort } from "./figures/arens_fort";
 import { binomialCoefficientWidget } from "./figures/binomial_coefficient";
 import { connected } from "./figures/connected";
+import { dataSummary } from "./figures/data_summary";
+import { geometricScaling } from "./figures/geometric_scaling";
+import { meanPoints } from "./figures/mean_points";
+import { decimalExpansion } from "./figures/decimal_expansion";
 import { density } from "./figures/density";
+import { dotProduct } from "./figures/dot_product";
 import { determinant } from "./figures/determinant";
 import { diagram } from "./figures/diagram";
+import { distances } from "./figures/distances";
+import { discreteDistribution } from "./figures/discrete_distribution";
 import { complexPoint } from "./figures/complex_point";
+import { eulerMethod } from "./figures/euler_method";
 import { functionGraph } from "./figures/function_graph";
+import { functionLimit } from "./figures/function_limit";
 import { kernelMap } from "./figures/kernel_map";
 import { functionPlot } from "./figures/function_plot";
 import { integral } from "./figures/integral";
 import { kSelection } from "./figures/k_selection";
+import { listConvolution } from "./figures/list_convolution";
 import { lyapunov } from "./figures/lyapunov";
 import { neighborhood } from "./figures/neighborhood";
 import { neighborhoodBasis } from "./figures/neighborhood_basis";
+import { operationTable } from "./figures/operation_table";
 import { permutationCountWidget } from "./figures/permutation_count";
 import { planeFigure } from "./figures/plane_figure";
+import { polynomialRoots } from "./figures/polynomial_roots";
 import { probabilityTree } from "./figures/probability_tree";
 import { quadcopter } from "./figures/quadcopter";
 import { rotation } from "./figures/rotation";
@@ -42,6 +54,13 @@ import { selfSimilar } from "./figures/self_similar";
 import { setMap } from "./figures/set_map";
 import { storageFunction } from "./figures/storage_function";
 import { taylor } from "./figures/taylor";
+import { truthTable } from "./figures/truth_table";
+import { weightedAverage } from "./figures/weighted_average";
+import { eigenDrag } from "./figures/eigen_drag";
+import { refraction } from "./figures/refraction";
+import { regression } from "./figures/regression";
+import { sequenceLimit } from "./figures/sequence_limit";
+import { waveSum } from "./figures/wave_sum";
 import { FigureEnv, Widget } from "./figures/widget";
 
 const WIDGETS: Record<string, Widget> = {
@@ -49,20 +68,32 @@ const WIDGETS: Record<string, Widget> = {
   "arens-fort": arensFort,
   "binomial-coefficient": binomialCoefficientWidget,
   "connected": connected,
+  "data-summary": dataSummary,
+  "mean-points": meanPoints,
+  "geometric-scaling": geometricScaling,
+  "decimal-expansion": decimalExpansion,
   "density": density,
   "determinant": determinant,
   "diagram": diagram,
+  "discrete-distribution": discreteDistribution,
+  "distances": distances,
+  "dot-product": dotProduct,
+  "euler-method": eulerMethod,
   "complex-point": complexPoint,
   "function-graph": functionGraph,
+  "function-limit": functionLimit,
   "kernel-map": kernelMap,
   "function-plot": functionPlot,
   "integral": integral,
   "k-selection": kSelection,
+  "list-convolution": listConvolution,
   "lyapunov": lyapunov,
   "neighborhood": neighborhood,
   "neighborhood-basis": neighborhoodBasis,
+  "operation-table": operationTable,
   "permutation-count": permutationCountWidget,
   "plane": planeFigure,
+  "polynomial-roots": polynomialRoots,
   "probability-tree": probabilityTree,
   "quadcopter": quadcopter,
   "rotation": rotation,
@@ -71,6 +102,13 @@ const WIDGETS: Record<string, Widget> = {
   "set-map": setMap,
   "storage-function": storageFunction,
   "taylor": taylor,
+  "truth-table": truthTable,
+  "eigen-drag": eigenDrag,
+  "refraction": refraction,
+  "regression": regression,
+  "sequence-limit": sequenceLimit,
+  "wave-sum": waveSum,
+  "weighted-average": weightedAverage,
 };
 
 /** Fills the math labels of a figure's controls (mathLabel in ./figures/widget.ts) once MathJax can typeset them. */

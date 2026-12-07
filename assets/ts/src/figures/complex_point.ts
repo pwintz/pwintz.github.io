@@ -25,12 +25,15 @@
 import { enableDrag } from "../common/drag_points";
 import { PLOT_COLORS } from "./function_plot";
 import { Plot2D, canvasRect, equalRanges } from "./plot2d";
-import { Widget, showCalc, texColor } from "./widget";
+import { Widget, showCalc, snapDecimals, steadyNumTex, texColor } from "./widget";
 
-// a and b each in their own color (in the drawing and in the calculation), like |z| and θ. θ is reddish purple, not
-// green, because b is dark red, which readers with red–green color blindness can't tell from green.
-const MODULUS = PLOT_COLORS[1], ARGUMENT = PLOT_COLORS[4], A_COLOR = PLOT_COLORS[0], B_COLOR = "#a51d2d", POINT = "#2f3542";
-const CONJUGATE = PLOT_COLORS[3];
+// a and b each in their own color (in the drawing and in the calculation), like |z| and θ, in the order of the color
+// guide (/style-guide/color/): a is blue, |z| is vermillion, and θ is bluish green, with its labels in the same color.
+// b is dark red, which readers with red–green color blindness can't tell from green, but θ is an arc and b a dashed
+// segment, each with its own label, so they aren't confused. The conjugate is reddish purple.
+const MODULUS = PLOT_COLORS[1], ARGUMENT = PLOT_COLORS[2], A_COLOR = PLOT_COLORS[0], B_COLOR = "#a51d2d", POINT = "#2f3542";
+const ARGUMENT_TEXT = ARGUMENT;
+const CONJUGATE = PLOT_COLORS[4];
 
 /** The line of TeX for the conjugate of a + b i: "\conj{z} = a - b i = 3 - 4 i". */
 export const conjugateTex = (a: number, b: number) => `\\conj{z} = a - b i = ${complexTex(a, -b)}`;
@@ -51,15 +54,19 @@ export function complexTex(a: number, b: number): string {
 
 /**
  * The calculation of |z| for z = a + b i: |z| = √(a² + b²) = √(9 + 16) = 5, with "≈" and 2 decimals when the root
- * isn't whole. Negative parts are squared in parentheses, such as (-2)².
+ * isn't whole. Negative parts are squared in parentheses, such as (-2)². With `room`, the numbers in the middle keep
+ * steady widths while the reader drags.
  */
-export function modulusTex(a: number, b: number, colors: { a?: string; b?: string; modulus?: string } = {}): string {
+export function modulusTex(a: number, b: number, colors: { a?: string; b?: string; modulus?: string } = {}, room?: { decimals: number; max: number }): string {
   const paint = (color: string | undefined, t: string) => (color ? texColor(color, t) : t);
   const A = (t: string) => paint(colors.a, t), B = (t: string) => paint(colors.b, t), M = (t: string) => paint(colors.modulus, t);
-  const sq = (v: number) => (v < 0 ? `(${numTex(v)})^2` : `${numTex(v)}^2`);
+  // With `room`, a and b (up to `max` in size) and the sum of squares keep steady widths (see `steadyNumTex`).
+  const part = (v: number) => (room ? steadyNumTex(v, room.decimals, room.max) : numTex(v));
+  const sq = (v: number) => (v < 0 ? `(${part(v)})^2` : `${part(v)}^2`);
   const sum = a * a + b * b, root = Math.sqrt(sum);
+  const sumTex = room ? steadyNumTex(sum, 2 * room.decimals, 2 * room.max * room.max) : numTex(sum);
   const whole = Math.abs(root - Math.round(root)) < 1e-9;
-  return `${M("\\lvert z \\rvert")} = \\sqrt{${A("a^2")} + ${B("b^2")}} = \\sqrt{${A(sq(a))} + ${B(sq(b))}} = \\sqrt{${numTex(sum)}} ${whole ? "=" : "\\approx"} ${M(whole ? numTex(Math.round(root)) : root.toFixed(2))}`;
+  return `${M("\\lvert z \\rvert")} = \\sqrt{${A("a^2")} + ${B("b^2")}} = \\sqrt{${A(sq(a))} + ${B(sq(b))}} = \\sqrt{${sumTex}} ${whole ? "=" : "\\approx"} ${M(whole ? numTex(Math.round(root)) : root.toFixed(2))}`;
 }
 
 /** The argument θ of a + b i in degrees, from −180° to 180°: "\theta = 90^{\circ}", or "≈" with 1 decimal. Null for 0. */
@@ -139,7 +146,8 @@ export const complexPoint: Widget = env => {
     const [a, b] = z;
     const conjugate = p.conjugate === true;
     const parts = p.parts !== false;
-    showCalc(env, p.calc === false ? [] : [modulusTex(a, b, { a: A_COLOR, b: B_COLOR, modulus: MODULUS }), ...(conjugate ? [texColor(CONJUGATE, conjugateTex(a, b))] : [])], "top-left");
+    const room = { decimals: snapDecimals(snap), max: Math.floor(Math.max(...xr.map(Math.abs), ...yr.map(Math.abs))) };
+    showCalc(env, p.calc === false ? [] : [modulusTex(a, b, { a: A_COLOR, b: B_COLOR, modulus: MODULUS }, room), ...(conjugate ? [texColor(CONJUGATE, conjugateTex(a, b))] : [])], "top-left");
     env.readout.innerHTML = "";
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
@@ -161,7 +169,7 @@ export const complexPoint: Widget = env => {
       if (angle === 0) {
         // No turn, so no arc: only the label, above (or below) the arrow.
         const [lx, ly] = plot.px(ar, 0);
-        s.labelAway({ text: "θ", tex }, [[lx, ly, 0, -1], [lx, ly, 0, 1]], ARGUMENT, `${s.px(16)}px serif`, 6);
+        s.labelAway({ text: "θ", tex }, [[lx, ly, 0, -1], [lx, ly, 0, 1]], ARGUMENT_TEXT, `${s.px(16)}px serif`, 6);
         return;
       }
       ctx.beginPath();
@@ -184,7 +192,7 @@ export const complexPoint: Widget = env => {
       // bottom left, instead.)
       const mid = Math.abs(Math.abs(angle) - 2 * Math.PI) < 1e-9 ? (-3 * Math.PI) / 4 : angle / 2, lr = ar + 0.3;
       const [lx, ly] = plot.px(lr * Math.cos(mid), lr * Math.sin(mid));
-      s.labelAway({ text: "θ", tex }, [[lx, ly, Math.cos(mid), -Math.sin(mid)], [lx, ly, 0, 0]], ARGUMENT, `${s.px(16)}px serif`, 2);
+      s.labelAway({ text: "θ", tex }, [[lx, ly, Math.cos(mid), -Math.sin(mid)], [lx, ly, 0, 0]], ARGUMENT_TEXT, `${s.px(16)}px serif`, 2);
     };
     const usePi = p.argument === "pi";
     if (p.negative === true) {

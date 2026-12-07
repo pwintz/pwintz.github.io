@@ -9,6 +9,12 @@ levels:
     text: |-
       Consider two quantities measured together, such as the height and the weight of each person in a group.
       The quantities are _correlated_ if they tend to rise and fall together (positive correlation) or if one tends to rise when the other falls (negative correlation).
+    figure:
+      widget: regression
+      params:
+        show: [correlation]
+      caption: |-
+        Data points and their correlation. Drag the points.
   undergraduate:
     text: |-
       Consider [random variables](/dictionary/definitions/random-variable) $X$ and $Y$ with positive [standard deviations](/dictionary/definitions/standard-deviation) $\sigma_X$ and $\sigma_Y$.

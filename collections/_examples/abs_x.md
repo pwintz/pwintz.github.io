@@ -15,7 +15,8 @@ figure:
   alt: "A V-shaped graph with its corner at the origin."
 is: [
   idempotent,
-  convex_function
+  convex_function,
+  quasiconvex_function
 ]
 is_not: [
   differentiable,
@@ -34,6 +35,8 @@ values:
 why:
   convex_function: >-
     The function $x \mapsto \abs{x}$ is convex, because the segment between two points on its V-shaped graph lies on or above the graph.
+  quasiconvex_function: >-
+    The function $x \mapsto \abs{x}$ is quasiconvex, because each sublevel set $\setdef{x \suchthat \abs{x} \leq c}$ is the interval $[-c, c]$ if $c \geq 0$ and is empty if $c < 0$.
   clarke_generalized_directional_derivative: >-
     The Clarke generalized directional derivative of $\abs{x}$ at $0$ is $\abs{v}$, because the difference quotient $(\abs{t v} - 0) / t = \abs{v}$ at $y = 0$ is the largest of the difference quotients $(\abs{y + t v} - \abs{y}) / t$, which are at most $\abs{v}$.
   clarke_generalized_gradient: >-

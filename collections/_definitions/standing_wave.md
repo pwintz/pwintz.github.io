@@ -11,6 +11,12 @@ levels:
     text: |-
       Consider a medium, such as a string held at both ends, in which a [wave](/dictionary/definitions/wave) oscillates.
       The wave is a _standing wave_ if the shape of the wave stays in place and only grows and shrinks over time, with _nodes_, at which the medium does not move, and _antinodes_, at which the medium oscillates with the largest [amplitude](/dictionary/definitions/amplitude).
+    figure:
+      widget: wave-sum
+      params:
+        mode: standing
+      caption: |-
+        Two waves moving in opposite directions, and their sum, a standing wave.
   undergraduate:
     text: |-
       Consider a [wave](/dictionary/definitions/wave) $u(x, t)$ in a medium.
@@ -19,6 +25,12 @@ levels:
       $$u(x, t) = X(x) \cos(\omega t + \phi)$$
 
       for a function $X$ of position and constants $\omega$ and $\phi$.
+    figure:
+      widget: wave-sum
+      params:
+        mode: standing
+      caption: |-
+        Two waves moving in opposite directions, and their sum, a standing wave.
 properties:
   - |-
     The sum of two [waves](/dictionary/definitions/wave) with the same [amplitude](/dictionary/definitions/amplitude) and [frequency](/dictionary/definitions/frequency-oscillation) that travel in opposite directions is a standing wave:

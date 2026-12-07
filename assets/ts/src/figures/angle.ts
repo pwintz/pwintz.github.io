@@ -12,26 +12,39 @@
 //         "rotation": a segment that the reader turns about its endpoint, as many times around as
 //           they like; the figure adds up the angle of rotation and compares it with the angle
 //           between the starting and final positions.
+//   show_measure: (mode "angle") false to leave out the measure in degrees and the sentence below
+//           the graph that classifies the angle, so the figure shows only the geometric figure.
+//   parts:  (mode "angle") true to name the parts of the angle in the figure: "Vertex B" at the
+//           vertex, "Side BA" and "Side BC" (with ray arrows) beside the sides, halfway from B to A
+//           and to C, and, when the measure is hidden, the measure followed by "(Angular measure)"
+//           (smaller) at the arc. The vertex is then colored, and the arc and the measure are gray.
 //   square: (mode "angle") draw the angle as the corner of a square, which can't be dragged.
 //   face:   (mode "rotation") "clock" for a clock's minute hand or "wheel" for a spoke of a wheel.
 //   start:  (mode "rotation") the starting direction in degrees, counterclockwise from the right
 //           (default 0, or 90 for a clock, whose hand starts at 12).
 //   play:   (mode "rotation") a turn in degrees, such as 720, that a button plays.
+//   fixed:  (mode "rotation") true to keep the reader from dragging the hand, for an example about one
+//           turn (the button still plays it).
 
 import { enableDrag } from "../common/drag_points";
 import { OKABE_ITO, PlotLabel, SPAN_COLOR, SPAN_EDGE, SPAN_GRID, Scene, Vec3 } from "../common/scene3d";
 import { accumulate, angleBetween, angleKind, direction, signedAngle, snapDirection, turnSpiral, wrap } from "./angles";
 import { Pt } from "./geometry";
-import { FigureEnv, Widget, addButton, addSlider, anchorsAround, degrees, it, labelFont, showCalc, steadyDegrees, steadyFixed, steadyFixedTex, texNumber } from "./widget";
+import { FigureEnv, Widget, addButton, addSlider, anchorsAround, degrees, it, labelFont, showCalc, steadyDegrees, steadyDegreesTex, steadyFixed, steadyFixedTex, texNumber } from "./widget";
 
 const v3 = ([x, y]: Pt): Vec3 => [x, y, 0];
 const tex = (t: string): PlotLabel => ({ text: t, tex: t });
 const polar = (r: number, t: number): Pt => [r * Math.cos(t), r * Math.sin(t)];
 const DEG = Math.PI / 180;
-const SIDE = "#3b4252";
+const SIDE = "#2f3542";
 const ARC = OKABE_ITO.vermillion;
 const CCW = OKABE_ITO.bluishGreen;
 const CW = OKABE_ITO.vermillion;
+// With the parts named, the vertex is the colored part, and the measure (a number, not a part of the figure) is light
+// gray: the guide gray for the arc, and the faint-text gray (a little darker, to stay legible) for its label.
+const VERTEX = OKABE_ITO.vermillion;
+const MEASURE_ARC = "#9aa0a6";
+const MEASURE_TEXT = "#80868b";
 
 /** Points on the circle of radius r about c, from the direction t0, turning by `delta` radians. */
 function arc(c: Pt, r: number, t0: number, delta: number, n = 60): Pt[] {
@@ -140,6 +153,8 @@ function dragPoints(env: FigureEnv, points: Record<string, Pt>, minR: number, mo
 /** ∠ABC (and, in the "measure" mode, the arc s that it cuts from a circle of radius r). */
 function angleFigure(env: FigureEnv, measure: boolean): () => void {
   const square = !measure && env.params.square === true;
+  const showMeasure = measure || env.params.show_measure !== false;
+  const parts = !measure && !square && env.params.parts === true;
   const pts: Record<string, Pt> = square ? { A: [1, 0], C: [0, 1] } : { A: [1.1, 0], C: polar(1.1, 55 * DEG) };
   let r = 0.8;
   if (measure) addSlider(env, `Radius ${it("r")}`, { min: 0.3, max: 1.2, step: 0.01, value: r }, v => { r = v; });
@@ -164,6 +179,7 @@ function angleFigure(env: FigureEnv, measure: boolean): () => void {
     const delta = signedAngle(pts.A, pts.C);
     const theta = Math.abs(delta);
     const kind = angleKind(theta / DEG);
+    const arcColor = parts ? MEASURE_ARC : ARC;
     if (square) s.region([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], SPAN_COLOR, SPAN_EDGE, false);
 
     // The sides: rays from B, through A and C, out of the view.
@@ -177,24 +193,51 @@ function angleFigure(env: FigureEnv, measure: boolean): () => void {
       s.path(arc(B, r, tA, delta).map(v3), ARC, 4);
       s.segmentLabel(v3(B), v3(polar(r, tA)), tex("r"), SIDE, false);
     } else if (kind === "right") {
-      rightAngleMark(s, B, tA, tC, 0.16, ARC);
+      rightAngleMark(s, B, tA, tC, 0.16, arcColor);
     } else if (kind !== "zero") {
-      s.path(arc(B, 0.28, tA, delta).map(v3), ARC, 2);
+      s.path(arc(B, 0.28, tA, delta).map(v3), arcColor, 2);
     }
     // The measure, outside the middle of the arc.
-    const mid = tA + delta / 2;
-    const rl = measure ? r : 0.28;
-    const [mx, my] = s.project(v3(polar(rl, mid)));
-    const dir: [number, number, number, number] = [mx, my, Math.cos(mid), -Math.sin(mid)];
-    s.labelAway(measure ? tex("s") : degrees(theta), [dir], ARC, measure ? labelFont(s) : `${s.px(15)}px system-ui, sans-serif`, 5);
+    // (Or, with the measure hidden and the parts named, the measure followed by the words "(Angular measure)", smaller.)
+    if (showMeasure || (parts && kind !== "zero")) {
+      const mid = tA + delta / 2;
+      const rl = measure ? r : 0.28;
+      const [mx, my] = s.project(v3(polar(rl, mid)));
+      const dir: [number, number, number, number] = [mx, my, Math.cos(mid), -Math.sin(mid)];
+      if (showMeasure) {
+        s.labelAway(measure ? tex("s") : degrees(theta), [dir], ARC, measure ? labelFont(s) : `${s.px(15)}px system-ui, sans-serif`, 5);
+      } else {
+        // The words are wide, so they also try spots turned from the middle of the arc, clear of the sides.
+        // They are in the background: the names of the parts don't avoid them, and go over them.
+        const dirs = [0, -0.25, 0.25, -0.5, 0.5].map((f): [number, number, number, number] => {
+          const t = mid + f * delta;
+          return [mx, my, Math.cos(t), -Math.sin(t)];
+        });
+        s.labelAway(tex(`${steadyDegreesTex(theta, 0, Math.PI)} \\; {\\small \\text{(Angular measure)}}`), dirs, MEASURE_TEXT, labelFont(s), 5, true);
+      }
+    }
 
-    s.dot(v3(B), 4.5, SIDE);
+    // Each label's gap is measured from the point's center, so it includes the dot's radius: a label above or beside a
+    // dot then keeps the same space from the dot's edge.
+    const bRadius = parts ? 6 : 4.5;
+    s.dot(v3(B), bRadius, parts ? VERTEX : SIDE);
     const [bx, by] = s.project(v3(B));
-    s.labelAway(tex("B"), anchorsAround(bx, by).slice(3), SIDE, labelFont(s), 5);
+    s.labelAway(tex(parts ? "\\text{Vertex } B" : "B"), anchorsAround(bx, by).slice(3), parts ? VERTEX : SIDE, labelFont(s), bRadius + 4);
     for (const k of ["A", "C"]) {
-      s.dot(v3(pts[k]), square ? 4.5 : 6, square ? SIDE : OKABE_ITO.blue);
+      const radius = square ? 4.5 : 6;
+      s.dot(v3(pts[k]), radius, square ? SIDE : OKABE_ITO.blue);
       const [x, y] = s.project(v3(pts[k]));
-      s.labelAway(tex(k), anchorsAround(x, y), square ? SIDE : OKABE_ITO.blue, labelFont(s), 6);
+      s.labelAway(tex(k), anchorsAround(x, y), square ? SIDE : OKABE_ITO.blue, labelFont(s), radius + 4);
+    }
+    if (parts) {
+      // Each side's name, beside the side halfway from B to A (or to C), preferably outside the angle.
+      const turn = delta >= 0 ? 1 : -1;
+      for (const [k, t, out] of [["A", tA, turn], ["C", tC, -turn]] as const) {
+        const nx = out * Math.sin(t), ny = out * Math.cos(t);
+        const [hx, hy] = s.project(v3([pts[k][0] / 2, pts[k][1] / 2]));
+        const anchors = [1, -1].map((side): [number, number, number, number] => [hx, hy, side * nx, side * ny]);
+        s.labelAway(tex(`\\text{Side } \\overrightarrow{B${k}}`), anchors, SIDE, labelFont(s), 6);
+      }
     }
     s.finish();
 
@@ -208,7 +251,7 @@ function angleFigure(env: FigureEnv, measure: boolean): () => void {
       env.readout.innerHTML = `Changing ${it("r")} changes ${it("s")}, but not ${it("θ")}.`;
       return;
     }
-    if (square) { env.readout.innerHTML = ""; return; }
+    if (square || !showMeasure) { env.readout.innerHTML = ""; return; }
     const angle = "∠<i>ABC</i>";
     const says: Record<string, string> = {
       zero: `${angle} measures 0°, because the two sides are the same ray.`,
@@ -266,7 +309,8 @@ function rotationFigure(env: FigureEnv): () => void {
   let anim = 0;
   const stop = () => { if (anim) cancelAnimationFrame(anim); anim = 0; };
 
-  enableDrag(env.canvas, {
+  // An example about one turn (fixed: true) can't be dragged; its button plays the turn.
+  if (env.params.fixed !== true) enableDrag(env.canvas, {
     pick: (px, py) => {
       const [sx, sy] = env.scene.project(v3(polar(length, dir)));
       return Math.hypot(px - sx, py - sy) < 18 ? "hand" : null;
@@ -323,7 +367,7 @@ function rotationFigure(env: FigureEnv): () => void {
     }
     if (wheel) {
       s.path(arc([0, 0], 1.1, 0, 2 * Math.PI, 120).map(v3), SIDE, 4);
-      for (let k = 1; k < 6; k++) s.line(O, v3(polar(1.1, dir + (k * Math.PI) / 3)), "rgba(59, 66, 82, 0.45)", 2);
+      for (let k = 1; k < 6; k++) s.line(O, v3(polar(1.1, dir + (k * Math.PI) / 3)), "rgba(47, 53, 66, 0.45)", 2);
     }
     // The turn so far, as a spiral, so that each extra time around shows.
     const c = total >= 0 ? CCW : CW;

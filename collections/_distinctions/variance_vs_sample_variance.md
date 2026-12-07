@@ -1,4 +1,5 @@
 ---
+published: false
 title: Variance vs. Sample Variance
 kind: siblings
 areas: [statistics]
@@ -6,6 +7,13 @@ summary: >
   The spread of data is measured by the average squared distance of the data from their mean.
   The [variance](/dictionary/definitions/variance) of the data divides the sum of the squared distances by the number $n$ of data points, which describes the data themselves.
   The [sample variance](/dictionary/definitions/sample-variance) divides by $n - 1$ instead, which gives an unbiased estimate of the variance of the population that the data were sampled from.
+figure:
+  widget: data-summary
+  params:
+    data: [2, 4, 9]
+    show: [mean, variance, sample_variance]
+  caption: |-
+    The calculations of the mean $\bar{x}$, the variance $\operatorname{Var}$, and the sample variance $s^2$.
 terms:
   - variance
   - sample_variance

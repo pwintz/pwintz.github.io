@@ -25,12 +25,12 @@ figure:
     grid: false
     shapes:
       - { curve: ["1.8 cos(t)", "1.6 sin(t)"], t: [0, "2 pi"], closed: true, color: 6, label: "Domain", label_at: [-0.3, 0.95], words: true }
-      - { curve: ["-0.3 + 0.85 cos(t)", "-0.55 + 0.65 sin(t)"], t: [0, "2 pi"], closed: true, color: 3, label: "Null space", label_at: [-0.3, -0.25], words: true }
+      - { curve: ["-0.3 + 0.85 cos(t)", "-0.55 + 0.65 sin(t)"], t: [0, "2 pi"], closed: true, color: 4, label: "Null space", label_at: [-0.3, -0.25], words: true }
       - { curve: ["6 + 1.8 cos(t)", "1.6 sin(t)"], t: [0, "2 pi"], closed: true, color: 6, label: "Codomain", label_at: [5.9, 1.05], words: true }
       - { curve: ["6.2 + 1.2 cos(t)", "-0.35 + sin(t)"], t: [0, "2 pi"], closed: true, color: 0, label: "Column space", label_at: [6.2, -0.05], words: true }
       - { curve: ["1.75 + 3.35 t", "0.35 - 0.35 t + 0.5 sin(pi t)"], t: [0, 1], arrow: true, color: 0, label: "A" }
-      - { vector: [[0.55, -0.8], [5.85, -0.8]], color: 3 }
-      - { point: [-0.3, -0.8], color: 3, label: "\\vect{0}" }
+      - { vector: [[0.55, -0.8], [5.85, -0.8]], color: 4 }
+      - { point: [-0.3, -0.8], color: 4, label: "\\vect{0}" }
       - { point: [6, -0.8], color: 0, label: "\\vect{0}" }
   caption: |-
     The linear map $\vect{x} \mapsto A \vect{x}$ of a matrix $A$, with its domain, codomain, null space, and column space.

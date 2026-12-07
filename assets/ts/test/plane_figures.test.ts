@@ -1,0 +1,199 @@
+// Figures in the plane and on graphs: distances and norms, the dot product, Euler's methods, and the roots of a
+// polynomial.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { assertClose } from "./helpers";
+import { chebyshevLegLabels, colorNameAndValue, distance, distanceLine, distanceLines, distanceName, unitBall } from "../src/figures/distances";
+import { dot, dotLines, productRectangles, projectionFoot, tipLabel } from "../src/figures/dot_product";
+import { cubicStep, cubicStepLines, cubicValues, eulerValues, rotationStepLines, rotationStepMatrix, rotationValues, stepFactor, stepLines, stepSlopes } from "../src/figures/euler_method";
+import { complexTex, evalPoly, numericRoots, parseCoefficients, polyTex, rootLines } from "../src/figures/polynomial_roots";
+import { fraction } from "../src/matrix/fraction";
+import { snapDecimals } from "../src/figures/widget";
+
+const F = (...xs: number[]) => xs.map(x => fraction(x));
+
+test("distances and norms", () => {
+  assert.equal(distance("euclidean", [1, 1], [4, 5]), 5);
+  assert.equal(distance("taxicab", [1, 1], [4, 5]), 7);
+  assert.equal(distance("chebyshev", [1, 1], [4, 5]), 4);
+  assert.equal(distanceLine("euclidean", [1, 1], [4, 5]), "d_{2}(p, q) = \\sqrt{(p_1 - q_1)^2 + (p_2 - q_2)^2} = \\sqrt{(1 - 4)^2 + (1 - 5)^2} = \\sqrt{25} = 5");
+  assert.equal(distanceLine("taxicab", [1, -1], [4, 5]), "d_{1}(p, q) = \\abs{p_1 - q_1} + \\abs{p_2 - q_2} = \\abs{1 - 4} + \\abs{-1 - 5} = 3 + 6 = 9");
+  assert.deepEqual(distanceLines("chebyshev", [1, 1], [4, 5]), ["d_{\\infty}(p, q) = \\max(\\abs{p_1 - q_1}, \\abs{p_2 - q_2})", "\\phantom{d_{\\infty}(p, q)} = \\max(3, 4) = 4"]);
+  assert.deepEqual(distanceLines("chebyshev", [1, 1], [4, 5], false, true), ["d_{\\infty}(p, q) = \\max(3, 4) = 4"]);
+  assert.equal(distanceLine("chebyshev", [1, 1], [4, 5]), "d_{\\infty}(p, q) = \\max(\\abs{p_1 - q_1}, \\abs{p_2 - q_2}) = \\max(3, 4) = 4");
+  assert.equal(distanceLine("euclidean", [1, 1], [0, 0], true), "\\norm{x}_{2} = \\sqrt{x_1^2 + x_2^2} = \\sqrt{1^2 + 1^2} = \\sqrt{2} \\approx 1.41");
+  assert.equal(distanceLine("taxicab", [-3, 4], [0, 0], true), "\\norm{x}_{1} = \\abs{x_1} + \\abs{x_2} = \\abs{(-3)} + \\abs{4} = 3 + 4 = 7");
+});
+
+test("distances with steady widths", () => {
+  const room = { decimals: 0, max: 9 };
+  // Each difference keeps room for 2 digits, the sum of squares for 3, and the value keeps 2 decimals.
+  assert.equal(distanceLine("taxicab", [1, -1], [4, 5], false, room), "d_{1}(p, q) = \\abs{p_1 - q_1} + \\abs{p_2 - q_2} = \\abs{{1} - {4}} + \\abs{{-1} - {5}} = {\\phantom{18}\\llap{3}} + {\\phantom{18}\\llap{6}} = 9");
+  assert.match(distanceLine("euclidean", [1, 1], [4, 5], false, room), /\\sqrt\{\{\\phantom\{648\}\\llap\{25\}\}\} = 5\.00$/);
+  assert.match(distanceLine("euclidean", [1, 1], [0, 0], true, room), /\\approx 1\.41$/);
+});
+
+test("the unit balls", () => {
+  assert.deepEqual(unitBall("taxicab", [1, 2]), [[2, 2], [1, 3], [0, 2], [1, 1], [2, 2]]);
+  assert.deepEqual(unitBall("chebyshev"), [[1, 1], [-1, 1], [-1, -1], [1, -1], [1, 1]]);
+  // Every point of the circle is at Euclidean distance 1 from its center.
+  for (const [x, y] of unitBall("euclidean", [3, -1])) assertClose(Math.hypot(x - 3, y + 1), 1);
+});
+
+test("the box colors only a distance's name and value", () => {
+  const V = (tex: string) => `{\\color[RGB]{213,94,0}{${tex}}}`;
+  const [first, second] = distanceLines("taxicab", [1, 1], [4, 5]).map(l => colorNameAndValue(l, distanceName("taxicab"), "#D55E00"));
+  assert.equal(first, `${V("d_{1}(p, q)")} = \\abs{p_1 - q_1} + \\abs{p_2 - q_2}`);
+  assert.equal(second, `\\phantom{d_{1}(p, q)} = \\abs{1 - 4} + \\abs{1 - 5} = 3 + 4 = ${V("7")}`);
+  assert.equal(colorNameAndValue(distanceLine("euclidean", [1, 1], [0, 0], true), distanceName("euclidean", true), "#D55E00"),
+    `${V("\\norm{x}_{2}")} = \\sqrt{x_1^2 + x_2^2} = \\sqrt{1^2 + 1^2} = \\sqrt{2} \\approx ${V("1.41")}`);
+});
+
+test("the labels of the Chebyshev legs", () => {
+  const D = "d_{\\infty} = ", A = "\\abs{p_1 - q_1} = ", B = "\\abs{p_2 - q_2} = ";
+  // The longer leg gets the name.
+  assert.deepEqual(chebyshevLegLabels(3, 4), [{ tex: `${A}3`, longer: false }, { tex: `${D}${B}4`, longer: true }]);
+  assert.deepEqual(chebyshevLegLabels(4, 3), [{ tex: `${D}${A}4`, longer: true }, { tex: `${B}3`, longer: false }]);
+  // Equal legs: both get the name.
+  assert.deepEqual(chebyshevLegLabels(3, 3), [{ tex: `${D}${A}3`, longer: true }, { tex: `${D}${B}3`, longer: true }]);
+  // A shorter leg of length 0 has no label, and p = q labels only the leg across.
+  assert.deepEqual(chebyshevLegLabels(2, 0), [{ tex: `${D}${A}2`, longer: true }, null]);
+  assert.deepEqual(chebyshevLegLabels(0, 0), [{ tex: `${D}${A}0`, longer: true }, null]);
+  assert.deepEqual(chebyshevLegLabels(2, 2, true), [{ tex: "\\norm{x}_{\\infty} = \\abs{x_1} = 2", longer: true }, { tex: "\\norm{x}_{\\infty} = \\abs{x_2} = 2", longer: true }]);
+});
+
+test("the dot product", () => {
+  assert.equal(dot([3, 1], [1, 2]), 5);
+  const lines = dotLines([3, 1], [1, 2], { angle: true, cs: true });
+  assert.equal(lines[0], "x \\cdot y = x_1 y_1 + x_2 y_2 = 3(1) + 1(2) = 5");
+  assert.equal(lines[1], "\\norm{x} \\norm{y} \\cos \\theta = (3.16)(2.24) \\cos 45^{\\circ} = 5.00");
+  assert.equal(lines[2], "\\abs{x \\cdot y} = 5 \\le 7.07 = \\norm{x} \\norm{y}");
+  assert.equal(dotLines([2, 0], [0, -1])[0], "x \\cdot y = x_1 y_1 + x_2 y_2 = 2(0) + 0(-1) = 0");
+});
+
+test("the dot product with a fixed number of decimals keeps its widths", () => {
+  const lines = dotLines([3, 1.5], [-1, 2], { angle: true, cs: true, decimals: 1 });
+  assert.equal(lines[0], "x \\cdot y = x_1 y_1 + x_2 y_2 = 3.0(-1.0) + 1.5(2.0) = 0.00");
+  assert.match(lines[1], /\\cos \{\\phantom\{180\}\\llap\{90\}\}\^\{\\circ\}/);
+  assert.match(lines[2], /^\\abs\{x \\cdot y\} = \{\\phantom\{88\.00\}\\llap\{0\.00\}\} \\le \{\\phantom\{88\.00\}\\llap\{7\.50\}\}/);
+});
+
+test("Euler's methods on x' = λx", () => {
+  assert.equal(stepFactor("forward", 0.25, -2), 0.5);
+  assertClose(stepFactor("backward", 0.25, -2), 2 / 3);
+  assert.deepEqual(eulerValues("forward", 0.5, -2, 2), [1, 0, 0, 0, 0]);
+  assert.deepEqual(eulerValues("forward", 1, -3, 3), [1, -2, 4, -8], "too large a step: the values grow");
+  assert.deepEqual(stepLines("forward", 0.25, -2), ["x_{k+1} = x_k + h \\lambda x_k = (1 + h \\lambda) x_k", "\\phantom{x_{k+1}} = (1 + {0.25}({-2.00})) x_k = {\\phantom{88.88}\\llap{0.50}} x_k"]);
+  assert.deepEqual(stepLines("forward", 0.25, -2, false), ["x_{k+1} = (1 + {0.25}({-2.00})) x_k = {\\phantom{88.88}\\llap{0.50}} x_k"]);
+  assert.match(stepLines("backward", 0.25, -2)[1], /= \\frac\{x_k\}\{1 - \{0\.25\}\(\{-2\.00\}\)\} = \{\\phantom\{88\.88\}\\llap\{0\.67\}\} x_k$/);
+  // If hλ = 1, the backward step has no solution (here with λ = 0.1 + … + 0.1, as the slider makes it).
+  const lambda = Array(10).fill(0.1).reduce((a, b) => a + b, 0);
+  assert.deepEqual(eulerValues("backward", 1, lambda, 4), [1]);
+  assert.equal(stepLines("backward", 1, lambda, false)[0], "x_{k+1} = \\frac{x_k}{1 - {1.00}({1.00})} = \\frac{x_k}{0}, \\text{ which is undefined}");
+});
+
+test("one Euler step of x' = λx: forward slope < exact average slope < backward slope", () => {
+  const sl = stepSlopes(0.75, -2);
+  assert.equal(sl.forward, -2);
+  assertClose(sl.exact, (Math.exp(-1.5) - 1) / 0.75);
+  assertClose(sl.backward, -2 / 2.5);
+  for (const h of [0.1, 0.5, 1, 1.5]) {
+    const { forward, exact, backward } = stepSlopes(h, -2);
+    assert.ok(forward < exact && exact < backward, `h = ${h}`);
+  }
+});
+
+test("Euler's methods on x' = -x^3", () => {
+  assertClose(cubicStep("forward", 0.3, 2), -0.4);
+  const y = cubicStep("backward", 0.3, 2);
+  assertClose(y + 0.3 * y ** 3, 2);
+  assertClose(cubicStep("backward", 0.3, -2), -y);
+  assert.equal(cubicStep("backward", 0.3, 0), 0);
+  // The backward values decrease to 0 without crossing it, for every h.
+  for (const h of [0.1, 0.5, 2]) {
+    const xs = cubicValues("backward", h, 2, 4);
+    xs.slice(1).forEach((v, k) => assert.ok(v > 0 && v < xs[k], `h = ${h}, k = ${k}`));
+  }
+  assert.deepEqual(cubicValues("forward", 0.5, 2, 1.5), [2, -2, 2, -2], "the forward values bounce between ±2");
+  assert.deepEqual(cubicStepLines("forward", 0.3, 2), ["x_1 = x_0 - h x_0^3 = {2.00} - {0.30}({2.00})^3 = -0.40"]);
+  assert.match(cubicStepLines("backward", 0.3, 2)[0], /^x_1 \+ h x_1\^3 = x_0, \\text\{ so \} x_1 = 1\.32$/);
+});
+
+test("the roots of polynomials", () => {
+  assert.equal(polyTex(F(1, -3, 2)), "x^{2} - 3x + 2");
+  assert.equal(polyTex(F(-1, 0, 0, 1)), "-x^{3} + 1");
+  assert.equal(polyTex([fraction(1, 3), fraction(0), fraction(-1)]), "(1/3)x^{2} - 1");
+  assert.equal(polyTex([fraction(1, 2), fraction(0), fraction(-1)]), "0.5x^{2} - 1");
+  assert.deepEqual(rootLines(F(1, -3, 2)).lines, [
+    "= \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}",
+    "= \\frac{3 \\pm \\sqrt{(-3)^2 - 4(1)(2)}}{2(1)}",
+    "= \\frac{3 \\pm \\sqrt{1}}{2}",
+    "= \\frac{3 \\pm 1}{2}",
+    "= 2 \\text{ or } 1",
+  ]);
+  assert.deepEqual(rootLines(F(1, -2, 5)).lines.slice(-2), ["= \\frac{2 \\pm 4 i}{2}", "= 1 \\pm 2i"]);
+  assert.deepEqual(rootLines(F(1, 0, 1)).lines.slice(-1), ["= \\pm i"]);
+  assert.deepEqual(rootLines(F(1, -2, 1)).lines.slice(-1), ["= 1 \\quad \\text{(a double root)}"]);
+  assert.deepEqual(rootLines(F(1, -3, 1)).lines.slice(-1), ["\\approx 2.62 \\text{ or } 0.38"]);
+  assert.deepEqual(rootLines(F(2, -1)).lines, ["= -\\frac{b}{a} = -\\frac{-1}{2} = 0.5"]);
+  // x³ − 1: the root 1, and −1/2 ± (√3/2)i.
+  const cube = numericRoots([1, 0, 0, -1]);
+  assert.equal(cube.length, 3);
+  for (const r of cube) assertClose(Math.hypot(...evalPoly([1, 0, 0, -1], r)), 0, 1e-9);
+  assert.deepEqual(cube.map(r => complexTex(r)), ["-0.50 - 0.87i", "-0.50 + 0.87i", "1.00"]);
+  assert.deepEqual(rootLines(F(1, 0, 0, -1)).lines, ["\\approx -0.50 \\pm 0.87i, \\quad 1.00"]);
+  // (x − 1)(x − 2)(x + 3)(x + 1) = x⁴ + x³ − 7x² − x + 6
+  assert.deepEqual(numericRoots([1, 1, -7, -1, 6]).map(r => Number(r[0].toFixed(6))), [-3, -1, 1, 2]);
+  assert.deepEqual(parseCoefficients(["0", "1"]), { bad: 0 });
+  assert.deepEqual(parseCoefficients(["1", "x"]), { bad: 1 });
+});
+
+test("Euler's methods for x′ = A x with A = [0, −1; 1, 0]: forward spirals out, backward spirals in", () => {
+  assert.deepEqual(rotationStepMatrix("forward", 0.5), [[1, -0.5], [0.5, 1]]);
+  const back = rotationStepMatrix("backward", 0.5);
+  [[0.8, -0.4], [0.4, 0.8]].forEach((row, i) => row.forEach((v, j) => assertClose(back[i][j], v)));
+  // (I − hA)⁻¹ undoes I − hA.
+  const m = [[1, 0.5], [-0.5, 1]];
+  const product = m.map(r => [0, 1].map(j => r[0] * back[0][j] + r[1] * back[1][j]));
+  product.forEach((row, i) => row.forEach((v, j) => assertClose(v, i === j ? 1 : 0)));
+  const forward = rotationValues("forward", 0.5, 1);
+  assert.deepEqual(forward, [[1, 0], [1, 0.5], [0.75, 1]]);
+  rotationValues("forward", 0.25, 2 * Math.PI).forEach(([x, y], k) => assertClose(Math.hypot(x, y), 1.0625 ** (k / 2)));
+  rotationValues("backward", 0.25, 2 * Math.PI).forEach(([x, y], k) => assertClose(Math.hypot(x, y), 1.0625 ** (-k / 2)));
+  assert.equal(rotationValues("forward", 0.25, 2 * Math.PI).length, 26);
+  assert.deepEqual(rotationStepLines("forward", 0.25), [
+    "x_{k+1} = x_k + h A x_k = (I + h A) x_k",
+    "\\phantom{x_{k+1}} = \\begin{bmatrix} 1 & -0.25 \\\\ 0.25 & 1 \\end{bmatrix} x_k",
+  ]);
+  assert.equal(rotationStepLines("backward", 0.25, false)[0], "x_{k+1} = \\begin{bmatrix} 0.94 & -0.24 \\\\ 0.24 & 0.94 \\end{bmatrix} x_k");
+});
+
+test("the foot of the projection of y onto the line of x", () => {
+  assert.deepEqual(projectionFoot([2, 0], [1, 3]), [1, 0]);
+  assert.deepEqual(projectionFoot([2, 0], [-1, 3])!.map(v => v + 0), [-1, 0], "past the start of x when x · y < 0");
+  assert.deepEqual(projectionFoot([1, 1], [3, 1]), [2, 2]);
+  assert.equal(projectionFoot([0, 0], [1, 2]), null);
+});
+
+test("the dot product without the steps", () => {
+  assert.deepEqual(dotLines([3, 1], [1, 2], { angle: true, cs: true, steps: false }), ["\\abs{x \\cdot y} = 5 \\le 7.07 = \\norm{x} \\norm{y}"]);
+});
+
+test("the rectangles for ‖x‖ ‖y‖ and |x · y|", () => {
+  // x = (2, 0), y = (−3, 4): ‖x‖ = 2, ‖y‖ = 5, x · y = −6, so both run along −x, and y is above, so they go below.
+  const r = productRectangles([2, 0], [-3, 4])!;
+  assert.deepEqual(r.outer.map(p => p.map(v => v + 0)), [[0, 0], [-5, 0], [-5, -2], [0, -2]]);
+  assert.deepEqual(r.inner.map(p => p.map(v => v + 0)), [[0, 0], [-3, 0], [-3, -2], [0, -2]]);
+  assert.equal(productRectangles([0, 0], [1, 2]), null);
+});
+
+test("the dot product in vector notation", () => {
+  assert.equal(dotLines([3, 1], [1, 2], { cs: true, vectors: true })[1], "\\abs{\\vect{x} \\cdot \\vect{y}} = 5 \\le 7.07 = \\norm{\\vect{x}} \\norm{\\vect{y}}");
+});
+
+test("the dot product figure's tip labels", () => {
+  assert.equal(tipLabel("x", [3, 1], false, 1), "x");
+  assert.equal(tipLabel("\\vect{x}", [3, -1.5], true, 1), "\\vect{x} = (3.0, -1.5)");
+  assert.equal(tipLabel("y", [-0, 2], true, 0), "y = (0, 2)");
+  assert.deepEqual([1, 0.5, 0.1, 0.25].map(snapDecimals), [0, 1, 1, 2]);
+});

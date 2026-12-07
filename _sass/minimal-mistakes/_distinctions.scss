@@ -421,6 +421,13 @@ $figure-ink: #2f3542;
 
   .dict-figure__controls:empty { display: none; }
 
+  // A key moved into the control panel (geometric_scaling.ts), where the canvas has no free corner for it.
+  .dict-figure__controls > .dict-figure__box {
+    position: static;
+    max-width: none;
+    white-space: normal;
+  }
+
   .dict-figure__controls {
     display: flex;
     flex-direction: column;
@@ -606,7 +613,7 @@ $figure-ink: #2f3542;
     position: static;
     max-width: none;
     overflow-x: auto;
-    padding: 0.5em 0.8em;
+    padding: 0.5em 0.6em;
     font-size: 1em;
     pointer-events: auto;
 
@@ -672,6 +679,118 @@ $figure-ink: #2f3542;
   // A box that shows a value the reader can't change (in an example about that value).
   .dict-figure__field[readonly] { cursor: default; }
   .dict-figure__worked-sentence { line-height: 2; }
+
+  // Buttons that type symbols into a box, such as ∧ and ¬ (truth_table.ts).
+  .dict-figure__keys { display: inline-flex; flex-wrap: wrap; gap: 0.25em; }
+  .dict-figure__key-button {
+    min-width: 2em;
+    min-height: 2em;
+    padding: 0 0.4em;
+    font: inherit;
+    font-size: 0.95em;
+    line-height: 1;
+    color: inherit;
+    background: transparent;
+    border: 1px solid $light-gray;
+    border-radius: 4px;
+    cursor: pointer;
+
+    &:hover { background: $tool-hover-background; }
+  }
+
+  // A truth table (truth_table.ts): a rule after the letters' columns, and the formula's values in the last column,
+  // "true" in color. A row that a sentence below the table names is tinted.
+  .dict-figure__table-scroll { overflow-x: auto; }
+  .dict-figure__truth-table {
+    display: table;
+    width: auto;
+    margin: 0 auto;
+    font-size: 0.95em;
+    border-collapse: collapse;
+
+    thead { background: none; border-bottom: 2px solid $light-gray; }
+    th, td { padding: 0.25em 0.55em; text-align: center; white-space: nowrap; }
+    td { border-bottom: 1px solid $light-rule-color; }
+    .is-last-letter { border-right: 2px solid $light-gray; }
+    .is-result { font-weight: bold; }
+    .is-result.is-true { color: var(--true-color); }
+    .is-result.is-false { color: $muted-text-color; }
+    tr.is-named td { background: $tool-hover-background; }
+  }
+
+  // The table of an operation (operation_table.ts): the elements along the top and down the left, each entry a ∗ b.
+  // The entries equal to the identity element are tinted, and entries outside the set are in color.
+  .dict-figure__op-table {
+    display: table;
+    width: auto;
+    margin: 0 auto;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+
+    thead { background: none; border-bottom: 2px solid $light-gray; }
+    th, td { min-width: 2em; padding: 0.2em 0.45em; text-align: center; border: 0; }
+    tbody th { border-right: 2px solid $light-gray; }
+    td { border-bottom: 1px solid $light-rule-color; }
+    td.is-identity { font-weight: bold; color: var(--identity-color); background: color-mix(in srgb, var(--identity-color) 12%, transparent); }
+    td.is-outside { font-weight: bold; color: var(--outside-color); }
+  }
+
+  // Small tables in worked figures: long division (decimal_expansion.ts), a list slid along another
+  // (list_convolution.ts), and values over their weights (weighted_average.ts).
+  .dict-figure__division-table, .dict-figure__slide-table, .dict-figure__pairs-table {
+    display: table;
+    width: auto;
+    margin: 0 auto 0.4em;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+
+    thead { background: none; border-bottom: 2px solid $light-gray; }
+    th, td { padding: 0.15em 0.6em; text-align: center; border: 0; white-space: nowrap; }
+    th { font-weight: normal; }
+  }
+  .dict-figure__division-table {
+    th { font-weight: bold; font-size: 0.9em; }
+    tr.is-repeating td { background: $tool-hover-background; }
+  }
+  .dict-figure__slide-table {
+    td { border: 1px solid $light-rule-color; }
+    td:empty { border: 0; }
+    td.is-marked { background: color-mix(in srgb, var(--mark-color) 12%, transparent); }
+    tr.is-products td { border: 0; background: none; }
+  }
+  .dict-figure__pairs-table {
+    td { border-left: 1px solid $light-rule-color; }
+    tr + tr { border-top: 1px solid $light-gray; }
+  }
+  .dict-figure__muted { color: $muted-text-color; font-size: 0.9em; }
+  .dict-figure__worked .dict-figure__result { text-align: center; }
+  // A worked box above a canvas (polynomial_roots.ts), with room between them.
+  .dict-figure__worked--above { margin-bottom: 0.5em; }
+  .dict-figure__poly-inputs input { width: 3em; }
+  .dict-figure__worked-grid > .is-marked { background: color-mix(in srgb, var(--mark-color, #{$gray}) 12%, transparent); border-radius: 4px; }
+
+  // p over q with a fraction bar between them (decimal_expansion.ts).
+  .dict-figure__fraction-input {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35em;
+
+    input { width: 4.5em; text-align: center; }
+    input:first-child { padding-bottom: 0.25em; }
+    &::before { content: ""; order: 1; width: 5.5em; border-top: 2px solid currentColor; }
+    input:last-child { order: 2; }
+  }
+
+  // Labels and boxes in two rows, lined up (weighted_average.ts).
+  .dict-figure__field-rows {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 0.35em 0.4em;
+
+    .dict-figure__worked-label { text-align: right; }
+  }
 
   // Boxes for the entries of a matrix, between brackets (determinant.ts), after "A =".
   .dict-figure__matrix-row {

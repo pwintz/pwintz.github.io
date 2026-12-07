@@ -14,6 +14,13 @@ levels:
       1.  the yaw (turning the nose left or right)
       2. pitch (tilting the nose up or down)
       3. roll (tilting the wings).
+    figure:
+      widget: rotation
+      params:
+        euler: [40, 25, 30]
+        gimbal: true
+      caption: |-
+        An airplane turned by the rotation with the yaw $40^{\circ}$, the pitch $25^{\circ}$, and the roll $30^{\circ}$, inside the rings of a gimbal for the three angles.
   undergraduate:
     text: |-
       Consider a rigid body whose [orientation](/dictionary/definitions/orientation-rigid-body) is given by a [rotation matrix](/dictionary/definitions/rotation-matrix) $R$.
@@ -23,6 +30,13 @@ levels:
 
       where $R_z(\psi)$, $R_y(\theta)$, and $R_x(\phi)$ are the [rotations](/dictionary/definitions/rotation) by $\psi$, $\theta$, and $\phi$ about the $z$-, $y$-, and $x$-axes, and $-\pi < \psi \leq \pi$, $-\pi/2 \leq \theta \leq \pi/2$, and $-\pi < \phi \leq \pi$.
       The angles $\psi$, $\theta$, and $\phi$ are called the _yaw_, the _pitch_, and the _roll_.
+    figure:
+      widget: rotation
+      params:
+        euler: [40, 25, 30]
+        gimbal: true
+      caption: |-
+        An airplane turned by the rotation with the yaw $40^{\circ}$, the pitch $25^{\circ}$, and the roll $30^{\circ}$, inside the rings of a gimbal for the three angles.
 properties:
   - |-
     Euler angles describe an [orientation](/dictionary/definitions/orientation-rigid-body) with three numbers, which is the fewest possible.

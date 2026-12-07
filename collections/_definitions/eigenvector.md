@@ -1,4 +1,5 @@
 ---
+published: false
 title: Eigenvector
 term: eigenvector
 applies_to: square matrices and linear maps
@@ -14,6 +15,13 @@ levels:
     caveat: >-
       An eigenvector can have complex entries, with a complex [eigenvalue](/dictionary/definitions/eigenvalue).
       Then the picture of stretching without turning does not apply in the real plane: the matrix that rotates the plane by $90°$ turns every real vector off its line, but $(1, -i)$ is an eigenvector with eigenvalue $i$.
+    figure:
+      widget: eigen-drag
+      params:
+        matrix: [[2, 1], [1, 2]]
+        v: [1.5, 0]
+      caption: |-
+        A vector $\vect{v}$ and its image $A \vect{v}$. Drag $\vect{v}$.
   undergraduate:
     text: |-
       Consider a square [matrix](/dictionary/definitions/matrix) $A$.
@@ -22,6 +30,13 @@ levels:
       $$A \vect{v} = \lambda \vect{v}$$
 
       for some number $\lambda$, called the [eigenvalue](/dictionary/definitions/eigenvalue) of $\vect{v}$.
+    figure:
+      widget: eigen-drag
+      params:
+        matrix: [[2, 1], [1, 2]]
+        v: [1.5, 0]
+      caption: |-
+        A vector $\vect{v}$ and its image $A \vect{v}$. Drag $\vect{v}$.
 properties:
   - |-
     Every nonzero multiple of an eigenvector is an eigenvector with the same [eigenvalue](/dictionary/definitions/eigenvalue).

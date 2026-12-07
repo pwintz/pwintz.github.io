@@ -1,6 +1,16 @@
 ---
+published: false
 title: 'The roll of a fair die'
 level: high-school
+figure:
+  widget: weighted-average
+  params:
+    fixed: true
+    mode: expected
+    values: [1, 2, 3, 4, 5, 6]
+    weights: [1/6, 1/6, 1/6, 1/6, 1/6, 1/6]
+  caption: |-
+    The expected value of the roll of a fair die.
 values:
   discrete_distribution: 'Yes'
   continuous_distribution: 'No'

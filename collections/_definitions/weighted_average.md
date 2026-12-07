@@ -1,4 +1,5 @@
 ---
+published: false
 title: Weighted Average
 term: weighted average
 applies_to: data
@@ -7,6 +8,13 @@ levels:
   elementary:
     text: |-
       A _weighted average_ is an average in which some values count more than others.
+    figure:
+      widget: weighted-average
+      params:
+        values: [4, 2]
+        weights: [3, 1]
+      caption: |-
+        The calculation of a weighted average.
   high-school:
     text: |-
       The _weighted average_ of values $x_i$ with nonnegative weights $w_i$ is 
@@ -20,6 +28,13 @@ levels:
 #       The _weighted average_ of a function $f(x) : I \to \reals$ with a positive weight function $w(x)$ is 
 # 
 #       $$\int_I w(x) f(x) ~dx.$$
+    figure:
+      widget: weighted-average
+      params:
+        values: [4, 2]
+        weights: [3, 1]
+      caption: |-
+        The calculation of a weighted average.
 
 properties:
   - |-

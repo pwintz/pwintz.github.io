@@ -1,4 +1,5 @@
 ---
+published: false
 title: Standard Deviation
 term: standard deviation
 applies_to: random variables and data
@@ -9,6 +10,13 @@ levels:
       The _standard deviation_ $\sigma$ is the square root of the [variance](/dictionary/definitions/variance), and it measures how far values typically are from the mean, in the same units as the data:
 
       $$\sigma = \sqrt{\operatorname{Var}}.$$
+    figure:
+      widget: data-summary
+      params:
+        data: [2, 4, 4, 4, 5, 5, 7, 9]
+        show: [mean, variance, standard_deviation]
+      caption: |-
+        The calculation of the mean $\bar{x}$, the variance $\operatorname{Var}$, and the standard deviation $\sigma$.
   undergraduate:
     context: random variables
     text: |-

@@ -1,4 +1,5 @@
 ---
+published: false
 title: Variance
 term: variance
 applies_to: random variables and data
@@ -9,6 +10,13 @@ levels:
       The _variance_ of the data is the mean of the squared distances from the mean:
 
       $$\operatorname{Var} = \frac{1}{n} \sum_{i = 1}^{n} (x_i - \bar{x})^2.$$
+    figure:
+      widget: data-summary
+      params:
+        data: [2, 4, 9]
+        show: [mean, variance]
+      caption: |-
+        The calculation of the mean $\bar{x}$ and the variance $\operatorname{Var}$.
   undergraduate:
     text: |-
       Consider a [random variable](/dictionary/definitions/random-variable) $X$ with [expected value](/dictionary/definitions/expected-value) $\mu = \mathbb{E}[X]$.

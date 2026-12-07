@@ -1,4 +1,5 @@
 ---
+published: false
 title: Logical Connective
 term: logical connective
 applies_to: statements
@@ -8,6 +9,14 @@ levels:
     text: |-
       A _logical connective_ is a word or symbol that combines true/false statements into a new true/false statement. 
       Examples include "not," "and," "or," and "if … then," such as how "and" combines "$7$ is prime" and "$7$ is odd" into a new statement, "$7$ is prime and $7$ is odd."
+    figure:
+      widget: truth-table
+      params:
+        formula: "p ∧ q"
+        noun: statement
+        steps: false
+      caption: |-
+        The truth table of a statement built with a connective.
   undergraduate:
     context: logic
     text: |-
@@ -19,6 +28,14 @@ levels:
       3. disjunction $p \lor q$ ("$p$ or $q$"),
       4. implication $p \implies q$ ("if $p$, then $q$"), and
       5. the biconditional $p \iff q$ ("$p$ if and only if $q$").
+    figure:
+      widget: truth-table
+      params:
+        formula: "p ⟹ q"
+        noun: formula
+        steps: false
+      caption: |-
+        The truth table of a formula built with a connective.
 properties:
   - |-
     Each connective is described by a [truth table](/dictionary/definitions/truth-table), which lists the truth value of the new formula for each combination of truth values of its parts.

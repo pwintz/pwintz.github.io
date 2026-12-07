@@ -11,12 +11,30 @@ levels:
     text: |-
       Consider two [waves](/dictionary/definitions/wave) with the same [frequency](/dictionary/definitions/frequency-oscillation) that pass through the same point at the same time.
       The waves have _destructive interference_ at the point if the waves are out of [phase](/dictionary/definitions/phase-wave) by half a cycle at the point, so that the peaks of each wave arrive with the troughs of the other wave and the amplitude of the sum is the difference of the [amplitudes](/dictionary/definitions/amplitude) of the two waves.
+    figure:
+      widget: wave-sum
+      params:
+        mode: interference
+        phase: 180
+        amplitude: true
+        a2: 0.6
+      caption: |-
+        Two waves with opposite phases, and their sum. The slider sets the amplitude $A_2$ of the second wave.
   undergraduate:
     text: |-
       Consider two [waves](/dictionary/definitions/wave) with the same [frequency](/dictionary/definitions/frequency-oscillation) and with complex [amplitudes](/dictionary/definitions/amplitude) $A_1 = \abs{A_1} e^{i \phi_1}$ and $A_2 = \abs{A_2} e^{i \phi_2}$ at a point.
       The waves have _destructive interference_ at the point if, for some [integer](/dictionary/definitions/integer) $k$,
 
       $$\phi_1 - \phi_2 = (2 k + 1) \pi.$$
+    figure:
+      widget: wave-sum
+      params:
+        mode: interference
+        phase: 180
+        amplitude: true
+        a2: 0.6
+      caption: |-
+        Two waves with opposite phases, and their sum. The slider sets the amplitude $A_2$ of the second wave.
 properties:
   - |-
     At a point of destructive interference, the amplitude of the sum is $\abs{\abs{A_1} - \abs{A_2}}$, which is the smallest possible amplitude, and two [waves](/dictionary/definitions/wave) with equal [amplitudes](/dictionary/definitions/amplitude) cancel completely.

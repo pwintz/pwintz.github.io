@@ -4,6 +4,11 @@
   Parameters:
     definition:  A document from the "definitions" collection.
     collapsible: If true, render the list inside a collapsed <details> element.
+
+  Each property is a Markdown string, or a map with
+    text:   The property, in Markdown.
+    figure: (Optional) A figure that illustrates the property (see _includes/dictionary-figure.html), shown below
+            the text on the definition's page but not in the collapsed list.
 {% endcomment %}
 {% if include.definition.properties %}
   {% if include.collapsible %}
@@ -14,7 +19,13 @@
   {% endif %}
       <ul>
         {% for property in include.definition.properties %}
-          <li>{{ property | markdownify | remove: '<p>' | remove: '</p>' }}</li>
+          {% if property.text %}
+            <li>{{ property.text | markdownify | remove: '<p>' | remove: '</p>' }}
+              {% if property.figure and include.collapsible != true %}{% include dictionary-figure.html figure=property.figure %}{% endif %}
+            </li>
+          {% else %}
+            <li>{{ property | markdownify | remove: '<p>' | remove: '</p>' }}</li>
+          {% endif %}
         {% endfor %}
       </ul>
   {% if include.collapsible %}

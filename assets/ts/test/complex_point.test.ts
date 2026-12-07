@@ -27,6 +27,8 @@ test("the argument in degrees", () => {
 test("the calculation of the modulus", () => {
   assert.equal(modulusTex(3, 4), "\\lvert z \\rvert = \\sqrt{a^2 + b^2} = \\sqrt{3^2 + 4^2} = \\sqrt{25} = 5");
   assert.equal(modulusTex(-2, 3), "\\lvert z \\rvert = \\sqrt{a^2 + b^2} = \\sqrt{(-2)^2 + 3^2} = \\sqrt{13} \\approx 3.61");
+  // With room for parts up to 4: the sum of squares keeps room for 2 digits.
+  assert.equal(modulusTex(1, 2, {}, { decimals: 0, max: 4 }), "\\lvert z \\rvert = \\sqrt{a^2 + b^2} = \\sqrt{{1}^2 + {2}^2} = \\sqrt{{\\phantom{32}\\llap{5}}} \\approx 2.24");
 });
 
 test("piMultipleTex: nice fractions before π, and otherwise a cut-off decimal", async () => {

@@ -1,4 +1,5 @@
 ---
+published: false
 title: Rotation Matrix
 term: rotation matrix
 applies_to: matrices
@@ -9,6 +10,13 @@ levels:
       A _rotation matrix_ is a real $n \times n$ matrix $R$ such that
 
       $$R\trans R = I \quad \text{and} \quad \det R = 1.$$
+    figure:
+      widget: rotation
+      params:
+        axis: [0, 0, 1]
+        angle: 90
+      caption: |-
+        An airplane before a rotation $R$ (faint) and after it, with its axes $R \vect{e}_1$, $R \vect{e}_2$, and $R \vect{e}_3$.
 properties:
   - |-
     The columns of a rotation matrix are [orthonormal](/dictionary/definitions/orthonormal) and form a right-handed basis.

@@ -1,4 +1,5 @@
 ---
+published: false
 title: Nullity of a Matrix
 term: nullity (of a matrix)
 applies_to: matrices
@@ -14,6 +15,14 @@ levels:
       The _nullity_ of $A$ is the [dimension](/dictionary/definitions/dimension-vector-space) of the null space of $A$:
 
       $$\nullity{A} = \dim(\nullspace{A}).$$
+    figure:
+      widget: kernel-map
+      aspect: 4 / 3
+      params:
+        matrix: [[1, -1], [-1, 1]]
+        x: [1.5, 0]
+      caption: |-
+        The matrix $A = [1, -1; -1, 1]$, a vector $\vect{x}$, its image $A \vect{x}$, and the null space $\nullspace{A}$.
 properties:
   - |-
     The nullity of $A$ is the [nullity](/dictionary/definitions/nullity-linear-map) of the [linear map](/dictionary/definitions/linear-map) $x \mapsto A x$, because the [null space](/dictionary/definitions/kernel) of $A$ is the kernel of that map.

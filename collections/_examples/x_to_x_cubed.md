@@ -12,8 +12,19 @@ figure:
   caption: |-
     The graph of $x \mapsto x^3$.
   alt: "A curve through the origin, flat there, falling steeply to the left and rising steeply to the right."
-is_not: [even_function]
+is: [quasiconvex_function]
+is_not: [
+  even_function,
+  convex_function,
+  pseudoconvex_function
+]
 why:
   even_function: >-
     $x \mapsto x^3$ is not an even function, because $(-x)^3 = -x^3$; it is odd.
+  convex_function: >-
+    The function $x \mapsto x^3$ is not convex, because its second derivative, $6x$, is negative for $x < 0$.
+  pseudoconvex_function: >-
+    The function $x \mapsto x^3$ is not pseudoconvex, because its derivative $3x^2$ is $0$ at $x = 0$, so the tangent line at $0$ is flat, but $(-1)^3 = -1$ is less than $0^3 = 0$.
+  quasiconvex_function: >-
+    The function $x \mapsto x^3$ is quasiconvex, because each sublevel set $\setdef{x \suchthat x^3 \leq c}$ is the interval $(-\infty, \sqrt[3]{c}]$.
 ---

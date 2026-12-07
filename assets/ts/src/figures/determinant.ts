@@ -187,6 +187,23 @@ export function expansionBlock(A: EMat, i: number): Block {
 }
 
 /**
+ * The blocks of the calculation for a mode (0-based i and j): the determinant; the minor; or the minor and the cofactor,
+ * and, with `expand`, the expansion along row i. When there are several blocks, each has a heading ("Minor",
+ * "Cofactor", "Determinant").
+ */
+export function detBlocks(A: EMat, mode: DetMode, i: number, j: number, expand = false): Block[] {
+  if (mode === "det") {
+    const color = (k: number, t: string) => texColor(TERM_COLORS[k], t);
+    return [{ left: "\\det A", lines: A.length === 2 ? det2Lines(A, color) : det3Lines(A, color) }];
+  }
+  const blocks = [minorBlock(A, i, j)];
+  if (mode === "cofactor") blocks.push(cofactorBlock(A, i, j));
+  if (mode === "cofactor" && expand) blocks.push(expansionBlock(A, i));
+  if (blocks.length > 1) ["Minor", "Cofactor", "Determinant"].forEach((title, k) => { if (blocks[k]) blocks[k].title = title; });
+  return blocks;
+}
+
+/**
  * The matrix from typed entries, with null for an entry that is empty or isn't a number, and the position of the first
  * entry that isn't a number (null when every entry is a number or empty).
  */
@@ -270,15 +287,7 @@ export const determinant: Widget = env => {
     }));
     // A missing entry is "?" in the calculation, so that its lines stay in place.
     const { A, bad, empty } = parseMatrix(fields.map(row => row.map(f => f.value)));
-    const color = (k: number, t: string) => texColor(TERM_COLORS[k], t);
-    let blocks: Block[];
-    if (mode === "det") blocks = [{ left: "\\det A", lines: n === 2 ? det2Lines(A, color) : det3Lines(A, color) }];
-    else {
-      blocks = [minorBlock(A, i, j)];
-      if (mode === "cofactor") blocks.push(cofactorBlock(A, i, j));
-      if (mode === "cofactor" && p.expand === true) blocks.push(expansionBlock(A, i));
-    }
-    setHTML(calc, blocksHTML(blocks, render));
+    setHTML(calc, blocksHTML(detBlocks(A, mode, i, j, p.expand === true), render));
     setHTML(note, bad ? `Type a number in each entry of <i>A</i>, such as 3, −2, 0.5, or 1/3 (row ${bad[0] + 1}, column ${bad[1] + 1} isn't one).`
       : empty ? "Type a number in each entry of <i>A</i>." : "");
   }
