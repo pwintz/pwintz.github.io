@@ -15,18 +15,18 @@ date_added: 2026-11-23
     width: auto;
     margin: 0;
     padding: 0.3rem 0.6rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     cursor: pointer;
   }
-  .dls button:hover { background: rgba(128, 128, 128, 0.1); }
+  .dls button:hover { background: var(--tool-hover-bg); }
   .dls button:disabled { opacity: 0.45; cursor: not-allowed; }
   /* The theme adds bottom margins to inputs and labels, which pushes them off-center in a row. */
   .dls input,
   .dls label { margin: 0; }
   .dls [hidden] { display: none !important; }
-  .dls .dls-related { margin: 0 0 0.8rem; font-size: 0.85em; color: #5f6368; }
+  .dls .dls-related { margin: 0 0 0.8rem; font-size: 0.85em; color: var(--tool-secondary-text); }
   .dls h2.dls-section-title { margin: 1.8rem 0 0.5rem; }
 
   /* Settings: a toolbar of menus (left) and view options (right), then the matrix and x₀. */
@@ -38,17 +38,17 @@ date_added: 2026-11-23
     gap: 0.5rem 1.5rem;
     padding-bottom: 0.6rem;
     margin-bottom: 0.7rem;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+    border-bottom: 1px solid var(--tool-border);
   }
   .dls-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.1rem; }
   /* Labels sit beside their controls rather than above them. */
-  .dls .dls-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: #5f6368; }
-  .dls .dls-field select { color: #202124; }
+  .dls .dls-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: var(--tool-secondary-text); }
+  .dls .dls-field select { color: var(--tool-text); }
   .dls #dls-example { max-width: 16rem; }
   .dls-view { font-size: 0.9em; }
   .dls-view label { display: flex; align-items: center; gap: 0.3rem; }
-  .dls-group-label { font-size: 0.9em; color: #5f6368; }
-  .dls-copy-feedback { font-size: 0.85em; color: #5f6368; overflow-wrap: anywhere; }
+  .dls-group-label { font-size: 0.9em; color: var(--tool-secondary-text); }
+  .dls-copy-feedback { font-size: 0.85em; color: var(--tool-secondary-text); overflow-wrap: anywhere; }
 
   /* "?" buttons and their popup (common/help.ts). The popup is moved to <body>, so its styles don't
      use the .dls prefix. */
@@ -56,15 +56,15 @@ date_added: 2026-11-23
     width: 1.25rem;
     height: 1.25rem;
     padding: 0;
-    border: 1px solid rgba(128, 128, 128, 0.5);
+    border: 1px solid var(--tool-border);
     border-radius: 50%;
     font-size: 0.75rem;
     font-weight: bold;
     line-height: 1;
-    color: #6b6b6b;
+    color: var(--tool-secondary-text);
     flex: none;
   }
-  .dls .dls-help[aria-expanded="true"] { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .dls .dls-help[aria-expanded="true"] { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
   .dls-help-popup {
     position: absolute;
     z-index: 30;
@@ -84,7 +84,7 @@ date_added: 2026-11-23
 
   /* Pinnable panels (common/panels.ts), as in the other tools. */
   .dls-panel { position: relative; padding: 0.4rem 2.4rem 0.4rem 0; margin-bottom: 0.6rem; background: #fff; }
-  .dls-panel.dls-pinned { position: sticky; z-index: 10; border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
+  .dls-panel.dls-pinned { position: sticky; z-index: 10; border-bottom: 1px solid var(--tool-border); }
   .dls .dls-pin {
     position: absolute;
     top: 0.6rem;
@@ -94,13 +94,13 @@ date_added: 2026-11-23
     border: none;
     border-radius: 4px;
     background: transparent;
-    color: #8a919c;
+    color: var(--tool-muted-icon);
     line-height: 0;
     opacity: 0.6;
   }
-  .dls .dls-pin:hover { background: rgba(128, 128, 128, 0.1); opacity: 1; }
+  .dls .dls-pin:hover { background: var(--tool-hover-bg); opacity: 1; }
   .dls .dls-pin svg { width: 18px; height: 18px; transform: rotate(45deg); transition: transform 150ms; }
-  .dls .dls-pinned .dls-pin { color: #1a73e8; opacity: 1; }
+  .dls .dls-pinned .dls-pin { color: var(--tool-action); opacity: 1; }
   .dls .dls-pinned .dls-pin svg { transform: none; }
 
   /* Brackets around a matrix or column vector, drawn by ::before and ::after. */
@@ -117,7 +117,7 @@ date_added: 2026-11-23
     top: 0;
     bottom: 0;
     width: 0.35rem;
-    border: 2px solid #3c4043;
+    border: 2px solid var(--tool-strong-text);
   }
   .dls-bracket::before { left: 0; border-right: none; }
   .dls-bracket::after { right: 0; border-left: none; }
@@ -126,22 +126,22 @@ date_added: 2026-11-23
   .dls .dls-entry {
     width: 4rem;
     padding: 0.2rem 0.3rem;
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid var(--tool-border);
     border-radius: 4px;
     text-align: right;
     font: inherit;
     font-variant-numeric: tabular-nums;
   }
-  .dls .dls-entry.dls-bad { border-color: #c5221f; background: rgba(197, 34, 31, 0.07); }
+  .dls .dls-entry.dls-bad { border-color: var(--tool-error); background: color-mix(in srgb, var(--tool-error) 7%, transparent); }
   .dls .dls-x0 .dls-entry { border-left: 3px solid #000; }
-  .dls-note { font-size: 0.85em; color: #5f6368; }
+  .dls-note { font-size: 0.85em; color: var(--tool-secondary-text); }
 
   /* Playback: buttons and the step slider. */
   .dls-playback { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem; margin: 0 0 0.6rem; }
   .dls .dls-play { min-width: 5.6rem; }
-  .dls-slider { display: flex; align-items: center; gap: 0.5rem; flex: 1 1 14rem; font-size: 0.9em; color: #5f6368; }
+  .dls-slider { display: flex; align-items: center; gap: 0.5rem; flex: 1 1 14rem; font-size: 0.9em; color: var(--tool-secondary-text); }
   .dls-slider input[type=range] { flex: 1; min-width: 8rem; }
-  .dls-k { min-width: 4.2rem; font-variant-numeric: tabular-nums; color: #202124; }
+  .dls-k { min-width: 4.2rem; font-variant-numeric: tabular-nums; color: var(--tool-text); }
 
   /* The plane, with the readout to its left (below it on narrow screens). */
   .dls-viz { display: grid; grid-template-columns: minmax(15rem, 24rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
@@ -152,36 +152,36 @@ date_added: 2026-11-23
   }
   /* The theme lays figures out as flex rows with serif captions; the title goes above, centered. */
   .dls .dls-figure { display: block; margin: 0; }
-  .dls .dls-figure figcaption { margin: 0 0 0.3rem; text-align: center; font-family: inherit; font-size: 0.95em; font-weight: bold; color: #3c4043; }
+  .dls .dls-figure figcaption { margin: 0 0 0.3rem; text-align: center; font-family: inherit; font-size: 0.95em; font-weight: bold; color: var(--tool-strong-text); }
   #dls-canvas {
     display: block;
     width: 100%;
     aspect-ratio: 1 / 1;
     max-height: 70vh;
     margin: 0 auto;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
     background: #fff;
     touch-action: none;
     cursor: crosshair;
   }
   .dls-pinned #dls-canvas { max-height: 42vh; }
-  .dls-plot-hint { margin: 0.3rem 0 0; font-size: 0.85em; color: #5f6368; text-align: center; }
+  .dls-plot-hint { margin: 0.3rem 0 0; font-size: 0.85em; color: var(--tool-secondary-text); text-align: center; }
   .dls-readout {
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
     padding: 0.6rem 0.8rem;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
     font-size: 0.9em;
   }
   .dls-readout p { margin: 0; }
-  .dls-readout-title { font-weight: bold; color: #3c4043; }
+  .dls-readout-title { font-weight: bold; color: var(--tool-strong-text); }
   .dls-sum { overflow-x: auto; overflow-y: hidden; line-height: 2.4; font-variant-numeric: tabular-nums; }
   /* Columns of three entries are taller than a line. */
   .dls-sum.dls-sum-3 > div { padding: 0.55em 0; }
-  .dls-status { padding: 0.4rem 0.55rem; border-left: 4px solid rgba(128, 128, 128, 0.5); border-radius: 4px; background: rgba(128, 128, 128, 0.06); line-height: 1.4; }
+  .dls-status { padding: 0.4rem 0.55rem; border-left: 4px solid var(--tool-border); border-radius: 4px; background: var(--tool-panel-bg); line-height: 1.4; }
   .dls-status.dls-on-line { border-left-color: var(--dls-line-color, #0072B2); background: color-mix(in srgb, var(--dls-line-color, #0072B2) 9%, transparent); }
   .dls-eig-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.2rem; font-variant-numeric: tabular-nums; }
   .dls-eig-list li { margin: 0; }
@@ -200,15 +200,15 @@ date_added: 2026-11-23
     display: block;
     width: 100%;
     aspect-ratio: 16 / 9;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
     background: #fff;
   }
   .dls-pinned .dls-graph-canvas { max-height: 24vh; }
-  .dls-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 1rem; margin: 0.3rem 0 0; font-size: 0.85em; color: #3c4043; }
+  .dls-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 1rem; margin: 0.3rem 0 0; font-size: 0.85em; color: var(--tool-strong-text); }
   .dls-legend span::before { content: ""; display: inline-block; width: 0.9rem; height: 0; margin-right: 0.3rem; vertical-align: middle; border-top: 3px solid var(--c); }
   .dls-legend span.dls-dashed::before { border-top-style: dashed; }
-  .dls-graph-note { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; padding: 0 1rem; border: 1px dashed rgba(128, 128, 128, 0.5); border-radius: 8px; color: #5f6368; font-size: 0.9em; text-align: center; }
+  .dls-graph-note { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; padding: 0 1rem; border: 1px dashed var(--tool-border); border-radius: 8px; color: var(--tool-secondary-text); font-size: 0.9em; text-align: center; }
 
   .dls-analysis { overflow-x: auto; overflow-y: hidden; }
   .dls-analysis p { margin: 0.5rem 0; }

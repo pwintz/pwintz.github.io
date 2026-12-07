@@ -12,7 +12,7 @@ date_added: 2026-10-17
   .gmail-link button {
     font: inherit;
     padding: 0.45rem 0.7rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
   }
   .gmail-link button { cursor: pointer; }
@@ -25,7 +25,7 @@ date_added: 2026-10-17
   .gl-output {
     margin-top: 1rem;
     padding: 0.75rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
   }
   .gl-output a { flex: 1; align-self: center; overflow-wrap: anywhere; }
@@ -58,13 +58,13 @@ date_added: 2026-10-17
   #gl-copy.gl-copy-failed .gl-icon-copy { display: none; }
   #gl-copy.gl-copied .gl-icon-check,
   #gl-copy.gl-copy-failed .gl-icon-fail { display: block; }
-  #gl-copy.gl-copied      { background: #188038; border-color: #188038; color: #fff; animation: gl-pop 250ms ease-out; }
-  #gl-copy.gl-copy-failed { background: #c5221f; border-color: #c5221f; color: #fff; animation: gl-pop 250ms ease-out; }
+  #gl-copy.gl-copied      { background: var(--tool-success); border-color: var(--tool-success); color: #fff; animation: gl-pop 250ms ease-out; }
+  #gl-copy.gl-copy-failed { background: var(--tool-error); border-color: var(--tool-error); color: #fff; animation: gl-pop 250ms ease-out; }
   @keyframes gl-pop {
     50% { transform: scale(1.15); }
   }
   .gl-message { margin-top: 0.5rem; font-size: 0.9em; }
-  .gl-message.gl-error { color: #c5221f; }
+  .gl-message.gl-error { color: var(--tool-error); }
   .gl-accounts { list-style: none; padding: 0; margin: 0 0 0.75rem; }
   .gl-account {
     display: grid;
@@ -97,7 +97,7 @@ date_added: 2026-10-17
     margin: 0;
     padding: 0 0.25rem 0 0;   /* Set all sides: the theme pads <form> elements by 1em */
     overflow: hidden;   /* Clip the handle's gray strip to the box's rounded corners */
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
   }
@@ -111,8 +111,8 @@ date_added: 2026-10-17
     outline: none;
   }
   .gl-field:focus-within { border-color: #6f777d; box-shadow: 0 0 5px rgba(111, 119, 125, 0.7); }
-  .gl-field:has(input[aria-invalid="true"]) { border-color: #c5221f; box-shadow: 0 0 0 1px #c5221f; }
-  .gmail-link .gl-remove:hover { color: #c5221f; border-color: #c5221f; }
+  .gl-field:has(input[aria-invalid="true"]) { border-color: var(--tool-error); box-shadow: 0 0 0 1px var(--tool-error); }
+  .gmail-link .gl-remove:hover { color: var(--tool-error); border-color: var(--tool-error); }
 
   /* Drag handle: a gray strip at the left edge inside the email box. Hidden with one account. */
   .gmail-link .gl-handle {
@@ -126,7 +126,7 @@ date_added: 2026-10-17
     background: #efefef;
     color: inherit;
     border: none;
-    border-right: 1px solid rgba(128, 128, 128, 0.4);
+    border-right: 1px solid var(--tool-border);
     border-radius: 0;
     cursor: grab;
     touch-action: none;   /* Let touch drags reorder instead of scrolling the page */
@@ -148,7 +148,7 @@ date_added: 2026-10-17
   .gmail-link .gl-account-error {   /* .gmail-link beats the theme's paragraph margins */
     margin: -0.2rem 0 0.2rem;
     font-size: 0.85em;
-    color: #c5221f;
+    color: var(--tool-error);
   }
   .gl-bookmarklet {
     display: inline-block;

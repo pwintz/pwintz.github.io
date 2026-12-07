@@ -17,12 +17,12 @@ date_added: 2026-11-16
     width: auto;
     margin: 0;
     padding: 0.3rem 0.6rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     cursor: pointer;
   }
-  .pl button:hover { background: rgba(128, 128, 128, 0.1); }
+  .pl button:hover { background: var(--tool-hover-bg); }
   .pl button:disabled { opacity: 0.45; cursor: not-allowed; }
   .pl label, .pl input { margin: 0; }
   .pl [hidden] { display: none !important; }
@@ -36,24 +36,24 @@ date_added: 2026-11-16
     gap: 0.5rem 1.5rem;
     padding-bottom: 0.6rem;
     margin-bottom: 0.7rem;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+    border-bottom: 1px solid var(--tool-border);
   }
   .pl-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.1rem; }
   /* Labels sit beside their menus rather than above them. */
-  .pl .pl-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: #5f6368; }
-  .pl .pl-field select { width: auto; max-width: 100%; color: #202124; }
+  .pl .pl-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: var(--tool-secondary-text); }
+  .pl .pl-field select { width: auto; max-width: 100%; color: var(--tool-text); }
   /* Menus with long options would otherwise be as wide as the longest one. */
   .pl #pl-example { max-width: 11rem; }
   .pl #pl-degree { max-width: 14rem; }
-  .pl-group-label { font-size: 0.9em; color: #5f6368; }
+  .pl-group-label { font-size: 0.9em; color: var(--tool-secondary-text); }
   .pl-view { font-size: 0.9em; }
   .pl-view label { display: flex; align-items: center; gap: 0.3rem; }
   .pl-cues { display: contents; }
   /* The three problems, as a segmented button. */
-  .pl-modes { display: inline-flex; border: 1px solid rgba(128, 128, 128, 0.4); border-radius: 8px; overflow: hidden; }
+  .pl-modes { display: inline-flex; border: 1px solid var(--tool-border); border-radius: 8px; overflow: hidden; }
   .pl .pl-modes button { padding: 0.35rem 0.9rem; border: none; border-radius: 0; }
-  .pl .pl-modes button + button { border-left: 1px solid rgba(128, 128, 128, 0.4); }
-  .pl .pl-modes button[aria-pressed="true"] { background: #1a73e8; color: #fff; }
+  .pl .pl-modes button + button { border-left: 1px solid var(--tool-border); }
+  .pl .pl-modes button[aria-pressed="true"] { background: var(--tool-action); color: #fff; }
 
   /* "?" buttons and their popup (common/help.ts). The popup is moved to <body>, so its styles don't
      use the .pl prefix. */
@@ -61,15 +61,15 @@ date_added: 2026-11-16
     width: 1.25rem;
     height: 1.25rem;
     padding: 0;
-    border: 1px solid rgba(128, 128, 128, 0.5);
+    border: 1px solid var(--tool-border);
     border-radius: 50%;
     font-size: 0.75rem;
     font-weight: bold;
     line-height: 1;
-    color: #6b6b6b;
+    color: var(--tool-secondary-text);
     flex: none;
   }
-  .pl .pl-help[aria-expanded="true"] { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .pl .pl-help[aria-expanded="true"] { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
   .pl-help-popup {
     position: absolute;
     z-index: 30;
@@ -95,7 +95,7 @@ date_added: 2026-11-16
   #pl-entries { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.6rem; }
   .pl-vec { display: flex; align-items: center; gap: 0.4rem; }
   .pl-name { font-weight: bold; white-space: nowrap; }
-  .pl-target { padding-left: 1rem; border-left: 1px solid rgba(128, 128, 128, 0.3); }
+  .pl-target { padding-left: 1rem; border-left: 1px solid var(--tool-border); }
   .pl-bracket {
     display: flex;
     flex-direction: column;
@@ -110,7 +110,7 @@ date_added: 2026-11-16
     top: 0;
     bottom: 0;
     width: 0.35rem;
-    border: 2px solid #3c4043;
+    border: 2px solid var(--tool-strong-text);
   }
   .pl-bracket::before { left: 0; border-right: none; }
   .pl-bracket::after { right: 0; border-left: none; }
@@ -119,17 +119,17 @@ date_added: 2026-11-16
     padding: 0.15rem 0.3rem;
     text-align: right;
     font-variant-numeric: tabular-nums;
-    border: 1px solid rgba(128, 128, 128, 0.35);
-    border-left: 3px solid var(--vec-color, rgba(128, 128, 128, 0.35));
+    border: 1px solid var(--tool-border);
+    border-left: 3px solid var(--vec-color, var(--tool-border));
     border-radius: 3px;
   }
-  .pl input.pl-entry.pl-bad { border-color: #c5221f; background: rgba(197, 34, 31, 0.07); }
+  .pl input.pl-entry.pl-bad { border-color: var(--tool-error); background: color-mix(in srgb, var(--tool-error) 7%, transparent); }
   /* Data points, as "(x, y) ×". */
   .pl-points { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; }
   .pl-point { display: flex; align-items: center; gap: 0.15rem; }
   .pl .pl-point input.pl-entry { width: 3.4rem; }
   .pl .pl-remove { padding: 0 0.35rem; border: none; background: none; color: #80868b; font-size: 1.1em; line-height: 1; }
-  .pl .pl-remove:hover { color: #c5221f; }
+  .pl .pl-remove:hover { color: var(--tool-error); }
   .pl .pl-small { padding: 0.2rem 0.55rem; font-size: 0.85em; }
 
   /* The plot, with its readout box floating in the corner (on small screens, in a panel above it). */
@@ -139,14 +139,14 @@ date_added: 2026-11-16
     width: 100%;
     aspect-ratio: 1 / 1;
     max-height: 70vh;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
     touch-action: none;
     background: #fff;
     transition: max-height 200ms ease;
   }
-  .pl-plot-hint { margin: 0.3rem 0 0; font-size: 0.85em; color: #5f6368; }
-  .pl-noplot { padding: 0.6rem 0.8rem; border: 1px dashed rgba(128, 128, 128, 0.5); border-radius: 8px; color: #5f6368; }
+  .pl-plot-hint { margin: 0.3rem 0 0; font-size: 0.85em; color: var(--tool-secondary-text); }
+  .pl-noplot { padding: 0.6rem 0.8rem; border: 1px dashed var(--tool-border); border-radius: 8px; color: var(--tool-secondary-text); }
   .pl-overlay {
     position: absolute;
     top: 0.5rem;
@@ -157,7 +157,7 @@ date_added: 2026-11-16
     max-width: 17rem;
     padding: 0.45rem 0.6rem;
     background: rgba(255, 255, 255, 0.88);
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     font-size: 0.85em;
     /* Never taller than the plot (such as when the plot is pinned and shorter); scroll instead. */
@@ -166,13 +166,13 @@ date_added: 2026-11-16
     scrollbar-width: thin;
     box-sizing: border-box;
   }
-  .pl-read-note { margin: 0; line-height: 1.35; color: #3c4043; }
+  .pl-read-note { margin: 0; line-height: 1.35; color: var(--tool-strong-text); }
   .pl-eq { font-variant-numeric: tabular-nums; }
   /* "lhs = value" rows, with the equals signs lined up. */
   .pl-sum { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 0.25rem 0.3rem; font-variant-numeric: tabular-nums; }
   .pl-lhs { white-space: nowrap; }
   /* The Compare toggle sits under the readout, right above the sliders it shows. */
-  .pl-compare-toggle { display: flex; align-items: center; gap: 0.3rem; padding-top: 0.4rem; border-top: 1px solid rgba(128, 128, 128, 0.35); white-space: nowrap; }
+  .pl-compare-toggle { display: flex; align-items: center; gap: 0.3rem; padding-top: 0.4rem; border-top: 1px solid var(--tool-border); white-space: nowrap; }
   #pl-compare { display: flex; flex-direction: column; gap: 0.3rem; }
   .pl-coeff { display: grid; grid-template-columns: 1.4rem 3rem minmax(6rem, 1fr); align-items: center; gap: 0.35rem; }
   .pl-coeff span { font-weight: bold; font-style: italic; }
@@ -195,7 +195,7 @@ date_added: 2026-11-16
     top: 0;
     bottom: 0;
     width: 0.3rem;
-    border: 1.5px solid #3c4043;
+    border: 1.5px solid var(--tool-strong-text);
   }
   .pl-colvec::before { left: 0; border-right: none; }
   .pl-colvec::after { right: 0; border-left: none; }
@@ -212,19 +212,19 @@ date_added: 2026-11-16
     display: block;
     width: 100%;
     aspect-ratio: 1 / 1;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
   }
-  .pl .pl-side-views figcaption { margin-bottom: 0.25rem; text-align: center; font-family: inherit; font-size: 0.85em; font-weight: bold; color: #5f6368; }
+  .pl .pl-side-views figcaption { margin-bottom: 0.25rem; text-align: center; font-family: inherit; font-size: 0.85em; font-weight: bold; color: var(--tool-secondary-text); }
 
   /* Pinnable panels (common/panels.ts), as in the other tools. */
   .pl-settings, .pl-plot, .pl-side-panel, .pl-overlay-panel { position: relative; background: #fff; }
   .pl-settings .pr-box { margin-top: 0.5rem; }
   .pl-settings { padding: 0.4rem 2.4rem 0.4rem 0; margin-bottom: 0.6rem; }
   .pl-plot, .pl-side-panel, .pl-overlay-panel { padding: 0.3rem 2.2rem 0.3rem 0; margin-bottom: 0.5rem; }
-  .pl-settings.pl-pinned { position: sticky; z-index: 10; border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
-  .pl-plot.pl-pinned, .pl-side-panel.pl-pinned, .pl-overlay-panel.pl-pinned { position: sticky; z-index: 9; border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
+  .pl-settings.pl-pinned { position: sticky; z-index: 10; border-bottom: 1px solid var(--tool-border); }
+  .pl-plot.pl-pinned, .pl-side-panel.pl-pinned, .pl-overlay-panel.pl-pinned { position: sticky; z-index: 9; border-bottom: 1px solid var(--tool-border); }
   .pl-plot.pl-pinned #pl-canvas { max-height: 42vh; }
   .pl-side-panel.pl-pinned .pl-side-views canvas { max-height: 20vh; }
   .pl .pl-pin {
@@ -236,33 +236,33 @@ date_added: 2026-11-16
     border: none;
     border-radius: 4px;
     background: transparent;
-    color: #8a919c;
+    color: var(--tool-muted-icon);
     line-height: 0;
     opacity: 0.6;
   }
-  .pl .pl-pin:hover { background: rgba(128, 128, 128, 0.1); opacity: 1; }
+  .pl .pl-pin:hover { background: var(--tool-hover-bg); opacity: 1; }
   .pl .pl-pin svg { width: 18px; height: 18px; transform: rotate(45deg); transition: transform 150ms; }
-  .pl .pl-pinned .pl-pin { color: #1a73e8; opacity: 1; }
+  .pl .pl-pinned .pl-pin { color: var(--tool-action); opacity: 1; }
   .pl .pl-pinned .pl-pin svg { transform: none; }
 
   /* The calculations. */
   .pl h2.pl-section-title { margin: 1.6rem 0 0.4rem; }
   #pl-calc p { margin: 0.5rem 0; }
   .pl-tex { overflow-x: auto; overflow-y: hidden; }
-  .pl .pl-note { font-size: 0.9em; color: #5f6368; }
+  .pl .pl-note { font-size: 0.9em; color: var(--tool-secondary-text); }
   .pl .pl-note .pl-small { margin-left: 0.3rem; }
-  .pl .pl-related { margin: 0 0 0.8rem; font-size: 0.85em; color: #5f6368; }
+  .pl .pl-related { margin: 0 0 0.8rem; font-size: 0.85em; color: var(--tool-secondary-text); }
   .pl h3.pl-calc-title { margin: 1.4rem 0 0.3rem; font-size: 1.1em; }
 
   /* The problem: what to find, its entries, and the buttons for other problems. */
   .pl-problem { position: relative; padding: 0.3rem 2.2rem 0.3rem 0; margin-bottom: 0.5rem; background: #fff; }
-  .pl-problem.pl-pinned { position: sticky; z-index: 9; border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
+  .pl-problem.pl-pinned { position: sticky; z-index: 9; border-bottom: 1px solid var(--tool-border); }
   .pl .pl-problem .sp-problem-box { margin-top: 0.9rem; }
   .pl #pl-entries { margin: 0.4rem 0 0.6rem; }
   .pl .pl-design { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.1rem; margin: 0.6rem 0 0; }
-  .pl input.pl-entry[readonly] { background: rgba(128, 128, 128, 0.06); color: #202124; -webkit-text-fill-color: #202124; }
+  .pl input.pl-entry[readonly] { background: var(--tool-panel-bg); color: var(--tool-text); -webkit-text-fill-color: var(--tool-text); }
   .pl .pl-plot-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.1rem; margin: 0 0 0.4rem; }
-  .pl .sp-no-steps { margin: 0 0 1rem; padding: 0.55rem 0.8rem; border-left: 4px solid rgba(128, 128, 128, 0.5); border-radius: 6px; background: rgba(128, 128, 128, 0.06); font-size: 0.92em; }
+  .pl .sp-no-steps { margin: 0 0 1rem; padding: 0.55rem 0.8rem; border-left: 4px solid var(--tool-border); border-radius: 6px; background: var(--tool-panel-bg); font-size: 0.92em; }
 </style>
 {% include step-practice-styles.html %}
 

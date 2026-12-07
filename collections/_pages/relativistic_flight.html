@@ -12,12 +12,12 @@ full_width: true
   .rf button {
     font: inherit;
     padding: 0.35rem 0.7rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     cursor: pointer;
   }
-  .rf button:hover { background: rgba(128, 128, 128, 0.1); }
+  .rf button:hover { background: var(--tool-hover-bg); }
   /* The theme adds bottom margins to inputs and labels, which pushes them off-center in a row. */
   .rf input,
   .rf label,
@@ -35,12 +35,12 @@ full_width: true
     border: none;
     border-radius: 4px;
     background: transparent;
-    color: #8a919c;
+    color: var(--tool-muted-icon);
     line-height: 0;
     opacity: 0.7;
   }
   .rf .rf-pin:hover,
-  .rf .rf-full:hover { background: rgba(128, 128, 128, 0.2); opacity: 1; }
+  .rf .rf-full:hover { background: var(--tool-hover-bg); opacity: 1; }
   .rf .rf-full { right: 2.2rem; }
   .rf .rf-full svg { width: 18px; height: 18px; }
   .rf .rf-pin svg { width: 18px; height: 18px; transform: rotate(45deg); transition: transform 150ms; }
@@ -62,8 +62,8 @@ full_width: true
     display: flex;
     gap: 0.6rem;
   }
-  .rf .rf-end button { padding: 0.55rem 1.1rem; border-color: #1a73e8; background: #1a73e8; color: #fff; white-space: nowrap; }
-  .rf .rf-end button:hover { background: #1765cc; }
+  .rf .rf-end button { padding: 0.55rem 1.1rem; border-color: var(--tool-action); background: var(--tool-action); color: #fff; white-space: nowrap; }
+  .rf .rf-end button:hover { background: var(--tool-action-hover); }
   .rf .rf-end button.rf-secondary { border-color: rgba(223, 232, 255, 0.5); background: rgba(4, 6, 13, 0.8); color: #dfe8ff; }
 
   .rf-settings { margin: 0.6rem 0 0; padding: 0.4rem 2.6rem 0.5rem 0; background: #fff; font-size: 0.9em; }
@@ -71,7 +71,7 @@ full_width: true
   .rf-group, .rf-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.2rem; }
   .rf-row { margin: 0.45rem 0 0; }
   .rf-row-title { font-weight: bold; min-width: 4.2rem; }
-  .rf-divider { margin: 0.5rem 0 0; border: none; border-top: 1px solid rgba(128, 128, 128, 0.3); }
+  .rf-divider { margin: 0.5rem 0 0; border: none; border-top: 1px solid var(--tool-border); }
   .rf-settings label { display: inline-flex; align-items: center; gap: 0.35rem; }
   .rf-settings input[type="checkbox"] { width: auto; }
   .rf-settings select { width: auto; padding: 0.2rem 0.3rem; font: inherit; }
@@ -79,7 +79,7 @@ full_width: true
   .rf-settings output { min-width: 6.5em; font-variant-numeric: tabular-nums; }
   /* A setting that differs from reality (a speed of light other than the real one, a faster game). */
   .rf-settings output.rf-unreal { color: #c25e00; font-weight: bold; }
-  .rf-status { font-size: 0.9em; color: #5f6368; }
+  .rf-status { font-size: 0.9em; color: var(--tool-secondary-text); }
   .rf .rf-warning {
     display: flex;
     flex-wrap: wrap;
@@ -98,15 +98,15 @@ full_width: true
     width: 1.25rem;
     height: 1.25rem;
     padding: 0;
-    border: 1px solid rgba(128, 128, 128, 0.5);
+    border: 1px solid var(--tool-border);
     border-radius: 50%;
     font-size: 0.75rem;
     font-weight: bold;
     line-height: 1;
-    color: #6b6b6b;
+    color: var(--tool-secondary-text);
     flex: none;
   }
-  .rf .rf-help[aria-expanded="true"] { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .rf .rf-help[aria-expanded="true"] { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
   .rf-help-popup {
     position: absolute;
     z-index: 30;
@@ -148,7 +148,7 @@ full_width: true
   .rf kbd {
     font-size: 0.85em;
     padding: 0.05rem 0.35rem;
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid var(--tool-border);
     border-radius: 4px;
   }
 </style>

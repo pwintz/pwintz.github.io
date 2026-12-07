@@ -31,7 +31,7 @@ const SHAPES: Record<Shape, { name: string; copies: number; factor: number; maxS
 };
 // The finest cover drawn, for each shape (the number of balls grows quickly).
 const COVER_STEPS: Record<Shape, number> = { segment: 7, square: 5, cantor: 6, sierpinski: 6, koch: 5 };
-const BALL = { stroke: "rgba(40, 45, 55, 0.75)", fill: "rgba(40, 45, 55, 0.07)" };
+const BALL = { stroke: "rgba(47, 53, 66, 0.75)", fill: "rgba(47, 53, 66, 0.07)" };
 const COPY_COLORS = [OKABE_ITO.blue, OKABE_ITO.orange, OKABE_ITO.bluishGreen, OKABE_ITO.reddishPurple];
 const ONE_COLOR = "rgb(90, 110, 140)";
 const v3 = ([x, y]: Pt): Vec3 => [x, y, 0];

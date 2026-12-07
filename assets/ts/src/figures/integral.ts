@@ -20,14 +20,14 @@ import { FigureEnv, Widget, addSelect, addSlider, fixed, it, HoverTips, showCalc
 export const CURVE = OKABE_ITO.blue;
 export const ABOVE = { fill: "rgba(0, 114, 178, 0.22)", stroke: "rgba(0, 114, 178, 0.75)", text: OKABE_ITO.blue };
 export const BELOW = { fill: "rgba(213, 94, 0, 0.22)", stroke: "rgba(213, 94, 0, 0.8)", text: OKABE_ITO.vermillion };
-export const HANDLE = "#333";
+export const HANDLE = "#2f3542";
 
 /** "∫ₐᵇ f(x) dx" in HTML, with the given limits. */
 /** The font of the area written in a shaded region. */
 export const AREA_FONT = (s: Scene) => `bold ${s.px(15)}px system-ui, sans-serif`;
 
 // The ends x_k of a Riemann sum's subintervals, and its sample points t_k.
-const ENDS = "#3b4252";
+const ENDS = "#2f3542";
 const SAMPLE = OKABE_ITO.reddishPurple;
 
 export const integralHtml = (a: string, b: string, f = "f") =>

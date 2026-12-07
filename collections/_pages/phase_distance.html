@@ -15,19 +15,19 @@ date_added: 2026-11-06
     width: auto;
     margin: 0;
     padding: 0.3rem 0.65rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     cursor: pointer;
   }
-  .pd button:hover { background: rgba(128, 128, 128, 0.1); }
-  .pd button[aria-pressed="true"] { background: #e8f0fe; border-color: #1a73e8; }
+  .pd button:hover { background: var(--tool-hover-bg); }
+  .pd button[aria-pressed="true"] { background: var(--tool-selected-bg); border-color: var(--tool-action); }
   .pd label, .pd input { margin: 0; }
   .pd canvas { display: block; width: 100%; }
 
   /* A pinned panel stays at the top of the window while scrolling, below any pinned above it. */
   .pd-panel { position: relative; padding: 0.4rem 2.2rem 0.4rem 0; margin-bottom: 0.6rem; background: #fff; }
-  .pd-panel.pd-pinned { position: sticky; z-index: 9; border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
+  .pd-panel.pd-pinned { position: sticky; z-index: 9; border-bottom: 1px solid var(--tool-border); }
   .pd .pd-pin {
     position: absolute;
     top: 0.6rem;
@@ -36,37 +36,37 @@ date_added: 2026-11-06
     border: none;
     border-radius: 4px;
     background: transparent;
-    color: #8a919c;
+    color: var(--tool-muted-icon);
     line-height: 0;
     opacity: 0.6;
   }
-  .pd .pd-pin:hover { background: rgba(128, 128, 128, 0.1); opacity: 1; }
+  .pd .pd-pin:hover { background: var(--tool-hover-bg); opacity: 1; }
   .pd .pd-pin svg { width: 18px; height: 18px; transform: rotate(45deg); transition: transform 150ms; }
-  .pd .pd-pinned .pd-pin { color: #1a73e8; opacity: 1; }
+  .pd .pd-pinned .pd-pin { color: var(--tool-action); opacity: 1; }
   .pd .pd-pinned .pd-pin svg { transform: none; }
 
   /* Settings: a toolbar, with each label beside its control. */
   .pd-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1.5rem; }
   .pd-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.1rem; }
-  .pd .pd-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: #5f6368; }
+  .pd .pd-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: var(--tool-secondary-text); }
   .pd .pd-field input[type=range] { width: 14rem; }
-  .pd .pd-field output { min-width: 4.5rem; color: #202124; font-variant-numeric: tabular-nums; }
-  .pd .pd-field select { color: #202124; }
+  .pd .pd-field output { min-width: 4.5rem; color: var(--tool-text); font-variant-numeric: tabular-nums; }
+  .pd .pd-field select { color: var(--tool-text); }
 
   /* "?" buttons that explain a setting (see common/help.ts), as in the other tools. */
   .pd .pd-help {
     width: 1.25rem;
     height: 1.25rem;
     padding: 0;
-    border: 1px solid rgba(128, 128, 128, 0.5);
+    border: 1px solid var(--tool-border);
     border-radius: 50%;
     font-size: 0.75rem;
     font-weight: bold;
     line-height: 1;
-    color: #6b6b6b;
+    color: var(--tool-secondary-text);
     flex: none;
   }
-  .pd .pd-help[aria-expanded="true"] { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .pd .pd-help[aria-expanded="true"] { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
   .pd-help-popup {
     position: absolute;
     z-index: 30;

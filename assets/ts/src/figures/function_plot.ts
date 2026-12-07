@@ -50,7 +50,7 @@ interface PointSpec { at: [number, number]; open?: boolean; color?: number }
 interface SegmentSpec { from: [number, number]; to: [number, number]; color?: number; dash?: boolean; key?: string }
 
 // The last, a neutral gray (number 6), is for guides, such as lines of symmetry, that should not compete with the shapes.
-export const PLOT_COLORS = [OKABE_ITO.blue, OKABE_ITO.vermillion, OKABE_ITO.bluishGreen, OKABE_ITO.reddishPurple, OKABE_ITO.orange, OKABE_ITO.skyBlue, "#5f6368"];
+export const PLOT_COLORS = [OKABE_ITO.blue, OKABE_ITO.vermillion, OKABE_ITO.bluishGreen, OKABE_ITO.orange, OKABE_ITO.reddishPurple, OKABE_ITO.skyBlue, "#5f6368"];
 
 /**
  * Samples f on [a, b] and splits the samples into runs that can be joined by lines: a run ends at a

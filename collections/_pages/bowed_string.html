@@ -12,12 +12,12 @@ date_added: 2026-10-27
   .bowed select {
     font: inherit;
     padding: 0.35rem 0.7rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     cursor: pointer;
   }
-  .bowed button:hover { background: rgba(128, 128, 128, 0.1); }
+  .bowed button:hover { background: var(--tool-hover-bg); }
   .bowed select { width: auto; padding: 0.25rem 0.4rem; }
   /* The theme adds bottom margins to inputs and labels, which pushes them off-center in a row. */
   .bowed input,
@@ -25,9 +25,9 @@ date_added: 2026-10-27
   .bowed select { margin: 0; }
   .bowed canvas { display: block; width: 100%; }
   .bowed h2 { margin-top: 2rem; }
-  .bowed .bs-primary { background: #1a73e8; border-color: #1a73e8; color: #fff; min-width: 6.5rem; }
-  .bowed .bs-primary:hover { background: #1765cc; }
-  .bowed #bs-live[aria-pressed="true"] { background: #e8f0fe; border-color: #1a73e8; }
+  .bowed .bs-primary { background: var(--tool-action); border-color: var(--tool-action); color: #fff; min-width: 6.5rem; }
+  .bowed .bs-primary:hover { background: var(--tool-action-hover); }
+  .bowed #bs-live[aria-pressed="true"] { background: var(--tool-selected-bg); border-color: var(--tool-action); }
 
   .bs-playback {
     display: flex;
@@ -42,7 +42,7 @@ date_added: 2026-10-27
   .bs-view {
     position: relative;
     margin: 0.25rem 0 0.5rem;
-    border: 1px solid rgba(128, 128, 128, 0.25);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
     overflow: hidden;
     background: #fff;
@@ -76,24 +76,24 @@ date_added: 2026-10-27
   .bowed :fullscreen { background: #fff; padding: 12px; overflow: auto; }
   .bowed :fullscreen .bs-pin { display: none; }
   .bowed :fullscreen .bs-full { right: 4px; }
-  .bowed .bs-pin[aria-pressed="true"] { background: #e8f0fe; border-color: #1a73e8; filter: none; opacity: 1; }
+  .bowed .bs-pin[aria-pressed="true"] { background: var(--tool-selected-bg); border-color: var(--tool-action); filter: none; opacity: 1; }
   .bs-status {
     margin: 0 0 0.75rem;
     padding: 0.45rem 0.8rem;
     border-radius: 6px;
-    background: rgba(128, 128, 128, 0.08);
+    background: var(--tool-panel-bg);
     font-size: 0.9em;
   }
   .bs-status strong { font-weight: bold; }
   .bs-status[data-motion="helmholtz"] { box-shadow: inset 4px 0 0 #1baf7a; }
   .bs-status[data-motion="multiple"]  { box-shadow: inset 4px 0 0 #6b8fd6; }
   .bs-status[data-motion="raucous"]   { box-shadow: inset 4px 0 0 #eb6834; }
-  .bs-status[data-motion="plucked"]   { box-shadow: inset 4px 0 0 #6b6b6b; }
+  .bs-status[data-motion="plucked"]   { box-shadow: inset 4px 0 0 var(--tool-secondary-text); }
 
   .bs-settings {
     margin: 0 0 1rem;
     padding: 0.6rem 1rem 0.8rem;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
     font-size: 0.9em;
   }
@@ -113,7 +113,7 @@ date_added: 2026-10-27
     height: 6px;
     margin: -1px 8px 0;
     border-radius: 3px;
-    background-color: rgba(128, 128, 128, 0.15);
+    background-color: var(--tool-hover-bg);
     transition: opacity 150ms;
   }
   .bs-slider .bs-band.bs-band-stale { opacity: 0.35; }

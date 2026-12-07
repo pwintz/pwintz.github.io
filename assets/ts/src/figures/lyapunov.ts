@@ -507,7 +507,7 @@ export const lyapunov: Widget = env => {
       for (const c of sys.levels) {
         if (c <= cap) for (const [a, b] of cellSegments(cs, vals, c)) levelsHere.push([lift(a, c), lift(b, c)]);
       }
-      strokeSegments(s, levelsHere, "rgba(70, 85, 110, 0.5)", 0.9);
+      strokeSegments(s, levelsHere, "rgba(90, 110, 140, 0.5)", 0.9);
       strokeSegments(s, cellSegments(cs, vals, v).map(([a, b]): [Vec3, Vec3] => [lift(a, v), lift(b, v)]), VALUE, 2.25);
       const here = (byCell.get(cell) ?? []).filter(n => n < k);
       if (here.length) strokeSegments(s, here.map((n): [Vec3, Vec3] => [lift(run[n], values[n]), lift(run[n + 1], values[n + 1])]), INK, 1.75);

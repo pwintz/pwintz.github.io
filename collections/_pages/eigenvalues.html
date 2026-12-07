@@ -24,23 +24,23 @@ date_added: 2026-11-19
     width: auto;
     margin: 0;
     padding: 0.3rem 0.6rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     cursor: pointer;
   }
-  .ev button:hover { background: rgba(128, 128, 128, 0.1); }
+  .ev button:hover { background: var(--tool-hover-bg); }
   .ev button:disabled { opacity: 0.45; cursor: not-allowed; }
   /* The theme adds bottom margins to inputs and labels, which pushes them off-center in a row. */
   .ev input,
   .ev label { margin: 0; }
   .ev [hidden] { display: none !important; }
-  .ev .ev-primary { background: #1a73e8; border-color: #1a73e8; color: #fff; }
-  .ev .ev-primary:hover { background: #1765cc; }
-  .ev .ev-related { margin: 0 0 0.8rem; font-size: 0.85em; color: #5f6368; }
+  .ev .ev-primary { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
+  .ev .ev-primary:hover { background: var(--tool-action-hover); }
+  .ev .ev-related { margin: 0 0 0.8rem; font-size: 0.85em; color: var(--tool-secondary-text); }
   .ev h2.ev-section-title { margin: 1.8rem 0 0.5rem; }
   .ev .ev-plot-toolbar { justify-content: flex-start; }
-  .ev .ev-noplot { padding: 0.6rem 0.8rem; border: 1px dashed rgba(128, 128, 128, 0.5); border-radius: 8px; color: #5f6368; }
+  .ev .ev-noplot { padding: 0.6rem 0.8rem; border: 1px dashed var(--tool-border); border-radius: 8px; color: var(--tool-secondary-text); }
 
   /* Settings: a toolbar of menus (left) and view options and playback (right), then the matrix. */
   .ev-toolbar {
@@ -51,16 +51,16 @@ date_added: 2026-11-19
     gap: 0.5rem 1.5rem;
     padding-bottom: 0.6rem;
     margin-bottom: 0.7rem;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+    border-bottom: 1px solid var(--tool-border);
   }
   .ev-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.1rem; }
   /* Labels sit beside their controls rather than above them. */
-  .ev .ev-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: #5f6368; }
-  .ev .ev-field select { color: #202124; }
+  .ev .ev-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: var(--tool-secondary-text); }
+  .ev .ev-field select { color: var(--tool-text); }
   .ev #ev-example { max-width: 14rem; }
   .ev-view { font-size: 0.9em; }
   .ev-view label { display: flex; align-items: center; gap: 0.3rem; }
-  .ev-group-label { font-size: 0.9em; color: #5f6368; }
+  .ev-group-label { font-size: 0.9em; color: var(--tool-secondary-text); }
   .ev .ev-sweep { min-width: 6.2rem; }
 
   /* "?" buttons and their popup (common/help.ts). The popup is moved to <body>, so its styles don't
@@ -69,15 +69,15 @@ date_added: 2026-11-19
     width: 1.25rem;
     height: 1.25rem;
     padding: 0;
-    border: 1px solid rgba(128, 128, 128, 0.5);
+    border: 1px solid var(--tool-border);
     border-radius: 50%;
     font-size: 0.75rem;
     font-weight: bold;
     line-height: 1;
-    color: #6b6b6b;
+    color: var(--tool-secondary-text);
     flex: none;
   }
-  .ev .ev-help[aria-expanded="true"] { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .ev .ev-help[aria-expanded="true"] { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
   .ev-help-popup {
     position: absolute;
     z-index: 30;
@@ -102,7 +102,7 @@ date_added: 2026-11-19
 
   /* Pinnable panels (common/panels.ts), as in the other tools. */
   .ev-panel { position: relative; padding: 0.4rem 2.4rem 0.4rem 0; margin-bottom: 0.6rem; background: #fff; }
-  .ev-panel.ev-pinned { position: sticky; z-index: 10; border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
+  .ev-panel.ev-pinned { position: sticky; z-index: 10; border-bottom: 1px solid var(--tool-border); }
   .ev .ev-pin {
     position: absolute;
     top: 0.6rem;
@@ -112,13 +112,13 @@ date_added: 2026-11-19
     border: none;
     border-radius: 4px;
     background: transparent;
-    color: #8a919c;
+    color: var(--tool-muted-icon);
     line-height: 0;
     opacity: 0.6;
   }
-  .ev .ev-pin:hover { background: rgba(128, 128, 128, 0.1); opacity: 1; }
+  .ev .ev-pin:hover { background: var(--tool-hover-bg); opacity: 1; }
   .ev .ev-pin svg { width: 18px; height: 18px; transform: rotate(45deg); transition: transform 150ms; }
-  .ev .ev-pinned .ev-pin { color: #1a73e8; opacity: 1; }
+  .ev .ev-pinned .ev-pin { color: var(--tool-action); opacity: 1; }
   .ev .ev-pinned .ev-pin svg { transform: none; }
 
   /* Brackets around a matrix or column vector, drawn by ::before and ::after. */
@@ -135,7 +135,7 @@ date_added: 2026-11-19
     top: 0;
     bottom: 0;
     width: 0.35rem;
-    border: 2px solid #3c4043;
+    border: 2px solid var(--tool-strong-text);
   }
   .ev-bracket::before { left: 0; border-right: none; }
   .ev-bracket::after { right: 0; border-left: none; }
@@ -143,14 +143,14 @@ date_added: 2026-11-19
   .ev .ev-matrix-entry {
     width: 4rem;
     padding: 0.2rem 0.3rem;
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid var(--tool-border);
     border-radius: 4px;
     text-align: right;
     font: inherit;
     font-variant-numeric: tabular-nums;
   }
-  .ev .ev-matrix-entry.ev-bad { border-color: #c5221f; background: rgba(197, 34, 31, 0.07); }
-  .ev-matrix-note { font-size: 0.85em; color: #5f6368; }
+  .ev .ev-matrix-entry.ev-bad { border-color: var(--tool-error); background: color-mix(in srgb, var(--tool-error) 7%, transparent); }
+  .ev-matrix-note { font-size: 0.85em; color: var(--tool-secondary-text); }
 
   /* The plot, with the readout beside it (below it on narrow screens). */
   .ev-viz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 19rem); gap: 1rem; align-items: start; }
@@ -160,14 +160,14 @@ date_added: 2026-11-19
   }
   /* The theme lays figures out as flex rows with serif captions; the title goes above, centered. */
   .ev .ev-figure { display: block; margin: 0; }
-  .ev .ev-figure figcaption { margin: 0 0 0.3rem; text-align: center; font-family: inherit; font-size: 0.95em; font-weight: bold; color: #3c4043; }
+  .ev .ev-figure figcaption { margin: 0 0 0.3rem; text-align: center; font-family: inherit; font-size: 0.95em; font-weight: bold; color: var(--tool-strong-text); }
   #ev-canvas {
     display: block;
     width: 100%;
     aspect-ratio: 1 / 1;
     max-height: 70vh;
     margin: 0 auto;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
     background: #fff;
     touch-action: none;
@@ -175,13 +175,13 @@ date_added: 2026-11-19
   }
   .ev-pinned #ev-canvas { max-height: 42vh; }
   #ev-canvas.ev-dragging { cursor: grabbing; }
-  .ev-plot-hint { margin: 0.3rem 0 0; font-size: 0.85em; color: #5f6368; text-align: center; }
+  .ev-plot-hint { margin: 0.3rem 0 0; font-size: 0.85em; color: var(--tool-secondary-text); text-align: center; }
   .ev-readout {
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
     padding: 0.6rem 0.8rem;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
     font-size: 0.9em;
   }
@@ -189,11 +189,11 @@ date_added: 2026-11-19
   .ev-vectors { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.2rem; font-variant-numeric: tabular-nums; }
   .ev-vec { display: inline-flex; align-items: center; gap: 0.35rem; }
   .ev-colvec { text-align: right; min-width: 3.2rem; padding: 0.15rem 0.5rem; gap: 0.1rem; }
-  .ev-status { padding: 0.4rem 0.55rem; border-left: 4px solid rgba(128, 128, 128, 0.5); border-radius: 4px; background: rgba(128, 128, 128, 0.06); line-height: 1.4; }
+  .ev-status { padding: 0.4rem 0.55rem; border-left: 4px solid var(--tool-border); border-radius: 4px; background: var(--tool-panel-bg); line-height: 1.4; }
   .ev-status.ev-is-eigen { border-left-color: var(--ev-eig-color, #009E73); background: rgba(0, 158, 115, 0.09); }
   .ev-eig-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.2rem; font-variant-numeric: tabular-nums; }
   .ev-swatch { display: inline-block; width: 1.1rem; height: 0; margin-right: 0.35rem; vertical-align: middle; border-top: 3px dashed currentColor; }
-  .ev-readout-title { font-weight: bold; color: #3c4043; }
+  .ev-readout-title { font-weight: bold; color: var(--tool-strong-text); }
 
   /* The calculations for the matrix in the plot. */
   .ev-calc { overflow-x: auto; overflow-y: hidden; }
@@ -208,12 +208,12 @@ date_added: 2026-11-19
   .ev-design { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.4rem; margin: 0.7rem 0 0; }
   .ev-design-item { display: inline-flex; align-items: center; gap: 0.4rem; }
   .ev .ev-design .ev-matrix-entry { width: 3.6rem; }
-  .ev .ev-design-error { margin: 0.5rem 0 0; padding: 0.4rem 0.6rem; border-left: 4px solid #c5221f; border-radius: 4px; background: rgba(197, 34, 31, 0.07); font-size: 0.92em; }
+  .ev .ev-design-error { margin: 0.5rem 0 0; padding: 0.4rem 0.6rem; border-left: 4px solid var(--tool-error); border-radius: 4px; background: color-mix(in srgb, var(--tool-error) 7%, transparent); font-size: 0.92em; }
   .ev-problem-box {
     position: relative;
     margin: 0.9rem 0 0.2rem;
     padding: 1.1rem 1.2rem 0.6rem;
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
   }
   .ev .ev-problem-title {
@@ -235,27 +235,27 @@ date_added: 2026-11-19
   .ev-problem-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin: 0 0 0.4rem; }
   .ev-solution-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 1rem; margin: 1rem 0 0.4rem; }
   .ev .ev-solution-head h3 { margin: 0; border: none; font-size: 1.1em; }
-  .ev-hint-count { font-size: 0.85em; color: #5f6368; }
+  .ev-hint-count { font-size: 0.85em; color: var(--tool-secondary-text); }
 
   /* The steps: one card each. */
   .ev-step {
     margin: 0 0 1rem;
     padding: 0.8rem 1rem;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-left-width: 4px;
     border-radius: 8px;
-    background: rgba(128, 128, 128, 0.04);
+    background: var(--tool-panel-bg);
   }
-  .ev-step.ev-step-right { border-left-color: #188038; }
-  .ev-step.ev-step-shown { border-left-color: #f9ab00; }
-  .ev-step.ev-step-given { border-left-color: #1a73e8; }
-  .ev-step.ev-step-current { border-color: rgba(26, 115, 232, 0.45); border-left-color: #1a73e8; background: rgba(26, 115, 232, 0.07); }
+  .ev-step.ev-step-right { border-left-color: var(--tool-success); }
+  .ev-step.ev-step-shown { border-left-color: var(--tool-shown); }
+  .ev-step.ev-step-given { border-left-color: var(--tool-action); }
+  .ev-step.ev-step-current { border-color: color-mix(in srgb, var(--tool-action) 45%, transparent); border-left-color: var(--tool-action); background: color-mix(in srgb, var(--tool-action) 7%, transparent); }
   .ev .ev-step h4 { margin: 0 0 0.5rem; font-size: 1em; }
   .ev-step-intro { margin: 0 0 0.6rem; font-size: 0.92em; overflow-x: auto; overflow-y: hidden; }
   /* What the step uses from the problem and earlier steps, repeated so the student doesn't scroll. */
-  .ev-uses { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 2.5rem; margin: 0 0 0.6rem; padding: 0.1rem 0.8rem; border-left: 3px solid rgba(26, 115, 232, 0.4); overflow-x: auto; overflow-y: hidden; }
+  .ev-uses { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 2.5rem; margin: 0 0 0.6rem; padding: 0.1rem 0.8rem; border-left: 3px solid color-mix(in srgb, var(--tool-action) 40%, transparent); overflow-x: auto; overflow-y: hidden; }
   .ev-uses-group { min-width: 0; }
-  .ev .ev-uses-title { margin: 0.3rem 0 0; font-size: 0.85em; color: #5f6368; }
+  .ev .ev-uses-title { margin: 0.3rem 0 0; font-size: 0.85em; color: var(--tool-secondary-text); }
   .ev-uses mjx-container[display="true"] { margin: 0.4em 0 !important; }
   .ev-step-intro p { margin: 0 0 0.4rem; }
   .ev-entries { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.6rem; }
@@ -264,7 +264,7 @@ date_added: 2026-11-19
   .ev .ev-entry {
     width: 3.6rem;
     padding: 0.25rem 0.2rem;
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     color: #000;
@@ -272,42 +272,42 @@ date_added: 2026-11-19
     font-variant-numeric: tabular-nums;
     text-align: center;
   }
-  .ev .ev-entry:disabled { background: rgba(128, 128, 128, 0.08); }
-  .ev .ev-entry.ev-right { border: 2px solid #188038; background: rgba(24, 128, 56, 0.08); }
-  .ev .ev-entry.ev-wrong { border: 2px solid #c5221f; background: rgba(197, 34, 31, 0.07); }
-  .ev .ev-entry.ev-shown { border: 2px solid #f9ab00; background: #fef7e0; }
+  .ev .ev-entry:disabled { background: var(--tool-panel-bg); }
+  .ev .ev-entry.ev-right { border: 2px solid var(--tool-success); background: color-mix(in srgb, var(--tool-success) 8%, transparent); }
+  .ev .ev-entry.ev-wrong { border: 2px solid var(--tool-error); background: color-mix(in srgb, var(--tool-error) 7%, transparent); }
+  .ev .ev-entry.ev-shown { border: 2px solid var(--tool-shown); background: var(--tool-shown-bg); }
   /* Yes/No questions: a split pill of two radio buttons. */
   .ev-yes-no {
     display: inline-flex;
-    border: 1px solid rgba(128, 128, 128, 0.5);
+    border: 1px solid var(--tool-border);
     border-radius: 999px;
     overflow: hidden;
     background: #fff;
   }
   .ev .ev-yn-option { position: relative; display: inline-flex; cursor: pointer; }
-  .ev .ev-yn-option + .ev-yn-option { border-left: 1px solid rgba(128, 128, 128, 0.5); }
+  .ev .ev-yn-option + .ev-yn-option { border-left: 1px solid var(--tool-border); }
   .ev .ev-yn-option input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
-  .ev .ev-yn-option span { padding: 0.3rem 1rem; min-width: 3.2rem; text-align: center; color: #3c4043; }
-  .ev .ev-yn-option:hover span { background: rgba(128, 128, 128, 0.1); }
-  .ev .ev-yn-option input:checked + span { background: #1a73e8; color: #fff; }
-  .ev .ev-yn-option input:focus-visible + span { outline: 2px solid #1a73e8; outline-offset: -4px; }
+  .ev .ev-yn-option span { padding: 0.3rem 1rem; min-width: 3.2rem; text-align: center; color: var(--tool-strong-text); }
+  .ev .ev-yn-option:hover span { background: var(--tool-hover-bg); }
+  .ev .ev-yn-option input:checked + span { background: var(--tool-action); color: #fff; }
+  .ev .ev-yn-option input:focus-visible + span { outline: 2px solid var(--tool-action); outline-offset: -4px; }
   .ev .ev-yn-option:has(input:disabled) { cursor: not-allowed; opacity: 0.7; }
-  .ev-yes-no.ev-right { border: 2px solid #188038; }
-  .ev-yes-no.ev-wrong { border: 2px solid #c5221f; }
-  .ev-yes-no.ev-shown { border: 2px solid #f9ab00; }
+  .ev-yes-no.ev-right { border: 2px solid var(--tool-success); }
+  .ev-yes-no.ev-wrong { border: 2px solid var(--tool-error); }
+  .ev-yes-no.ev-shown { border: 2px solid var(--tool-shown); }
   .ev-step-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.8rem; }
   .ev .ev-step-actions button { font-size: 0.9em; }
   .ev-feedback { margin: 0.6rem 0 0; font-size: 0.92em; }
   .ev-feedback:empty { display: none; }
-  .ev-feedback-right { color: #188038; font-weight: bold; }
-  .ev-feedback-wrong { color: #c5221f; font-weight: bold; }
+  .ev-feedback-right { color: var(--tool-success); font-weight: bold; }
+  .ev-feedback-wrong { color: var(--tool-error); font-weight: bold; }
   .ev-feedback-note { color: #3d4144; }
   .ev-hint-box {
     margin: 0.6rem 0 0;
     padding: 0.6rem 0.8rem;
-    border-left: 4px solid #f9ab00;
+    border-left: 4px solid var(--tool-shown);
     border-radius: 6px;
-    background: #fef7e0;
+    background: var(--tool-shown-bg);
     font-size: 0.92em;
     overflow-x: auto;
     overflow-y: hidden;
@@ -318,9 +318,9 @@ date_added: 2026-11-19
   .ev-worked:empty { display: none; }
   .ev-worked p { margin: 0 0 0.4rem; }
   /* A placeholder card for the steps still to come. */
-  .ev .ev-more-steps { margin: 0 0 1rem; padding: 0.8rem 1rem; border: 1px dashed rgba(128, 128, 128, 0.5); border-left-width: 4px; border-radius: 8px; background: rgba(128, 128, 128, 0.04); font-size: 0.92em; font-style: italic; color: #5f6368; }
+  .ev .ev-more-steps { margin: 0 0 1rem; padding: 0.8rem 1rem; border: 1px dashed var(--tool-border); border-left-width: 4px; border-radius: 8px; background: var(--tool-panel-bg); font-size: 0.92em; font-style: italic; color: var(--tool-secondary-text); }
   /* No support: the problem is worked on paper, and only the answers are entered. */
-  .ev .ev-by-hand-note { margin: 0 0 1rem; padding: 0.55rem 0.8rem; border-left: 4px solid #1a73e8; border-radius: 6px; background: rgba(26, 115, 232, 0.06); font-size: 0.92em; }
+  .ev .ev-by-hand-note { margin: 0 0 1rem; padding: 0.55rem 0.8rem; border-left: 4px solid var(--tool-action); border-radius: 6px; background: color-mix(in srgb, var(--tool-action) 6%, transparent); font-size: 0.92em; }
   .ev-done {
     display: flex;
     flex-wrap: wrap;
@@ -328,10 +328,10 @@ date_added: 2026-11-19
     gap: 0.5rem 1rem;
     margin: 0 0 1.5rem;
     padding: 0.75rem 1rem;
-    border: 1px solid #188038;
+    border: 1px solid var(--tool-success);
     border-left-width: 5px;
     border-radius: 6px;
-    background: rgba(24, 128, 56, 0.08);
+    background: color-mix(in srgb, var(--tool-success) 8%, transparent);
   }
   .ev-done strong { font-size: 1.05em; }
   .ev .ev-done-suggest { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; margin: 0; }

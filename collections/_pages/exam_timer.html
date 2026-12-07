@@ -12,18 +12,18 @@ date_added: 2026-11-20
   .et input, .et select, .et button, .et label { margin: 0; }
   .et input[type=text], .et input[type=number], .et input[type=time], .et select {
     font: inherit; font-size: 0.9em; padding: 0.3rem 0.5rem; width: auto;
-    border: 1px solid rgba(128, 128, 128, 0.45); border-radius: 6px; background: #fff; color: #202124;
+    border: 1px solid var(--tool-border); border-radius: 6px; background: #fff; color: var(--tool-text);
   }
   .et button {
     font: inherit; font-size: 0.9em; width: auto; padding: 0.3rem 0.7rem; cursor: pointer;
-    border: 1px solid rgba(128, 128, 128, 0.4); border-radius: 6px; background: #fff; color: #202124;
+    border: 1px solid var(--tool-border); border-radius: 6px; background: #fff; color: var(--tool-text);
   }
-  .et button:hover { background: rgba(128, 128, 128, 0.1); }
-  .et .et-help { width: 1.25rem; height: 1.25rem; padding: 0; border-radius: 50%; font-size: 0.75rem; font-weight: bold; line-height: 1; color: #6b6b6b; }
-  .et .et-help[aria-expanded="true"] { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .et button:hover { background: var(--tool-hover-bg); }
+  .et .et-help { width: 1.25rem; height: 1.25rem; padding: 0; border-radius: 50%; font-size: 0.75rem; font-weight: bold; line-height: 1; color: var(--tool-secondary-text); }
+  .et .et-help[aria-expanded="true"] { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
   .et-help-popup { position: absolute; z-index: 30; max-width: min(24rem, calc(100vw - 16px)); padding: 0.6rem 0.8rem; border: 1px solid rgba(0, 0, 0, 0.15); border-radius: 6px; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); font-size: 0.85em; }
   .et-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.6rem 1.2rem; margin-bottom: 1rem; }
-  .et-field { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.85em; color: #5f6368; }
+  .et-field { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.85em; color: var(--tool-secondary-text); }
   .et-field > span { display: flex; align-items: center; gap: 0.35rem; }
   .et-field input[type=text] { min-width: min(18rem, 80vw); }
 
@@ -56,15 +56,15 @@ date_added: 2026-11-20
   .et-floating .et-display { min-height: 100vh; box-sizing: border-box; padding: 0.5rem; border-radius: 0; }
   .et-floating .et-full, .et-floating .et-float { display: none; }
   .et-floating-note[hidden] { display: none; }
-  .et-floating-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem 1rem; padding: 1.2rem 1rem; border: 1px dashed rgba(128, 128, 128, 0.5); border-radius: 10px; color: #5f6368; }
+  .et-floating-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem 1rem; padding: 1.2rem 1rem; border: 1px dashed var(--tool-border); border-radius: 10px; color: var(--tool-secondary-text); }
 
-  .et-extend { margin-top: 1.2rem; padding: 0.8rem 1rem; border: 1px solid rgba(128, 128, 128, 0.3); border-radius: 8px; }
+  .et-extend { margin-top: 1.2rem; padding: 0.8rem 1rem; border: 1px solid var(--tool-border); border-radius: 8px; }
   .et-extend h2 { margin: 0 0 0.5rem; font-size: 1.1em; }
   .et-extend-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 0.8rem; }
   .et-extend input[type=number] { width: 5rem; }
   .et-extend ul { margin: 0.6rem 0 0; font-size: 0.9em; }
   .et .et-small { padding: 0.05rem 0.5rem; font-size: 0.8em; }
-  .et-note { font-size: 0.85em; color: #5f6368; margin: 0.5rem 0 0; }
+  .et-note { font-size: 0.85em; color: var(--tool-secondary-text); margin: 0.5rem 0 0; }
 </style>
 
 <div class="et">

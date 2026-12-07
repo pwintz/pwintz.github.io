@@ -20,7 +20,7 @@ date_added: 2026-11-03
     flex: 1 1 100%;
     min-width: 0;
     padding: 0.45rem 0.7rem;
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     font: inherit;
     color: inherit;
@@ -33,7 +33,7 @@ date_added: 2026-11-03
     max-width: 100%;
     margin: 0;
     padding: 0.35rem 0.5rem;
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     font: inherit;
     color: inherit;
@@ -49,12 +49,12 @@ date_added: 2026-11-03
   .glossary-entry {
     margin: 0 0 0.8rem;
     padding: 0.8rem 1rem;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
-    background: rgba(128, 128, 128, 0.06);
+    background: var(--tool-panel-bg);
     scroll-margin-top: 4rem;
   }
-  .glossary-entry:target { border-color: #6f777d; background: rgba(128, 128, 128, 0.14); }
+  .glossary-entry:target { border-color: #6f777d; background: var(--tool-hover-bg); }
   .glossary-entry h2 { margin: 0 0 0.35rem; font-size: 1.05em; border: none; }
   .glossary-abbreviation { font-weight: normal; opacity: 0.75; }
   .glossary-anchor { margin-left: 0.3rem; font-weight: normal; text-decoration: none; opacity: 0; }
@@ -64,7 +64,7 @@ date_added: 2026-11-03
   .glossary-note { margin: 0.4rem 0 0; font-size: 0.85em; font-style: italic; opacity: 0.8; }
   .glossary-links { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; margin: 0.5rem 0 0; font-size: 0.85em; }
   .glossary-meta { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.6rem 0 0; font-size: 0.7em; }
-  .glossary-tag { padding: 0.05rem 0.5rem; border-radius: 999px; background: rgba(128, 128, 128, 0.16); }
+  .glossary-tag { padding: 0.05rem 0.5rem; border-radius: 999px; background: var(--tool-hover-bg); }
 
   .glossary-empty { margin: 1.5rem 0 0; }
   .glossary-clear {

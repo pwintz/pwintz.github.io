@@ -115,6 +115,12 @@ export const OKABE_ITO = {
   orange: '#E69F00', skyBlue: '#56B4E9', bluishGreen: '#009E73', yellow: '#F0E442',
   blue: '#0072B2', vermillion: '#D55E00', reddishPurple: '#CC79A7',
 };
+// Dark red and violet, for two objects and their combination (such as two waves and their sum): the first two are dark
+// red and blue, and the combination is violet, the mix of their colors, which says that it comes from both. Neither is
+// in the Okabe–Ito palette: dark red is hard to tell from green for readers with red–green color blindness, so use them
+// only for such a combination, and only in a figure with no green.
+export const DARK_RED = '#B2182B';
+export const SUM_VIOLET = '#7B3FA8';
 // A subspace is a neutral gray-blue so it doesn't compete with the vectors' colors.
 export const SPAN_COLOR = 'rgba(120, 140, 170, 0.22)';
 export const SPAN_EDGE = 'rgba(90, 110, 140, 0.9)';

@@ -13,12 +13,12 @@ date_added: 2026-10-20
   .echelon-form button {
     font: inherit;
     padding: 0.35rem 0.7rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     cursor: pointer;
   }
-  .echelon-form button:hover { background: rgba(128, 128, 128, 0.1); }
+  .echelon-form button:hover { background: var(--tool-hover-bg); }
   /* The theme adds bottom margins to inputs and labels, which pushes them off-center in a row. */
   .echelon-form input,
   .echelon-form label { margin: 0; }
@@ -92,7 +92,7 @@ date_added: 2026-10-20
     width: 100%;
     box-sizing: border-box;
     padding: 0.4rem 0.2rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     color: #000;  /* The theme's inputs use its dark gray text color */
@@ -109,13 +109,13 @@ date_added: 2026-10-20
     line-height: 1.5;
     cursor: pointer;
   }
-  .echelon-form .mx-cell-static:hover { background: rgba(128, 128, 128, 0.12); }
+  .echelon-form .mx-cell-static:hover { background: var(--tool-hover-bg); }
   .mx-grid:not(.mx-marking) .mx-cell-static { cursor: default; }
   .mx-grid:not(.mx-marking) .mx-cell-static:hover { background: transparent; }
 
   /* Collapsible instructions. */
   .mx-instructions { margin: 0 0 0.8rem; }
-  .echelon-form .mx-related { margin: 0 0 0.8rem; font-size: 0.85em; color: #5f6368; }
+  .echelon-form .mx-related { margin: 0 0 0.8rem; font-size: 0.85em; color: var(--tool-secondary-text); }
   .mx-instructions summary { margin-bottom: 0.4rem; cursor: pointer; font-weight: bold; font-size: 0.95em; }
   .mx-instructions:not([open]) summary { margin-bottom: 0; }
   /* Leading entries are circled. Each entry sits in a wrapper that draws the circle, which
@@ -134,7 +134,7 @@ date_added: 2026-10-20
     height: 1.9rem;
     box-sizing: border-box;
     transform: translate(-50%, -50%);
-    border: 2px solid var(--mx-ring, #1a73e8);
+    border: 2px solid var(--mx-ring, var(--tool-action));
     border-radius: 50%;
     pointer-events: none;
   }
@@ -143,13 +143,13 @@ date_added: 2026-10-20
      rows. After checking, marks are green if right and red if wrong, and missed ones are dashed
      red. */
   .mx-marking .mx-cell { cursor: pointer; }
-  .mx-marking .mx-cell:hover { border-color: #3c4043; }
-  .mx-cell-wrap.mx-marked { --mx-ring: #3c4043; }
-  .echelon-form .mx-cell-wrap.mx-zero-row .mx-cell { background: rgba(128, 128, 128, 0.18); }
+  .mx-marking .mx-cell:hover { border-color: var(--tool-strong-text); }
+  .mx-cell-wrap.mx-marked { --mx-ring: var(--tool-strong-text); }
+  .echelon-form .mx-cell-wrap.mx-zero-row .mx-cell { background: var(--tool-hover-bg); }
   .echelon-form button.mx-row-label {
     margin-right: 0.5rem;
     padding: 0.1rem 0.45rem;
-    border: 1px dashed rgba(128, 128, 128, 0.6);
+    border: 1px dashed var(--tool-border);
     border-radius: 999px;
     background: transparent;
     opacity: 1;
@@ -157,21 +157,21 @@ date_added: 2026-10-20
   }
   .echelon-form button.mx-row-label:disabled,
   .mx-grid:not(.mx-marking) button.mx-row-label { cursor: default; }
-  .echelon-form button.mx-row-label.mx-zero-marked { border: 1px solid #3c4043; background: #3c4043; color: #fff; }
-  .mx-cell-wrap.mx-mark-right { --mx-ring: #188038; }
+  .echelon-form button.mx-row-label.mx-zero-marked { border: 1px solid var(--tool-strong-text); background: var(--tool-strong-text); color: #fff; }
+  .mx-cell-wrap.mx-mark-right { --mx-ring: var(--tool-success); }
   .mx-cell-wrap.mx-mark-wrong,
-  .mx-cell-wrap.mx-mark-missed { --mx-ring: #c5221f; }
+  .mx-cell-wrap.mx-mark-missed { --mx-ring: var(--tool-error); }
   .mx-cell-wrap.mx-mark-missed::after { border-style: dashed; }
-  .echelon-form button.mx-row-label.mx-mark-right { border: 1px solid #188038; background: #188038; color: #fff; }
-  .echelon-form button.mx-row-label.mx-mark-wrong { border: 1px solid #c5221f; background: #c5221f; color: #fff; }
-  .echelon-form button.mx-row-label.mx-mark-missed { border: 2px dashed #c5221f; color: #c5221f; }
+  .echelon-form button.mx-row-label.mx-mark-right { border: 1px solid var(--tool-success); background: var(--tool-success); color: #fff; }
+  .echelon-form button.mx-row-label.mx-mark-wrong { border: 1px solid var(--tool-error); background: var(--tool-error); color: #fff; }
+  .echelon-form button.mx-row-label.mx-mark-missed { border: 2px dashed var(--tool-error); color: var(--tool-error); }
   /* Feedback on the optional marks (leading entries and zero rows), in plain text: these aren't
      the point of the quiz, so they shouldn't stand out like the answers to the questions. */
   .mx-quiz-marks { margin: 0.6rem 0 0; padding: 0; list-style: none; font-size: 0.85em; color: #000; }
   .mx-quiz-marks li { margin: 0.2rem 0; }
   .echelon-form .mx-cell.mx-bad { background: var(--mx-bad-bg); }
-  .echelon-form .mx-cell.mx-focus { outline: 3px solid var(--mx-focus, #c5221f); outline-offset: 1px; }
-  .echelon-form .mx-cell.mx-invalid { border-color: #c5221f; border-style: dashed; color: #c5221f; }
+  .echelon-form .mx-cell.mx-focus { outline: 3px solid var(--mx-focus, var(--tool-error)); outline-offset: 1px; }
+  .echelon-form .mx-cell.mx-invalid { border-color: var(--tool-error); border-style: dashed; color: var(--tool-error); }
   .mx-brackets,
   .mx-aug-bar { position: relative; align-self: stretch; pointer-events: none; }
   .mx-brackets::before,
@@ -195,9 +195,9 @@ date_added: 2026-10-20
     margin-right: 0.3em;
     vertical-align: -0.1em;
     border-radius: 3px;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
   }
-  .mx-swatch-pivot { border: 2px solid #1a73e8; border-radius: 50%; }
+  .mx-swatch-pivot { border: 2px solid var(--tool-action); border-radius: 50%; }
   .mx-swatch-bad {
     background: repeating-linear-gradient(135deg, #e8710a40 0 3px, #9334e640 3px 6px, #0d948840 6px 9px, #d0188440 9px 12px);
   }
@@ -215,10 +215,10 @@ date_added: 2026-10-20
   .mx-verdict strong { font-size: 1.1em; }
   .mx-verdict span { font-size: 0.9em; }
   .mx-verdict .mx-note { margin-top: 0.3rem; font-weight: bold; }
-  .mx-verdict-rref    { border-color: #188038; background: rgba(24, 128, 56, 0.08); }
-  .mx-verdict-ref     { border-color: #1a73e8; background: rgba(26, 115, 232, 0.08); }
+  .mx-verdict-rref    { border-color: var(--tool-success); background: color-mix(in srgb, var(--tool-success) 8%, transparent); }
+  .mx-verdict-ref     { border-color: var(--tool-action); background: color-mix(in srgb, var(--tool-action) 8%, transparent); }
   .mx-verdict-neither,
-  .mx-verdict-invalid { border-color: #c5221f; background: rgba(197, 34, 31, 0.07); }
+  .mx-verdict-invalid { border-color: var(--tool-error); background: color-mix(in srgb, var(--tool-error) 7%, transparent); }
 
   /* The checklist of conditions. */
   .mx-conditions h3 { margin: 1.4rem 0 0.4rem; font-size: 1em; }
@@ -244,8 +244,8 @@ date_added: 2026-10-20
     text-align: center;
     font-weight: bold;
   }
-  .mx-pass .mx-icon { background: #188038; }
-  .mx-fail .mx-icon { background: #c5221f; }
+  .mx-pass .mx-icon { background: var(--tool-success); }
+  .mx-fail .mx-icon { background: var(--tool-error); }
   .mx-fail .mx-condition-text { font-weight: bold; }
   .mx-violations { margin: 0.25rem 0 0; padding-left: 1.1rem; font-size: 0.88em; }
   .mx-violation { margin: 0.15rem 0; cursor: default; border-radius: 4px; }
@@ -275,13 +275,13 @@ date_added: 2026-10-20
     font-size: 0.9em;
   }
   .mx-rank-table th,
-  .mx-rank-table td { padding: 0.3rem 0.9rem; border-bottom: 1px solid rgba(128, 128, 128, 0.3); text-align: center; }
+  .mx-rank-table td { padding: 0.3rem 0.9rem; border-bottom: 1px solid var(--tool-border); text-align: center; }
   .mx-rank-table th[scope="row"] { text-align: left; white-space: nowrap; }
   .mx-rank-table thead th { font-weight: bold; }
   .mx-system .mx-verdict { margin-top: 0.8rem; }
-  .mx-solutions-one      { border-color: #188038; background: rgba(24, 128, 56, 0.08); }
-  .mx-solutions-infinite { border-color: #1a73e8; background: rgba(26, 115, 232, 0.08); }
-  .mx-solutions-none     { border-color: #c5221f; background: rgba(197, 34, 31, 0.07); }
+  .mx-solutions-one      { border-color: var(--tool-success); background: color-mix(in srgb, var(--tool-success) 8%, transparent); }
+  .mx-solutions-infinite { border-color: var(--tool-action); background: color-mix(in srgb, var(--tool-action) 8%, transparent); }
+  .mx-solutions-none     { border-color: var(--tool-error); background: color-mix(in srgb, var(--tool-error) 7%, transparent); }
 
   .echelon-form [hidden] { display: none !important; }
 
@@ -289,24 +289,24 @@ date_added: 2026-10-20
   .mx-modes {
     display: inline-flex;
     margin: 0.4rem 0 0;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
     overflow: hidden;
   }
   .echelon-form .mx-modes button { padding: 0.45rem 1.2rem; border: none; border-radius: 0; }
-  .echelon-form .mx-modes button + button { border-left: 1px solid rgba(128, 128, 128, 0.4); }
-  .echelon-form .mx-modes button[aria-pressed="true"] { background: #1a73e8; color: #fff; }
-  .echelon-form .mx-primary { background: #1a73e8; border-color: #1a73e8; color: #fff; }
-  .echelon-form .mx-primary:hover { background: #1765cc; }
-  .echelon-form .mx-primary:disabled { background: #1a73e8; opacity: 0.45; cursor: not-allowed; }
+  .echelon-form .mx-modes button + button { border-left: 1px solid var(--tool-border); }
+  .echelon-form .mx-modes button[aria-pressed="true"] { background: var(--tool-action); color: #fff; }
+  .echelon-form .mx-primary { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
+  .echelon-form .mx-primary:hover { background: var(--tool-action-hover); }
+  .echelon-form .mx-primary:disabled { background: var(--tool-action); opacity: 0.45; cursor: not-allowed; }
 
   /* Quiz: one row per question, with pill-shaped choices (radio buttons) on the right. */
   .mx-quiz {
     margin: 0 0 1.5rem;
     padding: 0.9rem 1rem;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
-    background: rgba(128, 128, 128, 0.04);
+    background: var(--tool-panel-bg);
   }
   .mx-quiz h2 { margin: 0 0 0.3rem; border: none; font-size: 1.05em; }
   .mx-quiz-intro { margin: 0 0 0.5rem; font-size: 0.88em; }
@@ -319,7 +319,7 @@ date_added: 2026-10-20
     gap: 0.35rem 1rem;
     margin: 0;
     padding: 0.55rem 0;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+    border-bottom: 1px solid var(--tool-border);
   }
   .mx-quiz-question { flex: 1 1 18rem; font-size: 0.92em; }
   .mx-quiz-form .mx-quiz-question { font-weight: bold; }
@@ -329,33 +329,33 @@ date_added: 2026-10-20
   .mx-choice span {
     display: inline-block;
     padding: 0.2rem 0.75rem;
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid var(--tool-border);
     border-radius: 999px;
     background: #fff;
     font-size: 0.85em;
     transition: background-color 150ms, border-color 150ms, color 150ms;
   }
-  .mx-choice:hover span { border-color: #1a73e8; }
-  .mx-choice input:checked + span { background: #1a73e8; border-color: #1a73e8; color: #fff; }
-  .mx-choice input:focus-visible + span { outline: 2px solid #1a73e8; outline-offset: 2px; }
+  .mx-choice:hover span { border-color: var(--tool-action); }
+  .mx-choice input:checked + span { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
+  .mx-choice input:focus-visible + span { outline: 2px solid var(--tool-action); outline-offset: 2px; }
   .mx-choice:has(input:disabled) { cursor: default; }
   /* After checking: the right choice is ringed in green, and the student's pick turns green if
      it's right and red if it's wrong. */
-  .mx-choice.mx-key span { box-shadow: 0 0 0 2px #188038; }
-  .mx-choice.mx-right input:checked + span { background: #188038; border-color: #188038; }
-  .mx-choice.mx-wrong input:checked + span { background: #c5221f; border-color: #c5221f; }
+  .mx-choice.mx-key span { box-shadow: 0 0 0 2px var(--tool-success); }
+  .mx-choice.mx-right input:checked + span { background: var(--tool-success); border-color: var(--tool-success); }
+  .mx-choice.mx-wrong input:checked + span { background: var(--tool-error); border-color: var(--tool-error); }
   .mx-quiz-mark { flex-basis: 100%; font-size: 0.85em; font-weight: bold; }
-  .mx-q-right .mx-quiz-mark { color: #188038; }
-  .mx-q-wrong .mx-quiz-mark { color: #c5221f; }
-  .mx-q-skipped .mx-quiz-mark { color: #5f6368; font-weight: normal; }
+  .mx-q-right .mx-quiz-mark { color: var(--tool-success); }
+  .mx-q-wrong .mx-quiz-mark { color: var(--tool-error); }
+  .mx-q-skipped .mx-quiz-mark { color: var(--tool-secondary-text); font-weight: normal; }
   /* A skipped condition that shows the right form, when the student picked the wrong one. */
   .mx-quiz-item.mx-q-hint {
     margin: 0.3rem -0.6rem;
     padding: 0.55rem 0.6rem;
     border-bottom: none;
-    border-left: 4px solid #f9ab00;
+    border-left: 4px solid var(--tool-shown);
     border-radius: 6px;
-    background: #fef7e0;
+    background: var(--tool-shown-bg);
   }
   .mx-q-hint .mx-quiz-mark { color: #6d4c00; font-weight: bold; }
   /* Right-aligned, so the check buttons sit under the answer buttons, with notes to their left. */
@@ -375,22 +375,22 @@ date_added: 2026-10-20
     .mx-quiz-actions .mx-quiz-ready { text-align: left; }
   }
   .mx-quiz-score { font-size: 0.9em; }
-  .mx-quiz-ready { font-size: 0.88em; color: #5f6368; text-align: right; }
+  .mx-quiz-ready { font-size: 0.88em; color: var(--tool-secondary-text); text-align: right; }
   .mx-explanation-title { margin: 0 0 0.8rem; font-size: 1.15em; }
   /* Displayed math in the quiz feedback (e.g., the nullity formula), in normal weight and color. */
   .mx-quiz-mark mjx-container[display="true"] { margin: 0.4em 0; color: #3d4144; font-weight: normal; }
-  .mx-quiz-part2 { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid rgba(128, 128, 128, 0.35); }
+  .mx-quiz-part2 { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--tool-border); }
   .echelon-form .mx-quiz-number {
     width: 4.5rem;
     padding: 0.2rem 0.4rem;
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     font: inherit;
     text-align: center;
   }
-  .echelon-form .mx-quiz-number.mx-right { border: 2px solid #188038; background: rgba(24, 128, 56, 0.1); }
-  .echelon-form .mx-quiz-number.mx-wrong { border: 2px solid #c5221f; background: rgba(197, 34, 31, 0.08); }
+  .echelon-form .mx-quiz-number.mx-right { border: 2px solid var(--tool-success); background: color-mix(in srgb, var(--tool-success) 10%, transparent); }
+  .echelon-form .mx-quiz-number.mx-wrong { border: 2px solid var(--tool-error); background: color-mix(in srgb, var(--tool-error) 8%, transparent); }
 
 </style>
 

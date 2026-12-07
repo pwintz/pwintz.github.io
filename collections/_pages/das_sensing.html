@@ -15,19 +15,19 @@ date_added: 2026-11-06
     width: auto;
     margin: 0;
     padding: 0.3rem 0.65rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     cursor: pointer;
   }
-  .das button:hover { background: rgba(128, 128, 128, 0.1); }
-  .das button[aria-pressed="true"] { background: #e8f0fe; border-color: #1a73e8; }
+  .das button:hover { background: var(--tool-hover-bg); }
+  .das button[aria-pressed="true"] { background: var(--tool-selected-bg); border-color: var(--tool-action); }
   .das label, .das input { margin: 0; }
   .das canvas { display: block; width: 100%; }
 
   /* A pinned panel stays at the top of the window while scrolling, below any pinned above it. */
   .das-panel { position: relative; padding: 0.4rem 2.2rem 0.4rem 0; margin-bottom: 0.6rem; background: #fff; }
-  .das-panel.das-pinned { position: sticky; z-index: 9; border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
+  .das-panel.das-pinned { position: sticky; z-index: 9; border-bottom: 1px solid var(--tool-border); }
   .das .das-pin {
     position: absolute;
     top: 0.6rem;
@@ -36,13 +36,13 @@ date_added: 2026-11-06
     border: none;
     border-radius: 4px;
     background: transparent;
-    color: #8a919c;
+    color: var(--tool-muted-icon);
     line-height: 0;
     opacity: 0.6;
   }
-  .das .das-pin:hover { background: rgba(128, 128, 128, 0.1); opacity: 1; }
+  .das .das-pin:hover { background: var(--tool-hover-bg); opacity: 1; }
   .das .das-pin svg { width: 18px; height: 18px; transform: rotate(45deg); transition: transform 150ms; }
-  .das .das-pinned .das-pin { color: #1a73e8; opacity: 1; }
+  .das .das-pinned .das-pin { color: var(--tool-action); opacity: 1; }
   .das .das-pinned .das-pin svg { transform: none; }
 
   /* Settings: a toolbar of sources (left) and examples and playback (right), then the settings,
@@ -55,39 +55,39 @@ date_added: 2026-11-06
     gap: 0.5rem 1.5rem;
     padding-bottom: 0.6rem;
     margin-bottom: 0.6rem;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+    border-bottom: 1px solid var(--tool-border);
   }
   .das-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.1rem; }
-  .das-group-label { font-size: 0.9em; color: #5f6368; }
-  .das .das-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: #5f6368; }
+  .das-group-label { font-size: 0.9em; color: var(--tool-secondary-text); }
+  .das .das-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: var(--tool-secondary-text); }
   .das .das-field input[type=range] { width: 7rem; }
-  .das .das-field output { min-width: 4.2rem; color: #202124; font-variant-numeric: tabular-nums; }
-  .das .das-field select { color: #202124; }
+  .das .das-field output { min-width: 4.2rem; color: var(--tool-text); font-variant-numeric: tabular-nums; }
+  .das .das-field select { color: var(--tool-text); }
   .das .das-warning {
     margin: 0.6rem 0 0;
     padding: 0.4rem 0.7rem;
     border: 1px solid #f0c36d;
     border-radius: 6px;
-    background: #fef7e0;
+    background: var(--tool-shown-bg);
     color: #7a5200;
     font-size: 0.85em;
   }
   .das .das-warning[hidden] { display: none; }
-  .das .das-readout { margin: 0 0 0.4rem; font-size: 0.85em; color: #5f6368; font-variant-numeric: tabular-nums; }
+  .das .das-readout { margin: 0 0 0.4rem; font-size: 0.85em; color: var(--tool-secondary-text); font-variant-numeric: tabular-nums; }
   /* "?" buttons that explain a setting (see common/help.ts), as in the other tools. */
   .das .das-help {
     width: 1.25rem;
     height: 1.25rem;
     padding: 0;
-    border: 1px solid rgba(128, 128, 128, 0.5);
+    border: 1px solid var(--tool-border);
     border-radius: 50%;
     font-size: 0.75rem;
     font-weight: bold;
     line-height: 1;
-    color: #6b6b6b;
+    color: var(--tool-secondary-text);
     flex: none;
   }
-  .das .das-help[aria-expanded="true"] { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .das .das-help[aria-expanded="true"] { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
   .das-help-popup {
     position: absolute;
     z-index: 30;
@@ -101,18 +101,18 @@ date_added: 2026-11-06
     line-height: 1.45;
   }
 
-  .das-map-canvas { aspect-ratio: 1000 / 330; max-height: 45vh; border: 1px solid rgba(128, 128, 128, 0.35); border-radius: 8px; touch-action: none; }
-  .das-hint { font-size: 0.85em; color: #5f6368; margin: 0.3rem 0 0; }
+  .das-map-canvas { aspect-ratio: 1000 / 330; max-height: 45vh; border: 1px solid var(--tool-border); border-radius: 8px; touch-action: none; }
+  .das-hint { font-size: 0.85em; color: var(--tool-secondary-text); margin: 0.3rem 0 0; }
 
   .das-data { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 0.8rem; }
   @media (max-width: 700px) { .das-data { grid-template-columns: 1fr; } }
   .das-data figure { margin: 0; }
   /* Graph titles are centered above their graphs, in the page font (the theme's captions are serif). */
-  .das .das-data figcaption { font-family: inherit; font-size: 0.9em; font-weight: bold; color: #3c4043; margin-bottom: 0.25rem; text-align: center; }
+  .das .das-data figcaption { font-family: inherit; font-size: 0.9em; font-weight: bold; color: var(--tool-strong-text); margin-bottom: 0.25rem; text-align: center; }
   .das .das-data figure { display: block; }
   .das-waterfall-canvas { height: 340px; cursor: pointer; }
   .das-trace-canvas { height: 340px; }
-  .das-legend { display: flex; justify-content: center; align-items: center; gap: 0.5rem; font-size: 0.85em; color: #5f6368; margin-top: 0.3rem; }
+  .das-legend { display: flex; justify-content: center; align-items: center; gap: 0.5rem; font-size: 0.85em; color: var(--tool-secondary-text); margin-top: 0.3rem; }
   .das-legend-bar { width: 10rem; height: 0.7rem; border-radius: 3px; background: linear-gradient(to right, rgb(33, 102, 172), rgb(247, 247, 247), rgb(179, 88, 6)); }
 
   .das-interrogator-canvas { height: 500px; }

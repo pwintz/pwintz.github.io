@@ -15,12 +15,12 @@ date_added: 2026-11-06
     width: auto;
     margin: 0;
     padding: 0.3rem 0.6rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     cursor: pointer;
   }
-  .span-tool button:hover { background: rgba(128, 128, 128, 0.1); }
+  .span-tool button:hover { background: var(--tool-hover-bg); }
   .span-tool label, .span-tool input { margin: 0; }
   /* Settings: a toolbar of menus (left) and view options (right), then the vectors. */
   .span-toolbar {
@@ -31,21 +31,21 @@ date_added: 2026-11-06
     gap: 0.5rem 1.5rem;
     padding-bottom: 0.6rem;
     margin-bottom: 0.7rem;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+    border-bottom: 1px solid var(--tool-border);
   }
   .span-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.1rem; }
   /* Labels sit beside their menus rather than above them. */
-  .span-tool .span-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: #5f6368; }
-  .span-tool .span-field select { width: auto; max-width: 100%; color: #202124; }
+  .span-tool .span-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: var(--tool-secondary-text); }
+  .span-tool .span-field select { width: auto; max-width: 100%; color: var(--tool-text); }
   .span-bracket input::-webkit-outer-spin-button,
   .span-bracket input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-  .span-group-label { font-size: 0.9em; color: #5f6368; }
+  .span-group-label { font-size: 0.9em; color: var(--tool-secondary-text); }
   #span-canvas {
     display: block;
     width: 100%;
     aspect-ratio: 1 / 1;
     max-height: 70vh;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
     touch-action: none;
     background: #fff;
@@ -59,7 +59,7 @@ date_added: 2026-11-06
      leaves room for the rest of the page; the side views shrink the same way. */
   .span-plot, .span-side-panel { position: relative; background: #fff; }
   .span-plot { padding: 0.3rem 2.2rem 0.3rem 0; margin-bottom: 0.4rem; }
-  .span-plot.vs-pinned, .span-side-panel.vs-pinned { position: sticky; z-index: 9; border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
+  .span-plot.vs-pinned, .span-side-panel.vs-pinned { position: sticky; z-index: 9; border-bottom: 1px solid var(--tool-border); }
   #span-canvas { transition: max-height 200ms ease; }
   .span-plot.vs-pinned #span-canvas { max-height: 42vh; }
   .span-side-panel.vs-pinned .span-side-views canvas { max-height: 20vh; }
@@ -72,12 +72,12 @@ date_added: 2026-11-06
     display: block;
     width: 100%;
     aspect-ratio: 1 / 1;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
   }
   /* .span-tool beats the theme's serif, left-aligned figure captions. */
-  .span-tool .span-side-views figcaption { margin-bottom: 0.25rem; text-align: center; font-family: inherit; font-size: 0.85em; font-weight: bold; color: #5f6368; }
+  .span-tool .span-side-views figcaption { margin-bottom: 0.25rem; text-align: center; font-family: inherit; font-size: 0.85em; font-weight: bold; color: var(--tool-secondary-text); }
   /* The matrix of vectors, its RREF, and the basis from the pivot columns. */
   .span-matrices { margin: 0.4rem 0 1.2rem; }
   .span-tool h2.span-section-title { margin: 1.6rem 0 0.4rem; }
@@ -90,8 +90,8 @@ date_added: 2026-11-06
      line up with the matrix bodies. */
   .span-mat-tex { padding-top: 1.45rem; white-space: nowrap; }
   .span-mat-row figure { margin: 0; display: flex; flex-direction: column; align-items: center; }
-  .span-mat-row figcaption { font-size: 0.85em; color: #5f6368; margin-bottom: 0.2rem; text-align: center; }
-  .span-mat-arrow { font-size: 1.4em; color: #5f6368; }
+  .span-mat-row figcaption { font-size: 0.85em; color: var(--tool-secondary-text); margin-bottom: 0.2rem; text-align: center; }
+  .span-mat-arrow { font-size: 1.4em; color: var(--tool-secondary-text); }
   .span-mat-note { font-size: 0.9em; margin: 0.6rem 0 0.3rem; }
   .span-tool table.span-mat {
     display: inline-table;
@@ -110,7 +110,7 @@ date_added: 2026-11-06
     top: 0;
     bottom: 0;
     width: 0.35rem;
-    border: 2px solid #3c4043;
+    border: 2px solid var(--tool-strong-text);
   }
   .span-matwrap.span-has-head::before, .span-matwrap.span-has-head::after { top: 1.45rem; }
   .span-matwrap::before { left: 0; border-right: none; }
@@ -133,7 +133,7 @@ date_added: 2026-11-06
   .span-basis { overflow-x: auto; }
   /* The settings panel can be pinned to the top of the window, as in the other tools. */
   .span-settings { position: relative; padding: 0.4rem 2.4rem 0.4rem 0; margin-bottom: 0.6rem; background: #fff; }
-  .span-settings.vs-pinned { position: sticky; z-index: 10; border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
+  .span-settings.vs-pinned { position: sticky; z-index: 10; border-bottom: 1px solid var(--tool-border); }
   .span-tool .vs-pin {
     position: absolute;
     top: 0.6rem;
@@ -143,13 +143,13 @@ date_added: 2026-11-06
     border: none;
     border-radius: 4px;
     background: transparent;
-    color: #8a919c;
+    color: var(--tool-muted-icon);
     line-height: 0;
     opacity: 0.6;
   }
-  .span-tool .vs-pin:hover { background: rgba(128, 128, 128, 0.1); opacity: 1; }
+  .span-tool .vs-pin:hover { background: var(--tool-hover-bg); opacity: 1; }
   .span-tool .vs-pin svg { width: 18px; height: 18px; transform: rotate(45deg); transition: transform 150ms; }
-  .span-tool .vs-pinned .vs-pin { color: #1a73e8; opacity: 1; }
+  .span-tool .vs-pinned .vs-pin { color: var(--tool-action); opacity: 1; }
   .span-tool .vs-pinned .vs-pin svg { transform: none; }
   #span-vectors { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; }
   .span-vec-body { display: flex; align-items: center; gap: 0.4rem; position: relative; background: #fff; border-radius: 6px; }
@@ -169,7 +169,7 @@ date_added: 2026-11-06
     top: 0;
     bottom: 0;
     width: 0.35rem;
-    border: 2px solid #3c4043;
+    border: 2px solid var(--tool-strong-text);
   }
   .span-bracket::before { left: 0; border-right: none; }
   .span-bracket::after { right: 0; border-left: none; }
@@ -182,7 +182,7 @@ date_added: 2026-11-06
     font-variant-numeric: tabular-nums;
     -moz-appearance: textfield;
     appearance: textfield;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-left: 3px solid var(--vec-color);
   }
   .span-stage { position: relative; }
@@ -195,7 +195,7 @@ date_added: 2026-11-06
     gap: 0.25rem;
     padding: 0.4rem 0.55rem;
     background: rgba(255, 255, 255, 0.85);
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     font-size: 0.85em;
     /* Never taller than the plot (such as when the plot is pinned and shorter); scroll instead. */
@@ -210,7 +210,7 @@ date_added: 2026-11-06
   /* The sum sets the box's width: it stays on one line, and the sliders stretch to match. */
   .span-sum {
     padding-top: 0.35rem;
-    border-top: 1px solid rgba(128, 128, 128, 0.35);
+    border-top: 1px solid var(--tool-border);
     display: grid;
     grid-template-columns: auto auto 1fr;
     align-items: center;
@@ -236,13 +236,13 @@ date_added: 2026-11-06
     top: 0;
     bottom: 0;
     width: 0.3rem;
-    border: 1.5px solid #3c4043;
+    border: 1.5px solid var(--tool-strong-text);
   }
   .span-colvec::before { left: 0; border-right: none; }
   .span-colvec::after { right: 0; border-left: none; }
-  .span-null { display: flex; flex-direction: column; gap: 0.25rem; padding-top: 0.35rem; border-top: 1px solid rgba(128, 128, 128, 0.35); }
+  .span-null { display: flex; flex-direction: column; gap: 0.25rem; padding-top: 0.35rem; border-top: 1px solid var(--tool-border); }
   /* The title wraps rather than widening the box, whose width comes from the slider rows. */
-  .span-null-title { width: 0; min-width: 100%; font-size: 0.85em; line-height: 1.3; color: #5f6368; }
+  .span-null-title { width: 0; min-width: 100%; font-size: 0.85em; line-height: 1.3; color: var(--tool-secondary-text); }
   .span-vec { position: relative; }
   .span-handle {
     align-self: stretch;
@@ -254,22 +254,22 @@ date_added: 2026-11-06
     touch-action: none;
     font-size: 1.1em;
   }
-  .span-handle:hover { color: #3c4043; }
+  .span-handle:hover { color: var(--tool-strong-text); }
   /* Hovering a vector shows that it can be dragged by its handle. */
   .span-vec-body { transition: background 120ms, box-shadow 120ms; }
   .span-vec-body:has(.span-handle:hover),
-  .span-vec-body:has(.span-handle:focus-visible) { background: rgba(128, 128, 128, 0.1); box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.35); }
-  .span-vec-body:hover .span-handle { color: #3c4043; }
+  .span-vec-body:has(.span-handle:focus-visible) { background: var(--tool-hover-bg); box-shadow: 0 0 0 1px var(--tool-border); }
+  .span-vec-body:hover .span-handle { color: var(--tool-strong-text); }
   .span-coeff { border-radius: 4px; }
   /* The coefficient panel, used on small screens instead of the overlay on the plot. */
   .span-coeff-panel { position: relative; padding: 0.3rem 2.2rem 0.3rem 0; margin-bottom: 0.4rem; background: #fff; }
   .span-coeff-panel[hidden] { display: none; }
-  .span-coeff-panel.vs-pinned { position: sticky; z-index: 9; border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
+  .span-coeff-panel.vs-pinned { position: sticky; z-index: 9; border-bottom: 1px solid var(--tool-border); }
   .span-coeff-panel .span-overlay { position: static; max-height: none; background: #fff; }
   .span-coeff-panel.vs-pinned .span-overlay { max-height: 35vh; }
   /* The panel spans the page, so the sum can wrap instead of setting the width. */
   .span-coeff-panel .span-sum-terms { white-space: normal; }
-  .span-coeffs .span-coeff:hover, .span-coeffs .span-coeff:focus-within { background: rgba(128, 128, 128, 0.12); }
+  .span-coeffs .span-coeff:hover, .span-coeffs .span-coeff:focus-within { background: var(--tool-hover-bg); }
   .span-vec.span-dragging { position: relative; z-index: 1; }
   .span-vec.span-dragging .span-vec-body { cursor: grabbing; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22); border-radius: 6px; }
   /* Each row is name | number | slider. A t row has no number, so its slider spans both columns

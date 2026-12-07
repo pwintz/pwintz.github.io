@@ -11,7 +11,7 @@ excerpt: "Choose the notation that the site's math uses, such as how the range, 
   .notation fieldset.notation__item {
     margin: 0 0 0.75rem;
     padding: 0.5rem 0.75rem 0.75rem;
-    border: 1px solid rgba(128, 128, 128, 0.3);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
   }
   .notation__contents { margin: 0 0 1rem; font-size: 0.9em; line-height: 1.6; }
@@ -35,18 +35,18 @@ excerpt: "Choose the notation that the site's math uses, such as how the range, 
     gap: 0.15rem;
     min-width: 6rem;
     padding: 0.35rem 0.7rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     cursor: pointer;
     font-size: 0.9em;
   }
-  .notation__option:hover { background: rgba(128, 128, 128, 0.08); }
+  .notation__option:hover { background: var(--tool-hover-bg); }
   .notation__option:has(input:checked) {
-    border-color: #1a73e8;
-    box-shadow: inset 0 0 0 1px #1a73e8;
-    background: rgba(26, 115, 232, 0.08);
+    border-color: var(--tool-action);
+    box-shadow: inset 0 0 0 1px var(--tool-action);
+    background: color-mix(in srgb, var(--tool-action) 8%, transparent);
   }
-  .notation__option:has(input:focus-visible) { outline: 2px solid #1a73e8; outline-offset: 2px; }
+  .notation__option:has(input:focus-visible) { outline: 2px solid var(--tool-action); outline-offset: 2px; }
   /* The radio button is replaced by the highlighted box, but stays focusable for the keyboard. */
   .notation__option input {
     position: absolute;
@@ -55,7 +55,7 @@ excerpt: "Choose the notation that the site's math uses, such as how the range, 
   }
   .notation__used-by {
     font-size: 0.75em;
-    color: #6b6b6b;
+    color: var(--tool-secondary-text);
     text-align: center;
   }
   .notation__toolbar {
@@ -70,13 +70,13 @@ excerpt: "Choose the notation that the site's math uses, such as how the range, 
     font: inherit;
     font-size: 0.9em;
     padding: 0.35rem 0.7rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     cursor: pointer;
   }
-  .notation button:hover { background: rgba(128, 128, 128, 0.1); }
-  #notation-status { font-size: 0.9em; color: #6b6b6b; }
+  .notation button:hover { background: var(--tool-hover-bg); }
+  #notation-status { font-size: 0.9em; color: var(--tool-secondary-text); }
   .notation__preview {
     margin: 0 0 1.5rem;
     padding-left: 1.25rem;
@@ -90,15 +90,15 @@ excerpt: "Choose the notation that the site's math uses, such as how the range, 
     width: 1.25rem;
     height: 1.25rem;
     padding: 0;
-    border: 1px solid rgba(128, 128, 128, 0.5);
+    border: 1px solid var(--tool-border);
     border-radius: 50%;
     font-size: 0.75rem;
     font-weight: bold;
     line-height: 1;
-    color: #6b6b6b;
+    color: var(--tool-secondary-text);
     flex: none;
   }
-  .notation .notation-help[aria-expanded="true"] { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .notation .notation-help[aria-expanded="true"] { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
   .notation-help-popup {
     position: absolute;
     z-index: 30;

@@ -12,12 +12,12 @@ date_added: 2026-10-29
   .nq select {
     font: inherit;
     padding: 0.35rem 0.7rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     cursor: pointer;
   }
-  .nq button:hover { background: rgba(128, 128, 128, 0.1); }
+  .nq button:hover { background: var(--tool-hover-bg); }
   .nq select { width: auto; padding: 0.25rem 0.4rem; }
   /* The theme adds bottom margins to inputs and labels, which pushes them off-center in a row. */
   .nq input,
@@ -26,8 +26,8 @@ date_added: 2026-10-29
   .nq [hidden] { display: none !important; }
   .nq canvas { display: block; width: 100%; border-radius: 8px; }
   .nq h2 { margin-top: 2rem; }
-  .nq .nq-primary { background: #1a73e8; border-color: #1a73e8; color: #fff; min-width: 6.5rem; }
-  .nq .nq-primary:hover { background: #1765cc; }
+  .nq .nq-primary { background: var(--tool-action); border-color: var(--tool-action); color: #fff; min-width: 6.5rem; }
+  .nq .nq-primary:hover { background: var(--tool-action-hover); }
 
   .nq-controls {
     display: flex;
@@ -52,7 +52,7 @@ date_added: 2026-10-29
   .nq-tone-slider input { width: 7rem; }
   .nq-tone-slider output { min-width: 3.5em; font-variant-numeric: tabular-nums; }
   .nq audio { width: 100%; max-width: 28rem; }
-  .nq-status { margin: 0.25rem 0; font-size: 0.9em; color: #c5221f; }
+  .nq-status { margin: 0.25rem 0; font-size: 0.9em; color: var(--tool-error); }
   .nq-status.nq-status-info { color: inherit; }
   .nq-noise { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
   .nq-noise-status { margin: 0.5rem 0 0; font-size: 0.9em; }
@@ -61,7 +61,7 @@ date_added: 2026-10-29
     padding: 0.15rem 0.5rem;
     border: 1px solid #f0c36d;
     border-radius: 4px;
-    background: #fef7e0;
+    background: var(--tool-shown-bg);
     color: #7a5200;
     font-size: 0.85em;
   }
@@ -78,7 +78,7 @@ date_added: 2026-10-29
     border: none;
     border-radius: 4px;
     background: transparent;
-    color: #8a919c;
+    color: var(--tool-muted-icon);
     line-height: 0;
     opacity: 0.6;
   }
@@ -95,7 +95,7 @@ date_added: 2026-10-29
   .nq .nq-pinned .nq-pin svg { transform: none; }
   .nq h2.nq-graph-title { margin: 1.5rem 0 0.3rem; padding: 0; border: none; font-size: 1.15em; }
   .nq-info { margin: 0.2rem 0 0.75rem; font-size: 0.85em; }
-  .nq-info summary { width: fit-content; color: #6b6b6b; cursor: pointer; }
+  .nq-info summary { width: fit-content; color: var(--tool-secondary-text); cursor: pointer; }
   .nq-info summary:hover { color: inherit; }
   .nq-info p { margin: 0.4rem 0 0; }
 
@@ -117,7 +117,7 @@ date_added: 2026-10-29
   }
   .nq-card {
     padding: 0.7rem 0.9rem 0.8rem;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-left-width: 4px;
     border-radius: 8px;
     font-size: 0.85em;
@@ -152,25 +152,25 @@ date_added: 2026-10-29
     white-space: nowrap;
   }
   .nq-grade-good { background: #e6f4ea; color: #137333; }
-  .nq-grade-okay { background: #fef7e0; color: #7a5200; }
+  .nq-grade-okay { background: var(--tool-shown-bg); color: #7a5200; }
   .nq-grade-work { background: #fce8e6; color: #a50e0e; }
-  .nq-grade-info { background: #e8f0fe; color: #1a4fa0; }
+  .nq-grade-info { background: var(--tool-selected-bg); color: #1a4fa0; }
   .nq-card.nq-grade-good { border-left-color: #34a853; background: none; color: inherit; }
-  .nq-card.nq-grade-okay { border-left-color: #f9ab00; background: none; color: inherit; }
+  .nq-card.nq-grade-okay { border-left-color: var(--tool-shown); background: none; color: inherit; }
   .nq-card.nq-grade-work { border-left-color: #d93025; background: none; color: inherit; }
   .nq-card.nq-grade-info { border-left-color: #4285f4; background: none; color: inherit; }
-  .nq-card.nq-empty { border-left-color: rgba(128, 128, 128, 0.35); opacity: 0.6; }
+  .nq-card.nq-empty { border-left-color: var(--tool-border); opacity: 0.6; }
 
   .nq-table-wrap { overflow-x: auto; }
   .nq-recent { width: 100%; font-size: 0.8em; border-collapse: collapse; }
   .nq-recent th,
   .nq-recent td { padding: 0.3rem 0.5rem; text-align: left; white-space: nowrap; }
   .nq-recent tbody tr { cursor: pointer; }
-  .nq-recent tbody tr:hover { background: rgba(128, 128, 128, 0.1); }
-  .nq-recent tbody tr[aria-selected="true"] { background: rgba(26, 115, 232, 0.12); }
+  .nq-recent tbody tr:hover { background: var(--tool-hover-bg); }
+  .nq-recent tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--tool-action) 12%, transparent); }
   .nq-dot { display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.35em; border-radius: 50%; }
   .nq-dot.nq-grade-good { background: #34a853; }
-  .nq-dot.nq-grade-okay { background: #f9ab00; }
+  .nq-dot.nq-grade-okay { background: var(--tool-shown); }
   .nq-dot.nq-grade-work { background: #d93025; }
   .nq-dot.nq-grade-info { background: #4285f4; }
 
@@ -178,7 +178,7 @@ date_added: 2026-10-29
   .nq-settings {
     margin: 0.4rem 0;
     padding: 0.6rem 2.6rem 0.6rem 1rem;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
     font-size: 0.9em;
   }
@@ -205,15 +205,15 @@ date_added: 2026-10-29
     width: 1.25rem;
     height: 1.25rem;
     padding: 0;
-    border: 1px solid rgba(128, 128, 128, 0.5);
+    border: 1px solid var(--tool-border);
     border-radius: 50%;
     font-size: 0.75rem;
     font-weight: bold;
     line-height: 1;
-    color: #6b6b6b;
+    color: var(--tool-secondary-text);
     flex: none;
   }
-  .nq .nq-help[aria-expanded="true"] { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .nq .nq-help[aria-expanded="true"] { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
   .nq-help-popup {
     position: absolute;
     z-index: 30;

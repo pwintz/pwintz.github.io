@@ -13,20 +13,20 @@ date_added: 2026-10-23
   .rot select {
     font: inherit;
     padding: 0.35rem 0.7rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     cursor: pointer;
   }
-  .rot button:hover { background: rgba(128, 128, 128, 0.1); }
+  .rot button:hover { background: var(--tool-hover-bg); }
   .rot select { width: auto; padding: 0.25rem 0.4rem; }
   /* The theme adds bottom margins to inputs and labels, which pushes them off-center in a row. */
   .rot input,
   .rot label,
   .rot select { margin: 0; }
   .rot [hidden] { display: none !important; }
-  .rot .rot-primary { background: #1a73e8; border-color: #1a73e8; color: #fff; }
-  .rot .rot-primary:hover { background: #1765cc; }
+  .rot .rot-primary { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
+  .rot .rot-primary:hover { background: var(--tool-action-hover); }
 
   /* The view on the left and the representations on the right. The view stays in sight while
      scrolling through the representations, and the canvas is never taller than the window. */
@@ -60,14 +60,14 @@ date_added: 2026-10-23
     display: block;
     width: 100%;
     aspect-ratio: 1 / 1;
-    border: 1px solid rgba(128, 128, 128, 0.3);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
     background: #fbfbfc;
     touch-action: none;
     cursor: grab;
   }
   .rot canvas.rot-dragging { cursor: grabbing; }
-  .rot-hint { margin: 0.3rem 0 0; font-size: 0.75em; color: #5f6368; }
+  .rot-hint { margin: 0.3rem 0 0; font-size: 0.75em; color: var(--tool-secondary-text); }
 
   .rot-toolbar { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; font-size: 0.85em; }
   .rot-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; margin-top: 0.5rem; font-size: 0.8em; }
@@ -81,21 +81,21 @@ date_added: 2026-10-23
   .rot-pill span {
     display: inline-block;
     padding: 0.15rem 0.6rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 999px;
   }
-  .rot-pill input:checked + span { background: #1a73e8; border-color: #1a73e8; color: #fff; }
-  .rot-pill input:focus-visible + span { outline: 2px solid #1a73e8; outline-offset: 2px; }
+  .rot-pill input:checked + span { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
+  .rot-pill input:focus-visible + span { outline: 2px solid var(--tool-action); outline-offset: 2px; }
 
   /* One panel per representation. */
   .rot-panel {
     padding: 0.7rem 0.9rem 0.8rem;
-    border: 1px solid rgba(128, 128, 128, 0.3);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
     font-size: 0.85em;
     transition: box-shadow 300ms;
   }
-  .rot-panel.rot-source { box-shadow: inset 3px 0 0 #1a73e8; }
+  .rot-panel.rot-source { box-shadow: inset 3px 0 0 var(--tool-action); }
   .rot .rot-panel h2 {
     margin: 0 0 0.5rem;
     padding: 0;
@@ -106,18 +106,18 @@ date_added: 2026-10-23
     align-items: baseline;
     gap: 0.2rem 0.6rem;
   }
-  .rot-panel h2 small { font-weight: normal; color: #5f6368; font-size: 0.85em; }
+  .rot-panel h2 small { font-weight: normal; color: var(--tool-secondary-text); font-size: 0.85em; }
   .rot-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; margin: 0.35rem 0; }
-  .rot-note { margin: 0.4rem 0 0; color: #5f6368; font-size: 0.9em; }
+  .rot-note { margin: 0.4rem 0 0; color: var(--tool-secondary-text); font-size: 0.9em; }
   .rot-formula { margin: 0.4rem 0 0; font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 1.05em; }
   .rot-warning {
     margin: 0.5rem 0 0;
     padding: 0.3rem 0.6rem;
     border-radius: 4px;
-    background: #fef7e0;
-    box-shadow: inset 3px 0 0 #f9ab00;
+    background: var(--tool-shown-bg);
+    box-shadow: inset 3px 0 0 var(--tool-shown);
   }
-  .rot-error { margin: 0.4rem 0 0; color: #c5221f; min-height: 0; }
+  .rot-error { margin: 0.4rem 0 0; color: var(--tool-error); min-height: 0; }
   .rot-error:empty { display: none; }
 
   /* A slider with its value beside it. */
@@ -129,7 +129,7 @@ date_added: 2026-10-23
     font: inherit;
     font-variant-numeric: tabular-nums;
     text-align: right;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 4px;
   }
   .rot-vector { display: inline-flex; align-items: baseline; gap: 0.2rem; white-space: nowrap; }
@@ -139,8 +139,8 @@ date_added: 2026-10-23
   /* Quaternion: one input and one bar per component. */
   .rot-quat { display: grid; grid-template-columns: 1.4rem 4.8rem 1fr; align-items: center; gap: 0.3rem 0.6rem; }
   .rot-quat-label { font-style: italic; text-align: right; }
-  .rot-bar { position: relative; height: 0.7rem; border-radius: 3px; background: rgba(128, 128, 128, 0.12); }
-  .rot-bar::before { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: rgba(128, 128, 128, 0.6); }
+  .rot-bar { position: relative; height: 0.7rem; border-radius: 3px; background: var(--tool-hover-bg); }
+  .rot-bar::before { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--tool-border); }
   .rot-bar-fill { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: #9334e6; }
 
   /* Rotation matrix, with brackets and each column colored like the body axis it is. */
@@ -157,8 +157,8 @@ date_added: 2026-10-23
   .rot-matrix-head { text-align: center; font-size: 0.85em; font-weight: bold; }
   .rot-matrix input.rot-num { border-width: 1px 1px 1px 3px; }
   .rot-checks { display: grid; grid-template-columns: auto auto; gap: 0.1rem 0.6rem; font-variant-numeric: tabular-nums; }
-  .rot-checks .rot-ok { color: #188038; }
-  .rot-checks .rot-bad { color: #c5221f; }
+  .rot-checks .rot-ok { color: var(--tool-success); }
+  .rot-checks .rot-bad { color: var(--tool-error); }
 
   /* Angular velocity: small read-only matrices and the rates of change. */
   .rot .rot-panel h3 { margin: 0.8rem 0 0.3rem; font-size: 0.95em; }
@@ -182,7 +182,7 @@ date_added: 2026-10-23
   /* A dot over a letter, for time derivatives (the combining dot is missing from some fonts). */
   .rot-dot { position: relative; display: inline-block; }
   .rot-dot::after { content: "˙"; position: absolute; left: 0; right: 0; top: -0.45em; text-align: center; font-style: normal; }
-  .rot-big { color: #c5221f; font-weight: bold; }
+  .rot-big { color: var(--tool-error); font-weight: bold; }
 
   .rot-explain h2 { margin-top: 2rem; }
   /* Wide equations scroll by themselves on narrow screens instead of widening the page. */

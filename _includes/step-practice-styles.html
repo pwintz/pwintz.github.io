@@ -13,14 +13,14 @@
   .sp-practice .sp-instructions[open] summary { margin-bottom: 0.4rem; }
   .sp-practice .sp-custom { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.1rem; margin: 0.5rem 0 0; }
   .sp-practice .sp-field { display: flex; align-items: center; gap: 0.4rem; margin: 0; font-size: 0.95em; color: #5f6368; }
-  .sp-practice .sp-field select { width: auto; max-width: 100%; margin: 0; padding: 0.3rem 0.5rem; border: 1px solid rgba(128, 128, 128, 0.4); border-radius: 6px; background: #fff; color: #202124; font: inherit; }
+  .sp-practice .sp-field select { width: auto; max-width: 100%; margin: 0; padding: 0.3rem 0.5rem; border: 1px solid var(--tool-border); border-radius: 6px; background: #fff; color: var(--tool-text); font: inherit; }
 
   /* The problem, in a box with its label on the top border. */
   .sp-practice .sp-problem-box {
     position: relative;
     margin: 0.9rem 0 0.2rem;
     padding: 1.1rem 1.2rem 0.6rem;
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
   }
   .sp-practice .sp-problem-title {
@@ -48,10 +48,10 @@
   .sp-practice .sp-step {
     margin: 0 0 1rem;
     padding: 0.8rem 1rem;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-left-width: 4px;
     border-radius: 8px;
-    background: rgba(128, 128, 128, 0.04);
+    background: var(--tool-panel-bg);
   }
   .sp-practice .sp-step.sp-step-right { border-left-color: #188038; }
   .sp-practice .sp-step.sp-step-shown { border-left-color: #f9ab00; }
@@ -70,7 +70,7 @@
     width: 3.6rem;
     margin: 0;
     padding: 0.25rem 0.2rem;
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     color: #000;
@@ -79,8 +79,8 @@
     text-align: center;
   }
   .sp-practice .sp-entry.sp-entry-wide { width: 7rem; }
-  .sp-practice .sp-entry:disabled { background: rgba(128, 128, 128, 0.08); }
-  .sp-practice .sp-entry.sp-skipped { background: rgba(128, 128, 128, 0.25); border-style: dashed; }  /* Not needed: its coefficient is 0 */
+  .sp-practice .sp-entry:disabled { background: var(--tool-panel-bg); }
+  .sp-practice .sp-entry.sp-skipped { background: var(--tool-hover-bg); border-style: dashed; }  /* Not needed: its coefficient is 0 */
   .sp-practice .sp-entry.sp-right { border: 2px solid #188038; background: rgba(24, 128, 56, 0.08); }
   .sp-practice .sp-entry.sp-wrong { border: 2px solid #c5221f; background: rgba(197, 34, 31, 0.07); }
   .sp-practice .sp-entry.sp-shown { border: 2px solid #f9ab00; background: #fef7e0; }
@@ -107,12 +107,12 @@
   .sp-practice .sp-bracket.sp-bars::before, .sp-practice .sp-bracket.sp-bars::after { width: 0; border-top: none; border-bottom: none; }
 
   /* Yes/No questions: a split pill of two radio buttons. */
-  .sp-practice .sp-yes-no { display: inline-flex; border: 1px solid rgba(128, 128, 128, 0.5); border-radius: 999px; overflow: hidden; background: #fff; }
+  .sp-practice .sp-yes-no { display: inline-flex; border: 1px solid var(--tool-border); border-radius: 999px; overflow: hidden; background: #fff; }
   .sp-practice .sp-yn-option { position: relative; display: inline-flex; margin: 0; cursor: pointer; }
-  .sp-practice .sp-yn-option + .sp-yn-option { border-left: 1px solid rgba(128, 128, 128, 0.5); }
+  .sp-practice .sp-yn-option + .sp-yn-option { border-left: 1px solid var(--tool-border); }
   .sp-practice .sp-yn-option input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
   .sp-practice .sp-yn-option span { padding: 0.3rem 1rem; min-width: 3.2rem; text-align: center; color: #3c4043; }
-  .sp-practice .sp-yn-option:hover span { background: rgba(128, 128, 128, 0.1); }
+  .sp-practice .sp-yn-option:hover span { background: var(--tool-hover-bg); }
   .sp-practice .sp-yn-option input:checked + span { background: #1a73e8; color: #fff; }
   .sp-practice .sp-yn-option input:focus-visible + span { outline: 2px solid #1a73e8; outline-offset: -4px; }
   .sp-practice .sp-yn-option:has(input:disabled) { cursor: not-allowed; opacity: 0.7; }
@@ -146,7 +146,7 @@
   /* The last support level: the problem is worked on paper, and only the answers are entered. */
   .sp-practice .sp-by-hand-note { margin: 0 0 1rem; padding: 0.55rem 0.8rem; border-left: 4px solid #1a73e8; border-radius: 6px; background: rgba(26, 115, 232, 0.06); font-size: 0.92em; }
   /* A placeholder card for the steps still to come. */
-  .sp-practice .sp-more-steps { margin: 0 0 1rem; padding: 0.8rem 1rem; border: 1px dashed rgba(128, 128, 128, 0.5); border-left-width: 4px; border-radius: 8px; background: rgba(128, 128, 128, 0.04); font-size: 0.92em; font-style: italic; color: #5f6368; }
+  .sp-practice .sp-more-steps { margin: 0 0 1rem; padding: 0.8rem 1rem; border: 1px dashed var(--tool-border); border-left-width: 4px; border-radius: 8px; background: var(--tool-panel-bg); font-size: 0.92em; font-style: italic; color: #5f6368; }
   .sp-practice .sp-done {
     display: flex;
     flex-wrap: wrap;

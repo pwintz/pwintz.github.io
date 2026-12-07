@@ -13,7 +13,7 @@ date_added: 2026-10-30
   .latex-unicode button {
     font: inherit;
     color: inherit;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
   }
   .latex-unicode textarea,
@@ -73,7 +73,7 @@ date_added: 2026-10-30
   .lu-input-row { position: relative; }
   .lu-input-row textarea { padding-right: 3rem; }
   /* While the input is empty, the output shows the example converted, as a hint. */
-  .lu-output.lu-output-hint { color: #8a8f94; border-color: rgba(128, 128, 128, 0.4); }
+  .lu-output.lu-output-hint { color: #8a8f94; border-color: var(--tool-border); }
   .lu-message code { color: inherit; }
 
   /* Inline/display toggle, styled as a segmented control beside the "Unicode" label. */
@@ -82,7 +82,7 @@ date_added: 2026-10-30
   .latex-unicode .lu-option { display: inline-flex; align-items: center; gap: 0.3rem; margin: 1rem 0 0.3rem; font-size: 0.85em; font-weight: normal; cursor: pointer; }
   .latex-unicode .lu-option input { margin: 0; }
   /* The theme gives forms a grey box; this one is just the two buttons. */
-  .latex-unicode .lu-style { display: inline-flex; margin: 1rem 0 0.3rem; padding: 0; border: 1px solid rgba(128, 128, 128, 0.4); border-radius: 6px; background: none; overflow: hidden; }
+  .latex-unicode .lu-style { display: inline-flex; margin: 1rem 0 0.3rem; padding: 0; border: 1px solid var(--tool-border); border-radius: 6px; background: none; overflow: hidden; }
   .latex-unicode .lu-style label { margin: 0; padding: 0.2rem 0.7rem; font-size: 0.85em; font-weight: normal; cursor: pointer; }
   .lu-style label:has(input:checked) { background: #2f7f93; color: #fff; }
   .lu-style label:has(input:focus-visible) { outline: 2px solid #2f7f93; outline-offset: 2px; }
@@ -120,8 +120,8 @@ date_added: 2026-10-30
   #lu-copy.lu-copy-failed .lu-icon-copy { display: none; }
   #lu-copy.lu-copied .lu-icon-check,
   #lu-copy.lu-copy-failed .lu-icon-fail { display: block; }
-  #lu-copy.lu-copied      { background: #188038; border-color: #188038; color: #fff; animation: lu-pop 250ms ease-out; }
-  #lu-copy.lu-copy-failed { background: #c5221f; border-color: #c5221f; color: #fff; animation: lu-pop 250ms ease-out; }
+  #lu-copy.lu-copied      { background: var(--tool-success); border-color: var(--tool-success); color: #fff; animation: lu-pop 250ms ease-out; }
+  #lu-copy.lu-copy-failed { background: var(--tool-error); border-color: var(--tool-error); color: #fff; animation: lu-pop 250ms ease-out; }
   @keyframes lu-pop {
     50% { transform: scale(1.15); }
   }
@@ -157,7 +157,7 @@ date_added: 2026-10-30
     background: transparent;
     transition: background-color 150ms;
   }
-  .lu-symbol:hover { background: rgba(128, 128, 128, 0.12); }
+  .lu-symbol:hover { background: var(--tool-hover-bg); }
   .lu-symbol-char { flex: none; width: 1.5em; font-size: 1.25em; text-align: center; }
   .latex-unicode .lu-symbol code {
     padding: 0;

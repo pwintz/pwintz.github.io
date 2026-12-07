@@ -92,6 +92,26 @@ Use the colors in the order below: when a figure needs another color, take the n
 
 Orange comes before reddish purple: when choosing between the two, use orange first.
 
+### Combinations: mix the colors
+
+When an object combines two other objects, such as the sum of two waves, draw the two objects in dark red and blue and the combination in violet, the mix of the two colors.
+The color says that the combination comes from both objects before the reader reads a label.
+For example, on the [beats](/dictionary/definitions/beats) page, the two waves in the upper plot are dark red and blue, and their sum in the lower plot is violet.
+
+| Swatch | Name | Hex | Contrast on white | Usage |
+|:------:|------|-----|:-----------------:|-------|
+| <span class="cg-swatch" style="background:#B2182B"></span> | Dark red | `#B2182B` | 6.9 | The first of two objects that are combined (`DARK_RED` in `assets/ts/src/common/scene3d.ts`) |
+| <span class="cg-swatch" style="background:#0072B2"></span> | Blue | `#0072B2` | 5.19 | The second of two objects that are combined |
+| <span class="cg-swatch" style="background:#7B3FA8"></span> | Violet | `#7B3FA8` | 6.7 | The combination of the dark red object and the blue object (`SUM_VIOLET`) |
+
+"Red" on this website means dark red, not vermillion: vermillion is an orange red.
+Dark red and violet are not in the Okabe–Ito palette, so follow these rules when using them:
+
+- Use them only for two objects and their combination, never as more colors for unrelated objects.
+- Use dark red only in a figure with no green: readers with red–green color blindness can't tell dark red from green.
+  Draw the other objects of the figure in neutral colors (such as the figure ink) or in blue.
+- Give the combination its own label (such as "Their sum"), because readers who can't tell red from green may not see violet as a mix.
+
 ### Text in data colors
 
 Thin lines and small text need more contrast than filled regions.
@@ -118,8 +138,12 @@ A boundary point that belongs to the region is drawn with a solid boundary; a bo
 |:------:|------|-------|-------|
 | <span class="cg-swatch" style="background:#2f3542"></span> | Figure ink | `#2f3542` | Axes, tick labels, and text drawn on a figure |
 | <span class="cg-swatch" style="background:#5f6368"></span> | Gray | `#5f6368` | Objects that are shown for reference only (color index 6 in `PLOT_COLORS`) |
+| <span class="cg-swatch" style="background:#9aa0a6"></span> | Light gray | `#9aa0a6` | Lines that should fade into the background, such as guides, faded curves, and the arc of a measure that is not the subject of the figure |
+| <span class="cg-swatch" style="background:#80868b"></span> | Faint-text gray | `#80868b` | Text that should fade into the background, such as the label of a light-gray line; darker than light gray so that it stays readable |
+| <span class="cg-swatch" style="background:rgba(47, 53, 66, 0.45)"></span> | Translucent figure ink | `rgba(47, 53, 66, α)` | Figure ink at lower opacity, for a faded copy of an object (such as the quadcopter's starting position) or covering balls drawn over a shape |
 | <span class="cg-swatch" style="background:rgba(120, 140, 170, 0.22)"></span> | Gray-blue fill | `rgba(120, 140, 170, 0.22)` | Subspaces and other shaded regions that are background to the vectors or points in front of them |
-| <span class="cg-swatch" style="background:rgba(90, 110, 140, 0.9)"></span> | Gray-blue edge | `rgba(90, 110, 140, 0.9)` | The edges of gray-blue regions |
+| <span class="cg-swatch" style="background:rgba(90, 110, 140, 0.9)"></span> | Gray-blue edge | `rgba(90, 110, 140, 0.9)` | The edges of gray-blue regions; as the solid color `#5a6e8c`, the tint of a box for a number that has no color of its own; at lower opacity, faint lines such as level curves |
+| <span class="cg-swatch" style="background:rgba(120, 150, 100, 0.16)"></span> | Scenery | `rgba(120, 150, 100, 0.16)` ground, `rgba(100, 130, 85, 0.5)` its edge, `rgba(95, 145, 90, 0.55)` trees, `rgba(110, 90, 70, 0.6)` trunks | Faint landscape behind an object, such as the ground and trees under the quadcopter; translucent so that they stay behind the data colors |
 
 ### Scales
 
@@ -127,11 +151,54 @@ A boundary point that belongs to the region is drawn with a solid boundary; a bo
 - Diverging scales, such as negative to positive values: blue for one sign and orange for the other, with white or light gray at zero.
 - Sequential scales, such as a heat map of one quantity: one hue from light to dark.
 
+## Colors for complex numbers
+
+Figures of [complex numbers](/dictionary/definitions/complex-number) give each part of a complex number $z = a + b i$ the same color everywhere: in the complex plane, in the labels, and in the calculation box.
+The colors are defined in `assets/ts/src/figures/complex_point.ts`.
+
+| Swatch | Part | Hex | Contrast on white | Drawn as |
+|:------:|------|-----|:-----------------:|----------|
+| <span class="cg-swatch" style="background:#2f3542"></span> | The complex number $z$ | `#2f3542` (figure ink) | 12.3 | A dot, labeled $z = a + b i$ |
+| <span class="cg-swatch" style="background:#0072B2"></span> | The real part $a$ | `#0072B2` (blue) | 5.19 | A dashed segment along the real axis |
+| <span class="cg-swatch" style="background:#a51d2d"></span> | The imaginary part $b$ | `#a51d2d` (dark red) | 7.5 | A dashed segment parallel to the imaginary axis, up or down to $z$ |
+| <span class="cg-swatch" style="background:#D55E00"></span> | The modulus $\abs{z}$ | `#D55E00` (vermillion) | 3.87 | A solid arrow from $0$ to $z$ |
+| <span class="cg-swatch" style="background:#CC79A7"></span> | The argument $\theta$ | `#CC79A7` (reddish purple) | 3.06 | An arc with an arrowhead, from the positive real axis to the arrow |
+| <span class="cg-swatch" style="background:#E69F00"></span> | The complex conjugate $\conj{z}$ | `#E69F00` (orange) | 2.25 | A dot, joined to $z$ by a dotted segment, with its label in the figure ink (orange is too light for text) |
+
+- The real and imaginary parts are blue and dark red, the colors of the two objects in [Combinations](#combinations-mix-the-colors), because together they make up $z$.
+  So a figure of complex numbers has no green: readers with red–green color blindness can't tell dark red from green.
+- $z$ itself is in the figure ink, so that the parts and the polar coordinates (the modulus and the argument) stand out against it.
+- The modulus and the argument, the polar coordinates of $z$, are a warm pair (vermillion and reddish purple), apart from the parts.
+- Each part also has its own line style (dashed for the parts, solid for the modulus, an arc for the argument) and its own label, so the figure can be read without color.
+- In the calculation box, $\abs{z} = \sqrt{a^2 + b^2}$ writes $a$ in blue, $b$ in dark red, and $\abs{z}$ in vermillion.
+
+## Colors for distances and norms
+
+Figures of distances and norms in the plane give each kind of distance the same color on every page, so that a reader who moves from the [Euclidean distance](/dictionary/definitions/euclidean-distance) page to the [Chebyshev distance](/dictionary/definitions/chebyshev-distance) page sees the Euclidean distance in the same blue.
+A norm has the color of the distance that it gives: the [Euclidean norm](/dictionary/definitions/euclidean-norm) is blue like the Euclidean distance, the [1-norm](/dictionary/definitions/one-norm) is sky blue like the taxicab distance, and the [infinity norm](/dictionary/definitions/infinity-norm) is bluish green like the Chebyshev distance.
+The colors are `COLORS` in `assets/ts/src/figures/distances.ts`.
+
+| Swatch | Distance | Norm | Hex | Contrast on white | Drawn as |
+|:------:|----------|------|-----|:-----------------:|----------|
+| <span class="cg-swatch" style="background:#0072B2"></span> | Euclidean distance $d_2$ | Euclidean norm $\norm{x}_2$ | `#0072B2` (blue) | 5.19 | A straight segment from $p$ to $q$ (for a norm, an arrow from $0$ to $x$) |
+| <span class="cg-swatch" style="background:#56B4E9"></span> | [Taxicab distance](/dictionary/definitions/taxicab-distance) $d_1$ | 1-norm $\norm{x}_1$ | `#56B4E9` (sky blue) | 2.31 | A wide path along the grid lines from $p$ to $q$: across, then up or down |
+| <span class="cg-swatch" style="background:#009E73"></span> | Chebyshev distance $d_\infty$ | Infinity norm $\norm{x}_\infty$ | `#009E73` (bluish green) | 3.42 | The longer of the two legs of the taxicab path, drawn over it; the shorter leg is faint gray |
+| <span class="cg-swatch" style="background:#2f3542"></span> | The points $p$ and $q$ | The point $x$ | `#2f3542` (figure ink) | 12.3 | Dots that can be dragged |
+
+- The Euclidean distance is the main object, so it is blue, the first Okabe–Ito color.
+- The taxicab path is wide and sky blue, so that the narrower green Chebyshev leg drawn on top of it stands out.
+- The shorter Chebyshev leg is faint gray because it is not part of the distance: the Chebyshev distance is the longer leg.
+- The unit ball of each distance (a circle, a diamond, and a square) is a thin dashed line in the color of its distance.
+- Each distance also has its own shape (a straight segment, a path along the grid, one leg of that path) and its own label, such as $d_\infty$, so the figure can be read without color.
+- In the calculation box, each distance's formula is written in its color.
+- Sky blue is too light for text, so the taxicab distance's label, the lengths of its legs, and its formula in the calculation box are in the figure ink (`TEXT_COLORS` in `distances.ts`).
+
 ## Interface colors on tool pages
 
 Tool pages (the files in `collections/_pages/` such as `gaussian_elimination_practice.html`) use the following colors for controls and feedback.
 The colors are Sass variables in `_sass/minimal-mistakes/_variables.scss`.
 Tool pages write their CSS in `<style>` blocks, which Sass does not compile, so `_sass/minimal-mistakes/_tools.scss` gives each variable a CSS custom property.
+The grays are the theme's own grays (`$text-color`, `$light-gray`, and `$lighter-gray`, from `$gray`); write `var(--tool-border)` and so on instead of a translucent gray such as `rgba(128, 128, 128, 0.35)`.
 Write `var(--tool-success)` in a tool page's `<style>` block instead of the hex value, and `color-mix(in srgb, var(--tool-success) 8%, transparent)` for a light tint.
 
 | Swatch | Name | Sass variable | CSS property | Hex | Contrast on white | Usage |
@@ -146,6 +213,10 @@ Write `var(--tool-success)` in a tool page's `<style>` block instead of the hex 
 | <span class="cg-swatch" style="background:#3c4043"></span> | Strong text | `$tool-strong-text-color` | `--tool-strong-text` | `#3c4043` | 10.47 | Notes and summaries inside tool panels |
 | <span class="cg-swatch" style="background:#5f6368"></span> | Secondary text | `$tool-secondary-text-color` | `--tool-secondary-text` | `#5f6368` | 6.05 | Field labels, hints, and status text |
 | <span class="cg-swatch" style="background:#8a919c"></span> | Muted icon | `$tool-muted-icon-color` | `--tool-muted-icon` | `#8a919c` | 3.18 | Inactive icon buttons, such as an unpinned pin; not for text |
+| <span class="cg-swatch" style="background:#3d4144"></span> | Text | `$tool-text-color` (`$text-color`) | `--tool-text` | `#3d4144` | 10.30 | Values in fields and other text in tool panels |
+| <span class="cg-swatch" style="background:#bcc1c4"></span> | Border gray | `$tool-border-color` (`$light-gray`) | `--tool-border` | `#bcc1c4` | 1.86 | Borders and dividers of panels, fields, buttons, and cards; not for text |
+| <span class="cg-swatch" style="background:#f2f3f3"></span> | Panel background | `$tool-panel-background` (`$lighter-gray`) | `--tool-panel-bg` | `#f2f3f3` | — | Backgrounds of panels, read-only and disabled fields, and status notes |
+| <span class="cg-swatch" style="background:#e4e6e7"></span> | Hover background | `$tool-hover-background` (`$light-gray` mixed with 60% white) | `--tool-hover-bg` | `#e4e6e7` | — | Buttons and items under the pointer, focused or pressed items, and tags; darker than the panel background, so that hovering over a panel still shows |
 
 <div class="cg-row">
   <span class="cg-chip" style="background:#1a73e8; color:#fff;">Primary button</span>
@@ -181,6 +252,9 @@ Use these Sass variables in stylesheets instead of writing their hex values.
 | <span class="cg-swatch" style="background:#c62828"></span> | `$dictionary-nonexample-color` | Non-examples of a term, and "no" marks in comparison tables |
 | <span class="cg-swatch" style="background:#3b9cba"></span> | `$dictionary-worked-example-color` | Worked examples |
 | <span class="cg-swatch" style="background:#0072B2"></span> | `$figure-blue` | Figure controls that can be clicked, such as choice buttons and drag targets |
+| <span class="cg-swatch" style="background:#bcc1c4"></span> | `$light-gray` | Borders of figure frames, boxes, buttons, and the heavy rules of tables (under a header, beside a row label) |
+| <span class="cg-swatch" style="background:#e4e6e7"></span> | `$light-rule-color` | Thin rules between the rows and cells of tables; also `$tool-hover-background`, for hovered buttons and highlighted rows |
+| <span class="cg-swatch" style="background:#c62828"></span> | `$danger-color` | Links to dictionary pages that do not exist yet (darker under the pointer) |
 | <span class="cg-swatch" style="background:#2f3542"></span> | `$figure-ink` | Text and lines in figures |
 
 The "yes" and "no" marks are bold and are written as words or symbols, so they can be read without color.

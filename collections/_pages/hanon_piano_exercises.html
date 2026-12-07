@@ -26,9 +26,9 @@ date_added: 2025-11-01
   .hanon-panel,
   .hanon-view-options {
     align-self: flex-start;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
-    background: rgba(128, 128, 128, 0.06);
+    background: var(--tool-panel-bg);
   }
   .hanon-panel { padding: 0.5rem 0.75rem 0.6rem; }
   /* Option labels in the main panels match the weight of the "View options" header. */
@@ -44,8 +44,8 @@ date_added: 2025-11-01
     font-size: 0.9em; font-weight: 600;
     cursor: pointer; user-select: none;
   }
-  .hanon-view-options summary:hover { background: rgba(128, 128, 128, 0.08); border-radius: 8px; }
-  .hanon-view-options[open] summary { border-bottom: 1px solid rgba(128, 128, 128, 0.25); border-radius: 8px 8px 0 0; }
+  .hanon-view-options summary:hover { background: var(--tool-hover-bg); border-radius: 8px; }
+  .hanon-view-options[open] summary { border-bottom: 1px solid var(--tool-border); border-radius: 8px 8px 0 0; }
   .hanon-view-options > .hanon-row { padding: 0.6rem 0.75rem 0.5rem; }
   .hanon-controls label { display: flex; flex-direction: column; gap: 0.2rem; margin: 0; font-size: 0.9em; }
   .hanon-controls select { margin: 0; min-width: 6rem; }
@@ -58,10 +58,10 @@ date_added: 2025-11-01
   .hanon-field[hidden] { display: none; }
 
   /* Sharp/flat toggle for roots with two spellings, styled as a segmented control. */
-  .hanon-spelling { display: inline-flex; border: 1px solid rgba(128, 128, 128, 0.5); border-radius: 6px; overflow: hidden; }
+  .hanon-spelling { display: inline-flex; border: 1px solid var(--tool-border); border-radius: 6px; overflow: hidden; }
   .hanon-spelling { align-self: flex-start; }
   .hanon-spelling label { position: relative; margin: 0; padding: 0.1rem 0.55rem; line-height: 1.5; cursor: pointer; }
-  .hanon-spelling label + label { border-left: 1px solid rgba(128, 128, 128, 0.5); }
+  .hanon-spelling label + label { border-left: 1px solid var(--tool-border); }
   .hanon-spelling input { position: absolute; opacity: 0; pointer-events: none; }
   .hanon-spelling label:has(input:checked) { background: #6f777d; color: #fff; }
   .hanon-spelling label:has(input:disabled) { opacity: 0.4; cursor: not-allowed; }
@@ -95,7 +95,7 @@ date_added: 2025-11-01
   .hanon-panel-info {
     max-width: 44rem;
     margin-top: 0.6rem; padding-top: 0.5rem;
-    border-top: 1px solid rgba(128, 128, 128, 0.25);
+    border-top: 1px solid var(--tool-border);
     font-size: 0.85em;
   }
   .hanon-panel-info[hidden], .hanon-info-fingers[hidden] { display: none; }
@@ -129,12 +129,12 @@ date_added: 2025-11-01
   .hanon-quarter { font-family: Bravura; font-size: 1.3em; line-height: 0; vertical-align: -0.1em; }
 
   /* The notes currently sounding. */
-  #hanon-score .hanon-playing { fill: #1a73e8; stroke: #1a73e8; }
+  #hanon-score .hanon-playing { fill: var(--tool-action); stroke: var(--tool-action); }
   #hanon-score { width: 100%; min-height: 300px; }
   /* Each line's SVG shows exactly its slice of the page (see renderExercise), so clip to it. Letting
      the slices overflow onto each other caused stale, half-drawn lines in mobile Chrome. */
   #hanon-score svg { display: block; overflow: hidden; }
-  .hanon-status { color: #c5221f; }
+  .hanon-status { color: var(--tool-error); }
   .hanon-credit { font-size: 0.8em; opacity: 0.8; }
   .hanon-print-credit { display: none; }
 
@@ -145,17 +145,17 @@ date_added: 2025-11-01
   .hanon-share .hanon-share-button {
     display: inline-flex; align-items: center; gap: 0.35rem;
     margin: 0; padding: 0.3rem 0.75rem;
-    border: 1px solid rgba(128, 128, 128, 0.5); border-radius: 999px;
+    border: 1px solid var(--tool-border); border-radius: 999px;
     background: transparent; color: inherit; font: inherit; text-decoration: none; cursor: pointer;
   }
   .hanon-share button[hidden] { display: none; }
   .hanon-share button:hover,
-  .hanon-share .hanon-share-button:hover { background: rgba(128, 128, 128, 0.1); }
+  .hanon-share .hanon-share-button:hover { background: var(--tool-hover-bg); }
   .hanon-share svg {
     width: 1.05em; height: 1.05em;
     fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
   }
-  #hanon-copy-link.hanon-copied { border-color: #188038; color: #188038; }
+  #hanon-copy-link.hanon-copied { border-color: var(--tool-success); color: var(--tool-success); }
 
   /* Print just the music, scaled to the page width, with page breaks only between lines. */
   @media print {

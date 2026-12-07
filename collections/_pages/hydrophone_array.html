@@ -15,24 +15,24 @@ date_added: 2026-10-23
     width: auto;
     margin: 0;
     padding: 0.3rem 0.65rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     cursor: pointer;
   }
-  .whale button:hover { background: rgba(128, 128, 128, 0.1); }
+  .whale button:hover { background: var(--tool-hover-bg); }
   /* The theme adds bottom margins to inputs and labels, which pushes them off-center in a row. */
   .whale input,
   .whale label { margin: 0; }
   .whale [hidden] { display: none !important; }
   .whale canvas { display: block; width: 100%; }
   .whale h2 { margin-top: 2rem; }
-  .whale .wh-primary { background: #1a73e8; border-color: #1a73e8; color: #fff; min-width: 6.5rem; }
-  .whale .wh-primary:hover { background: #1765cc; }
+  .whale .wh-primary { background: var(--tool-action); border-color: var(--tool-action); color: #fff; min-width: 6.5rem; }
+  .whale .wh-primary:hover { background: var(--tool-action-hover); }
 
   /* A pinned panel stays at the top of the window while scrolling, below any pinned above it. */
   .wh-panel { position: relative; padding: 0.4rem 2.2rem 0.4rem 0; margin-bottom: 0.6rem; background: #fff; }
-  .wh-panel.wh-pinned { position: sticky; z-index: 9; border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
+  .wh-panel.wh-pinned { position: sticky; z-index: 9; border-bottom: 1px solid var(--tool-border); }
   .whale .wh-pin,
   .whale .wh-full {
     position: absolute;
@@ -42,12 +42,12 @@ date_added: 2026-10-23
     border: none;
     border-radius: 4px;
     background: transparent;
-    color: #8a919c;
+    color: var(--tool-muted-icon);
     line-height: 0;
     opacity: 0.6;
   }
   .whale .wh-pin:hover,
-  .whale .wh-full:hover { background: rgba(128, 128, 128, 0.1); opacity: 1; }
+  .whale .wh-full:hover { background: var(--tool-hover-bg); opacity: 1; }
   .whale .wh-full { right: 2.2rem; }
   .whale .wh-full svg { width: 18px; height: 18px; }
   /* In full screen, a plot fills the screen (see layout() in the script), without its pin. */
@@ -55,7 +55,7 @@ date_added: 2026-10-23
   .whale .wh-panel:fullscreen .wh-pin { display: none; }
   .whale .wh-panel:fullscreen .wh-full { right: 0.35rem; }
   .whale .wh-pin svg { width: 18px; height: 18px; transform: rotate(45deg); transition: transform 150ms; }
-  .whale .wh-pinned .wh-pin { color: #1a73e8; opacity: 1; }
+  .whale .wh-pinned .wh-pin { color: var(--tool-action); opacity: 1; }
   .whale .wh-pinned .wh-pin svg { transform: none; }
 
   /* Settings: a toolbar of playback (left) and examples and listening (right), then the settings,
@@ -71,16 +71,16 @@ date_added: 2026-10-23
   .wh-time { display: flex; align-items: center; gap: 0.5rem; flex: 1 1 12rem; }
   .wh-time input { flex: 1; min-width: 6rem; }
   .wh-time output { min-width: 4.2em; font-variant-numeric: tabular-nums; }
-  .whale .wh-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: #5f6368; }
+  .whale .wh-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: var(--tool-secondary-text); }
   .whale .wh-field input[type=range] { width: 7rem; }
   .whale .wh-field input[type=checkbox] { width: auto; }
-  .whale .wh-field output { min-width: 4.2rem; color: #202124; font-variant-numeric: tabular-nums; }
-  .whale .wh-field select { color: #202124; }
+  .whale .wh-field output { min-width: 4.2rem; color: var(--tool-text); font-variant-numeric: tabular-nums; }
+  .whale .wh-field select { color: var(--tool-text); }
   /* Settings in rows by what they describe, with the group's name at the start of each row. */
   .wh-settings-row { display: flex; align-items: baseline; gap: 0.5rem 1rem; padding: 0.45rem 0; }
-  .wh-settings-row + .wh-settings-row { border-top: 1px solid rgba(128, 128, 128, 0.2); }
+  .wh-settings-row + .wh-settings-row { border-top: 1px solid var(--tool-border); }
   .wh-settings-row > .wh-toolbar-group { flex: 1; }
-  .wh-group-label { flex: none; width: 6.5rem; font-size: 0.9em; font-weight: bold; color: #3c4043; }
+  .wh-group-label { flex: none; width: 6.5rem; font-size: 0.9em; font-weight: bold; color: var(--tool-strong-text); }
   @media (max-width: 700px) {
     .wh-settings-row { flex-direction: column; align-items: stretch; }
   }
@@ -89,7 +89,7 @@ date_added: 2026-10-23
   .whale .wh-field output#wh-speed-out { min-width: 11.5rem; }
   .whale .wh-preset { font-size: 0.9em; }
   .wh-speakers { margin-top: 0.5rem; }
-  .wh-audio-note { margin: 0.4rem 0 0; font-size: 0.85em; color: #5f6368; }
+  .wh-audio-note { margin: 0.4rem 0 0; font-size: 0.85em; color: var(--tool-secondary-text); }
   .wh-copy-feedback { overflow-wrap: anywhere; }
 
   /* "?" buttons that explain a setting (see common/help.ts), as in the other tools. */
@@ -97,15 +97,15 @@ date_added: 2026-10-23
     width: 1.25rem;
     height: 1.25rem;
     padding: 0;
-    border: 1px solid rgba(128, 128, 128, 0.5);
+    border: 1px solid var(--tool-border);
     border-radius: 50%;
     font-size: 0.75rem;
     font-weight: bold;
     line-height: 1;
-    color: #6b6b6b;
+    color: var(--tool-secondary-text);
     flex: none;
   }
-  .whale .wh-help[aria-expanded="true"] { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .whale .wh-help[aria-expanded="true"] { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
   .wh-help-popup {
     position: absolute;
     z-index: 30;
@@ -120,13 +120,13 @@ date_added: 2026-10-23
   }
   .wh-help-popup p { margin: 0 0 0.4rem; font-size: 1em; }
   .wh-help-popup dl { margin: 0; }
-  .wh-help-popup .wh-help-group { margin: 0.5rem 0 0.15rem; font-weight: bold; color: #5f6368; text-transform: uppercase; font-size: 0.8em; letter-spacing: 0.03em; }
+  .wh-help-popup .wh-help-group { margin: 0.5rem 0 0.15rem; font-weight: bold; color: var(--tool-secondary-text); text-transform: uppercase; font-size: 0.8em; letter-spacing: 0.03em; }
   .wh-help-popup dt { font-weight: bold; }
   .wh-help-popup dd { margin: 0 0 0.35rem; }
 
   /* Graph titles are centered above their graphs, in the page font (the theme's captions are serif). */
   .whale figure.wh-panel { display: block; margin: 1rem 0 0.5rem; padding: 0.4rem 0; }
-  .whale figcaption { font-family: inherit; font-size: 0.9em; font-weight: bold; color: #3c4043; margin-bottom: 0.25rem; text-align: center; }
+  .whale figcaption { font-family: inherit; font-size: 0.9em; font-weight: bold; color: var(--tool-strong-text); margin-bottom: 0.25rem; text-align: center; }
 
   /* The views from above and from the side: side by side on wide screens, stacked on narrow ones.
      The pair is pinned as one panel; each view can still be shown full screen on its own. */
@@ -170,7 +170,7 @@ date_added: 2026-10-23
   .wh-tooltip table { margin: 0; border: none; display: table; }
   .wh-tooltip td, .wh-tooltip th { padding: 0.1rem 0.4rem; border: none; font-variant-numeric: tabular-nums; }
   .wh-tooltip-title { font-weight: bold; margin-bottom: 0.2rem; }
-  .wh-hint { font-size: 0.85em; color: #5f6368; margin: 0.3rem 0 0; }
+  .wh-hint { font-size: 0.85em; color: var(--tool-secondary-text); margin: 0.3rem 0 0; }
 </style>
 
 <div class="whale wh">

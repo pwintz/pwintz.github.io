@@ -17,30 +17,30 @@ date_added: 2026-11-23
     width: auto;
     margin: 0;
     padding: 0.3rem 0.6rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     cursor: pointer;
   }
-  .dt button:hover { background: rgba(128, 128, 128, 0.1); }
+  .dt button:hover { background: var(--tool-hover-bg); }
   .dt button:disabled { opacity: 0.45; cursor: not-allowed; }
   .dt label, .dt input { margin: 0; }
   .dt [hidden] { display: none !important; }
-  .dt .dt-related { margin: 0 0 0.8rem; font-size: 0.85em; color: #5f6368; }
+  .dt .dt-related { margin: 0 0 0.8rem; font-size: 0.85em; color: var(--tool-secondary-text); }
 
   /* Settings: menus beside their labels, as in the other tools. */
   .dt .dt-design-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.1rem; margin: 0.6rem 0 0; }
-  .dt .dt-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: #5f6368; }
-  .dt .dt-field select { max-width: 100%; color: #202124; }
+  .dt .dt-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: var(--tool-secondary-text); }
+  .dt .dt-field select { max-width: 100%; color: var(--tool-text); }
   .dt #dt-example { max-width: 14rem; }
-  .dt .dt-design-item { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: #5f6368; }
+  .dt .dt-design-item { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: var(--tool-secondary-text); }
   .dt input.dt-design-entry {
     width: 3.6rem;
     padding: 0.2rem 0.3rem;
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid var(--tool-border);
     border-radius: 4px;
     font: inherit;
-    color: #202124;
+    color: var(--tool-text);
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
@@ -57,11 +57,11 @@ date_added: 2026-11-23
     top: 0;
     bottom: 0;
     width: 0.35rem;
-    border: 2px solid #3c4043;
+    border: 2px solid var(--tool-strong-text);
   }
   .dt .dt-bracket::before { left: 0; border-right: none; }
   .dt .dt-bracket::after { right: 0; border-left: none; }
-  .dt .dt-design-error { margin: 0.5rem 0 0; padding: 0.4rem 0.6rem; border-left: 4px solid #c5221f; border-radius: 4px; background: rgba(197, 34, 31, 0.07); font-size: 0.92em; }
+  .dt .dt-design-error { margin: 0.5rem 0 0; padding: 0.4rem 0.6rem; border-left: 4px solid var(--tool-error); border-radius: 4px; background: color-mix(in srgb, var(--tool-error) 7%, transparent); font-size: 0.92em; }
 
   /* "?" buttons and their popup (common/help.ts). The popup is moved to <body>, so its styles don't
      use the .dt prefix. */
@@ -69,15 +69,15 @@ date_added: 2026-11-23
     width: 1.25rem;
     height: 1.25rem;
     padding: 0;
-    border: 1px solid rgba(128, 128, 128, 0.5);
+    border: 1px solid var(--tool-border);
     border-radius: 50%;
     font-size: 0.75rem;
     font-weight: bold;
     line-height: 1;
-    color: #6b6b6b;
+    color: var(--tool-secondary-text);
     flex: none;
   }
-  .dt .dt-help[aria-expanded="true"] { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .dt .dt-help[aria-expanded="true"] { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
   .dt-help-popup {
     position: absolute;
     z-index: 30;
@@ -100,7 +100,7 @@ date_added: 2026-11-23
 
   /* Pinnable panels (common/panels.ts), as in the other tools. */
   .dt-panel { position: relative; padding: 0.4rem 2.4rem 0.4rem 0; margin-bottom: 0.6rem; background: #fff; }
-  .dt-panel.dt-pinned { position: sticky; z-index: 10; border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
+  .dt-panel.dt-pinned { position: sticky; z-index: 10; border-bottom: 1px solid var(--tool-border); }
   .dt .dt-pin {
     position: absolute;
     top: 0.6rem;
@@ -110,19 +110,19 @@ date_added: 2026-11-23
     border: none;
     border-radius: 4px;
     background: transparent;
-    color: #8a919c;
+    color: var(--tool-muted-icon);
     line-height: 0;
     opacity: 0.6;
   }
-  .dt .dt-pin:hover { background: rgba(128, 128, 128, 0.1); opacity: 1; }
+  .dt .dt-pin:hover { background: var(--tool-hover-bg); opacity: 1; }
   .dt .dt-pin svg { width: 18px; height: 18px; transform: rotate(45deg); transition: transform 150ms; }
-  .dt .dt-pinned .dt-pin { color: #1a73e8; opacity: 1; }
+  .dt .dt-pinned .dt-pin { color: var(--tool-action); opacity: 1; }
   .dt .dt-pinned .dt-pin svg { transform: none; }
 
   /* The plot, with the readout beside it (above it on narrow screens). */
   .dt-plot-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.1rem; margin: 0 0 0.5rem; font-size: 0.9em; }
   .dt-plot-toolbar label { display: flex; align-items: center; gap: 0.3rem; }
-  .dt-group-label { color: #5f6368; }
+  .dt-group-label { color: var(--tool-secondary-text); }
   .dt-viz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, 18rem); gap: 1rem; align-items: start; }
   @media (max-width: 700px) {
     .dt-viz { grid-template-columns: minmax(0, 1fr); }
@@ -130,28 +130,28 @@ date_added: 2026-11-23
   }
   /* The theme lays figures out as flex rows with serif captions; the title goes above, centered. */
   .dt .dt-figure { display: block; margin: 0; }
-  .dt .dt-figure figcaption { margin: 0 0 0.3rem; text-align: center; font-family: inherit; font-size: 0.95em; font-weight: bold; color: #3c4043; }
+  .dt .dt-figure figcaption { margin: 0 0 0.3rem; text-align: center; font-family: inherit; font-size: 0.95em; font-weight: bold; color: var(--tool-strong-text); }
   #dt-canvas {
     display: block;
     width: 100%;
     max-width: min(36rem, 70vh);
     aspect-ratio: 1 / 1;
     margin: 0 auto;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
     background: #fff;
     touch-action: none;
   }
   .dt-pinned #dt-canvas { max-width: 42vh; }
   #dt-canvas.dt-dragging { cursor: grabbing !important; }
-  .dt-plot-hint { margin: 0.3rem 0 0; font-size: 0.85em; color: #5f6368; text-align: center; }
+  .dt-plot-hint { margin: 0.3rem 0 0; font-size: 0.85em; color: var(--tool-secondary-text); text-align: center; }
   .dt-plot-hint:empty { display: none; }
   .dt-readout {
     display: flex;
     flex-direction: column;
     gap: 0.45rem;
     padding: 0.6rem 0.8rem;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
     font-size: 0.92em;
     font-variant-numeric: tabular-nums;
@@ -159,7 +159,7 @@ date_added: 2026-11-23
   .dt-readout-row { display: flex; align-items: baseline; gap: 0.45rem; }
   .dt-readout-name { min-width: 4.6rem; flex: none; }
   .dt-swatch { display: inline-block; flex: none; width: 0.75rem; height: 0.75rem; border-radius: 50%; }
-  .dt-hidden { color: #6b6b6b; font-style: italic; }
+  .dt-hidden { color: var(--tool-secondary-text); font-style: italic; }
 
   .dt .dt-problem .sp-problem-box { margin-top: 0.9rem; }
   .dt .sp-statement ul { margin: 0.3rem 0 0.6rem; }

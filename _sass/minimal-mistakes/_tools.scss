@@ -1,0 +1,25 @@
+/* ==========================================================================
+   Tool pages
+   The interface colors of tool pages (collections/_pages/*.html) as CSS custom properties,
+   so that the pages' <style> blocks, which Sass does not compile, can use the Sass variables.
+   See /style-guide/color/.
+   ========================================================================== */
+
+@use "globals" as *;
+
+:root {
+  --tool-action: #{$tool-action-color};
+  --tool-action-hover: #{$tool-action-hover-color};
+  --tool-selected-bg: #{$tool-selected-background};
+  --tool-success: #{$tool-success-color};
+  --tool-error: #{$tool-error-color};
+  --tool-shown: #{$tool-shown-color};
+  --tool-shown-bg: #{$tool-shown-background};
+  --tool-strong-text: #{$tool-strong-text-color};
+  --tool-secondary-text: #{$tool-secondary-text-color};
+  --tool-muted-icon: #{$tool-muted-icon-color};
+  --tool-text: #{$tool-text-color};
+  --tool-border: #{$tool-border-color};
+  --tool-panel-bg: #{$tool-panel-background};
+  --tool-hover-bg: #{$tool-hover-background};
+}

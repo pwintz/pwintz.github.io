@@ -20,14 +20,14 @@ import { OKABE_ITO, Scene, Vec3 } from "../common/scene3d";
 import { Pt } from "./geometry";
 import { Widget, addButton, addSlider, showKey, steady } from "./widget";
 
-const BODY = "#3b4252";
-const GHOST = "rgba(59, 66, 82, 0.55)";
+const BODY = "#2f3542";
+const GHOST = "rgba(47, 53, 66, 0.55)";
 const THRUST = OKABE_ITO.bluishGreen;
 const WEIGHT = OKABE_ITO.vermillion;
 const WIND = OKABE_ITO.skyBlue;
 const READING = OKABE_ITO.reddishPurple;
 // The scenery that scrolls past the flying drone: muted, so that the readings stand out.
-const CLOUD = "rgba(150, 170, 195, 0.22)";
+const CLOUD = "rgba(120, 140, 170, 0.22)";
 const GROUND = "rgba(120, 150, 100, 0.16)";
 const GROUND_EDGE = "rgba(100, 130, 85, 0.5)";
 const TREE = "rgba(95, 145, 90, 0.55)";
@@ -49,7 +49,7 @@ export function drawQuadcopter(s: Scene, c: Pt, tilt: number, ghost = false, sca
     shape(rect(side * 0.44 - 0.035, 0.055, side * 0.44 + 0.035, 0.12), BODY);
     if (ghost) s.line(P([side * 0.44 - 0.17, 0.135]), P([side * 0.44 + 0.17, 0.135]), GHOST, 1.5, [5, 4]);
     else {
-      s.line(P([side * 0.44 - 0.17, 0.135]), P([side * 0.44 + 0.17, 0.135]), "rgba(59, 66, 82, 0.35)", 6);
+      s.line(P([side * 0.44 - 0.17, 0.135]), P([side * 0.44 + 0.17, 0.135]), "rgba(47, 53, 66, 0.35)", 6);
       s.line(P([side * 0.44 - 0.17, 0.135]), P([side * 0.44 + 0.17, 0.135]), BODY, 1.5);
     }
     s.line(P([side * 0.1, -0.06]), P([side * 0.16, -0.16]), ghost ? GHOST : BODY, 2, ghost ? [4, 3] : []);

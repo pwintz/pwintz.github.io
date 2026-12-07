@@ -235,7 +235,7 @@ function drawBlock(s: Scene, r: Rect, q: number, u: number, y: number, reach: nu
   ctx.lineTo(left, damperY);
   ctx.stroke();
   // The block.
-  ctx.fillStyle = "rgba(120, 130, 150, 0.35)";
+  ctx.fillStyle = "rgba(120, 140, 170, 0.35)";
   ctx.fillRect(left, top, right - left, blockH);
   ctx.strokeRect(left, top, right - left, blockH);
   // The force u and the velocity y, from the middle of the block.

@@ -10,12 +10,12 @@ classes: wide
 ---
 {% raw %}
 <style>
-  .bsos { --bs-border: rgba(128, 128, 128, 0.35); --bs-fill: rgba(128, 128, 128, 0.06); }
+  .bsos { --bs-border: var(--tool-border); --bs-fill: var(--tool-panel-bg); }
   .bsos input[type=text], .bsos input[type=number], .bsos textarea, .bsos select, .bsos button {
     font: inherit;
     font-size: 0.85em;
     padding: 0.35rem 0.55rem;
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     margin: 0;
     box-sizing: border-box;
@@ -48,13 +48,13 @@ classes: wide
   .bs-preset-description { margin: 0.5rem 0 0; font-size: 0.85em; }
 
   .bs-errors, .bs-warnings { margin: 0 0 1rem; padding: 0.6rem 1rem 0.6rem 2rem; border-radius: 6px; font-size: 0.85em; }
-  .bs-errors { border: 1px solid rgba(197, 34, 31, 0.5); background: rgba(197, 34, 31, 0.07); }
+  .bs-errors { border: 1px solid color-mix(in srgb, var(--tool-error) 50%, transparent); background: color-mix(in srgb, var(--tool-error) 7%, transparent); }
   .bs-warnings { border: 1px solid rgba(204, 140, 0, 0.5); background: rgba(204, 140, 0, 0.08); }
   .bs-summary { font-size: 0.9em; }
 
   .bs-tabbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 0.75rem; }
   .bs-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; }
-  .bsos .bs-tabs button[aria-selected="true"] { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .bsos .bs-tabs button[aria-selected="true"] { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
   .bs-tabbar .bs-spacer { flex: 1; }
   .bs-pane pre { margin: 0; max-height: 40rem; overflow: auto; font-size: 0.75em; }
   .bs-defs { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 0 1.5rem; }
@@ -71,8 +71,8 @@ classes: wide
   .bs-caption { font-size: 0.85em; opacity: 0.85; }
 
   /* Inline errors and previews below inputs */
-  .bsos .bs-invalid { border-color: #c5221f; background: rgba(197, 34, 31, 0.05); }
-  .bs-field-error { font-size: 0.8em; color: #c5221f; }
+  .bsos .bs-invalid { border-color: var(--tool-error); background: color-mix(in srgb, var(--tool-error) 5%, transparent); }
+  .bs-field-error { font-size: 0.8em; color: var(--tool-error); }
   .bs-preview { overflow-x: auto; overflow-y: hidden; max-width: 100%; font-size: 0.85em; }
   .bs-preview mjx-container[display="true"] { margin: 0.2em 0 !important; text-align: left !important; }
 
@@ -90,16 +90,16 @@ classes: wide
   .bs-node, .bs-edge-label { position: absolute; white-space: nowrap; }
   .bs-node {
     padding: 0.4rem 0.9rem 0.5rem;
-    border: 2px solid #1a73e8;
+    border: 2px solid var(--tool-action);
     border-radius: 1.2rem;
-    background: rgba(26, 115, 232, 0.06);
+    background: color-mix(in srgb, var(--tool-action) 6%, transparent);
     font-size: 0.8em;
     text-align: center;
   }
-  .bs-node-unsafe { border-color: #c5221f; background: rgba(197, 34, 31, 0.06); }
+  .bs-node-unsafe { border-color: var(--tool-error); background: color-mix(in srgb, var(--tool-error) 6%, transparent); }
   .bs-node-title { font-weight: bold; margin-bottom: 0.1rem; }
-  .bs-node-set { border-top: 1px solid rgba(128, 128, 128, 0.45); margin-top: 0.3rem; padding-top: 0.2rem; }
-  .bs-node-note { font-size: 0.85em; color: #c5221f; }
+  .bs-node-set { border-top: 1px solid var(--tool-border); margin-top: 0.3rem; padding-top: 0.2rem; }
+  .bs-node-note { font-size: 0.85em; color: var(--tool-error); }
   .bs-edge-label { font-size: 0.75em; padding: 0 0.2rem; background: rgba(255, 255, 255, 0.85); border-radius: 4px; }
   .bs-theory summary { cursor: pointer; font-weight: bold; }
   .bs-syntax code { white-space: nowrap; }

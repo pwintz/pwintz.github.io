@@ -17,27 +17,27 @@ date_added: 2026-11-13
     width: auto;
     margin: 0;
     padding: 0.3rem 0.6rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     cursor: pointer;
   }
-  .mm button:hover { background: rgba(128, 128, 128, 0.1); }
+  .mm button:hover { background: var(--tool-hover-bg); }
   /* The theme adds bottom margins to inputs and labels, which pushes them off-center in a row. */
   .mm input,
   .mm label { margin: 0; }
   .mm [hidden] { display: none !important; }
-  .mm .mm-primary { background: #1a73e8; border-color: #1a73e8; color: #fff; }
-  .mm .mm-primary:hover { background: #1765cc; }
+  .mm .mm-primary { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
+  .mm .mm-primary:hover { background: var(--tool-action-hover); }
 
   .mm-instructions { margin: 0 0 0.6rem; }
   .mm-instructions summary { cursor: pointer; font-weight: bold; font-size: 0.95em; }
   .mm-instructions[open] summary { margin-bottom: 0.4rem; }
-  .mm .mm-related { margin: 0 0 0.8rem; font-size: 0.85em; color: #5f6368; }
+  .mm .mm-related { margin: 0 0 0.8rem; font-size: 0.85em; color: var(--tool-secondary-text); }
 
   /* Pinnable panels (see common/panels.ts): the settings and the problem. */
   .mm-panel { position: relative; padding: 0.4rem 2.4rem 0.4rem 0; margin-bottom: 0.6rem; background: #fff; }
-  .mm-panel.mm-pinned { position: sticky; z-index: 10; border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
+  .mm-panel.mm-pinned { position: sticky; z-index: 10; border-bottom: 1px solid var(--tool-border); }
   .mm .mm-pin {
     position: absolute;
     top: 0.6rem;
@@ -47,13 +47,13 @@ date_added: 2026-11-13
     border: none;
     border-radius: 4px;
     background: transparent;
-    color: #8a919c;
+    color: var(--tool-muted-icon);
     line-height: 0;
     opacity: 0.6;
   }
-  .mm .mm-pin:hover { background: rgba(128, 128, 128, 0.1); opacity: 1; }
+  .mm .mm-pin:hover { background: var(--tool-hover-bg); opacity: 1; }
   .mm .mm-pin svg { width: 18px; height: 18px; transform: rotate(45deg); transition: transform 150ms; }
-  .mm .mm-pinned .mm-pin { color: #1a73e8; opacity: 1; }
+  .mm .mm-pinned .mm-pin { color: var(--tool-action); opacity: 1; }
   .mm .mm-pinned .mm-pin svg { transform: none; }
   /* A pinned problem is kept short, so the steps stay in view. */
   .mm-problem.mm-pinned .mm-statement { max-height: 40vh; overflow-y: auto; }
@@ -73,25 +73,25 @@ date_added: 2026-11-13
     gap: 0.5rem 1.5rem;
     padding-bottom: 0.6rem;
     margin-bottom: 0.6rem;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+    border-bottom: 1px solid var(--tool-border);
   }
   .mm-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.1rem; }
   /* Labels sit beside their menus rather than above them. */
-  .mm .mm-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: #5f6368; }
-  .mm .mm-field select { color: #202124; }
+  .mm .mm-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: var(--tool-secondary-text); }
+  .mm .mm-field select { color: var(--tool-text); }
   .mm .mm-help {
     width: 1.25rem;
     height: 1.25rem;
     padding: 0;
-    border: 1px solid rgba(128, 128, 128, 0.5);
+    border: 1px solid var(--tool-border);
     border-radius: 50%;
     font-size: 0.75rem;
     font-weight: bold;
     line-height: 1;
-    color: #6b6b6b;
+    color: var(--tool-secondary-text);
     flex: none;
   }
-  .mm .mm-help[aria-expanded="true"] { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .mm .mm-help[aria-expanded="true"] { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
   .mm-help-popup {
     position: absolute;
     z-index: 30;
@@ -123,7 +123,7 @@ date_added: 2026-11-13
     position: relative;
     margin: 0.9rem 0 0.2rem;
     padding: 1.1rem 1.2rem 0.6rem;
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
   }
   .mm .mm-problem-title {
@@ -149,7 +149,7 @@ date_added: 2026-11-13
   .mm-statement p { margin: 0 0 0.5rem; }
 
   /* The picture of the bases (ℝ² → ℝ² only), near the end, beside an explanation. */
-  .mm-picture { margin: 2rem 0 0; padding-top: 0.8rem; border-top: 1px solid rgba(128, 128, 128, 0.3); }
+  .mm-picture { margin: 2rem 0 0; padding-top: 0.8rem; border-top: 1px solid var(--tool-border); }
   .mm .mm-picture h2 { margin: 0 0 0.6rem; border: none; font-size: 1.15em; }
   .mm-picture-body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem 2rem; }
   .mm-picture-text { flex: 1 1 22rem; min-width: 0; overflow-x: auto; overflow-y: hidden; }
@@ -157,44 +157,44 @@ date_added: 2026-11-13
   .mm-figure { flex: 0 1 20rem; margin: 0; }
   /* The theme lays figures out as flex rows with serif captions; centered titles go above. */
   .mm .mm-figure { display: block; }
-  .mm .mm-figure figcaption { margin: 0 0 0.25rem; text-align: center; font-family: inherit; font-size: 0.85em; font-weight: bold; color: #5f6368; }
-  .mm-figure svg { display: block; width: 100%; height: auto; border: 1px solid rgba(128, 128, 128, 0.35); border-radius: 6px; background: #fff; }
-  .mm .mm-figure-note { margin: 0.25rem 0 0; font-size: 0.8rem; line-height: 1.35; color: #5f6368; text-align: center; }
+  .mm .mm-figure figcaption { margin: 0 0 0.25rem; text-align: center; font-family: inherit; font-size: 0.85em; font-weight: bold; color: var(--tool-secondary-text); }
+  .mm-figure svg { display: block; width: 100%; height: auto; border: 1px solid var(--tool-border); border-radius: 6px; background: #fff; }
+  .mm .mm-figure-note { margin: 0.25rem 0 0; font-size: 0.8rem; line-height: 1.35; color: var(--tool-secondary-text); text-align: center; }
 
   /* The steps: one card each. */
   .mm-progress { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 1rem; margin: 1rem 0 0.4rem; }
   .mm .mm-progress h2 { margin: 0; border: none; font-size: 1.15em; }
-  .mm-hint-count { font-size: 0.85em; color: #5f6368; }
+  .mm-hint-count { font-size: 0.85em; color: var(--tool-secondary-text); }
   .mm .mm-part-heading { margin: 1.2rem 0 0.6rem; font-size: 1.05em; }
   .mm-step {
     margin: 0 0 1rem;
     padding: 0.8rem 1rem;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-left-width: 4px;
     border-radius: 8px;
-    background: rgba(128, 128, 128, 0.04);
+    background: var(--tool-panel-bg);
   }
-  .mm-step.mm-step-right { border-left-color: #188038; }
-  .mm-step.mm-step-shown { border-left-color: #f9ab00; }
+  .mm-step.mm-step-right { border-left-color: var(--tool-success); }
+  .mm-step.mm-step-shown { border-left-color: var(--tool-shown); }
   .mm-step.mm-step-given { background: transparent; border-style: dashed; border-left-style: solid; }
   /* A step waiting on an earlier one: its boxes and buttons fade, and a note says which step. */
   .mm-step-locked .mm-entries,
   .mm-step-locked .mm-step-actions { opacity: 0.45; }
   /* Check, before every box in the step is filled in. */
   .mm .mm-step-actions .mm-primary:disabled { opacity: 0.45; cursor: not-allowed; }
-  .mm .mm-step-actions .mm-primary:disabled:hover { background: #1a73e8; }
+  .mm .mm-step-actions .mm-primary:disabled:hover { background: var(--tool-action); }
   .mm .mm-step-locked button:disabled { cursor: not-allowed; }
   .mm .mm-step-locked button:disabled:hover { background: #fff; }
-  .mm .mm-step-locked .mm-primary:disabled:hover { background: #1a73e8; }
-  .mm-step-locked .mm-entry { background: rgba(128, 128, 128, 0.08); }
-  .mm .mm-lock-note { margin: 0 0 0.6rem; font-size: 0.88em; font-style: italic; color: #5f6368; }
+  .mm .mm-step-locked .mm-primary:disabled:hover { background: var(--tool-action); }
+  .mm-step-locked .mm-entry { background: var(--tool-panel-bg); }
+  .mm .mm-lock-note { margin: 0 0 0.6rem; font-size: 0.88em; font-style: italic; color: var(--tool-secondary-text); }
   .mm .mm-step h3 { margin: 0 0 0.5rem; font-size: 1em; }
-  .mm-step-given h3 .mm-given-tag { margin-left: 0.5rem; font-size: 0.8em; font-weight: normal; color: #5f6368; }
+  .mm-step-given h3 .mm-given-tag { margin-left: 0.5rem; font-size: 0.8em; font-weight: normal; color: var(--tool-secondary-text); }
   .mm-step-intro { margin: 0 0 0.6rem; font-size: 0.92em; }
   /* In step 2(b), the answers it uses (A and the coordinates of x), repeated from steps 1(c) and 2(a). */
   .mm-uses { margin: 0 0 0.4rem; overflow-x: auto; overflow-y: hidden; }
   .mm-uses:empty { display: none; }
-  .mm .mm-uses-title { margin: 0; font-size: 0.85em; color: #5f6368; }
+  .mm .mm-uses-title { margin: 0; font-size: 0.85em; color: var(--tool-secondary-text); }
   .mm-entries { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 2.2rem; }
   .mm-entry-group { display: inline-flex; align-items: center; gap: 0.5rem; }
   .mm-entry-label { white-space: nowrap; }
@@ -211,7 +211,7 @@ date_added: 2026-11-13
     top: 0;
     bottom: 0;
     width: 0.35rem;
-    border: 2px solid #3c4043;
+    border: 2px solid var(--tool-strong-text);
   }
   .mm-bracket::before { left: 0; border-right: none; }
   .mm-bracket::after { right: 0; border-left: none; }
@@ -220,7 +220,7 @@ date_added: 2026-11-13
   .mm .mm-entry {
     width: 3.4rem;
     padding: 0.25rem 0.2rem;
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     color: #000;
@@ -228,32 +228,32 @@ date_added: 2026-11-13
     font-variant-numeric: tabular-nums;
     text-align: center;
   }
-  .mm .mm-entry.mm-right { border: 2px solid #188038; background: rgba(24, 128, 56, 0.08); }
-  .mm .mm-entry.mm-wrong { border: 2px solid #c5221f; background: rgba(197, 34, 31, 0.07); }
-  .mm .mm-entry.mm-shown { border: 2px solid #f9ab00; background: #fef7e0; }
+  .mm .mm-entry.mm-right { border: 2px solid var(--tool-success); background: color-mix(in srgb, var(--tool-success) 8%, transparent); }
+  .mm .mm-entry.mm-wrong { border: 2px solid var(--tool-error); background: color-mix(in srgb, var(--tool-error) 7%, transparent); }
+  .mm .mm-entry.mm-shown { border: 2px solid var(--tool-shown); background: var(--tool-shown-bg); }
   /* Yes/No questions (part 3): a split pill of two radio buttons, outlined like an entry box
      once checked or shown. */
   .mm-entries.mm-yes-no-list { flex-direction: column; align-items: flex-start; gap: 0.6rem; }
   .mm-yes-no-row { display: grid; grid-template-columns: 9rem auto; align-items: center; gap: 0.8rem; }
   .mm-yes-no {
     display: inline-flex;
-    border: 1px solid rgba(128, 128, 128, 0.5);
+    border: 1px solid var(--tool-border);
     border-radius: 999px;
     overflow: hidden;
     background: #fff;
   }
   .mm .mm-yn-option { position: relative; display: inline-flex; cursor: pointer; }
-  .mm .mm-yn-option + .mm-yn-option { border-left: 1px solid rgba(128, 128, 128, 0.5); }
+  .mm .mm-yn-option + .mm-yn-option { border-left: 1px solid var(--tool-border); }
   .mm .mm-yn-option input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
-  .mm .mm-yn-option span { padding: 0.3rem 1rem; min-width: 3.2rem; text-align: center; color: #3c4043; }
-  .mm .mm-yn-option:hover span { background: rgba(128, 128, 128, 0.1); }
-  .mm .mm-yn-option input:checked + span { background: #1a73e8; color: #fff; }
-  .mm .mm-yn-option input:focus-visible + span { outline: 2px solid #1a73e8; outline-offset: -4px; }
+  .mm .mm-yn-option span { padding: 0.3rem 1rem; min-width: 3.2rem; text-align: center; color: var(--tool-strong-text); }
+  .mm .mm-yn-option:hover span { background: var(--tool-hover-bg); }
+  .mm .mm-yn-option input:checked + span { background: var(--tool-action); color: #fff; }
+  .mm .mm-yn-option input:focus-visible + span { outline: 2px solid var(--tool-action); outline-offset: -4px; }
   .mm .mm-yn-option input:checked:focus-visible + span { outline-color: #fff; }
   .mm .mm-yn-option:has(input:disabled) { cursor: not-allowed; opacity: 0.6; }
-  .mm-yes-no:has(.mm-right) { border: 2px solid #188038; }
-  .mm-yes-no:has(.mm-wrong) { border: 2px solid #c5221f; }
-  .mm-yes-no:has(.mm-shown) { border: 2px solid #f9ab00; }
+  .mm-yes-no:has(.mm-right) { border: 2px solid var(--tool-success); }
+  .mm-yes-no:has(.mm-wrong) { border: 2px solid var(--tool-error); }
+  .mm-yes-no:has(.mm-shown) { border: 2px solid var(--tool-shown); }
   /* Buttons that can't do anything right now (see updateButtons in the script). */
   .mm .mm-step-actions button:disabled { opacity: 0.45; cursor: not-allowed; }
   .mm .mm-step-actions button:not(.mm-primary):disabled:hover { background: #fff; }
@@ -265,15 +265,15 @@ date_added: 2026-11-13
   .mm-feedback:empty { display: none; }
   .mm-feedback p { margin: 0 0 0.35rem; }
   .mm-feedback p:last-child { margin: 0; }
-  .mm-feedback-right { color: #188038; font-weight: bold; }
-  .mm-feedback-wrong { color: #c5221f; font-weight: bold; }
+  .mm-feedback-right { color: var(--tool-success); font-weight: bold; }
+  .mm-feedback-wrong { color: var(--tool-error); font-weight: bold; }
   .mm-feedback-note { color: #3d4144; }
   .mm-hint-box {
     margin: 0.6rem 0 0;
     padding: 0.6rem 0.8rem;
-    border-left: 4px solid #f9ab00;
+    border-left: 4px solid var(--tool-shown);
     border-radius: 6px;
-    background: #fef7e0;
+    background: var(--tool-shown-bg);
     font-size: 0.92em;
     overflow-x: auto;
     overflow-y: hidden;
@@ -291,10 +291,10 @@ date_added: 2026-11-13
     gap: 0.5rem 1rem;
     margin: 0 0 1.5rem;
     padding: 0.75rem 1rem;
-    border: 1px solid #188038;
+    border: 1px solid var(--tool-success);
     border-left-width: 5px;
     border-radius: 6px;
-    background: rgba(24, 128, 56, 0.08);
+    background: color-mix(in srgb, var(--tool-success) 8%, transparent);
   }
   .mm-done strong { font-size: 1.05em; }
   .mm .mm-done-suggest { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; margin: 0; }

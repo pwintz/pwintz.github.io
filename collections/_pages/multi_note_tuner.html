@@ -12,12 +12,12 @@ date_added: 2026-10-27
   .ft select {
     font: inherit;
     padding: 0.35rem 0.7rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     cursor: pointer;
   }
-  .ft button:hover { background: rgba(128, 128, 128, 0.1); }
+  .ft button:hover { background: var(--tool-hover-bg); }
   .ft select { width: auto; padding: 0.25rem 0.4rem; }
   /* The theme adds bottom margins to inputs and labels, which pushes them off-center in a row. */
   .ft input,
@@ -26,8 +26,8 @@ date_added: 2026-10-27
   .ft [hidden] { display: none !important; }
   .ft canvas { display: block; width: 100%; border-radius: 8px; }
   .ft h2 { margin-top: 2rem; }
-  .ft .ft-primary { background: #1a73e8; border-color: #1a73e8; color: #fff; min-width: 6.5rem; }
-  .ft .ft-primary:hover { background: #1765cc; }
+  .ft .ft-primary { background: var(--tool-action); border-color: var(--tool-action); color: #fff; min-width: 6.5rem; }
+  .ft .ft-primary:hover { background: var(--tool-action-hover); }
 
   .ft-controls {
     display: flex;
@@ -50,14 +50,14 @@ date_added: 2026-10-27
   .ft-pitch input { flex: 1; min-width: 8rem; }
   .ft-pitch output { min-width: 10em; font-variant-numeric: tabular-nums; }
   .ft audio { width: 100%; max-width: 28rem; }
-  .ft-status { margin: 0.25rem 0; font-size: 0.9em; color: #c5221f; }
+  .ft-status { margin: 0.25rem 0; font-size: 0.9em; color: var(--tool-error); }
   .ft-status.ft-status-info { color: inherit; }
   .ft-noise { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
   .ft-noise-note {
     padding: 0.15rem 0.5rem;
     border: 1px solid #f0c36d;
     border-radius: 4px;
-    background: #fef7e0;
+    background: var(--tool-shown-bg);
     color: #7a5200;
     font-size: 0.85em;
   }
@@ -76,7 +76,7 @@ date_added: 2026-10-27
     border: none;
     border-radius: 4px;
     background: transparent;
-    color: #8a919c;
+    color: var(--tool-muted-icon);
     line-height: 0;
     opacity: 0.6;
   }
@@ -93,14 +93,14 @@ date_added: 2026-10-27
   .ft .ft-pinned .ft-pin svg { transform: none; }
   .ft h2.ft-graph-title { margin: 1.5rem 0 0.3rem; padding: 0; border: none; font-size: 1.15em; }
   .ft-info { margin: 0.2rem 0 0.75rem; font-size: 0.85em; }
-  .ft-info summary { width: fit-content; color: #6b6b6b; cursor: pointer; }
+  .ft-info summary { width: fit-content; color: var(--tool-secondary-text); cursor: pointer; }
   .ft-info summary:hover { color: inherit; }
   .ft-info p { margin: 0.4rem 0 0; }
 
   .ft-settings {
     margin: 1rem 0;
     padding: 0.6rem 1rem 0.8rem;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
     font-size: 0.9em;
   }
@@ -118,7 +118,7 @@ date_added: 2026-10-27
   .ft-field output { opacity: 0.8; font-variant-numeric: tabular-nums; text-align: right; }
   .ft-field input[type="number"] { width: 6rem; padding: 0.2rem 0.4rem; }
   .ft-field input:invalid,
-  .ft-field select:invalid { border-color: #c5221f; box-shadow: 0 0 0 1px #c5221f; }
+  .ft-field select:invalid { border-color: var(--tool-error); box-shadow: 0 0 0 1px var(--tool-error); }
   .ft-check { display: flex; align-items: center; gap: 0.4rem; }
   .ft-check input { width: auto; }
   .ft-field > .ft-range { gap: 0.4rem; }
@@ -128,15 +128,15 @@ date_added: 2026-10-27
     width: 1.25rem;
     height: 1.25rem;
     padding: 0;
-    border: 1px solid rgba(128, 128, 128, 0.5);
+    border: 1px solid var(--tool-border);
     border-radius: 50%;
     font-size: 0.75rem;
     font-weight: bold;
     line-height: 1;
-    color: #6b6b6b;
+    color: var(--tool-secondary-text);
     flex: none;
   }
-  .ft .ft-help[aria-expanded="true"] { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .ft .ft-help[aria-expanded="true"] { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
   .ft-help-popup {
     position: absolute;
     z-index: 30;

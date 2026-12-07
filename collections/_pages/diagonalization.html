@@ -18,30 +18,30 @@ published: false
     width: auto;
     margin: 0;
     padding: 0.3rem 0.6rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     cursor: pointer;
   }
-  .dg button:hover { background: rgba(128, 128, 128, 0.1); }
+  .dg button:hover { background: var(--tool-hover-bg); }
   .dg button:disabled { opacity: 0.45; cursor: not-allowed; }
   .dg label, .dg input { margin: 0; }
   .dg [hidden] { display: none !important; }
-  .dg .dg-related { margin: 0 0 0.8rem; font-size: 0.85em; color: #5f6368; }
+  .dg .dg-related { margin: 0 0 0.8rem; font-size: 0.85em; color: var(--tool-secondary-text); }
 
   /* Settings: menus beside their labels, as in the other tools. */
   .dg .dg-design-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.1rem; margin: 0.6rem 0 0; }
-  .dg .dg-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: #5f6368; }
-  .dg .dg-field select { max-width: 100%; color: #202124; }
+  .dg .dg-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: var(--tool-secondary-text); }
+  .dg .dg-field select { max-width: 100%; color: var(--tool-text); }
   .dg #dg-example { max-width: 14rem; }
-  .dg .dg-design-item { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: #5f6368; }
+  .dg .dg-design-item { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: var(--tool-secondary-text); }
   .dg input.dg-design-entry {
     width: 3.6rem;
     padding: 0.2rem 0.3rem;
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid var(--tool-border);
     border-radius: 4px;
     font: inherit;
-    color: #202124;
+    color: var(--tool-text);
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
@@ -58,11 +58,11 @@ published: false
     top: 0;
     bottom: 0;
     width: 0.35rem;
-    border: 2px solid #3c4043;
+    border: 2px solid var(--tool-strong-text);
   }
   .dg .dg-bracket::before { left: 0; border-right: none; }
   .dg .dg-bracket::after { right: 0; border-left: none; }
-  .dg .dg-design-error { margin: 0.5rem 0 0; padding: 0.4rem 0.6rem; border-left: 4px solid #c5221f; border-radius: 4px; background: rgba(197, 34, 31, 0.07); font-size: 0.92em; }
+  .dg .dg-design-error { margin: 0.5rem 0 0; padding: 0.4rem 0.6rem; border-left: 4px solid var(--tool-error); border-radius: 4px; background: color-mix(in srgb, var(--tool-error) 7%, transparent); font-size: 0.92em; }
 
   /* "?" buttons and their popup (common/help.ts). The popup is moved to <body>, so its styles don't
      use the .dg prefix. */
@@ -70,15 +70,15 @@ published: false
     width: 1.25rem;
     height: 1.25rem;
     padding: 0;
-    border: 1px solid rgba(128, 128, 128, 0.5);
+    border: 1px solid var(--tool-border);
     border-radius: 50%;
     font-size: 0.75rem;
     font-weight: bold;
     line-height: 1;
-    color: #6b6b6b;
+    color: var(--tool-secondary-text);
     flex: none;
   }
-  .dg .dg-help[aria-expanded="true"] { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .dg .dg-help[aria-expanded="true"] { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
   .dg-help-popup {
     position: absolute;
     z-index: 30;
@@ -101,7 +101,7 @@ published: false
 
   /* Pinnable panels (common/panels.ts), as in the other tools. */
   .dg-panel { position: relative; padding: 0.4rem 2.4rem 0.4rem 0; margin-bottom: 0.6rem; background: #fff; }
-  .dg-panel.dg-pinned { position: sticky; z-index: 10; border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
+  .dg-panel.dg-pinned { position: sticky; z-index: 10; border-bottom: 1px solid var(--tool-border); }
   .dg .dg-pin {
     position: absolute;
     top: 0.6rem;
@@ -111,13 +111,13 @@ published: false
     border: none;
     border-radius: 4px;
     background: transparent;
-    color: #8a919c;
+    color: var(--tool-muted-icon);
     line-height: 0;
     opacity: 0.6;
   }
-  .dg .dg-pin:hover { background: rgba(128, 128, 128, 0.1); opacity: 1; }
+  .dg .dg-pin:hover { background: var(--tool-hover-bg); opacity: 1; }
   .dg .dg-pin svg { width: 18px; height: 18px; transform: rotate(45deg); transition: transform 150ms; }
-  .dg .dg-pinned .dg-pin { color: #1a73e8; opacity: 1; }
+  .dg .dg-pinned .dg-pin { color: var(--tool-action); opacity: 1; }
   .dg .dg-pinned .dg-pin svg { transform: none; }
 
   /* The plot, with the readout beside it (above it on narrow screens). */
@@ -130,28 +130,28 @@ published: false
   }
   /* The theme lays figures out as flex rows with serif captions; the title goes above, centered. */
   .dg .dg-figure { display: block; margin: 0; }
-  .dg .dg-figure figcaption { margin: 0 0 0.3rem; text-align: center; font-family: inherit; font-size: 0.95em; font-weight: bold; color: #3c4043; }
+  .dg .dg-figure figcaption { margin: 0 0 0.3rem; text-align: center; font-family: inherit; font-size: 0.95em; font-weight: bold; color: var(--tool-strong-text); }
   #dg-canvas {
     display: block;
     width: 100%;
     max-width: min(36rem, 70vh);
     aspect-ratio: 1 / 1;
     margin: 0 auto;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
     background: #fff;
     touch-action: none;
   }
   .dg-pinned #dg-canvas { max-width: 42vh; }
   #dg-canvas.dg-dragging { cursor: grabbing !important; }
-  .dg-plot-hint { margin: 0; font-size: 0.85em; color: #5f6368; }
+  .dg-plot-hint { margin: 0; font-size: 0.85em; color: var(--tool-secondary-text); }
   .dg-plot-hint:empty { display: none; }
   .dg-readout {
     display: flex;
     flex-direction: column;
     gap: 0.45rem;
     padding: 0.6rem 0.8rem;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
     font-size: 0.92em;
     font-variant-numeric: tabular-nums;
@@ -159,7 +159,7 @@ published: false
   .dg-readout-row { display: flex; align-items: baseline; gap: 0.45rem; }
   .dg-readout-name { min-width: 4.6rem; flex: none; }
   .dg-swatch { display: inline-block; flex: none; width: 0.75rem; height: 0.75rem; border-radius: 50%; }
-  .dg-hidden { color: #6b6b6b; font-style: italic; }
+  .dg-hidden { color: var(--tool-secondary-text); font-style: italic; }
 
   .dg .dg-problem .sp-problem-box { margin-top: 0.9rem; }
   .dg .sp-statement ul { margin: 0.3rem 0 0.6rem; }
@@ -167,8 +167,8 @@ published: false
   /* The plot toolbar's Play button, and the caption that names each move of the animation. */
   /* The side panel beside the plot: the timeline of the three moves, then the readout. */
   .dg-side { display: flex; flex-direction: column; gap: 0.7rem; min-width: 0; }
-  .dg-timeline { padding: 0.6rem 0.8rem; border: 1px solid rgba(128, 128, 128, 0.35); border-radius: 8px; }
-  .dg-timeline-title { margin: 0; font-size: 0.9em; color: #5f6368; }
+  .dg-timeline { padding: 0.6rem 0.8rem; border: 1px solid var(--tool-border); border-radius: 8px; }
+  .dg-timeline-title { margin: 0; font-size: 0.9em; color: var(--tool-secondary-text); }
   .dg-expr { margin: 0.2rem 0 0.4rem; text-align: center; font-size: 1.35em; white-space: nowrap; }
   .dg-factor { transition: opacity 120ms linear; }
   /* The colors of the picture: P, P⁻¹, and the eigenvectors in bluish green; D and the eigenvalues in orange; x blue; Ax vermillion. */
@@ -180,18 +180,18 @@ published: false
   .dg-moves { display: flex; flex-direction: column; gap: 0.35rem; }
   .dg .dg-move-row { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); align-items: center; gap: 0 0.5rem; padding: 0.15rem 0.4rem; border-left: 3px solid transparent; border-radius: 0 4px 4px 0; }
   .dg .dg-move-row.dg-move-current { border-left-color: #0072B2; background: rgba(0, 114, 178, 0.06); }
-  .dg-move-name { font-size: 0.95em; color: #5f6368; white-space: nowrap; }
-  .dg-move-current .dg-move-name { font-weight: bold; color: #202124; }
+  .dg-move-name { font-size: 0.95em; color: var(--tool-secondary-text); white-space: nowrap; }
+  .dg-move-current .dg-move-name { font-weight: bold; color: var(--tool-text); }
   .dg .dg-move-slider { width: 100%; margin: 0; }
   .dg .dg-slider-p { accent-color: #009E73; }
   .dg .dg-slider-d { accent-color: #E69F00; }
-  .dg-move-desc { grid-column: 2; font-size: 0.78em; color: #5f6368; }
+  .dg-move-desc { grid-column: 2; font-size: 0.78em; color: var(--tool-secondary-text); }
   .dg-stage-caption { min-height: 3em; margin: 0.5rem 0 0; font-size: 0.9em; line-height: 1.5; }
 
   /* Display equations in the problem statement: left-aligned, slightly indented, rather than centered. */
   .dg .sp-statement mjx-container[display="true"] { text-align: left !important; margin: 0.5em 0 0.5em 1.5em !important; }
   .dg-readout p { margin: 0; }
-  .dg-readout-title { font-weight: bold; color: #3c4043; }
+  .dg-readout-title { font-weight: bold; color: var(--tool-strong-text); }
   .dg-swatch-line { width: 1.1rem; height: 0; border-radius: 0; border-top: 3px dashed currentColor; background: none !important; margin-right: 0.35rem; vertical-align: middle; }
   .dg-readout .dg-swatch { margin-right: 0.35rem; vertical-align: middle; }
 </style>

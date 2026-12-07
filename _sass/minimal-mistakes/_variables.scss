@@ -86,6 +86,24 @@ $info-color: #3b9cba !default;
 $dictionary-worked-example-color: $info-color !default;
 $dictionary-example-color: $success-color !default;
 $dictionary-nonexample-color: $danger-color !default;
+/* Tool pages: buttons, feedback, and secondary text (see /style-guide/color/).
+   Tool pages write their CSS in <style> blocks, which Sass does not compile, so _tools.scss
+   exposes these as CSS custom properties (--tool-action and so on). */
+$tool-action-color: #1a73e8 !default; // Primary buttons, pressed toggles, open "?" help buttons
+$tool-action-hover-color: #1765cc !default; // Primary buttons under the pointer
+$tool-selected-background: #e8f0fe !default; // Pressed toggles with an action-blue border
+$tool-success-color: #188038 !default; // Correct answers, finished steps, "Copied"
+$tool-error-color: #c5221f !default; // Wrong answers, missed entries, failed actions
+$tool-shown-color: #f9ab00 !default; // Border of a value the page revealed
+$tool-shown-background: #fef7e0 !default; // Background of a value the page revealed
+$tool-strong-text-color: #3c4043 !default; // Notes and summaries in tool panels
+$tool-secondary-text-color: #5f6368 !default; // Field labels, hints, status text
+$tool-muted-icon-color: #8a919c !default; // Inactive icon buttons; not for text
+$tool-text-color: $text-color !default; // Values and other text in tool panels (the body text)
+$tool-border-color: $light-gray !default; // Borders and dividers of panels, fields, and cards
+$tool-panel-background: $lighter-gray !default; // Backgrounds of panels, read-only fields, and status notes
+$light-rule-color: color.mix($light-gray, #fff, 40%) !default; // Thin dividers between the rows and cells of dense tables
+$tool-hover-background: $light-rule-color !default; // Hovered, focused, or pressed items, and tags
 $focus-color: $primary-color !default;
 $active-color: color.mix(#fff, $primary-color, 80%) !default;
 

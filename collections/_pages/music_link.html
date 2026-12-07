@@ -13,7 +13,7 @@ date_added: 2026-10-17
   .music-link button {
     font: inherit;
     padding: 0.45rem 0.7rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
   }
   .music-link button { cursor: pointer; }
@@ -28,7 +28,7 @@ date_added: 2026-10-17
     box-sizing: border-box;
     margin: 0;
     padding: 0 0.25rem 0 0;   /* Set all sides: the theme pads <form> elements by 1em */
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
   }
@@ -62,7 +62,7 @@ date_added: 2026-10-17
   }
 
   .ml-message { margin-top: 0.5rem; font-size: 0.9em; }
-  .ml-message.ml-error { color: #c5221f; }
+  .ml-message.ml-error { color: var(--tool-error); }
 
   /* Metadata card: artwork beside the details, stacked on narrow screens. */
   .ml-card {
@@ -70,7 +70,7 @@ date_added: 2026-10-17
     gap: 1.25rem;
     margin-top: 1.25rem;
     padding: 1rem;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
   }
   .ml-art {
@@ -121,7 +121,7 @@ date_added: 2026-10-17
     margin: 0.2rem 0 0.4rem;
     padding: 0.5rem 0.65rem;
     border-radius: 6px;
-    background: rgba(128, 128, 128, 0.1);
+    background: var(--tool-panel-bg);
     line-height: 1.45;
   }
   .ml-details .ml-help-panel[hidden] { display: none; }
@@ -154,7 +154,7 @@ date_added: 2026-10-17
     text-align: left;
   }
   .music-link .ml-pick:hover,
-  .music-link .ml-pick:focus-visible { background: rgba(128, 128, 128, 0.12); }
+  .music-link .ml-pick:focus-visible { background: var(--tool-hover-bg); }
   .ml-pick img { width: 2.5rem; height: 2.5rem; border-radius: 4px; object-fit: cover; flex: none; }
   .ml-pick-label { display: block; }
   .ml-pick-detail { display: block; font-size: 0.85em; opacity: 0.7; }
@@ -163,7 +163,7 @@ date_added: 2026-10-17
   .ml-share-row { display: flex; gap: 0.5rem; }
   .music-link .ml-share-url { flex: 1; min-width: 0; font-size: 0.85em; }
   .music-link .ml-share-row button { flex: none; }
-  .music-link .ml-primary { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .music-link .ml-primary { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
   .ml-preview-link { display: inline-block; margin-top: 0.4rem; font-size: 0.85em; }
 
   /* Receiver view */
@@ -245,7 +245,7 @@ date_added: 2026-10-17
     align-items: center;
     gap: 0.6rem;
     padding: 0.55rem 0.75rem;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-left: 4px solid var(--ml-brand);
     border-radius: 6px;
     color: inherit;
@@ -253,7 +253,7 @@ date_added: 2026-10-17
     transition: background-color 150ms, border-color 150ms;
   }
   .ml-link:hover,
-  .ml-link:focus-visible { background: rgba(128, 128, 128, 0.1); }
+  .ml-link:focus-visible { background: var(--tool-hover-bg); }
   .ml-dot { width: 0.7em; height: 0.7em; border-radius: 50%; background: var(--ml-brand); flex: none; }
   .ml-name { flex: 1; }
   .ml-badge {
@@ -263,14 +263,14 @@ date_added: 2026-10-17
     background: var(--ml-brand);
     color: #fff;
   }
-  .ml-link-search { border-left-color: rgba(128, 128, 128, 0.35); }
+  .ml-link-search { border-left-color: var(--tool-border); }
   .ml-link-preferred { box-shadow: 0 0 0 2px var(--ml-brand); }
   .ml-default { font-size: 0.7em; opacity: 0.75; }
   .ml-link-search .ml-badge.ml-badge-pending { animation: ml-pulse 1.2s ease-in-out infinite; }
   @keyframes ml-pulse { 50% { opacity: 0.4; } }
   .ml-added { margin: 0.5rem 0 0; padding: 0; list-style: none; font-size: 0.85em; }
   .ml-added li { margin: 0.2rem 0; overflow-wrap: anywhere; }
-  .ml-link-search .ml-badge { background: transparent; color: inherit; border: 1px solid rgba(128, 128, 128, 0.5); }
+  .ml-link-search .ml-badge { background: transparent; color: inherit; border: 1px solid var(--tool-border); }
 
   .ml-settings select { width: auto; margin: 0 0 0.3rem; }
   .music-link .ml-settings p { margin: 0 0 0.4rem; font-size: 0.9em; }

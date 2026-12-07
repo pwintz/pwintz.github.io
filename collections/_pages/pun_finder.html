@@ -12,7 +12,7 @@ date_added: 2026-10-18
   .pun-finder button {
     font: inherit;
     padding: 0.45rem 0.7rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
   }
   .pun-finder button { cursor: pointer; }
@@ -22,7 +22,7 @@ date_added: 2026-10-18
   .pf-row { display: flex; gap: 0.5rem; margin: 0; padding: 0; }
   .pf-row input { flex: 1; min-width: 0; }
   .pun-finder .pf-status { margin: 0.6rem 0 0; font-size: 0.9em; }
-  .pf-status.pf-error { color: #c5221f; }
+  .pf-status.pf-error { color: var(--tool-error); }
 
   /* Info button and the IPA guide it shows. */
   .pun-finder .pf-guide-toggle {
@@ -34,13 +34,13 @@ date_added: 2026-10-18
     justify-content: center;
   }
   .pf-guide-toggle svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-  .pun-finder .pf-guide-toggle[aria-expanded="true"] { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .pun-finder .pf-guide-toggle[aria-expanded="true"] { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
   .pf-guide {
     margin: 0.75rem 0 0;
     padding: 0.75rem 1rem;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
-    background: rgba(128, 128, 128, 0.06);
+    background: var(--tool-panel-bg);
     font-size: 0.9em;
   }
   .pf-guide[hidden] { display: none; }
@@ -54,7 +54,7 @@ date_added: 2026-10-18
   }
   .pf-guide-grid div {
     padding: 0.2rem 0.3rem;
-    border: 1px solid rgba(128, 128, 128, 0.3);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     text-align: center;
@@ -84,7 +84,7 @@ date_added: 2026-10-18
     border: 1px dashed #80868b;
     border-radius: 50%;
     background: #fff;
-    color: #5f6368;
+    color: var(--tool-secondary-text);
     font-size: 1.3em;   /* The stress marks are small glyphs */
     font-weight: bold;
     line-height: 1;
@@ -93,7 +93,7 @@ date_added: 2026-10-18
   .pf-stress-main span { transform: translateY(0.4em); }
   .pf-stress-secondary span { transform: translateY(-0.4em); }
   .pf-stress span { display: inline-block; }
-  .pun-finder .pf-stress:hover { border-style: solid; color: #202124; }
+  .pun-finder .pf-stress:hover { border-style: solid; color: var(--tool-text); }
   .pun-finder .pf-stress.pf-on { border: 1px solid #174ea6; background: #174ea6; color: #fff; }
 
   /* "…" before and after the selection; a bracket when pinned to the word's start or end. */
@@ -103,11 +103,11 @@ date_added: 2026-10-18
     padding: 0.3rem 0.2rem;
     border: 1px dashed #80868b;
     background: transparent;
-    color: #5f6368;
+    color: var(--tool-secondary-text);
     font-size: 1.25em;
     line-height: 1.2;
   }
-  .pun-finder .pf-anchor:hover { border-style: solid; color: #202124; }
+  .pun-finder .pf-anchor:hover { border-style: solid; color: var(--tool-text); }
   .pun-finder .pf-anchor.pf-on { border: 1px solid #174ea6; background: #174ea6; color: #fff; }
   .pun-finder .pf-chip {
     display: inline-flex;
@@ -115,21 +115,21 @@ date_added: 2026-10-18
     align-items: center;
     min-width: 2.8rem;
     padding: 0.3rem 0.45rem;
-    background: rgba(128, 128, 128, 0.06);
+    background: var(--tool-panel-bg);
     transition: background-color 150ms, border-color 150ms, color 150ms;
   }
-  .pun-finder .pf-chip:hover { border-color: #6f777d; background: rgba(128, 128, 128, 0.14); }
+  .pun-finder .pf-chip:hover { border-color: #6f777d; background: var(--tool-hover-bg); }
   .pf-chip-ipa { font-size: 1.25em; line-height: 1.2; }
-  .pun-finder .pf-chip.pf-on { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .pun-finder .pf-chip.pf-on { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
   .pun-finder .pf-alt { padding: 0.15rem 0.3rem; border-style: dashed; background: transparent; }
   .pf-alt .pf-chip-ipa { font-size: 0.95em; }
   .pf-chip-reason { font-size: 0.62em; opacity: 0.75; white-space: nowrap; }
-  .pun-finder .pf-alt.pf-on { background: #8ab4f8; border-color: #1a73e8; border-style: solid; color: #000; }
+  .pun-finder .pf-alt.pf-on { background: #8ab4f8; border-color: var(--tool-action); border-style: solid; color: #000; }
 
   .pf-options {
     margin: 0.5rem 0 1rem;
     padding: 0.6rem 0.8rem;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     font-size: 0.9em;
   }
@@ -154,7 +154,7 @@ date_added: 2026-10-18
     position: relative;
     margin: 0;
     padding: 0.35rem 0.6rem;
-    border: 1px solid rgba(128, 128, 128, 0.3);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
   }
   .pf-result-word { display: block; padding-right: 1.6rem; font-weight: bold; overflow-wrap: anywhere; }
@@ -168,7 +168,7 @@ date_added: 2026-10-18
   .pun-finder .pf-section {
     margin: 1.8rem 0 0.2rem;
     padding-bottom: 0.25rem;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.35);
+    border-bottom: 1px solid var(--tool-border);
     font-size: 1.15em;
   }
   .pun-finder .pf-section-description { margin: 0 0 0.4rem; font-size: 0.85em; opacity: 0.75; }
@@ -178,7 +178,7 @@ date_added: 2026-10-18
     min-width: 1.4em;
     padding: 0 0.4em;
     border-radius: 999px;
-    background: rgba(128, 128, 128, 0.15);
+    background: var(--tool-hover-bg);
     font-size: 0.8em;
     font-weight: normal;
     text-align: center;
@@ -203,7 +203,7 @@ date_added: 2026-10-18
   }
   .pun-finder .pf-define:hover,
   .pun-finder .pf-define:focus-visible,
-  .pun-finder .pf-define[aria-expanded="true"] { opacity: 1; background: rgba(128, 128, 128, 0.15); }
+  .pun-finder .pf-define[aria-expanded="true"] { opacity: 1; background: var(--tool-hover-bg); }
   .pf-define svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
   .pf-definition {
     position: absolute;
@@ -213,7 +213,7 @@ date_added: 2026-10-18
     overflow-y: auto;
     box-sizing: border-box;
     padding: 0.7rem 0.9rem;
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
     background: #fff;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
@@ -225,7 +225,7 @@ date_added: 2026-10-18
   .pun-finder .pf-definition .pf-definition-pos { font-style: italic; opacity: 0.75; }
   .pun-finder .pf-definition ol { margin: 0 0 0.4em 1.2em; padding: 0; }
   .pun-finder .pf-definition li { margin: 0 0 0.2em; }
-  .pf-definition .pf-error { color: #c5221f; }
+  .pf-definition .pf-error { color: var(--tool-error); }
   .pf-result-phones { font-size: 0.85em; opacity: 0.85; }
   .pf-result-phones mark { background: #fde293; color: inherit; border-radius: 2px; }
   .pf-result-phones mark.pf-substituted { background: #c6e5fa; }

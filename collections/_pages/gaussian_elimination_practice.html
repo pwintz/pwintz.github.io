@@ -14,12 +14,12 @@ date_added: 2026-10-20
   .gauss select {
     font: inherit;
     padding: 0.35rem 0.7rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     cursor: pointer;
   }
-  .gauss button:hover { background: rgba(128, 128, 128, 0.1); }
+  .gauss button:hover { background: var(--tool-hover-bg); }
   .gauss button:disabled { opacity: 0.45; cursor: not-allowed; }
   .gauss select { width: auto; padding: 0.25rem 0.4rem; }
   /* The theme adds bottom margins to inputs and labels, which pushes them off-center in a row. */
@@ -27,13 +27,13 @@ date_added: 2026-10-20
   .gauss label,
   .gauss select { margin: 0; }
   .gauss [hidden] { display: none !important; }
-  .gauss .ge-primary { background: #1a73e8; border-color: #1a73e8; color: #fff; }
-  .gauss .ge-primary:hover { background: #1765cc; }
+  .gauss .ge-primary { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
+  .gauss .ge-primary:hover { background: var(--tool-action-hover); }
 
   .ge-instructions { margin: 0 0 0.8rem; }
   .ge-instructions summary { cursor: pointer; font-weight: bold; font-size: 0.95em; }
   .ge-instructions[open] summary { margin-bottom: 0.4rem; }
-  .gauss .ge-related { margin: 0.2rem 0 0; font-size: 0.85em; color: #5f6368; }
+  .gauss .ge-related { margin: 0.2rem 0 0; font-size: 0.85em; color: var(--tool-secondary-text); }
   /* The link that opens the current matrix in the REF/RREF Study Tool; emphasized after "Not yet". */
   .ge-study-link { font-size: 0.8em; }
   .gauss .ge-study-link.ge-emphasized {
@@ -41,8 +41,8 @@ date_added: 2026-10-20
     margin-top: 0.3rem;
     padding: 0.15rem 0.5rem;
     border-radius: 4px;
-    background: #fef7e0;
-    box-shadow: inset 3px 0 0 #f9ab00;
+    background: var(--tool-shown-bg);
+    box-shadow: inset 3px 0 0 var(--tool-shown);
     font-size: 1em;
     font-weight: bold;
   }
@@ -59,15 +59,15 @@ date_added: 2026-10-20
   .ge-hand {
     margin: 0 0 1.2rem;
     padding: 0.9rem 1rem;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
-    background: rgba(128, 128, 128, 0.04);
+    background: var(--tool-panel-bg);
   }
   .gauss .ge-hand h2 { margin: 0 0 0.4rem; border: none; font-size: 1.05em; }
   .gauss .ge-hand-intro { margin: 0 0 0.6rem; font-size: 0.92em; }
   .ge-hand-matrices { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.4rem; }
-  .gauss .ge-hand-caption { margin: 0 0 0.2rem; font-size: 0.85em; font-weight: bold; color: #5f6368; }
-  .ge-hand-tilde { font-size: 1.3em; color: #5f6368; }
+  .gauss .ge-hand-caption { margin: 0 0 0.2rem; font-size: 0.85em; font-weight: bold; color: var(--tool-secondary-text); }
+  .ge-hand-tilde { font-size: 1.3em; color: var(--tool-secondary-text); }
   .ge-hand-grid {
     position: relative;
     display: inline-grid;
@@ -87,12 +87,12 @@ date_added: 2026-10-20
   .ge-hand-grid::after { right: 0; border-left: none; }
   .ge-hand-bar { align-self: stretch; border-left: 2px solid currentColor; }
   .gauss .ge-hand .ge-entry { width: 3.4rem; flex: none; }
-  .gauss .ge-hand .ge-entry.ge-shown { border: 2px solid #f9ab00; background: #fef7e0; }
+  .gauss .ge-hand .ge-entry.ge-shown { border: 2px solid var(--tool-shown); background: var(--tool-shown-bg); }
   .ge-hand-feedback { margin: 0.6rem 0 0; font-size: 0.92em; }
   .ge-hand-feedback:empty { display: none; }
   .gauss .ge-hand-feedback p { margin: 0 0 0.35rem; }
-  .ge-hand-right { color: #188038; font-weight: bold; }
-  .ge-hand-wrong { color: #c5221f; font-weight: bold; }
+  .ge-hand-right { color: var(--tool-success); font-weight: bold; }
+  .ge-hand-wrong { color: var(--tool-error); font-weight: bold; }
   .ge-sections { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 0.8rem 0 0; font-size: 0.9em; }
   .ge-section {
     flex: 1 1 18rem;
@@ -100,7 +100,7 @@ date_added: 2026-10-20
     flex-direction: column;
     gap: 0.55rem;
     padding: 0.7rem 0.9rem 0.8rem;
-    border: 1px solid rgba(128, 128, 128, 0.3);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
   }
   .gauss .ge-section-title {
@@ -110,12 +110,12 @@ date_added: 2026-10-20
     font-size: 0.8em;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: #5f6368;
+    color: var(--tool-secondary-text);
   }
   .ge-section-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.2rem; }
   .ge-control { display: inline-flex; align-items: center; gap: 0.4rem; }
   .ge-option-label { min-width: 7.5rem; font-weight: bold; }
-  .ge-level-note { flex: 1 1 14rem; font-size: 0.88em; color: #5f6368; }
+  .ge-level-note { flex: 1 1 14rem; font-size: 0.88em; color: var(--tool-secondary-text); }
   .ge-task-list { display: inline-flex; flex-direction: column; gap: 0.3rem; }
   /* The label lines up with the first checkbox, not the middle of the list. */
   .ge-section-row.ge-tasks { align-items: baseline; }
@@ -131,18 +131,18 @@ date_added: 2026-10-20
   .ge-pill span {
     display: inline-block;
     padding: 0.2rem 0.75rem;
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid var(--tool-border);
     border-radius: 999px;
     background: #fff;
   }
-  .ge-pill:hover span { border-color: #1a73e8; }
-  .ge-pill input:checked + span { background: #1a73e8; border-color: #1a73e8; color: #fff; }
-  .ge-pill input:focus-visible + span { outline: 2px solid #1a73e8; outline-offset: 2px; }
+  .ge-pill:hover span { border-color: var(--tool-action); }
+  .ge-pill input:checked + span { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
+  .ge-pill input:focus-visible + span { outline: 2px solid var(--tool-action); outline-offset: 2px; }
   /* Locked (when the page gives the operation): the unchosen kinds fade. */
   .ge-pill:has(input:disabled) { cursor: default; }
   .ge-pill:has(input:disabled:not(:checked)) span { opacity: 0.45; }
-  .ge-pill:has(input:disabled):hover span { border-color: rgba(128, 128, 128, 0.45); }
-  .ge-pill:has(input:disabled:checked):hover span { border-color: #1a73e8; }
+  .ge-pill:has(input:disabled):hover span { border-color: var(--tool-border); }
+  .ge-pill:has(input:disabled:checked):hover span { border-color: var(--tool-action); }
 
   /* Matrices: bracketed grids, with a bar before the constants column. */
   .ge-matrix {
@@ -181,17 +181,17 @@ date_added: 2026-10-20
     height: 1.65em;
     transform: translate(-50%, -50%);
     box-sizing: border-box;
-    border: 2px solid #1a73e8;
+    border: 2px solid var(--tool-action);
     border-radius: 50%;
     pointer-events: none;
   }
   /* The rows of the operation being entered: the row that changes, and the row added to it. */
-  .ge-target { background: #fef7e0; }
-  .ge-source { background: rgba(26, 115, 232, 0.1); }
+  .ge-target { background: var(--tool-shown-bg); }
+  .ge-source { background: color-mix(in srgb, var(--tool-action) 10%, transparent); }
   .ge-large { font-size: 1.15em; }
   /* When a step is applied, the new matrix slides into place and the changed rows flash green. */
   @keyframes ge-arrive { from { opacity: 0.2; transform: translateY(0.8rem); } to { opacity: 1; transform: none; } }
-  @keyframes ge-flash { from { background-color: rgba(24, 128, 56, 0.4); } to { background-color: transparent; } }
+  @keyframes ge-flash { from { background-color: color-mix(in srgb, var(--tool-success) 40%, transparent); } to { background-color: transparent; } }
   .ge-arrive { animation: ge-arrive 0.35s ease-out; }
   .ge-cell.ge-flash { animation: ge-flash 1.5s ease-out; }
   @media (prefers-reduced-motion: reduce) {
@@ -233,11 +233,11 @@ date_added: 2026-10-20
   }
   .ge-mini-status summary { cursor: pointer; font-weight: bold; }
   .ge-mini-status p { margin: 0.4rem 0 0; }
-  .ge-status-neither { border-color: #c5221f; background: rgba(197, 34, 31, 0.06); }
-  .ge-status-ref     { border-color: #1a73e8; background: rgba(26, 115, 232, 0.07); }
+  .ge-status-neither { border-color: var(--tool-error); background: color-mix(in srgb, var(--tool-error) 6%, transparent); }
+  .ge-status-ref     { border-color: var(--tool-action); background: color-mix(in srgb, var(--tool-action) 7%, transparent); }
   .ge-status-rref,
-  .ge-status-done    { border-color: #188038; background: rgba(24, 128, 56, 0.08); }
-  .ge-status-mistake { border-color: #f9ab00; background: #fef7e0; }
+  .ge-status-done    { border-color: var(--tool-success); background: color-mix(in srgb, var(--tool-success) 8%, transparent); }
+  .ge-status-mistake { border-color: var(--tool-shown); background: var(--tool-shown-bg); }
   /* When students recognize the goal themselves: a button to say it's reached. */
   /* The status area beside the latest matrix: compact, with small buttons on one line. */
   .ge-status { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; }
@@ -247,32 +247,32 @@ date_added: 2026-10-20
   .ge-declare { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; font-size: 0.85em; }
   .gauss .ge-declare button { padding: 0.15rem 0.6rem; font-size: 1em; }
   .gauss #ge-check-all { padding: 0.15rem 0.6rem; font-size: 0.85em; }
-  .gauss .ge-declare p.ge-declare-wrong { flex-basis: 100%; margin: 0; color: #c5221f; font-weight: bold; }
+  .gauss .ge-declare p.ge-declare-wrong { flex-basis: 100%; margin: 0; color: var(--tool-error); font-weight: bold; }
 
   .ge-suggestion { margin: 0.5rem 0 0; font-size: 0.85em; }
   .gauss .ge-share { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; margin: 0.5rem 0 0; font-size: 0.85em; }
-  .ge-share-feedback { color: #188038; overflow-wrap: anywhere; }
+  .ge-share-feedback { color: var(--tool-success); overflow-wrap: anywhere; }
   .gauss .ge-suggestion button { margin-top: 0.3rem; font-size: 0.95em; }
   .ge-checklist { margin: 0.4rem 0 0; padding: 0; list-style: none; }
   .ge-checklist li { display: flex; gap: 0.4rem; margin: 0.1rem 0; }
   .ge-check { flex: none; width: 1.1em; font-weight: bold; text-align: center; }
-  .ge-pass .ge-check { color: #188038; }
-  .ge-fail .ge-check { color: #c5221f; }
+  .ge-pass .ge-check { color: var(--tool-success); }
+  .ge-fail .ge-check { color: var(--tool-error); }
 
   /* The operation form. */
   .ge-form {
     margin: 0 0 1rem;
     padding: 0.9rem 1rem;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
-    background: rgba(128, 128, 128, 0.04);
+    background: var(--tool-panel-bg);
   }
   .ge-form h2 { margin: 0 0 0.6rem; border: none; font-size: 1.05em; }
   .ge-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.7rem 0 0; font-size: 1.05em; }
   .gauss .ge-fields input[name=c] {
     width: 4.5rem;
     padding: 0.25rem 0.4rem;
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     font: inherit;
     text-align: center;
@@ -286,13 +286,13 @@ date_added: 2026-10-20
   /* The same colors as the preview, kept subtle: the row that changes (yellow), the multiplier
      (violet), and the row added to it (blue). For a swap, they match the two rows' highlights in
      the current matrix (which follow the rows to their new places in the preview). */
-  .gauss .ge-fields select[name=i] { background: #fef7e0; border-color: #ecc66b; }
+  .gauss .ge-fields select[name=i] { background: var(--tool-shown-bg); border-color: #ecc66b; }
   .gauss .ge-fields select[name=j] { background: #eef4fe; border-color: #9dbdf2; color: #1558d6; }
   .gauss .ge-fields input[name=c] { border-color: #c9a6ec; color: #8430ce; }
   .gauss .ge-fields input[name=c]::placeholder { color: #8430ce; opacity: 0.5; }
   .ge-preview { min-height: 1.5em; margin: 0.6rem 0 0; font-size: 0.9em; }
-  .ge-preview-problem { color: #5f6368; }
-  .ge-error { margin: 0.4rem 0 0; color: #c5221f; font-size: 0.9em; font-weight: bold; }
+  .ge-preview-problem { color: var(--tool-secondary-text); }
+  .ge-error { margin: 0.4rem 0 0; color: var(--tool-error); font-size: 0.9em; font-weight: bold; }
   .ge-error:empty { display: none; }
   /* Boxes for the new row's entries, in the mode where students compute them. */
   .ge-row-entry { margin: 0.7rem 0 0; }
@@ -306,18 +306,18 @@ date_added: 2026-10-20
     max-width: 3.6rem;
     width: 3.6rem;
     padding: 0.25rem 0.2rem;
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     color: #000;
     font: inherit;
     text-align: center;
   }
-  .gauss .ge-entry.ge-right { border: 2px solid #188038; background: rgba(24, 128, 56, 0.08); }
-  .gauss .ge-entry.ge-wrong { border: 2px solid #c5221f; background: rgba(197, 34, 31, 0.07); }
+  .gauss .ge-entry.ge-right { border: 2px solid var(--tool-success); background: color-mix(in srgb, var(--tool-success) 8%, transparent); }
+  .gauss .ge-entry.ge-wrong { border: 2px solid var(--tool-error); background: color-mix(in srgb, var(--tool-error) 7%, transparent); }
   .ge-row-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem; }
   .ge-row-entry-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-left: auto; font-size: 0.85em; }
-  .gauss .ge-given-note { margin: 0 0 0.7rem; font-size: 0.85em; color: #5f6368; }
+  .gauss .ge-given-note { margin: 0 0 0.7rem; font-size: 0.85em; color: var(--tool-secondary-text); }
   .gauss .ge-given-note button { margin-left: 0.4rem; padding: 0.15rem 0.6rem; font-size: 0.95em; }
   .gauss .ge-given-op { margin: 0 0 0.5rem; font-size: 1em; }
   /* The form's heading, with the hint button at the right. */
@@ -326,16 +326,16 @@ date_added: 2026-10-20
   .ge-hint-area { display: inline-flex; align-items: center; gap: 0.6rem; }
   .ge-hint-box { margin: 0 0 0.7rem; }
   .ge-steps-buttons { display: inline-flex; flex-wrap: wrap; gap: 0.5rem; }
-  .ge-note { color: #5f6368; }
-  .gauss .ge-error.ge-ok { color: #188038; }
+  .ge-note { color: var(--tool-secondary-text); }
+  .gauss .ge-error.ge-ok { color: var(--tool-success); }
   .ge-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.9rem; }
-  .ge-hint-count { font-size: 0.85em; color: #5f6368; }
+  .ge-hint-count { font-size: 0.85em; color: var(--tool-secondary-text); }
   .ge-hint-box {
     margin: 0.7rem 0 0;
     padding: 0.6rem 0.8rem;
-    border-left: 4px solid #f9ab00;
+    border-left: 4px solid var(--tool-shown);
     border-radius: 6px;
-    background: #fef7e0;
+    background: var(--tool-shown-bg);
     font-size: 0.92em;
   }
   .ge-hint-box p { margin: 0 0 0.4rem; }
@@ -347,14 +347,14 @@ date_added: 2026-10-20
   .ge-steps-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
   .gauss .ge-steps-header button { font-size: 0.85em; }
   .ge-steps { margin: 0; padding: 0; list-style: none; }
-  .ge-step-right { color: #188038; font-weight: bold; }
+  .ge-step-right { color: var(--tool-success); font-weight: bold; }
   .ge-step { padding: 0.1rem 0.4rem; border-radius: 6px; }
-  .ge-step-editing { background: #fef7e0; box-shadow: inset 4px 0 0 #f9ab00; }
+  .ge-step-editing { background: var(--tool-shown-bg); box-shadow: inset 4px 0 0 var(--tool-shown); }
   .gauss .ge-edit { padding: 0.1rem 0.5rem; font-size: 0.8em; opacity: 0.75; }
   .gauss .ge-edit:hover { opacity: 1; }
-  .gauss .ge-edit:disabled { opacity: 1; cursor: default; border-color: #f9ab00; color: #6d4c00; }
+  .gauss .ge-edit:disabled { opacity: 1; cursor: default; border-color: var(--tool-shown); color: #6d4c00; }
   /* The preview of the next step, below the form. */
-  .ge-next { margin: -0.4rem 0 1.5rem; padding: 0.6rem 0.9rem; border: 1px dashed rgba(128, 128, 128, 0.5); border-radius: 8px; }
+  .ge-next { margin: -0.4rem 0 1.5rem; padding: 0.6rem 0.9rem; border: 1px dashed var(--tool-border); border-radius: 8px; }
   .ge-next-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem; font-size: 0.9em; }
   .ge-next-head span:first-child { font-weight: bold; }
   .ge-missing-note { color: #6d4c00; }
@@ -371,25 +371,25 @@ date_added: 2026-10-20
     display: inline-block;
     min-width: 0.9em;
     padding: 0 0.15em;
-    border: 1.5px dashed #f9ab00;
+    border: 1.5px dashed var(--tool-shown);
     border-radius: 4px;
-    background: #fef7e0;
+    background: var(--tool-shown-bg);
     color: #6d4c00;
     font-style: italic;
     line-height: 1.2;
   }
   .ge-current-caption { margin: 0 0 0.2rem; font-size: 0.85em; font-weight: bold; color: #6d4c00; }
-  .ge-step-wrong { color: #c5221f; font-weight: bold; font-size: 0.88em; white-space: nowrap; }
+  .ge-step-wrong { color: var(--tool-error); font-weight: bold; font-size: 0.88em; white-space: nowrap; }
   .ge-step { display: flex; align-items: center; gap: 0.6rem; margin: 0.3rem 0; overflow-x: auto; }
   .ge-tilde { flex: none; width: 1.2em; font-size: 1.4em; text-align: center; }
   .ge-op { font-size: 0.9em; color: #3d4144; white-space: nowrap; }
-  .ge-step:first-child .ge-op { color: #5f6368; font-style: italic; }
+  .ge-step:first-child .ge-op { color: var(--tool-secondary-text); font-style: italic; }
 
   /* The dialog for entering your own matrix. */
   .ge-dialog {
     width: min(30rem, calc(100vw - 2rem));
     padding: 1rem 1.2rem;
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid var(--tool-border);
     border-radius: 10px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
     font-size: 0.92em;
@@ -404,11 +404,11 @@ date_added: 2026-10-20
     min-height: 7rem;
     margin: 0;
     padding: 0.4rem 0.5rem;
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     font-family: monospace;
   }
-  .ge-own-error { margin: 0.3rem 0 0; color: #c5221f; font-weight: bold; }
+  .ge-own-error { margin: 0.3rem 0 0; color: var(--tool-error); font-weight: bold; }
   .ge-own-error:empty { display: none; }
 </style>
 

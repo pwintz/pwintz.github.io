@@ -333,7 +333,7 @@ $figure-ink: #2f3542;
     font-size: $type-size-5;
     line-height: 1.45;
     background: rgba($background-color, 0.9);
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid $light-gray;
     border-radius: 6px;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
     pointer-events: none;
@@ -354,7 +354,7 @@ $figure-ink: #2f3542;
       border-radius: 4px;
       outline-offset: 1px;
     }
-    [data-key-id].is-active { background: rgba(128, 128, 128, 0.2); }
+    [data-key-id].is-active { background: $tool-hover-background; }
   }
 
   // Information about a point of a figure, above it, while the pointer is over it (HoverTips in widget.ts).
@@ -365,7 +365,7 @@ $figure-ink: #2f3542;
     font-size: $type-size-6;
     white-space: nowrap;
     background: rgba($background-color, 0.95);
-    border: 1px solid rgba(128, 128, 128, 0.45);
+    border: 1px solid $light-gray;
     border-radius: 4px;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
     pointer-events: none;
@@ -382,7 +382,7 @@ $figure-ink: #2f3542;
     display: block;
     width: 100%;
     aspect-ratio: 4 / 3;
-    border: 1px solid rgba(128, 128, 128, 0.25);
+    border: 1px solid $light-gray;
     border-radius: 6px;
   }
 
@@ -425,7 +425,7 @@ $figure-ink: #2f3542;
     gap: 0.5em;
     padding: 0.5em 0.7em;
     background: rgba($background-color, 0.9);
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid $light-gray;
     border-radius: 6px;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 
@@ -563,7 +563,7 @@ $figure-ink: #2f3542;
   // so they read as one figure; the canvas inside it has no border of its own.
   .dict-figure__frame {
     padding: 0.6em 0.8em;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid $light-gray;
     border-radius: 6px;
 
     .dict-figure__canvas { border: 0; }
@@ -631,7 +631,7 @@ $figure-ink: #2f3542;
     font-size: $type-size-6;
     // Easy to tap on a touch screen.
     min-height: 2.25rem;
-    border: 1px solid rgba(128, 128, 128, 0.5);
+    border: 1px solid $light-gray;
     border-radius: 4px;
     background: transparent;
     color: inherit;
@@ -1009,7 +1009,7 @@ $figure-ink: #2f3542;
     height: 1.25rem;
     margin-left: 0.4em;
     padding: 0;
-    border: 1px solid rgba(128, 128, 128, 0.5);
+    border: 1px solid $light-gray;
     border-radius: 50%;
     background: transparent;
     font-family: inherit;
@@ -1355,10 +1355,10 @@ code.dictionary-broken-link__file {
 }
 
 a.dictionary-broken-link {
-  color: #a11d1d;
+  color: $danger-color;
   text-decoration-style: dashed;
 
   &:hover {
-    color: #7a1414;
+    color: color.mix(#000, $danger-color, 25%);
   }
 }

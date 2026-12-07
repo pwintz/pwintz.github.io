@@ -15,19 +15,19 @@ date_added: 2026-11-16
     width: auto;
     margin: 0;
     padding: 0.3rem 0.65rem;
-    border: 1px solid rgba(128, 128, 128, 0.4);
+    border: 1px solid var(--tool-border);
     border-radius: 6px;
     background: #fff;
     cursor: pointer;
   }
-  .sp button:hover { background: rgba(128, 128, 128, 0.1); }
-  .sp button[aria-pressed="true"] { background: #e8f0fe; border-color: #1a73e8; }
+  .sp button:hover { background: var(--tool-hover-bg); }
+  .sp button[aria-pressed="true"] { background: var(--tool-selected-bg); border-color: var(--tool-action); }
   .sp label, .sp input { margin: 0; }
   .sp canvas { display: block; width: 100%; }
 
   /* A pinned panel stays at the top of the window while scrolling, below any pinned above it. */
   .sp-panel { position: relative; padding: 0.4rem 2.2rem 0.4rem 0; margin-bottom: 0.6rem; background: #fff; }
-  .sp-panel.sp-pinned { position: sticky; z-index: 9; border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
+  .sp-panel.sp-pinned { position: sticky; z-index: 9; border-bottom: 1px solid var(--tool-border); }
   .sp .sp-pin,
   .sp .sp-full {
     position: absolute;
@@ -37,16 +37,16 @@ date_added: 2026-11-16
     border: none;
     border-radius: 4px;
     background: transparent;
-    color: #8a919c;
+    color: var(--tool-muted-icon);
     line-height: 0;
     opacity: 0.6;
   }
   .sp .sp-pin:hover,
-  .sp .sp-full:hover { background: rgba(128, 128, 128, 0.1); opacity: 1; }
+  .sp .sp-full:hover { background: var(--tool-hover-bg); opacity: 1; }
   .sp .sp-full { top: 2.6rem; }
   .sp .sp-full svg { width: 18px; height: 18px; }
   .sp .sp-pin svg { width: 18px; height: 18px; transform: rotate(45deg); transition: transform 150ms; }
-  .sp .sp-pinned .sp-pin { color: #1a73e8; opacity: 1; }
+  .sp .sp-pinned .sp-pin { color: var(--tool-action); opacity: 1; }
   .sp .sp-pinned .sp-pin svg { transform: none; }
   /* In full screen, the people fill the screen, without the pin. */
   .sp .sp-panel:fullscreen { padding: 12px 44px 12px 12px; overflow: auto; }
@@ -64,7 +64,7 @@ date_added: 2026-11-16
     gap: 0.5rem 1.5rem;
     padding-bottom: 0.6rem;
     margin-bottom: 0.6rem;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+    border-bottom: 1px solid var(--tool-border);
   }
   /* A "?" button sits next to the button it explains. */
   .sp-toolbar-group > button + .sp-help { margin-left: -0.7rem; }
@@ -72,18 +72,18 @@ date_added: 2026-11-16
   .sp-toolbar-group > .sp-end { margin-left: auto; }
   /* Settings groups: a label column (People, Attraction, Loyalty) beside each group's row. */
   .sp-settings { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.5rem 1.2rem; align-items: center; }
-  .sp-settings > .sp-group-label { font-weight: 600; color: #3c4043; }
+  .sp-settings > .sp-group-label { font-weight: 600; color: var(--tool-strong-text); }
   @media (max-width: 700px) {
     .sp-settings { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
     .sp-settings > .sp-group-label { margin-top: 0.4rem; }
   }
   .sp-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.1rem; }
-  .sp-group-label { font-size: 0.9em; color: #5f6368; }
-  .sp .sp-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: #5f6368; }
+  .sp-group-label { font-size: 0.9em; color: var(--tool-secondary-text); }
+  .sp .sp-field { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; color: var(--tool-secondary-text); }
   .sp .sp-field[hidden] { display: none; }
-  .sp .sp-field select { color: #202124; }
+  .sp .sp-field select { color: var(--tool-text); }
   .sp .sp-field input[type=range] { width: 7rem; }
-  .sp .sp-field output { min-width: 5.2rem; color: #202124; font-variant-numeric: tabular-nums; }
+  .sp .sp-field output { min-width: 5.2rem; color: var(--tool-text); font-variant-numeric: tabular-nums; }
   .sp .sp-check { display: flex; align-items: center; gap: 0.3rem; font-size: 0.9em; }
 
   /* "?" buttons that explain a setting (see common/help.ts), as in the other tools. */
@@ -91,15 +91,15 @@ date_added: 2026-11-16
     width: 1.25rem;
     height: 1.25rem;
     padding: 0;
-    border: 1px solid rgba(128, 128, 128, 0.5);
+    border: 1px solid var(--tool-border);
     border-radius: 50%;
     font-size: 0.75rem;
     font-weight: bold;
     line-height: 1;
-    color: #6b6b6b;
+    color: var(--tool-secondary-text);
     flex: none;
   }
-  .sp .sp-help[aria-expanded="true"] { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .sp .sp-help[aria-expanded="true"] { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
   .sp-help-popup {
     position: absolute;
     z-index: 30;
@@ -116,7 +116,7 @@ date_added: 2026-11-16
   #sp-canvas {
     aspect-ratio: 2 / 1;
     max-height: 60vh;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--tool-border);
     border-radius: 8px;
     touch-action: none;
   }
@@ -128,11 +128,11 @@ date_added: 2026-11-16
     gap: 0.3rem 1.4rem;
     margin: 0.5rem 0 0;
     font-size: 0.9em;
-    color: #5f6368;
+    color: var(--tool-secondary-text);
     contain: content;
   }
   .sp-status > span { display: inline-flex; align-items: center; gap: 0.35rem; }
-  .sp-status b { color: #202124; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sp-status b { color: var(--tool-text); font-weight: 600; font-variant-numeric: tabular-nums; }
   .sp-stable {
     padding: 0.1rem 0.55rem;
     border: 1px solid #009E73;
@@ -163,22 +163,22 @@ date_added: 2026-11-16
     .sp-tooltip { position: static; width: auto; max-width: none; margin-top: 0.4rem; box-shadow: none; }
   }
   .sp-tooltip-title { font-weight: bold; margin-bottom: 0.15rem; }
-  .sp-tooltip-note { margin-top: 0.2rem; color: #5f6368; font-style: italic; }
+  .sp-tooltip-note { margin-top: 0.2rem; color: var(--tool-secondary-text); font-style: italic; }
   /* Fixed rows and columns, and lines that never wrap, so changing values don't move anything. */
   .sp-tooltip { width: 19rem; }
   .sp-info-grid { display: grid; grid-template-columns: 6.2rem 1fr 1fr; gap: 0 0.6rem; margin-bottom: 0.2rem; }
-  .sp-info-label { color: #5f6368; }
+  .sp-info-label { color: var(--tool-secondary-text); }
   .sp-info-value, .sp-info-line, .sp-tooltip-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sp-hint { font-size: 0.85em; color: #5f6368; margin: 0.3rem 0 0; }
+  .sp-hint { font-size: 0.85em; color: var(--tool-secondary-text); margin: 0.3rem 0 0; }
   .sp-existence { margin: 0.6rem 0 0; }
   .sp-existence button { margin-left: 0.3rem; font-size: 0.9em; padding: 0.15rem 0.55rem; }
 
   /* Graph titles are centered above their graphs, in the page font (the theme's captions are serif
      and its figures are flex rows). */
   .sp figure { display: block; margin: 0.8rem 0 0; }
-  .sp figcaption { font-family: inherit; font-size: 0.9em; font-weight: bold; color: #3c4043; margin-bottom: 0.25rem; text-align: center; }
+  .sp figcaption { font-family: inherit; font-size: 0.9em; font-weight: bold; color: var(--tool-strong-text); margin-bottom: 0.25rem; text-align: center; }
   #sp-graph, #sp-happy-graph { height: 160px; }
-  .sp-happy-settings { margin: 1rem 0 0; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(128, 128, 128, 0.25); }
+  .sp-happy-settings { margin: 1rem 0 0; padding-bottom: 0.5rem; border-bottom: 1px solid var(--tool-border); }
   .sp-graphs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.2rem; }
   @media (max-width: 700px) { .sp-graphs { grid-template-columns: 1fr; } }
 
@@ -206,7 +206,7 @@ date_added: 2026-11-16
     font: inherit;
     font-variant-numeric: tabular-nums;
   }
-  .sp .sp-matrix th.sp-corner { font-weight: normal; font-size: 0.75em; color: #5f6368; line-height: 1.2; }
+  .sp .sp-matrix th.sp-corner { font-weight: normal; font-size: 0.75em; color: var(--tool-secondary-text); line-height: 1.2; }
   .sp .sp-matrix th.sp-corner span { display: block; white-space: nowrap; }
 </style>
 
