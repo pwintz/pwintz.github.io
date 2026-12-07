@@ -146,10 +146,11 @@ regenerate: true
         // The color package is loaded up front, not autoloaded on first use: MathJax.tex2svg (which draws math labels on
         // canvases, such as the plots on the tool pages) is synchronous, so it can't autoload, and \color would show as
         // red, undefined text. The html package (\style) is loaded up front for the same reason: figures fade parts of
-        // their labels in with \style{opacity: ...}.
-        loader: { load: ['[tex]/color', '[tex]/html'] },
+        // their labels in with \style{opacity: ...}. So is the enclose package (\enclose): the determinant figure draws
+        // lines through a row and a column of a matrix with it.
+        loader: { load: ['[tex]/color', '[tex]/html', '[tex]/enclose'] },
         tex: {
-            packages: { '[+]': ['color', 'html'] },
+            packages: { '[+]': ['color', 'html', 'enclose'] },
             inlineMath: [
                 ['$', '$'],
                 ['\\(', '\\)'],

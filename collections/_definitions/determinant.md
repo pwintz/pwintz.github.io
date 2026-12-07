@@ -11,6 +11,12 @@ levels:
       $$\det A = a d - b c.$$
 
       The absolute value of $\det A$ is the area of the parallelogram spanned by the columns of $A$.
+    figure:
+      widget: determinant
+      params:
+        matrix: [[3, 1], [2, 4]]
+      caption: |-
+        The calculation of $\det A$.
   undergraduate:
     text: |-
       Consider an $n \times n$ [matrix](/dictionary/definitions/matrix) $A = [a_{ij}]$.
@@ -24,6 +30,12 @@ levels:
       $$\det A = a_{11} \det A^{(1, 1)} - a_{12} \det A^{(1, 2)} + a_{13} \det A^{(1, 3)} - \cdots = \sum_{j = 1}^{n} (-1)^{1 + j} a_{1j} \det A^{(1, j)}.$$
 
       Each determinant $\det A^{(1, j)}$ is computed the same way, until the matrices are $1 \times 1$.
+    figure:
+      widget: determinant
+      params:
+        matrix: [[1, 2, 3], [4, 5, 6], [7, 8, 10]]
+      caption: |-
+        The calculation of $\det A$ by expanding along the first row.
   graduate:
     context: permutations
     text: |-

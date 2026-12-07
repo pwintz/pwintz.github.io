@@ -16,12 +16,30 @@ levels:
       Crossing out row $2$ and column $3$ of $A$ leaves the $2 \times 2$ matrix with the entries $a$, $b$, $g$, and $h$, so the $(2, 3)$ minor of $A$ is
 
       $$M_{23} = \det \begin{bmatrix} a & b \\ g & h \end{bmatrix} = a h - b g.$$
+    figure:
+      widget: determinant
+      params:
+        mode: minor
+        matrix: [[1, 2, 3], [4, 5, 6], [7, 8, 10]]
+        i: 2
+        j: 3
+      caption: |-
+        The calculation of the minor $M_{ij}$.
   undergraduate:
     text: |-
       Consider an $n \times n$ [matrix](/dictionary/definitions/matrix) $A$ and indices $i$ and $j$, and let $A^{(i, j)}$ be the $(n - 1) \times (n - 1)$ matrix obtained by deleting row $i$ and column $j$ of $A$.
       The $(i, j)$ _minor_ of $A$ is the [determinant](/dictionary/definitions/determinant)
 
       $$M_{ij} = \det A^{(i, j)}.$$
+    figure:
+      widget: determinant
+      params:
+        mode: minor
+        matrix: [[1, 2, 3], [4, 5, 6], [7, 8, 10]]
+        i: 2
+        j: 3
+      caption: |-
+        The calculation of the minor $M_{ij}$.
 properties:
   - |-
     The $(i, j)$ [cofactor](/dictionary/definitions/cofactor) of $A$ is the $(i, j)$ minor with a sign: $C_{ij} = (-1)^{i + j} M_{ij}$.

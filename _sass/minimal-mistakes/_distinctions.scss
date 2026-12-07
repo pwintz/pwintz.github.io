@@ -625,6 +625,81 @@ $figure-ink: #2f3542;
     .dict-figure__note { margin: 0.9em 0 0.2em; text-align: center; }
   }
 
+  // Figures that work out what the reader types (worked.ts): the boxes to type in at the top, then blocks of
+  // calculations, each lined up on its own "=" column.
+  .dict-figure__worked-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4em 0.5em;
+    margin: 0.2em 0 0.5em;
+  }
+  .dict-figure__worked-label { font-weight: bold; }
+  // The heading of a block (such as "Median"), at the left of the box, above the block's grid. The line between two
+  // blocks goes above the heading.
+  .dict-figure__worked-title {
+    margin: 0.2em 0 0;
+    font-weight: bold;
+    text-align: left;
+  }
+  .dict-figure__worked-body .dict-figure__worked-grid + .dict-figure__worked-title {
+    margin-top: 0.4em;
+    padding-top: 0.4em;
+    border-top: 1px solid $light-rule-color;
+  }
+  .dict-figure__worked-body .dict-figure__worked-grid + .dict-figure__worked-grid {
+    margin-top: 0.4em;
+    padding-top: 0.4em;
+    border-top: 1px solid $light-rule-color;
+  }
+  // A box to type in, tinted in the color of what it holds (--number-color), like the boxes inside formulas.
+  .dict-figure__field {
+    padding: 0.2rem 0.4rem;
+    margin: 0 0.15rem;
+    font: inherit;
+    font-size: 0.85em;
+    font-weight: bold;
+    color: #000;
+    background: color-mix(in srgb, var(--number-color, #5a6e8c) 9%, #fff);
+    border: 1px solid color-mix(in srgb, var(--number-color, #5a6e8c) 55%, #fff);
+    border-radius: 6px;
+  }
+  select.dict-figure__field { width: auto; padding: 0.1rem 0.3rem; cursor: pointer; }
+  // A box that shows a value the reader can't change (in an example about that value).
+  .dict-figure__field[readonly] { cursor: default; }
+  .dict-figure__worked-sentence { line-height: 2; }
+
+  // Boxes for the entries of a matrix, between brackets (determinant.ts), after "A =".
+  .dict-figure__matrix-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4em;
+    margin: 0.2em 0 0.6em;
+  }
+  .dict-figure__matrix-input {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: repeat(var(--cols), 3.4em);
+    gap: 0.3em;
+    padding: 0.25em 0.45em;
+
+    // The brackets.
+    &::before, &::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 0.35em;
+      border: 1.5px solid currentColor;
+    }
+    &::before { left: 0; border-right: 0; }
+    &::after { right: 0; border-left: 0; }
+
+    .dict-figure__field { width: 100%; margin: 0; text-align: center; box-sizing: border-box; }
+  }
+
   .dict-figure__button {
     margin: 0.4em 0 0;
     padding: 0.35em 0.9em;

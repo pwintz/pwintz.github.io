@@ -21,6 +21,7 @@ import { arensFort } from "./figures/arens_fort";
 import { binomialCoefficientWidget } from "./figures/binomial_coefficient";
 import { connected } from "./figures/connected";
 import { density } from "./figures/density";
+import { determinant } from "./figures/determinant";
 import { diagram } from "./figures/diagram";
 import { complexPoint } from "./figures/complex_point";
 import { functionGraph } from "./figures/function_graph";
@@ -49,6 +50,7 @@ const WIDGETS: Record<string, Widget> = {
   "binomial-coefficient": binomialCoefficientWidget,
   "connected": connected,
   "density": density,
+  "determinant": determinant,
   "diagram": diagram,
   "complex-point": complexPoint,
   "function-graph": functionGraph,
