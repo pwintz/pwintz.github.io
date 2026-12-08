@@ -14,13 +14,19 @@
 //   snap:  the grid step that z snaps to (default 1), so that a and b are whole numbers.
 //   argument: pi to give θ on the arc as a multiple of π (such as θ = 3π/4, written with \frac, or θ ≈ 0.14π with the
 //          decimal cut off after 2 places) instead of in degrees.
-//   parts: false to leave out the real and imaginary parts a and b (default true).
+//   parts: false to leave out the real and imaginary parts a and b (default true). With the parts, the label of z gives
+//          the numbers a and b in their colors.
+//   polar: false to leave out the modulus and the argument: the arrow from 0 to z, its |z| label, the arc for θ, and the
+//          box that calculates |z| (default true), so that only z and its parts are drawn.
 //   calc:  false to leave out the box that calculates |z| (default true).
 //   negative: true to draw two arcs for the argument: the positive angle (counterclockwise, from 0 to 2π) and the negative
 //          angle (clockwise, from −2π to 0, so a full turn for a number on the positive real axis) that differs from it by a full turn, each labeled with its value (default
 //          false: one arc, for the angle from −π to π).
-//   conjugate: true to draw the complex conjugate a − b i too (the reflection of z across the real axis, joined to z by a
-//          dotted segment), and to work it out in the box (default false).
+//   arrows: true, with polar: false, to draw arrows from 0 to z (and to the conjugate) in their colors (default false).
+//   conjugate: true to draw the complex conjugate a − b i too (the reflection of z across the real axis), and to work it
+//          out in the box (default false). With the parts, −b is drawn as a dashed segment from the real axis to the
+//          conjugate, in the color of b, and the conjugate's label colors a and b; without them, a dotted segment joins z
+//          to the conjugate.
 
 import { enableDrag } from "../common/drag_points";
 import { PLOT_COLORS } from "./function_plot";
@@ -30,13 +36,19 @@ import { Widget, showCalc, snapDecimals, steadyNumTex, texColor, showReadout } f
 // a and b each in their own color (in the drawing and in the calculation), like |z| and θ, in the order of the color
 // guide (/style-guide/color/): a is blue, |z| is vermillion, and θ is bluish green, with its labels in the same color.
 // b is dark red, which readers with red–green color blindness can't tell from green, but θ is an arc and b a dashed
-// segment, each with its own label, so they aren't confused. The conjugate is reddish purple.
+// segment, each with its own label, so they aren't confused. The conjugate is bluish green, like θ, which is never drawn with it on a page.
 const MODULUS = PLOT_COLORS[1], ARGUMENT = PLOT_COLORS[2], A_COLOR = PLOT_COLORS[0], B_COLOR = "#a51d2d", POINT = "#2f3542";
 const ARGUMENT_TEXT = ARGUMENT;
-const CONJUGATE = PLOT_COLORS[4];
+const CONJUGATE = PLOT_COLORS[2];
 
-/** The line of TeX for the conjugate of a + b i: "\conj{z} = a - b i = 3 - 4 i". */
-export const conjugateTex = (a: number, b: number) => `\\conj{z} = a - b i = ${complexTex(a, -b)}`;
+/**
+ * The line of TeX for the conjugate of a + b i: "\conj{z} = a - b i = 3 - 4 i". With `colors`, \conj{z} is in the
+ * color `conj`, and a and b (letters and numbers) in theirs.
+ */
+export function conjugateTex(a: number, b: number, colors: { a?: string; b?: string; conj?: string } = {}): string {
+  const paint = (color: string | undefined, t: string) => (color ? texColor(color, t) : t);
+  return `${paint(colors.conj, "\\conj{z}")} = ${paint(colors.a, "a")} - ${paint(colors.b, "b")} i = ${complexTex(a, -b, colors)}`;
+}
 
 /** A number as TeX, with a minus sign, and with at most 2 decimals (none for a whole number). */
 export const numTex = (v: number): string => {
@@ -44,12 +56,16 @@ export const numTex = (v: number): string => {
   return String(Object.is(r, -0) ? 0 : r);
 };
 
-/** TeX for a + b i, such as "3 + 4 i", "3 - 4 i", "-2 i", or "0". */
-export function complexTex(a: number, b: number): string {
-  const im = (v: number) => (v === 1 ? "i" : v === -1 ? "-i" : `${numTex(v)} i`);
-  if (b === 0) return numTex(a);
-  if (a === 0) return im(b);
-  return `${numTex(a)} ${b < 0 ? "-" : "+"} ${im(Math.abs(b))}`;
+/**
+ * TeX for a + b i, such as "3 + 4 i", "3 - 4 i", "-2 i", or "0". With `colors`, the number a is in the color `a`, and
+ * the number b in the color `b`: its size after a "+" or "-" (or all of b when it comes first), or the i when it is ±1.
+ */
+export function complexTex(a: number, b: number, colors: { a?: string; b?: string } = {}): string {
+  const A = (t: string) => (colors.a ? texColor(colors.a, t) : t), B = (t: string) => (colors.b ? texColor(colors.b, t) : t);
+  const im = (v: number) => (v === 1 ? B("i") : v === -1 ? `-${B("i")}` : `${B(numTex(v))} i`);
+  if (b === 0) return A(numTex(a));
+  if (a === 0) return b === -1 ? B("-i") : im(b);
+  return `${A(numTex(a))} ${b < 0 ? "-" : "+"} ${im(Math.abs(b))}`;
 }
 
 /**
@@ -146,8 +162,10 @@ export const complexPoint: Widget = env => {
     const [a, b] = z;
     const conjugate = p.conjugate === true;
     const parts = p.parts !== false;
+    const polar = p.polar !== false;
     const room = { decimals: snapDecimals(snap), max: Math.floor(Math.max(...xr.map(Math.abs), ...yr.map(Math.abs))) };
-    showCalc(env, p.calc === false ? [] : [modulusTex(a, b, { a: A_COLOR, b: B_COLOR, modulus: MODULUS }, room), ...(conjugate ? [texColor(CONJUGATE, conjugateTex(a, b))] : [])], "top-left");
+    const lines = [...(polar ? [modulusTex(a, b, { a: A_COLOR, b: B_COLOR, modulus: MODULUS }, room)] : []), ...(conjugate ? [conjugateTex(a, b, { a: A_COLOR, b: B_COLOR, conj: CONJUGATE })] : [])];
+    showCalc(env, p.calc === false ? [] : lines, "top-left");
     showReadout(env, "");
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
@@ -195,7 +213,9 @@ export const complexPoint: Widget = env => {
       s.labelAway({ text: "θ", tex }, [[lx, ly, Math.cos(mid), -Math.sin(mid)], [lx, ly, 0, 0]], ARGUMENT_TEXT, `${s.px(16)}px serif`, 2);
     };
     const usePi = p.argument === "pi";
-    if (p.negative === true) {
+    if (!polar) {
+      // No argument.
+    } else if (p.negative === true) {
       // Both turns: counterclockwise on the outside, and clockwise on the inside. (They cover the two sides of the
       // arrow, so their labels don't meet.)
       const pair = argumentPair(a, b);
@@ -207,25 +227,31 @@ export const complexPoint: Widget = env => {
     } else if (r > 0) {
       arc(theta, Math.min(0.9, 0.6 * r), thetaTex(theta, usePi));
     }
-    // The modulus: the arrow from 0 to z.
-    if (r > 0) {
-      const [x0, y0] = plot.px(0, 0), [x1, y1] = plot.px(a, b);
+    // An arrow from 0 to (x, y), stopping just short of the dot there.
+    const arrow = (x: number, y: number, color: string, width: number) => {
+      const [x0, y0] = plot.px(0, 0), [x1, y1] = plot.px(x, y);
       const len = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / len, uy = (y1 - y0) / len;
       const h = Math.min(s.px(12), len * 0.4), ex1 = x1 - ux * 4, ey1 = y1 - uy * 4;
       ctx.beginPath();
       ctx.moveTo(x0, y0);
       ctx.lineTo(ex1 - ux * h * 0.8, ey1 - uy * h * 0.8);
-      ctx.strokeStyle = MODULUS;
-      ctx.lineWidth = 2.75;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
       ctx.stroke();
       ctx.beginPath();
       ctx.moveTo(ex1, ey1);
       ctx.lineTo(ex1 - ux * h - uy * h * 0.45, ey1 - uy * h + ux * h * 0.45);
       ctx.lineTo(ex1 - ux * h + uy * h * 0.45, ey1 - uy * h - ux * h * 0.45);
       ctx.closePath();
-      ctx.fillStyle = MODULUS;
+      ctx.fillStyle = color;
       ctx.fill();
       s.avoidSegment(x0, y0, x1, y1);
+    };
+    // The modulus: the arrow from 0 to z. (Without it, `arrows` draws plain arrows to z and to the conjugate.)
+    if (polar && r > 0) arrow(a, b, MODULUS, 2.75);
+    else if (p.arrows === true && r > 0) {
+      arrow(a, b, POINT, 2);
+      if (conjugate && b !== 0) arrow(a, -b, CONJUGATE, 2);
     }
     // Labels: the parts, on the side away from the arrow, then the modulus, beside the middle of the arrow, on the
     // side away from the parts.
@@ -239,7 +265,7 @@ export const complexPoint: Widget = env => {
       const [mx, my] = plot.px(a, b / 2), out = a >= 0 ? 1 : -1;
       plot.label({ text: `b = ${numTex(b)}`, tex: `b = ${numTex(b)}` }, a, b / 2, B_COLOR, [[mx, my, out, 0], [mx, my, -out, 0]], 6);
     }
-    if (r > 0) {
+    if (polar && r > 0) {
       const [mx, my] = plot.px(a / 2, b / 2);
       // The normal on the side away from the parts: the parts are below-right of the arrow in the first quadrant.
       const [x1, y1] = plot.px(a, b), [x0, y0] = plot.px(0, 0);
@@ -252,12 +278,20 @@ export const complexPoint: Widget = env => {
       plot.label({ text: `|z| = ${modText}`, tex }, a / 2, b / 2, MODULUS, [[mx, my, nx, ny], [mx, my, -nx, -ny]], 6);
     }
     // The conjugate: z reflected across the real axis.
+    const zColors = parts ? { a: A_COLOR, b: B_COLOR } : {};
     if (conjugate && b !== 0) {
-      plot.segment([a, b], [a, -b], CONJUGATE, 1.5, [2, 4]);
+      if (parts) {
+        // −b, from the real axis down (or up) to the conjugate, in the color of b, in place of the dotted segment from z.
+        plot.segment([a, 0], [a, -b], B_COLOR, 1.75, [5, 4]);
+        const [mx, my] = plot.px(a, -b / 2), out = a >= 0 ? 1 : -1;
+        plot.label({ text: `−b = ${numTex(-b)}`, tex: `-b = ${numTex(-b)}` }, a, -b / 2, B_COLOR, [[mx, my, out, 0], [mx, my, -out, 0]], 6);
+      } else {
+        plot.segment([a, b], [a, -b], CONJUGATE, 1.5, [2, 4]);
+      }
       plot.dot(a, -b, 6, CONJUGATE);
       const [cx, cy] = plot.px(a, -b);
       const ux = r > 0 ? a / r : 0, uy = r > 0 ? -b / r : -1;
-      plot.label({ text: `z̄ = ${complexTex(a, -b)}`, tex: `\\conj{z} = ${complexTex(a, -b)}` }, a, -b, CONJUGATE,
+      plot.label({ text: `z̄ = ${complexTex(a, -b)}`, tex: `${texColor(CONJUGATE, "\\conj{z}")} = ${complexTex(a, -b, zColors)}` }, a, -b, POINT,
         [[cx, cy, ux, -uy], [cx, cy, 0, 1], [cx, cy, 1, 0], [cx, cy, -1, 0]], 8);
     }
     // z, on top, as a handle to drag.
@@ -266,7 +300,9 @@ export const complexPoint: Widget = env => {
     const ux = r > 0 ? a / r : 0, uy = r > 0 ? b / r : 1;
     // On the real axis, the label goes above it, not along it.
     const [lx, ly] = b === 0 && r > 0 ? [ux * Math.SQRT1_2, -Math.SQRT1_2] : [ux, -uy];
-    plot.label({ text: `z = ${complexTex(a, b)}`, tex: `z = ${complexTex(a, b)}` }, a, b, POINT,
+    // With the conjugate on the real axis, z is its own conjugate, so the one label names both.
+    const same = conjugate && b === 0;
+    plot.label({ text: `z = ${same ? "z̄ = " : ""}${complexTex(a, b)}`, tex: `z = ${same ? `${texColor(CONJUGATE, "\\conj{z}")} = ` : ""}${complexTex(a, b, zColors)}` }, a, b, POINT,
       [[zx, zy, lx, ly], [zx, zy, 0, -1], [zx, zy, 0, 1], [zx, zy, 1, 0], [zx, zy, -1, 0]], 8);
     s.finish();
   };

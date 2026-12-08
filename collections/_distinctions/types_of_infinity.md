@@ -4,7 +4,7 @@ kind: family
 areas: [sets, analysis]
 
 summary: >
-  Infinity appears in several different senses: as the size of a set, as unboundedness, and as the limit of a [divergent](/dictionary/definitions/divergent) sequence.
+  Infinity appears in several different senses: as the size of a set, as unboundedness, and as the limit of a [divergent](/dictionary/definitions/divergent-sequence) sequence.
   An infinite set has [infinitely many elements](/dictionary/definitions/infinite-set), but it can be [bounded](/dictionary/definitions/bounded).
   Infinite sets come in different sizes: [countable](/dictionary/definitions/countable) and [uncountable](/dictionary/definitions/uncountable).
   A divergent sequence does not converge, but it doesn't necessarily go to infinity.
@@ -12,7 +12,7 @@ terms:
   - infinity
   - infinite_set
   - bounded
-  - divergent
+  - divergent_sequence
   - countably_infinite
   - uncountable
 examples:

@@ -39,7 +39,7 @@ levels:
 properties:
   - |-
     Every nonzero multiple of an eigenvector is an eigenvector with the same [eigenvalue](/dictionary/definitions/eigenvalue).
-    The eigenvectors for an eigenvalue $\lambda$, together with $\vect{0}$, form a subspace, the _eigenspace_ $\nullspaceOf{A - \lambda I}$.
+    The eigenvectors for an eigenvalue $\lambda$, together with $\vect{0}$, form a [vector subspace](/dictionary/definitions/vector-space), the _eigenspace_ $\nullspaceOf{A - \lambda I}$, which is the [null space](/dictionary/definitions/kernel) of $A - \lambda I$.
   - |-
     Eigenvectors with different [eigenvalues](/dictionary/definitions/eigenvalue) are [linearly independent](/dictionary/definitions/linearly-independent).
   - |-

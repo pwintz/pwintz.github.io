@@ -23,4 +23,4 @@ see_also:
 ## Notes
 
 - The [divergence](/dictionary/definitions/divergence) is the trace of the [Jacobian](/dictionary/definitions/jacobian), and the [curl](/dictionary/definitions/curl) comes from its antisymmetric part.
-- The divergence of a [vector field](/dictionary/definitions/vector-field) is unrelated to a [divergent](/dictionary/definitions/divergent) sequence.
+- The divergence of a [vector field](/dictionary/definitions/vector-field) is unrelated to a [divergent](/dictionary/definitions/divergent-sequence) sequence.

@@ -15,6 +15,13 @@ test("a + b i in TeX", () => {
   assert.equal(complexTex(2, 1), "2 + i");
   assert.equal(complexTex(0, 0), "0");
   assert.equal(complexTex(-1, 0), "-1");
+  // With colors: a in its color, and b's size (or i, for ±1) in its color.
+  const A = "{\\color[RGB]{0,0,255}{", B = "{\\color[RGB]{255,0,0}{", c = { a: "#0000ff", b: "#ff0000" };
+  assert.equal(complexTex(3, -4, c), `${A}3}} - ${B}4}} i`);
+  assert.equal(complexTex(-2, 1, c), `${A}-2}} + ${B}i}}`);
+  assert.equal(complexTex(0, -2, c), `${B}-2}} i`);
+  assert.equal(complexTex(0, -1, c), `${B}-i}}`);
+  assert.equal(complexTex(5, 0, c), `${A}5}}`);
 });
 
 test("the argument in degrees", () => {

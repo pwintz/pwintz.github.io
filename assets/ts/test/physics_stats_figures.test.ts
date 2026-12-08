@@ -94,6 +94,10 @@ test("interference with a changing amplitude, and complex conjugates", async () 
   assert.deepEqual(amplitudeSumLines(1, 90), ["A_{\\text{sum}} = \\sqrt{A_1^2 + A_2^2 + 2 A_1 A_2 \\cos \\phi}", "\\phantom{A_{\\text{sum}}} = 1.41"]);
   assert.equal(conjugateTex(3, 2), "\\conj{z} = a - b i = 3 - 2 i");
   assert.equal(conjugateTex(0, -1), "\\conj{z} = a - b i = i");
+  // With colors: \conj{z}, a, and b each in their own color.
+  const C = (rgb: string, t: string) => `{\\color[RGB]{${rgb}}{${t}}}`;
+  assert.equal(conjugateTex(3, 2, { a: "#0000ff", b: "#ff0000", conj: "#00ff00" }),
+    `${C("0,255,0", "\\conj{z}")} = ${C("0,0,255", "a")} - ${C("255,0,0", "b")} i = ${C("0,0,255", "3")} - ${C("255,0,0", "2")} i`);
 });
 
 test("the largest δ for an ε", async () => {

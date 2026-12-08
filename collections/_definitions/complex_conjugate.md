@@ -1,5 +1,4 @@
 ---
-published: false
 title: Complex Conjugate
 term: complex conjugate
 applies_to: complex numbers
@@ -16,13 +15,19 @@ levels:
       params:
         z: [3, 2]
         conjugate: true
+        polar: false
+        arrows: true
+        calc: false
       caption: |-
-        A complex number $z$ and its complex conjugate $\conj{z}$ in the complex plane. Drag $z$.
+        A complex number $z = a + b i$ and its complex conjugate $\conj{z} = a - b i$ in the complex plane, with the real part $a$, the imaginary part $b$, and its negative $-b$. Drag $z$.
 properties:
   - |-
     In the complex plane, $\conj{z}$ is the [reflection](/dictionary/definitions/reflection-geometry) of $z$ across the real axis.
   - |-
-    The product of a complex number $z$ and its conjugate is the square of the absolute value of $z$: $z \conj{z} = a^2 + b^2 = \abs{z}^2$.
+    The product of a complex number $z$ and its conjugate is the square of the absolute value of $z$: 
+    
+    $$z \conj{z} = a^2 + b^2 = \abs{z}^2.$$
+
   - |-
     A complex number $z$ is real if and only if $\conj{z} = z$.
   - |-

@@ -1,5 +1,4 @@
 ---
-published: false
 title: Complex Number
 term: complex number
 applies_to: numbers
@@ -18,6 +17,8 @@ levels:
       widget: complex-point
       params:
         z: [3, 2]
+        polar: false
+        arrows: true
       caption: |-
         A complex number $z = a + b i$ as a point of the complex plane, with its real part $a$ and imaginary part $b$. Drag $z$.
   undergraduate:
@@ -32,6 +33,8 @@ levels:
       widget: complex-point
       params:
         z: [3, 2]
+        polar: false
+        arrows: true
       caption: |-
         A complex number $z = a + b i$ as a point of the complex plane, with its real part $a$ and imaginary part $b$. Drag $z$.
 properties:

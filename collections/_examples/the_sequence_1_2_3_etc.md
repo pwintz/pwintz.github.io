@@ -14,7 +14,7 @@ figure:
     The terms $1, 2, 3, \dots, 10$.
   alt: "Dots rising in a straight line, one unit at each step."
 is: [
-  divergent,
+  divergent_sequence,
   sequence
 ]
 is_not: [
@@ -24,7 +24,7 @@ is_not: [
 why:
   cauchy_sequence: >-
     The sequence $1, 2, 3, \dots$ is not Cauchy, because consecutive terms always differ by $1$.
-  divergent: >-
+  divergent_sequence: >-
     The sequence $1, 2, 3, \dots$ is divergent because it diverges to $\infty$.
   bounded: >-
     The sequence $1, 2, 3, \dots$ is not bounded.

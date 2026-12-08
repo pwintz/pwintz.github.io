@@ -22,4 +22,4 @@ properties:
   - |-
     By the divergence theorem, the integral of $\nabla \cdot F$ over a region equals the flux of $F$ out through its [boundary](/dictionary/definitions/boundary).
 ---
-Unrelated to a [divergent](/dictionary/definitions/divergent) [sequence](/dictionary/definitions/sequence).
+Unrelated to a [divergent](/dictionary/definitions/divergent-sequence) [sequence](/dictionary/definitions/sequence).
