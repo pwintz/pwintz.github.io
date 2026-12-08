@@ -23,7 +23,7 @@ figure:
   caption: |-
     The inclusion map $\iota$ of $A = \setdef{1, 2, 3}$ into a set $Y$.
     Choose $Y$.
-  alt: "An oval of the elements 1, 2, and 3 with an arrow from each to the same element in a second oval, with a menu that chooses the second set and a key that says whether the map is an identity function."
+  alt: "A map that sends each of the elements 1, 2, and 3 to itself in a second set. The second set can be chosen, and a key says whether the map is an identity function."
 terms:
   - identity_function
   - inclusion_map

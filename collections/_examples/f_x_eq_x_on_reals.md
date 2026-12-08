@@ -12,7 +12,7 @@ figure:
       - {"f": "x", "label": "f"}
   caption: |-
     The graph of $f(x) = x$.
-  alt: "A straight line through the origin with slope 1."
+  alt: "The graph of f(x) = x, a line through the origin with slope 1."
 is: [
   identity_function,
   inclusion_map

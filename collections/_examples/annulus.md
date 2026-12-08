@@ -13,7 +13,7 @@ figure:
       - { segment: [[-1.5, 0], [1.5, 0]], color: 1, dash: true }
   caption: |-
     The annulus $1 \leq x^2 + y^2 \leq 4$, with the segment from $(-1.5, 0)$ to $(1.5, 0)$ (dashed).
-  alt: "A shaded ring between circles of radius 1 and 2 around the origin, with a dashed segment crossing the hole."
+  alt: "The set of points at distance between 1 and 2 from the origin, a ring around a hole, with a line segment between two points of the ring that passes through the hole."
 is: [
   connected,
   path_connected

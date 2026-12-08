@@ -12,7 +12,7 @@ levels:
       caption: |-
         A shape made of round pieces, each in its own color, and whether the shape is connected.
         Drag the pieces: pieces that touch, or come close, merge into one piece.
-      alt: Four colored disks, two of them merged into one piece, which can be dragged so that they merge or come apart, with a note saying whether the shape is all one piece.
+      alt: "A shape made of four disks, two of which overlap and form one piece. The disks can be moved so that pieces join or come apart, and a note says whether the shape is all one piece."
   undergraduate:
     context: topological spaces
     text: |-
@@ -25,7 +25,7 @@ levels:
       caption: |-
         A set in the plane made of disks, with each of its components in its own color, and whether the set is connected.
         Drag the disks: two disks that overlap, or come close, are joined by a neck into one component.
-      alt: Four colored disks, two of them joined into one component, which can be dragged so that components merge or come apart, with a note saying whether the set is connected or how many components it has.
+      alt: "A set in the plane made of four disks, two of which form one component. The disks can be moved so that components join or come apart, and a note says whether the set is connected or how many components it has."
 properties:
   - |-
     The connected [subsets](/dictionary/definitions/subset) of $\reals$ are exactly the intervals.

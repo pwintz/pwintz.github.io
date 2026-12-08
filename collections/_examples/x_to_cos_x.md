@@ -11,7 +11,7 @@ figure:
       - {"f": "cos x"}
   caption: |-
     The graph of $x \mapsto \cos x$.
-  alt: "A wave between -1 and 1, with a peak at the origin."
+  alt: "The graph of y = cos(x), which oscillates between -1 and 1 and has its maximum at x = 0."
 is: [even_function]
 why:
   even_function: >-

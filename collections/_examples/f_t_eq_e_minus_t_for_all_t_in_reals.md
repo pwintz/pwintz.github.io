@@ -11,7 +11,7 @@ figure:
       - {"f": "exp(-abs(t))", "label": "f"}
   caption: |-
     The graph of $f(t) = e^{-\abs{t}}$.
-  alt: "A tent-like curve with a sharp peak at height 1 at t = 0, falling toward the axis on both sides."
+  alt: "The graph of f, which has its maximum, 1, at t = 0, where it has a corner, and decreases toward 0 on both sides."
 is: [fourier_transform]
 values:
   fourier_transform: '$\hat{f}(\omega) = 2 / (1 + \omega^2)$'

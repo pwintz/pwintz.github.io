@@ -15,7 +15,7 @@ figure:
       - { point: [0, 1], color: 1 }
   caption: |-
     The path $\gamma$ from $(1, 0)$ to $(0, 1)$ (orange), with the vector field $(y, -x)$ of the harmonic oscillator.
-  alt: "Gray arrows circling the origin clockwise, and an orange segment from (1, 0) to (0, 1) that cuts across them."
+  alt: "The vector field of the harmonic oscillator, which circles the origin clockwise, and the straight line segment from (1, 0) to (0, 1), which cuts across it."
 is: [path_continuous]
 is_not: [trajectory]
 why:

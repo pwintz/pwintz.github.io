@@ -12,7 +12,7 @@ figure:
       - {"f": "abs(x)", "label": "f"}
   caption: |-
     The graph of $f(x) = \abs{x}$.
-  alt: "A V-shaped graph with its corner at the origin."
+  alt: "The graph of y = the absolute value of x, which has its minimum, 0, at the origin, where it has a corner."
 is: [
   idempotent,
   convex_function,

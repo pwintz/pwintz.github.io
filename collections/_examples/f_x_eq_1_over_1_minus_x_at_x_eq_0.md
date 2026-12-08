@@ -7,7 +7,7 @@ figure:
   caption: |-
     The graph of $f(x) = 1/(1 - x)$ and its Taylor polynomial $P_n$ of degree $n$ at $0$ (dashed).
     Change $n$ with the slider.
-  alt: "The graph of 1/(1 - x), with a vertical asymptote at x = 1, and a dashed polynomial curve that follows it between x = -1 and x = 1 and turns away from it outside. A slider sets the degree n."
+  alt: "The graph of 1/(1 - x), with a vertical asymptote at x = 1, and its Taylor polynomial of degree n at 0, which is close to it between x = -1 and x = 1 and moves away from it outside. The degree n can be changed."
 values:
   taylor_polynomial: '$P_n(x) = 1 + x + x^2 + \dots + x^n$'
   taylor_series: '$1 + x + x^2 + x^3 + \dots$, for $-1 < x < 1$'

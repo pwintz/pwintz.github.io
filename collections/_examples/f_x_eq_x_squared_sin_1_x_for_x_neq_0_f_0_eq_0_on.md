@@ -12,7 +12,7 @@ figure:
       - {"at": [0, 0]}
   caption: |-
     The graph of $f(x) = x^2 \sin(1/x)$ on $[-1, 1]$, with $f(0) = 0$ (dot).
-  alt: "A curve on [-1, 1] that oscillates faster and faster toward x = 0 while its height shrinks to 0, with a dot at the origin."
+  alt: "The graph of f on the interval from -1 to 1, which oscillates faster and faster toward x = 0 while its height shrinks to 0, and the point (0, 0)."
 is: [
   continuous,
   Lipschitz_continuous,

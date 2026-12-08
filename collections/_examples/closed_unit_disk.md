@@ -11,7 +11,7 @@ figure:
       - { disk: [0, 0, 1], label: D }
   caption: |-
     The closed unit disk $D$.
-  alt: "A shaded disk of radius 1 around the origin, with a solid boundary circle."
+  alt: "The closed unit disk, the points at distance at most 1 from the origin, including its boundary circle."
 is: [
   compact,
   closed_ball,

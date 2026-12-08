@@ -9,7 +9,7 @@ figure:
       - {"f": "x^2 - 1", "label": "f"}
   caption: |-
     The graph of $f(x) = x^2 - 1$.
-  alt: "A parabola opening upward with its vertex at (0, -1), crossing the x-axis at -1 and 1."
+  alt: "The graph of y = x squared - 1, a parabola with its minimum at (0, -1) and its zeros at -1 and 1."
 is: [
   polynomial_function,
   function

@@ -10,7 +10,7 @@ figure:
       - {"f": "x", "label": "g"}
   caption: |-
     The graphs of $f(x) = x^2$ and $g(x) = x$.
-  alt: "An upward parabola and a straight line through the origin, which meet at (0, 0) and (1, 1)."
+  alt: "The graphs of y = x squared and y = x, which meet at (0, 0) and (1, 1). For x greater than 1, x squared is greater than x."
 is: [big_Omega]
 is_not: [
   big_O,

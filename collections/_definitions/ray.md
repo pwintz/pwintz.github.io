@@ -25,7 +25,7 @@ levels:
           - { point: [2, 1.25], label: B }
       caption: |-
         The ray $\overrightarrow{AB}$, which continues past the edge of the picture.
-      alt: A straight path that starts at a dot labeled A, passes through a dot labeled B, and continues to the edge of the picture.
+      alt: "A ray that starts at a point A, passes through a point B, and extends without end."
   undergraduate:
     text: |-
       Consider a point $\vect{a}$ and a nonzero vector $\vect{v}$ in $\reals^n$.

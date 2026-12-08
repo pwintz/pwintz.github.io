@@ -16,7 +16,7 @@ levels:
       caption: |-
         A wheel, with the starting position of the blue spoke (dashed) and its turn so far (spiral), labeled with the angle of rotation.
         Drag the blue spoke around the axle, or play two counterclockwise turns.
-      alt: A wheel with six spokes, one of them blue, which can be dragged around the axle. A dashed line marks its starting position, and a spiral arrow shows how far it has turned.
+      alt: "A wheel that can be turned around its axle, with its starting position and how far it has turned."
   undergraduate:
     context: rotations of the plane
     text: |-

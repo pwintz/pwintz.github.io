@@ -14,7 +14,7 @@ figure:
       - { point: [0, 0], open: true, color: 1, label: "0" }
   caption: |-
     The set $S = (0, 1]$ (blue), the number $0$ (orange), and the lower bounds of $S$, the numbers $x \leq 0$ (green, continuing to the left).
-  alt: "A number line with the segment from 0 to 1 highlighted, hollow at 0 and filled at 1, with the hollow dot at 0 in orange, and above the line a green ray of the lower bounds, from 0 to the left."
+  alt: "A number line with the interval S from 0 to 1, which excludes 0 and includes 1, the number 0, and the lower bounds of S, which are the numbers less than or equal to 0."
 is: [
   lower_bound,
   infimum

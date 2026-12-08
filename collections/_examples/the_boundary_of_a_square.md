@@ -12,7 +12,7 @@ figure:
       - { polygon: [[-1, -1], [1, -1], [1, 1], [-1, 1]], fill: false }
   caption: |-
     The boundary of a square.
-  alt: "The four sides of a square, not shaded inside."
+  alt: "The boundary of a square: its four sides, without its inside."
 is: [circle_topological]
 is_not: [circle]
 why:

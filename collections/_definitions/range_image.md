@@ -22,7 +22,7 @@ levels:
         edit: true
       caption: |-
         A function $f$ and its range.
-      alt: "An oval of inputs 1 to 4 with arrows to an oval of outputs 5 to 8; the outputs 5, 6, and 7 are circled as the range, and 8 is outside it."
+      alt: "A function from the inputs 1 to 4 to the outputs 5 to 8. Its range is 5, 6, and 7; no input maps to 8."
   undergraduate:
     text: |-
       Consider a function $f : X \to Y$.

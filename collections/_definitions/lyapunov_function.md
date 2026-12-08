@@ -27,7 +27,7 @@ levels:
         The set of states $x$ such that $V(x) \leq V(x(t))$ is shaded, and a graph of the value $V(x(t))$ over time is beside it.
         The dashed curve is the level curve through the starting state.
         Choose a system, drag to turn the view, or click the graph of $V$ to start a solution there.
-      alt: An animation of a bowl-shaped graph of V over the plane of states, with a point sliding down the bowl as the solution below it spirals in toward the origin across the level curves, the part of the bowl and plane below the point's level shaded and shrinking, beside a graph of V along the solution that never increases.
+      alt: "An animation of the graph of a Lyapunov function V over the plane of states, which has its minimum at the origin. A solution spirals in toward the origin across the level curves of V, and the sublevel set through the solution shrinks. Beside it, a graph of V along the solution, which never increases."
 properties:
   - |-
     If a Lyapunov function exists, then the [equilibrium](/dictionary/definitions/equilibrium) is stable.

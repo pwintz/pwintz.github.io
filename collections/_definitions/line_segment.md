@@ -24,7 +24,7 @@ levels:
           - { point: [4, 2], label: B }
       caption: |-
         The line segment $\overline{AB}$.
-      alt: A straight segment between two dots labeled A and B.
+      alt: "A line segment between two points A and B."
   # TODO: Add an interactive diagram for graduate version.
   undergraduate:
     text: |-

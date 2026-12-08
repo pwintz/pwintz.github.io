@@ -7,7 +7,7 @@ figure:
   caption: |-
     A drawing of $y = x^2$ on coordinate axes, with the point $(x, y)$.
     Drag $x$.
-  alt: The parabola y equals x squared on coordinate axes, with a point x on the x-axis that can be dragged and the point (x, y) marked on the parabola.
+  alt: "The graph of y = x squared. A point x on the x-axis can be moved, and the point (x, y) on the graph moves with it."
 is: [
   graph_of_function,
   graph_chart,

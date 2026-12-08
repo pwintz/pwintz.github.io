@@ -12,7 +12,7 @@ figure:
       - {"f": "(x + 1)^2", "label": "f \\circ g"}
   caption: |-
     The graphs of $f(x) = x^2$, $g(x) = x + 1$, and $(f \circ g)(x) = (x + 1)^2$.
-  alt: "An upward parabola for f, a straight line for g, and the same parabola moved one unit left for f composed with g."
+  alt: "The graphs of f(x) = x squared, g(x) = x + 1, and their composition, (x + 1) squared, which is the graph of f shifted one unit to the left."
 is: [function_composition]
 values:
   function_composition: '$(f \circ g)(x) = (x + 1)^2$'

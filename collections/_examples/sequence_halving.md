@@ -13,7 +13,7 @@ figure:
       - { f: "1/2^n", from: 0, to: 10, discrete: true }
   caption: |-
     The terms $a_n = 1/2^n$, for $n$ from $0$ to $10$.
-  alt: "Dots starting at height 1 and halving at each step toward 0."
+  alt: "The terms of the sequence, which start at 1 and halve at each step, approaching 0."
 is: [
   sequence,
   convergent_sequence

@@ -13,7 +13,7 @@ figure:
       - {"f": "cantor(x)", "samples": 4000, "from": 0, "to": 1, "ends": "[]"}
   caption: |-
     The graph of the Cantor function.
-  alt: "A staircase-like curve from the origin to (1, 1) with infinitely many flat steps, the biggest at height 1/2 over the middle third."
+  alt: "The graph of the Cantor function, which increases from (0, 0) to (1, 1) and is constant on infinitely many intervals, the longest at height 1/2 over the middle third."
 is: [
   Holder_continuous,
   uniformly_continuous,

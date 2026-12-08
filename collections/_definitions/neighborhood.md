@@ -22,7 +22,7 @@ levels:
         The set $N$ includes its boundary (solid line), so $N$ is not open.
         Drag $\vect{x}$ to see an open ball around $\vect{x}$ that lies inside $N$.
         On the boundary of $N$, every open ball around $\vect{x}$ reaches outside $N$.
-      alt: A shaded set N in the plane with a solid boundary, a point x (a vector) that can be dragged, and an open ball around x.
+      alt: "A closed set N in the plane, a point x that can be moved, and an open ball around x. When x is inside N, the ball fits in N; when x is on the boundary, every ball reaches outside N."
   graduate:
     context: metric and topological spaces
     text: |-

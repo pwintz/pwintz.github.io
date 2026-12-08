@@ -14,7 +14,7 @@ figure:
       - { point: [0, 0], color: 1, label: '(0, 0)', label_at: [0.33, 0] }
   caption: |-
     The circles of radius $1$ centered at $(-1, 0)$ and $(1, 0)$, with their crossing point $(0, 0)$ (orange).
-  alt: "Two circles side by side that touch at one point, the origin (0, 0), shaped like the digit 8 on its side."
+  alt: "A figure-eight curve: two circles side by side that meet at one point, the origin."
 description: >-
   A curve in the plane shaped like the digit $8$: two loops that meet at a single crossing point.
   An example is the union of the circles of radius $1$ centered at $(-1, 0)$ and $(1, 0)$, which meet at the origin.

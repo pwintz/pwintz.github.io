@@ -12,7 +12,7 @@ figure:
       - { polygon: [[0, 0], [0.4, 0], [0.4, 0.8], [1, 0.8], [1, 1.1], [0.4, 1.1], [0.4, 1.5], [1.2, 1.5], [1.2, 1.8], [0, 1.8]], map: [[0, 1], [1, 0]], color: 1, label: "f(F)" }
   caption: |-
     A shape $F$ (blue) and its image $f(F)$ under $f(x, y) = (y, x)$ (orange).
-  alt: "A letter-F shape and its mirror image across the line y = x."
+  alt: "A letter F and its image under the map that swaps the coordinates, which is the mirror image of F across the line y = x."
 is: [reflection_geometry]
 is_not: [reflection_wave]
 values:

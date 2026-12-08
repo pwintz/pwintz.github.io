@@ -19,7 +19,7 @@ levels:
         show: codomain
       caption: |-
         A function $f$ and its codomain $Y$.
-      alt: "An oval of inputs 1 to 4 with arrows to a shaded oval of possible outputs 5 to 8; no input maps to 8."
+      alt: "A function from the inputs 1 to 4 to its codomain, the possible outputs 5 to 8; no input maps to 8."
   undergraduate:
     text: |-
       Consider a function $f : X \to Y$.

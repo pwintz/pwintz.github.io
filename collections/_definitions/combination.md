@@ -18,7 +18,7 @@ levels:
         choose: true
       caption: |-
         The combinations of $k$ of $n$ objects, each drawn as a round bag of tokens.
-      alt: "Every set of k of n lettered objects, each drawn as a round bag with its tokens loose inside, with menus for n and k in a sentence above it and the count below it."
+      alt: "Every set of k of n lettered objects. The numbers n and k can be chosen, and the number of sets is given."
   undergraduate:
     context: combinatorics
     text: |-
@@ -33,7 +33,7 @@ levels:
         subset: [A, C]
       caption: |-
         A set $S$ and a subset $T \subseteq S$.
-      alt: "A round set S of lettered tokens, with the chosen ones ringed, and a round set T of the chosen tokens beside it, with a menu for n."
+      alt: "A set S of lettered objects, some of which are chosen, and the set T of the chosen objects. The number n can be chosen."
 properties:
   - |-
     The number of combinations of $k$ of $n$ objects is the [binomial coefficient](/dictionary/definitions/binomial-coefficient) $\binom{n}{k}$, read "$n$ choose $k$."

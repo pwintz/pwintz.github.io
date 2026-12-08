@@ -12,7 +12,7 @@ figure:
       - { interval: [2, 3], ends: "[]" }
   caption: |-
     The set $[0, 1] \cup [2, 3]$.
-  alt: "A number line with the segments from 0 to 1 and from 2 to 3 highlighted, with a gap between them."
+  alt: "A number line with the intervals from 0 to 1 and from 2 to 3, with a gap between them."
 is_not: [
   connected,
   path_connected,

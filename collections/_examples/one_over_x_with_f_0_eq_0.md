@@ -13,7 +13,7 @@ figure:
       - {"at": [0, 0]}
   caption: |-
     The graph of $f(x) = 1/x$ for $x \neq 0$, with $f(0) = 0$ (dot).
-  alt: "A hyperbola in two pieces, in the upper right and lower left, and a dot at the origin."
+  alt: "The graph of f, which is 1/x for x not equal to 0, a hyperbola in two pieces for positive and negative x, and the point (0, 0)."
 is: [infinite_discontinuity]
 is_not: [
   removable_discontinuity,

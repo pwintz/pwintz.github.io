@@ -23,7 +23,7 @@ levels:
         a: ["2", "3"]
       caption: |-
         A function $f$, a set $A$ of inputs, and the image $f(A)$.
-      alt: "An oval of inputs 1 to 4 with arrows to an oval of outputs 5 to 8; the inputs 2 and 3 are circled as the set A, and their common output 6 is circled as its image."
+      alt: "A function from the inputs 1 to 4 to the outputs 5 to 8. The set A contains the inputs 2 and 3, and its image is their common output, 6."
   undergraduate:
     text: |-
       Consider a function $f : X \to Y$ and a set $A \subseteq X$.

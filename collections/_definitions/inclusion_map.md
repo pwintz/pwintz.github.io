@@ -27,7 +27,7 @@ levels:
       caption: |-
         The inclusion map $\iota$ of $A = \setdef{1, 2, 3}$ into a set $Y$.
         Choose $Y$.
-      alt: "An oval of the elements 1, 2, and 3 with an arrow from each to the same element in a larger oval, with a menu that chooses the larger set and a key that says whether the map is injective, surjective, and an identity function."
+      alt: "A map that sends each of the elements 1, 2, and 3 to itself in a larger set. The larger set can be chosen, and a key says whether the map is injective, surjective, and an identity function."
 properties:
   - |-
     The inclusion map of $A$ into $Y$ is [injective](/dictionary/definitions/injective).

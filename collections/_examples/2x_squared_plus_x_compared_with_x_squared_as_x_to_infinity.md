@@ -11,7 +11,7 @@ figure:
       - {"f": "x^2", "label": "g"}
   caption: |-
     The graphs of $f(x) = 2x^2 + x$ and $g(x) = x^2$.
-  alt: "Two upward parabolas: a steeper one for f and a wider one for g."
+  alt: "The graphs of f(x) = 2x squared + x and g(x) = x squared, two parabolas; f grows faster."
 is: [
   big_O,
   big_Theta,

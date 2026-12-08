@@ -11,7 +11,7 @@ figure:
       - {"f": "e^(t^2)", "label": "f", "from": 0, "ends": "[ "}
   caption: |-
     The graph of $f(t) = e^{t^2}$ for $t \geq 0$.
-  alt: "A curve starting at height 1 at t = 0 and rising faster and faster."
+  alt: "The graph of the function, which starts at 1 at t = 0 and increases faster and faster."
 values:
   laplace_transform: 'None'
 why:

@@ -12,7 +12,7 @@ figure:
       - {"f": "x^2 (x + 1)", "label": "f g"}
   caption: |-
     The graphs of $f(x) = x^2$, $g(x) = x + 1$, and their product $f(x) \, g(x) = x^2 (x + 1)$.
-  alt: "An upward parabola for f, a straight line for g, and a cubic curve for their product, which is 0 at x = -1 and at x = 0."
+  alt: "The graphs of f(x) = x squared, g(x) = x + 1, and their product, a cubic that is 0 at x = -1 and at x = 0."
 is_not: [function_composition]
 why:
   function_composition: >-

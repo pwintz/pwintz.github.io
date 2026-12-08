@@ -10,7 +10,7 @@ figure:
       - {"f": "sin x"}
   caption: |-
     The graph of $x \mapsto \sin x$.
-  alt: "A wave between -1 and 1 that passes through the origin."
+  alt: "The graph of y = sin(x), which oscillates between -1 and 1 and passes through the origin."
 is: [
   differentiable,
   continuously_differentiable,

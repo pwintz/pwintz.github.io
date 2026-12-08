@@ -14,7 +14,7 @@ figure:
       - { vector: [1, -1], color: 1, label: "(1, -1)" }
   caption: |-
     The lines $y = x$ (blue) and $y = -x$ (orange), with the direction vectors $(1, 1)$ and $(1, -1)$.
-  alt: "Two lines crossing at the origin at right angles, each with an arrow along it."
+  alt: "The lines y = x and y = -x, which cross at the origin at a right angle, each with a vector along it."
 is: [
   right_angle,
   perpendicular,

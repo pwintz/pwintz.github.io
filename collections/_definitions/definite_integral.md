@@ -16,7 +16,7 @@ levels:
       caption: |-
         The graph of $f(x) = 1/2 + \sin x$, with the area between the graph and the $x$-axis from $a$ to $b$ shaded: blue above the axis and orange below it.
         Drag $a$ and $b$.
-      alt: The graph of one half plus sine of x, with the region between the graph and the x-axis shaded from a to b, blue above the axis and orange below it. The endpoints a and b can be dragged.
+      alt: "The graph of one half plus sine of x and the signed area between the graph and the x-axis from a to b, positive above the axis and negative below it. The endpoints a and b can be moved."
 properties:
   - |-
     By the fundamental theorem of calculus, if $F^{\prime} = f$ on $[a, b]$ and $f$ is [continuous](/dictionary/definitions/continuous), then 

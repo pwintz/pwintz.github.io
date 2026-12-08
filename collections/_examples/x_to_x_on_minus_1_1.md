@@ -12,7 +12,7 @@ figure:
       - {"f": "abs(x)", "from": -1, "to": 1, "ends": "[]"}
   caption: |-
     The graph of $x \mapsto \abs{x}$ on $[-1, 1]$.
-  alt: "A V-shaped graph from (-1, 1) down to the origin and up to (1, 1), with dots at its ends."
+  alt: "The graph of y = the absolute value of x on the interval from -1 to 1, which decreases from (-1, 1) to the origin, where it has a corner, and increases to (1, 1), including both endpoints."
 is: [
   locally_Lipschitz_continuous,
   Lipschitz_continuous,

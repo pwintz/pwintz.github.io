@@ -21,7 +21,7 @@ figure:
   caption: |-
     Each gray group is one combination (the round bag at its top) with the permutations of its objects (the rows of boxes below the bag).
     Point at a group to highlight it.
-  alt: "Each combination of k of n lettered objects drawn as a round bag of tokens, above its permutations drawn as rows of boxes with one token in each box, with menus for n and k in a sentence above it and the count below it."
+  alt: "Every combination of k of n lettered objects, each listed with its permutations, the orderings of its letters. The numbers n and k can be chosen, and the numbers of combinations and permutations are given."
 examples:
   - example: the_ordered_list_a_b_from_a_b_c
   - example: the_set_a_b_from_a_b_c

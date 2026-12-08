@@ -12,7 +12,7 @@ figure:
       - {"f": "exp(-t)", "same": true, "from": 0, "ends": "[ "}
   caption: |-
     The graph of $f(t) = e^{-t}$ for $t \geq 0$ and $f(t) = 0$ for $t < 0$.
-  alt: "A graph along the axis for negative t, then jumping to height 1 at t = 0 and decaying toward the axis."
+  alt: "The graph of f, which is 0 for negative t, jumps to 1 at t = 0, and then decays toward 0."
 values:
   laplace_transform: '$F(s) = 1 / (s + 1)$ for $\realpart{s} > -1$'
   fourier_transform: '$\hat{f}(\omega) = 1 / (1 + i \omega)$'

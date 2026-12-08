@@ -16,7 +16,7 @@ levels:
       caption: |-
         The graph of $f(x) = x^2$, with the point $(x, f(x))$.
         Drag $x$.
-      alt: The parabola y equals x squared on coordinate axes, with a point x on the x-axis that can be dragged and the point (x, f(x)) marked on the parabola.
+      alt: "The graph of f(x) = x squared. A point x on the x-axis can be moved, and the point (x, f(x)) on the graph moves with it."
   undergraduate:
     text: |-
       Consider a function $f : X \to Y$.

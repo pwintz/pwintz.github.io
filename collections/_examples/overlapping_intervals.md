@@ -14,7 +14,7 @@ figure:
       - { interval: [0.4, 1], ends: "[]", height: 0.25, color: 1, label: "[0.4, 1]" }
   caption: |-
     The intervals $[0, 0.6]$ (blue) and $[0.4, 1]$ (orange).
-  alt: "Two segments above a number line, from 0 to 0.6 and from 0.4 to 1, overlapping between 0.4 and 0.6."
+  alt: "The intervals from 0 to 0.6 and from 0.4 to 1 on a number line, which overlap from 0.4 to 0.6."
 is_not: [interval_partition]
 why:
   interval_partition: >-

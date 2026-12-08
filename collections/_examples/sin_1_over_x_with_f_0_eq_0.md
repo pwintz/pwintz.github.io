@@ -13,7 +13,7 @@ figure:
       - {"at": [0, 0]}
   caption: |-
     The graph of $f(x) = \sin(1/x)$ for $x \neq 0$, with $f(0) = 0$ (dot).
-  alt: "A wave between -1 and 1 whose oscillations crowd together from both sides toward x = 0, with a dot at the origin."
+  alt: "The graph of f, which is sin(1/x) for x not equal to 0 and oscillates between -1 and 1 faster and faster from both sides toward x = 0, and the point (0, 0)."
 is: [oscillating_discontinuity]
 is_not: [
   removable_discontinuity,

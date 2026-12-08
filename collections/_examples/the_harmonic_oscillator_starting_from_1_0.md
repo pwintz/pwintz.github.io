@@ -13,7 +13,7 @@ figure:
       - { trajectory: [1, 0], t: 6.28, label: "(1, 0)" }
   caption: |-
     The vector field $(y, -x)$, with the trajectory from $(1, 0)$.
-  alt: "Gray arrows circling the origin clockwise, with a circular trajectory of radius 1 starting at (1, 0)."
+  alt: "The vector field of the harmonic oscillator, which circles the origin clockwise, and the solution starting at (1, 0), a circle of radius 1."
 values:
   trajectory: '$(x(t), y(t)) = (\cos t, -\sin t)$'
   path_continuous: '$\gamma(s) = (\cos 2 \pi s, -\sin 2 \pi s)$, for $s \in [0, 1]$'

@@ -22,7 +22,7 @@ levels:
         show: domain
       caption: |-
         A function $f$ and its domain $X$.
-      alt: "A shaded oval of inputs 1 to 4 with arrows to an oval of outputs 5 to 8."
+      alt: "A function from its domain, the inputs 1 to 4, to the outputs 5 to 8."
     caveat: >-
       In high school, the domain is usually found as the largest set on which a formula makes sense.
       At higher levels, the domain is chosen as part of the definition of the function, and can be smaller than the set where the formula makes sense.

@@ -17,7 +17,7 @@ levels:
       caption: |-
         The signed angle from $\vect{x}$ to $\vect{y}$, as a turn from $\vect{x}$ toward $\vect{y}$: counterclockwise (green) or clockwise (orange).
         Drag the tips of $\vect{x}$ and $\vect{y}$.
-      alt: Two vectors x and y from the origin, with a curved arrow turning from x to y the short way, labeled with the signed angle in degrees. The tips of x and y can be dragged.
+      alt: "Two vectors x and y from the origin and the signed angle from x to y in degrees, the shorter way around. The vectors x and y can be moved."
   undergraduate:
     text: |-
       Consider nonzero vectors $\vect{x} = (x_1, x_2)$ and $\vect{y} = (y_1, y_2)$ in $\reals^2$, their [dot product](/dictionary/definitions/dot-product) $\vect{x} \cdot \vect{y} = x_1 y_1 + x_2 y_2$, and their two-dimensional cross product $\vect{x} \times \vect{y} = x_1 y_2 - x_2 y_1$ (the third entry of the cross product of $(x_1, x_2, 0)$ and $(y_1, y_2, 0)$).

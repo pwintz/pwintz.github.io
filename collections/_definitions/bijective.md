@@ -25,7 +25,7 @@ levels:
       caption: |-
         A function $f$ from $\setdef{1, 2, 3}$ to a codomain $Y$.
         Choose $Y$ and the outputs $f(1)$, $f(2)$, and $f(3)$.
-      alt: "An oval of inputs 1, 2, and 3 with arrows to an oval of outputs, with menus that choose the codomain and each output, and a key that says whether the function is injective, surjective, and bijective."
+      alt: "A function from the inputs 1, 2, and 3 to a codomain. The codomain and each output can be chosen, and a key says whether the function is injective, surjective, and bijective."
   undergraduate:
     text: |-
       Consider a function $f : X \to Y$.

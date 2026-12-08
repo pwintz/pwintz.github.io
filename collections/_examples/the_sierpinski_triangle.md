@@ -11,7 +11,7 @@ figure:
   caption: |-
     The first steps of the construction of the Sierpinski triangle, with its three copies in colors.
     Choose "A cover by small balls" to cover the set with balls of diameter $\delta$, and set the exponent $s$.
-  alt: An equilateral triangle with smaller and smaller triangles removed, its bottom-left, bottom-right, and top thirds in three colors. A slider sets the number of steps.
+  alt: "The Sierpinski triangle as three copies of itself scaled down by a factor of 2, at the bottom left, the bottom right, and the top. The number of steps of the construction can be changed."
 values:
   diameter: '$1$'
   cardinality: '$\mathfrak{c}$'

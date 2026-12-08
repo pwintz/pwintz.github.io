@@ -12,7 +12,7 @@ figure:
       - { point: [1, 0], color: 1, label: "1" }
   caption: |-
     The set $S = [1, 2]$ (blue) and the number $1$ (orange).
-  alt: "A number line with the segment from 1 to 2 highlighted, with the filled dot at 1 in orange."
+  alt: "A number line with the interval S from 1 to 2, and the number 1."
 is: [
   lower_bound,
   infimum,

@@ -10,7 +10,7 @@ figure:
       - {"f": "sin(1/x)", "samples": 8000, "from": 0}
   caption: |-
     The graph of $x \mapsto \sin(1/x)$ on $(0, \infty)$.
-  alt: "A wave whose oscillations crowd together toward x = 0, and which flattens toward the x-axis on the right."
+  alt: "The graph of y = sin(1/x) for x greater than 0, which oscillates faster and faster toward x = 0 and approaches 0 as x increases."
 is: [continuous]
 is_not: [uniformly_continuous]
 why:

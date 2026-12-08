@@ -12,7 +12,7 @@ figure:
       - {"f": "pi/2", "dash": true, "color": 5}
   caption: |-
     The graph of $r \mapsto \arctan r$ on $[0, \infty)$, and the line $y = \pi/2$ (dashed).
-  alt: "A curve rising from the origin and leveling off below a dashed horizontal line at pi/2."
+  alt: "The graph of arctan(r) for r greater than or equal to 0, which starts at the origin, increases, and approaches pi/2."
 is: [
   class_K,
   positive_definite_function

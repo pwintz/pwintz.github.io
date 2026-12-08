@@ -19,7 +19,7 @@ levels:
         b: [0.2, 0, 1.7]
       caption: |-
         Sets $A$ and $B$ (the disks), and whether $A \subseteq B$. Drag $A$ and $B$.
-      alt: "A small disk A inside a larger disk B in a rectangle, which can be dragged so that part of A, shaded in vermillion, sticks out of B."
+      alt: "A Venn diagram of a set A inside a set B, so A is a subset of B. The sets can be moved so that some elements of A are not in B, and then A is not a subset of B."
 properties:
   - |-
     Every set is a subset of itself, and the [empty set](/dictionary/definitions/empty-set) is a subset of every set.

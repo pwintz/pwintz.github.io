@@ -11,7 +11,7 @@ figure:
       - {"f": "1/x", "label": "f"}
   caption: |-
     The graph of $f(x) = 1/x$.
-  alt: "A hyperbola in two pieces: one in the upper right, one in the lower left, each approaching the axes."
+  alt: "The graph of y = 1/x, a hyperbola in two pieces: one for positive x and one for negative x, each approaching the axes."
 values:
   limit_of_function: '$\lim_{x \to 0} f(x)$ does not exist'
   left_limit: '$\lim_{x \to 0^{-}} f(x)$ does not exist'

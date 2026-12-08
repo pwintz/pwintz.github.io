@@ -12,7 +12,7 @@ figure:
       - {"at": [0, 0]}
   caption: |-
     The graph of $f(x) = 1 / \ln(1/x)$ on $(0, 1/2]$, with $f(0) = 0$ (dot).
-  alt: "A curve rising very steeply from the origin and then more slowly up to x = 1/2."
+  alt: "The graph of f, which increases very steeply from the origin and then more slowly up to x = 1/2."
 is: [uniformly_continuous]
 is_not: [
   Holder_continuous,

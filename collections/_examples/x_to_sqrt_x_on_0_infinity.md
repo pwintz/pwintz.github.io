@@ -10,7 +10,7 @@ figure:
       - {"f": "sqrt(x)", "from": 0, "ends": "[ "}
   caption: |-
     The graph of $x \mapsto \sqrt{x}$ on $[0, \infty)$.
-  alt: "A curve rising steeply from the origin and then more and more slowly, with a dot at the origin."
+  alt: "The graph of y = the square root of x, which starts at the origin, increases steeply, and then increases more and more slowly."
 is: [
   continuous,
   uniformly_continuous

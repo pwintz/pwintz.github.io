@@ -15,7 +15,7 @@ figure:
       - { point: [0, 0], label: "center", words: true, label_at: [0.15, -0.6] }
   caption: |-
     The circle $x^2 + y^2 = 9$, with its center, a radius (green), and a diameter (orange).
-  alt: "A circle of radius 3 around the origin, with a dot at the center, a radius of length 3 from the center up and to the right, and a horizontal diameter of length 6."
+  alt: "A circle of radius 3 with its center, a radius of length 3, and a diameter of length 6."
 is: [circle]
 values:
   radius: '$r = 3$'

@@ -14,7 +14,7 @@ figure:
       - { f: "(sin(t) - cos(t))/2 + 2.5 exp(-t)", from: 0, ends: "[ ", dash: true }
   caption: |-
     The steady state $(\sin t - \cos t)/2$ (blue) and the solution with $x(0) = 2$ (orange, dashed).
-  alt: "A wave of amplitude about 0.7, and a dashed curve starting at height 2 that settles onto the wave."
+  alt: "A sinusoid of amplitude about 0.7, and a solution starting at 2 that approaches the sinusoid."
 is: [steady_state]
 is_not: [
   equilibrium,

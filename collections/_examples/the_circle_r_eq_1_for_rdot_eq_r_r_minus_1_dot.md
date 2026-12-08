@@ -15,7 +15,7 @@ figure:
       - { trajectory: [1.05, 0], t: 2.6, color: 2 }
   caption: |-
     The vector field of $\dot{r} = r (r - 1)$, $\dot{\theta} = 1$, with the circle $r = 1$ (orange) and the trajectories from $r = 0.95$ (blue) and $r = 1.05$ (green).
-  alt: "Gray arrows, an orange unit circle, a trajectory spiraling inward from just inside the circle, and one spiraling outward from just outside."
+  alt: "The vector field, the unit circle, and two solutions: one starting just inside the circle and spiraling in, and one starting just outside and spiraling out."
 is: [
   periodic_orbit,
   limit_cycle,

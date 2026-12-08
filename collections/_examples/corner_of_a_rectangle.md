@@ -13,7 +13,7 @@ figure:
       - { segment: [[0, 0], [0, 2]], color: 1 }
   caption: |-
     A rectangle (dashed), with two adjacent sides (orange).
-  alt: "A dashed rectangle with its bottom and left sides drawn solid in orange, meeting at the lower-left corner."
+  alt: "A rectangle and its corner at the lower left, made of the bottom side and the left side."
 is: [
   right_angle,
   perpendicular

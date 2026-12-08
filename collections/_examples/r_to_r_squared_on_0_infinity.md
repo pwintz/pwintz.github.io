@@ -11,7 +11,7 @@ figure:
       - {"f": "r^2", "from": 0, "ends": "[ "}
   caption: |-
     The graph of $r \mapsto r^2$ on $[0, \infty)$.
-  alt: "A curve rising from the origin, steeper and steeper, with a dot at the origin."
+  alt: "The graph of r squared for r greater than or equal to 0, which starts at the origin and increases faster and faster."
 is: [
   class_K,
   class_K_infinity,

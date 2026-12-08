@@ -11,7 +11,7 @@ levels:
       params: { square: true }
       caption: |-
         The corner $B$ of a square, with the mark for a right angle.
-      alt: A shaded square with a corner B, its two sides from B through A and through C drawn as arrows, and a small square at B marking the right angle.
+      alt: "A square with the right angle at its corner B, between the sides from B through A and from B through C."
   high-school:
     text: |-
       A _right angle_ is an angle that measures

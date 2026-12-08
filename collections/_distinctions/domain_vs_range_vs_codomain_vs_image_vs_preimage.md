@@ -26,7 +26,7 @@ figure:
     b: ["6", "8"]
   caption: |-
     A function $f : X \to Y$, with a set $A \subseteq X$ and a set $B \subseteq Y$.
-  alt: "An oval of inputs 1 to 4 with arrows to an oval of outputs 5 to 8, with a menu that highlights the domain, the codomain, the range, the image of a set A, or the preimage of a set B."
+  alt: "A function from the inputs 1 to 4 to the outputs 5 to 8. The domain, the codomain, the range, the image of a set A, or the preimage of a set B can be chosen to be marked."
 examples_note: >-
   Each cell is the ___ of the function in that row.
 examples:

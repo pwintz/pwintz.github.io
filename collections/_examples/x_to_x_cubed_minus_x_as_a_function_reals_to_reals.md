@@ -15,7 +15,7 @@ figure:
       - { at: [1, 0], color: 1 }
   caption: |-
     The graph of $x \mapsto x^3 - x$, with the points at $x = -1$, $x = 0$, and $x = 1$ (dots).
-  alt: "An S-shaped cubic curve that rises from the bottom left to the top right, with a hump between -1 and 0 and a dip between 0 and 1, and dots where it crosses the x-axis at -1, 0, and 1."
+  alt: "The graph of y = x cubed minus x, which has a local maximum between -1 and 0 and a local minimum between 0 and 1, and its zeros at -1, 0, and 1."
 is: [surjective]
 is_not: [
   injective,

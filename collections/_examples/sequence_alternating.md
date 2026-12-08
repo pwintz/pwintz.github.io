@@ -13,7 +13,7 @@ figure:
       - { f: "(-1)^(n + 1)", from: 1, to: 12, discrete: true }
   caption: |-
     The terms $a_n = (-1)^{n + 1}$, for $n$ from $1$ to $12$.
-  alt: "Dots alternating between heights 1 and -1."
+  alt: "The terms of the sequence, which alternate between 1 and -1."
 is: [
   bounded,
   divergent_sequence

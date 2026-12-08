@@ -12,7 +12,7 @@ figure:
       - {"f": "2x"}
   caption: |-
     The graph of the function that doubles numbers, $y = 2x$.
-  alt: "A straight line through the origin that rises 2 for each 1 to the right."
+  alt: "The graph of the doubling function, the line y = 2x through the origin with slope 2."
 values:
   fixed_point: '$0$'
 why:

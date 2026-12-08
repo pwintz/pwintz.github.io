@@ -15,7 +15,7 @@ figure:
       - { f: "-1", dash: true, same: true }
   caption: |-
     The terms $a_n = (-1)^n (1 + 1/n)$, for $n$ from $1$ to $15$, with the lines $y = 1$ and $y = -1$ (dashed).
-  alt: "Dots alternating above 1 and below -1, getting closer to 1 and -1."
+  alt: "The terms of the sequence, which alternate between values above 1 and below -1 and approach 1 and -1."
 values:
   minimum: '$\min_n a_n = a_1 = -2$'
   maximum: '$\max_n a_n = a_2 = \frac{3}{2}$'

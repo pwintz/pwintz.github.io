@@ -13,7 +13,7 @@ figure:
       - {"at": [0, 0]}
   caption: |-
     The graph of $f(x) = x \sin(1/x)$, with $f(0) = 0$ (dot).
-  alt: "A wave that oscillates faster and faster toward x = 0 while its height shrinks to 0, with a dot at the origin."
+  alt: "The graph of the function, which oscillates faster and faster toward x = 0 while its height shrinks to 0, and the point (0, 0)."
 values:
   one_sided_derivative: '$f_{+}^{\prime}(0)$ and $f_{-}^{\prime}(0)$ do not exist'
   dini_derivative: '$D^{+} f(0) = D^{-} f(0) = 1$ and $D_{+} f(0) = D_{-} f(0) = -1$'

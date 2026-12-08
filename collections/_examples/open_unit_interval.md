@@ -11,7 +11,7 @@ figure:
       - { interval: [0, 1], ends: "()" }
   caption: |-
     The interval $(0, 1)$.
-  alt: "A number line with the segment from 0 to 1 highlighted, with hollow dots at both ends."
+  alt: "A number line with the interval from 0 to 1, which excludes both endpoints."
 values:
   interior: '$\operatorname{int} (0, 1) = (0, 1)$'
   boundary: '$\partial (0, 1) = \setdef{0, 1}$'

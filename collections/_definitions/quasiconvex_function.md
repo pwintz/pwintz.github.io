@@ -23,7 +23,7 @@ levels:
           - { at: [3, 1.7320508], color: 1 }
       caption: |-
         The graph of $f(x) = \sqrt{\abs{x}}$ (blue), two points on the graph (dots), and the horizontal line through the higher of the two points (dashed).
-      alt: "A graph shaped like a gull's wings, with a sharp point at the origin, two dots on it at x = -1 and x = 3, and a dashed horizontal segment at the height of the higher dot, above the graph between the dots."
+      alt: "The graph of a quasiconvex function that is not convex, with a corner at its minimum at the origin, the points on it at x = -1 and x = 3, and the height of the higher point, which the graph stays below between them."
   undergraduate:
     text: |-
       Consider a function $f : C \to \reals$ on a [convex set](/dictionary/definitions/convex-set) $C$.

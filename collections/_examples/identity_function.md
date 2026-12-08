@@ -12,7 +12,7 @@ figure:
       - {"f": "x"}
   caption: |-
     The graph of the identity function $x \mapsto x$.
-  alt: "A straight line through the origin with slope 1."
+  alt: "The graph of the identity function, the line y = x through the origin with slope 1."
 is: [
   idempotent,
   identity_element

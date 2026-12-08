@@ -21,7 +21,7 @@ levels:
       caption: |-
         An angle, a circle of radius $r$ around its vertex (dashed), and the arc of length $s$ that the angle cuts from the circle.
         Drag $A$ or $C$, and change $r$ with the slider.
-      alt: An angle with vertex B and sides through A and C, a dashed circle of radius r around B, and the arc s of that circle inside the angle, highlighted. A slider sets r.
+      alt: "An angle with vertex B and sides through A and C, a circle of radius r around B, and the arc s of that circle inside the angle. The radius r can be changed."
   undergraduate:
     context: inner product spaces
     text: |-

@@ -14,7 +14,7 @@ figure:
       - { point: [1, 0], label: "(1, 0)" }
   caption: |-
     The unit circle (blue), with the set $v_1 = 0$ drawn through the point $(1, 0)$ (orange).
-  alt: "A unit circle with a vertical line touching it at (1, 0)."
+  alt: "The unit circle and the vertical line x = 1, which touches the circle only at the point (1, 0)."
 is: [
   tangent_space,
   contingent_cone,

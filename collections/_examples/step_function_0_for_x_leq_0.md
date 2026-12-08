@@ -12,7 +12,7 @@ figure:
       - {"f": "1", "same": true, "from": 0, "ends": "( "}
   caption: |-
     The graph of the step function, with the value $0$ at $x = 0$ (filled dot).
-  alt: "A horizontal line at height 0 for negative x ending in a filled dot at the origin, and a horizontal line at height 1 starting with a hollow dot at x = 0."
+  alt: "The graph of the step function, which is 0 for x less than or equal to 0 and 1 for x greater than 0, so its value at 0 is 0."
 is: [
   jump_discontinuity,
   lower_semicontinuous

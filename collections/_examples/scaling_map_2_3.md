@@ -13,7 +13,7 @@ figure:
       - { polygon: [[0, 0], [0.4, 0], [0.4, 0.8], [1, 0.8], [1, 1.1], [0.4, 1.1], [0.4, 1.5], [1.2, 1.5], [1.2, 1.8], [0, 1.8]], map: [[2, 0], [0, 3]], color: 1, label: "f(F)" }
   caption: |-
     A shape $F$ (blue) and its image $f(F)$ under $f(x, y) = (2x, 3y)$ (orange).
-  alt: "A letter-F shape and its image stretched twice as wide and three times as tall."
+  alt: "A letter F and its image under the scaling map, stretched by a factor of 2 horizontally and 3 vertically."
 values:
   jacobian: 'The matrix $$Df(x, y) = \begin{bmatrix} 2 & 0 \\ 0 & 3 \end{bmatrix}$$'
   jacobian_determinant: '$\det Df(x, y) = 2 \cdot 3 = 6$'

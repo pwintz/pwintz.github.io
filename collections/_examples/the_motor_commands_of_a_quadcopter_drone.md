@@ -7,7 +7,7 @@ figure:
   caption: |-
     A quadcopter drone, with the thrust of its rotors (green) and its weight (orange).
     Change the motor command with the slider.
-  alt: A side view of a quadcopter drone with green thrust arrows pointing up from its rotors and an orange weight arrow pointing down beside it. A slider sets the motor command.
+  alt: "A side view of a quadcopter drone with the thrust of its rotors pushing up and its weight pulling down. The motor command can be changed."
 is: [
   exogenous_input,
   control_input

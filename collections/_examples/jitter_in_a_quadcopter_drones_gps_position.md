@@ -7,7 +7,7 @@ figure:
   caption: |-
     GPS readings of the position of a quadcopter drone flying to the right past clouds and trees, taken periodically, each with the drone's actual position at the reading.
     The button pauses the flight, and the slider changes the noise level.
-  alt: A side view of a quadcopter drone flying to the right past scrolling clouds and trees, with purple crosses for its periodic GPS readings scattered around dots where the drone was. A slider sets the noise level.
+  alt: "A side view of a quadcopter drone flying to the right, with its periodic GPS readings scattered around the positions where it actually was. The noise level can be changed."
 is: [
   exogenous_input,
   measurement_noise

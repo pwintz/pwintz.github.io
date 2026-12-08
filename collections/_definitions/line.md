@@ -23,7 +23,7 @@ levels:
           - { point: [2, 1.25], label: B }
       caption: |-
         The line $\overleftrightarrow{AB}$, which continues past both edges of the picture.
-      alt: A straight line through two dots labeled A and B that reaches both edges of the picture.
+      alt: "A line through two points A and B, extending without end in both directions."
   undergraduate:
     text: |-
       Consider a point $\vect{a}$ and a nonzero vector $\vect{v}$ in $\reals^n$.

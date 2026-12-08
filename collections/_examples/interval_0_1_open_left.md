@@ -11,7 +11,7 @@ figure:
       - { interval: [0, 1], ends: "(]" }
   caption: |-
     The interval $(0, 1]$.
-  alt: "A number line with the segment from 0 to 1 highlighted, with a hollow dot at 0 and a filled dot at 1."
+  alt: "A number line with the interval from 0 to 1, which excludes 0 and includes 1."
 values:
   minimum: '$\min (0, 1]$ does not exist'
   maximum: '$\max (0, 1] = 1$'

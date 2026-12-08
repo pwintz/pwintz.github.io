@@ -21,7 +21,7 @@ figure:
       - { from: in3, to: out6 }
   caption: |-
     The function that doubles numbers, from the inputs $1$, $2$, and $3$ to the outputs $2$, $4$, and $6$.
-  alt: Three circles for the inputs 1, 2, and 3 on the left, with arrows to three circles for the outputs 2, 4, and 6 on the right.
+  alt: "The doubling function on the inputs 1, 2, and 3: 1 maps to 2, 2 maps to 4, and 3 maps to 6."
 values:
   image: '$\setdef{2, 4, 6}$'
 why:

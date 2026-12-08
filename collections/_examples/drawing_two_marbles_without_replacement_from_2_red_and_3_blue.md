@@ -25,7 +25,7 @@ figure:
   caption: |-
     A probability tree for drawing two marbles without replacement from a bag of $2$ red and $3$ blue marbles.
     Choose a probability to calculate, or click a leaf.
-  alt: A tree that splits into a red first marble with probability 2/5 and a blue first marble with probability 3/5, and then each branch splits into a red or blue second marble.
+  alt: "A probability tree: the first marble is red with probability 2/5 or blue with probability 3/5, and then each branch splits into a red or blue second marble."
 values:
   conditional_probability: '$P(R_2 \mid R_1) = 1/4$'
 why:

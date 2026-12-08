@@ -11,7 +11,7 @@ figure:
       - {"f": "cos x", "label": "\\cos", "from": -3.14159265, "to": 3.14159265, "ends": "[]"}
   caption: |-
     The graphs of $\sin$ and $\cos$ on $[-\pi, \pi]$.
-  alt: "Two waves between -1 and 1 on the interval from -pi to pi: sine through the origin and cosine with a peak at the origin."
+  alt: "The graphs of sine and cosine on the interval from -pi to pi, which oscillate between -1 and 1: sine passes through the origin, and cosine has its maximum at x = 0."
 is: [orthogonal_vectors]
 is_not: [perpendicular]
 why:

@@ -10,7 +10,7 @@ figure:
   caption: |-
     A wheel, with the starting position of the blue spoke (dashed) and its turn so far (spiral), labeled with the angle of rotation.
     Play two counterclockwise turns.
-  alt: A wheel with six spokes, one of them blue, which a button turns twice around the axle. A dashed line marks its starting position, and a spiral arrow shows how far it has turned.
+  alt: "A wheel that a button turns twice around counterclockwise, with its starting position and how far it has turned."
 values:
   angle_geometric_figure: 'A zero angle'
   angular_measure: '$0^\circ$'

@@ -9,7 +9,7 @@ figure:
       - {"f": "e^x"}
   caption: |-
     The graph of $x \mapsto e^x$.
-  alt: "A curve that rises from just above the x-axis on the left, steeper and steeper to the right."
+  alt: "The graph of y = e to the x, which approaches 0 to the left and increases faster and faster to the right."
 is: [injective]
 is_not: [
   surjective,

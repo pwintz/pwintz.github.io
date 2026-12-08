@@ -12,7 +12,7 @@ figure:
       - {"f": "sqrt(x - 4)", "label": "f \\circ g", "from": 4, "ends": "[ "}
   caption: |-
     The graphs of $f(x) = \sqrt{x}$, $g(x) = x - 4$, and $(f \circ g)(x) = \sqrt{x - 4}$.
-  alt: "A square-root curve from the origin for f, a straight line for g, and the same square-root curve starting at x = 4 for f composed with g."
+  alt: "The graphs of f(x) = the square root of x, g(x) = x - 4, and their composition, the square root of x - 4, which is the graph of f shifted to start at x = 4."
 is: [function_composition]
 values:
   function_composition: '$(f \circ g)(x) = \sqrt{x - 4}$, for $x \geq 4$'

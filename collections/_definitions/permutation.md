@@ -22,7 +22,7 @@ levels:
         choose: true
       caption: |-
         The permutations of $k$ of $n$ objects, each drawn as a row of boxes.
-      alt: "Every ordered list of k of n lettered objects, each drawn as a row of boxes with one token in each box, with menus for n and k in a sentence above it and the count below it."
+      alt: "Every ordered list of k of n lettered objects. The numbers n and k can be chosen, and the number of lists is given."
   undergraduate:
     context: combinatorics
     text: |-
@@ -43,7 +43,7 @@ levels:
         sigma: [B, D]
       caption: |-
         A function $\sigma : \setdef{1, \dots, k} \to S$, as arrows from $1, \dots, k$ to the elements of $S$, and the list $(\sigma(1), \dots, \sigma(k))$.
-      alt: "Dots 1 to k in an oval with arrows to lettered tokens in a round set S, and the list of the outputs as a row of boxes, with menus for n, k, and each output."
+      alt: "A function from the numbers 1 to k to a set S of lettered objects, and the list of its outputs. The numbers n and k and each output can be chosen."
 properties:
   - |-
     The [number of permutations](/dictionary/definitions/number-of-permutations) of $k$ of $n$ objects is $P(n, k) = n! / (n - k)!$, and the number of permutations of all $n$ objects is $n!$.

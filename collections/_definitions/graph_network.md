@@ -24,7 +24,7 @@ levels:
           - { from: c, to: e }
       caption: |-
         A graph with five vertices, $A$ to $E$, and five edges.
-      alt: Five dots labeled A to E, joined by five lines.
+      alt: "A graph with five vertices, A to E, and five edges."
   undergraduate:
     context: graph theory
     text: |-

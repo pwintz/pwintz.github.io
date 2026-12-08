@@ -16,6 +16,6 @@ figure:
       - { point: [1, 1], color: 1, spin: true }
   caption: |-
     A square (blue) and its rotation by $90°$ about its center (orange, dashed).
-  alt: "A square, and a dashed copy of it that turns a quarter turn about the center, over and over, and lands exactly on the original."
+  alt: "A square and a copy of it that rotates a quarter turn about the center, over and over, and lands exactly on the original."
 is: [automorphism]
 ---

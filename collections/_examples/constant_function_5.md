@@ -10,7 +10,7 @@ figure:
       - {"f": "5"}
   caption: |-
     The graph of $x \mapsto 5$.
-  alt: "A horizontal line at height 5."
+  alt: "The graph of the constant function 5, a horizontal line at height 5."
 is: [
   constant_function,
   idempotent

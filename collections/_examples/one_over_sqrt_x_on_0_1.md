@@ -10,7 +10,7 @@ figure:
       - {"f": "1/sqrt(x)", "label": "f", "from": 0, "to": 1, "ends": " ]"}
   caption: |-
     The graph of $f(x) = 1 / \sqrt{x}$ on $(0, 1]$.
-  alt: "A curve that falls from very high near x = 0 to height 1 at x = 1."
+  alt: "The graph of 1 over the square root of x, which goes to infinity as x approaches 0 and decreases to 1 at x = 1."
 values:
   riemann_integral: 'None'
   improper_integral: '$\int_0^1 x^{-1/2} \dx = 2$'

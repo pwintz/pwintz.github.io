@@ -16,7 +16,7 @@ levels:
       caption: |-
         The numbers $2, 4, 9$ as points, with their mean as a dotted line.
         Drag the points up and down.
-      alt: Three points at heights 2, 4, and 9, with a dotted horizontal line at their mean, 5. The points can be dragged up and down, and the line moves to their new mean.
+      alt: "The numbers 2, 4, and 9 and their mean, 5. The numbers can be changed, and the mean changes with them."
   high-school:
     text: |-
       Consider data $x_1, \dots, x_n$.

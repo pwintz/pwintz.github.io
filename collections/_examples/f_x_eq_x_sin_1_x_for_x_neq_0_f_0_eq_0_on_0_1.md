@@ -13,7 +13,7 @@ figure:
       - {"at": [0, 0]}
   caption: |-
     The graph of $f(x) = x \sin(1/x)$ on $(0, 1]$, with $f(0) = 0$ (dot).
-  alt: "A wave that oscillates faster and faster toward x = 0 while its height shrinks to 0, with dots at the origin and at x = 1."
+  alt: "The graph of f on the interval from 0 to 1, which oscillates faster and faster toward x = 0 while its height shrinks to 0, and its endpoints at x = 0 and x = 1."
 is: [uniformly_continuous]
 is_not: [absolutely_continuous]
 why:

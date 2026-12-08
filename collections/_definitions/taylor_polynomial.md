@@ -13,7 +13,7 @@ levels:
       caption: |-
         The graph of $f(x) = \sin x$ and its Taylor polynomial $P_n$ of degree $n$ at $a$ (dashed).
         Drag $a$, and change $n$ with the slider.
-      alt: "A sine wave and a dashed polynomial curve that follows the wave near a point a on the x-axis and turns away from it farther out. The point a can be dragged, and a slider sets the degree n."
+      alt: "The graph of sine and its Taylor polynomial of degree n at a point a, which is close to sine near a and moves away from it farther out. The point a and the degree n can be changed."
   undergraduate:
     text: |-
       Consider a function $f : I \to \reals$ on an [open interval](/dictionary/definitions/open-interval) $I$, a point $a \in I$, and a number $n \geq 0$ such that $f$ is $n$ times [differentiable](/dictionary/definitions/differentiable) at $a$.

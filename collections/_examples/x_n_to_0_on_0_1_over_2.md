@@ -19,7 +19,7 @@ figure:
       - {"f": "x^32", "from": 0, "to": 0.5, "ends": "[]"}
   caption: |-
     The graphs of $f_n(x) = x^n$ on $[0, 1/2]$ for $n = 1, 2, 4, 8, 16, 32$.
-  alt: "Six curves from the origin to x = 1/2, each lower than the last, crowding onto the x-axis."
+  alt: "The graphs of x to the power n for six values of n, on the interval from 0 to 1/2. Each is lower than the last, and they approach 0."
 is: [
   uniform_in_parameter,
   uniform_convergence

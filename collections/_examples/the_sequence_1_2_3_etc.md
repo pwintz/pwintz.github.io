@@ -12,7 +12,7 @@ figure:
       - { f: "n", from: 1, to: 10, discrete: true }
   caption: |-
     The terms $1, 2, 3, \dots, 10$.
-  alt: "Dots rising in a straight line, one unit at each step."
+  alt: "The terms of the sequence 1, 2, 3, and so on, which increase by 1 at each step."
 is: [
   divergent_sequence,
   sequence

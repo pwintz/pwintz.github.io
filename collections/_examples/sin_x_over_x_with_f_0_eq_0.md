@@ -13,7 +13,7 @@ figure:
       - {"at": [0, 0]}
   caption: |-
     The graph of $f(x) = (\sin x)/x$ for $x \neq 0$, with $f(0) = 0$ (filled dot) and the point $(0, 1)$ missing (hollow dot).
-  alt: "A wave with a central peak approaching height 1 and shrinking ripples on both sides, with a hollow dot at (0, 1) and a filled dot at the origin."
+  alt: "The graph of f, which is sin(x)/x for x not equal to 0 and approaches 1 at x = 0, but whose value at 0 is 0."
 is: [removable_discontinuity]
 is_not: [
   jump_discontinuity,

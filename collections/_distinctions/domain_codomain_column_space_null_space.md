@@ -34,7 +34,7 @@ figure:
       - { point: [6, -0.8], color: 0, label: "\\vect{0}" }
   caption: |-
     The linear map $\vect{x} \mapsto A \vect{x}$ of a matrix $A$, with its domain, codomain, null space, and column space.
-  alt: "Two ovals, the domain and the codomain. Inside the domain, a smaller oval labeled Null space contains the zero vector, and an arrow goes from the null space to the zero vector of the codomain. Inside the codomain, a smaller oval labeled Column space contains that zero vector. A curved arrow labeled A goes from the domain to the column space."
+  alt: "A linear map A from its domain to its codomain. The null space, a subspace of the domain, contains the zero vector, and A maps every vector of the null space to the zero vector of the codomain. A maps the whole domain onto the column space, a subspace of the codomain that contains its zero vector."
 examples:
   - example: begin_bmatrix_1_2_2_4_end_bmatrix
     why: >-

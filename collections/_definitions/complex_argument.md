@@ -27,7 +27,7 @@ levels:
       caption: |-
         The complex number $z$ in the complex plane, with its modulus $\abs{z}$ (the arrow) and two of its arguments $\theta$ (the arcs): one counterclockwise and one clockwise, with arrowheads showing the directions of rotation.
         Drag $z$.
-      alt: "An arrow from the origin to a point z that can be dragged, starting at -2 + 2i, and two arcs with arrowheads from the positive real axis to the arrow, one counterclockwise and one clockwise, each labeled with its argument theta as a multiple of pi, such as theta = 3 pi / 4 and theta = -5 pi / 4."
+      alt: "A complex number z, which can be moved, starting at -2 + 2i, as a vector from the origin, and its two arguments, the counterclockwise and clockwise angles from the positive real axis, as multiples of pi, such as theta = 3 pi / 4 and theta = -5 pi / 4."
   undergraduate:
     context: complex analysis
     text: |-

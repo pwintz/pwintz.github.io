@@ -13,7 +13,7 @@ figure:
       - { point: [0, 0], open: true, color: 1, label: "0" }
   caption: |-
     The set $(0, 1]$ (blue) and the point $0$ (orange).
-  alt: "A number line with the segment from 0 to 1 highlighted, hollow at 0 and filled at 1, with the hollow dot at 0 in orange."
+  alt: "A number line with the interval from 0 to 1, which excludes 0 and includes 1, and the number 0."
 is: [
   limit_point,
   adherent_point

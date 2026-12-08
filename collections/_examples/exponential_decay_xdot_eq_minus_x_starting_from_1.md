@@ -14,7 +14,7 @@ figure:
       - { at: [0, 1] }
   caption: |-
     The trajectory $x(t) = e^{-t}$, with $x(0) = 1$ (dot).
-  alt: "A decaying exponential curve through the point (0, 1)."
+  alt: "The solution starting from 1, which decays exponentially toward 0."
 values:
   trajectory: '$x(t) = e^{-t}$'
   orbit: '$\mathcal{O}(1) = (0, \infty)$'

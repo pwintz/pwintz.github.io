@@ -14,7 +14,7 @@ figure:
       - { trajectory: [1.5, 0], t: 6.28 }
   caption: |-
     The vector field $(y, -x)$, with the unit circle (orange) and the trajectories from $(0.5, 0)$ and $(1.5, 0)$ (blue).
-  alt: "Gray arrows circling the origin clockwise, with three concentric circular orbits; the middle one, of radius 1, in orange."
+  alt: "The vector field, which circles the origin clockwise, and three circular orbits around the origin; the middle one is the unit circle."
 is: [
   periodic_orbit,
   omega_limit_set

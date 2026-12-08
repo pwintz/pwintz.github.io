@@ -18,7 +18,7 @@ levels:
       caption: |-
         The angle $\angle ABC$, with the vertex $B$ and the sides $\overrightarrow{BA}$ and $\overrightarrow{BC}$.
         Drag $A$ or $C$.
-      alt: Two rays from a vertex B, labeled Side BA and Side BC, through points A and C that can be dragged, with the vertex in red-orange and a gray arc between the sides labeled with its measure in degrees and the words "(Angular measure)".
+      alt: "An angle: two rays from a vertex B, the sides BA and BC, through points A and C that can be moved, and the angular measure of the angle in degrees."
 
 properties:
   - |-

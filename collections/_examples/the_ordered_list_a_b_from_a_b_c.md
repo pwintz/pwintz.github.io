@@ -19,5 +19,5 @@ figure:
     highlight_list: [A, B]
   caption: |-
     The permutations and the combinations of $2$ of the letters $A$, $B$, and $C$, with the permutation $(A, B)$ highlighted.
-  alt: "Three gray groups, one per combination of 2 of the letters A, B, and C, each with a round bag above two rows of boxes; the row A, B is outlined."
+  alt: "The three combinations of 2 of the letters A, B, and C, each with its two permutations. The ordered list (A, B) is marked."
 ---

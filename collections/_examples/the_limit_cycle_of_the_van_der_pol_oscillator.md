@@ -15,7 +15,7 @@ figure:
       - { trajectory: [2.0086, 0], t: 6.7, color: 1 }
   caption: |-
     The Van der Pol vector field $(y, (1 - x^2) y - x)$, with the limit cycle (orange) and trajectories from $(0.1, 0)$ (blue) and $(-3, 3)$ (green).
-  alt: "Gray arrows, a closed loop around the origin in orange, and two trajectories, one spiraling out from near the origin and one spiraling in from outside, both approaching the loop."
+  alt: "The vector field of the Van der Pol oscillator, its limit cycle, a closed orbit around the origin, and two solutions that approach the limit cycle, one spiraling out from near the origin and one spiraling in from outside."
 is: [
   periodic_orbit,
   limit_cycle,

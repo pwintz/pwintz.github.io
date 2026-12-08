@@ -13,7 +13,7 @@ figure:
       - { polygon: [[2, 0], [4, 0], [4, 2], [2, 2]], color: 1 }
   caption: |-
     A square of side $1$ (blue) and a square of side $2$ (orange).
-  alt: "A small shaded square next to a square twice as wide."
+  alt: "Two squares, one twice as wide as the other."
 is_not: [congruent]
 why:
   congruent: >-

@@ -25,7 +25,7 @@ figure:
       - { from: s4, to: s1 }
   caption: |-
     The triangle graph, with $3$ vertices and $3$ edges, and the square graph, with $4$ vertices and $4$ edges.
-  alt: Left, three dots joined in a triangle. Right, four dots joined in a square.
+  alt: "Two graphs: three vertices joined in a triangle, and four vertices joined in a square."
 is_not: [isomorphic]
 why:
   isomorphic: >-

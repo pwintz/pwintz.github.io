@@ -12,7 +12,7 @@ figure:
       - {"f": "1", "same": true, "from": 0, "ends": "[ "}
   caption: |-
     The graph of the indicator of $[0, \infty)$, with the value $1$ at $x = 0$ (filled dot).
-  alt: "A horizontal line at height 0 for negative x ending in a hollow dot at the origin, and a horizontal line at height 1 starting with a filled dot at x = 0."
+  alt: "The graph of the indicator function, which is 0 for negative x and 1 for x greater than or equal to 0, so its value at 0 is 1."
 is: [
   open_map,
   closed_map

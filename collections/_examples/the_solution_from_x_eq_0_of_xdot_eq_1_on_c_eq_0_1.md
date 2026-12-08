@@ -14,7 +14,7 @@ figure:
       - { f: "1", color: 1, dash: true, label: "x = 1", label_at: 1.6 }
   caption: |-
     The solution $x(t) = t$, for $t$ from $0$ to $1$, with the line $x = 1$ (dashed).
-  alt: "A line segment rising from (0, 0) to (1, 1), where it stops."
+  alt: "The solution starting from x = 0, which increases at slope 1 from (0, 0) to (1, 1), where it ends."
 is: [maximal_solution]
 is_not: [complete_solution]
 why:

@@ -11,7 +11,7 @@ figure:
   caption: |-
     The first steps of the construction of the Koch curve, with its four copies in colors.
     Choose "A cover by small balls" to cover the set with balls of diameter $\delta$, and set the exponent $s$.
-  alt: A jagged curve made of four parts in different colors, each a smaller copy of the whole. A slider sets the number of steps.
+  alt: "The Koch curve as four smaller copies of itself, each a third the size of the whole. The number of steps of the construction can be changed."
 values:
   arc_length: '$\infty$'
   diameter: '$1$'

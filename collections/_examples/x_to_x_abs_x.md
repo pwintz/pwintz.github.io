@@ -9,7 +9,7 @@ figure:
       - {"f": "x abs(x)"}
   caption: |-
     The graph of $x \mapsto x \abs{x}$.
-  alt: "A curve through the origin that bends down like -x squared on the left and up like x squared on the right."
+  alt: "The graph of y = x times the absolute value of x, which is minus x squared for negative x and x squared for positive x."
 is: [
   differentiable,
   continuously_differentiable

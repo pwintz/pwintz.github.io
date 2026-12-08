@@ -14,7 +14,7 @@ figure:
       - {"f": "e^(ln(x))", "label": "f \\circ g", "dash": true, "from": 0, "ends": "( "}
   caption: |-
     The graphs of $f(x) = e^x$, $g(x) = \ln x$, and $(f \circ g)(x) = e^{\ln x}$ on $(0, \infty)$ (dashed).
-  alt: "An exponential curve for f, a logarithm curve for g, and a dashed diagonal line for their composition, starting just right of the origin."
+  alt: "The graphs of f, the exponential function, g, the natural logarithm, and their composition, the line y = x for x greater than 0."
 is: [function_composition, identity_function]
 values:
   function_composition: '$(f \circ g)(x) = e^{\ln x} = x$, for $x > 0$'

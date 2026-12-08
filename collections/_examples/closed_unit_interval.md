@@ -7,7 +7,7 @@ figure:
   caption: |-
     The interval $[0, 1]$, as $2$ copies of itself scaled down by a factor of $2$: $[0, 1/2]$ (blue) and $[1/2, 1]$ (orange).
     Choose "A cover by small balls" to cover the set with balls of diameter $\delta$, and set the exponent $s$.
-  alt: A segment from 0 to 1, its left half in blue and its right half in orange.
+  alt: "The interval from 0 to 1 as two copies of itself scaled down by a factor of 2: the interval from 0 to 1/2 and the interval from 1/2 to 1."
 values:
   arc_length: '$1$'
   diameter: '$1$'

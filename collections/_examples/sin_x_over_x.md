@@ -12,7 +12,7 @@ figure:
       - {"at": [0, 1], "open": true}
   caption: |-
     The graph of $f(x) = (\sin x)/x$, with the point $(0, 1)$ missing (hollow dot).
-  alt: "A wave with a tall central peak at height 1 and shrinking ripples on both sides, with a hollow dot at (0, 1)."
+  alt: "The graph of y = sin(x)/x, which approaches 1 at x = 0, where it is undefined, and oscillates with shrinking amplitude on both sides."
 values:
   limit_of_function: '$\lim_{x \to 0} f(x) = 1$'
   left_limit: '$\lim_{x \to 0^{-}} f(x) = 1$'

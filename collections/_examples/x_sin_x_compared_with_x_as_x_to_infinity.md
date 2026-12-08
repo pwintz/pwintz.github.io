@@ -11,7 +11,7 @@ figure:
       - {"f": "x", "label": "g"}
   caption: |-
     The graphs of $f(x) = x \sin x$ and $g(x) = x$.
-  alt: "A wave whose swings grow with distance from the origin, and a straight line through the origin."
+  alt: "The graphs of y = x sin(x), which oscillates with growing amplitude, and y = x."
 is: [big_O]
 is_not: [
   little_o,

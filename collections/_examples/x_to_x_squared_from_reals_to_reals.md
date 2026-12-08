@@ -10,7 +10,7 @@ figure:
       - {"f": "x^2"}
   caption: |-
     The graph of $x \mapsto x^2$.
-  alt: "A parabola opening upward with its vertex at the origin."
+  alt: "The graph of y = x squared, a parabola with its minimum at the origin."
 is: [
   continuous,
   closed_map

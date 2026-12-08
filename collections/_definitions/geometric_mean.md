@@ -25,7 +25,7 @@ levels:
         caption: |-
           Bars of heights $1$, $x_1$, $x_1 x_2$, and $x_1 x_2 x_3$ for the factors $2$, $9$, and $1.5$ (blue), and of heights $1$, $g$, $g^2$, and $g^3$ for their geometric mean $g$ (vermillion), with the ratios between neighboring bars and the cumulative ratio.
           Drag the tops of the blue bars.
-        alt: Two bar charts side by side. The blue bars have heights 1, 2, 18, and 27, with arrows between them labeled times 2, times 9, and times 1.5. The vermillion bars have heights 1, 3, 9, and 27, with arrows labeled times g, where g = 3. Beside each chart, an arrow from height 1 to height 27 is labeled times 27, and a dashed line joins the two last bars. Dragging the blue bars changes the factors, and the vermillion bars follow their new geometric mean.
+        alt: "Two bar charts. In the first, the values 1, 2, 18, and 27, each the previous times 2, 9, and 1.5. In the second, the values 1, 3, 9, and 27, each the previous times the geometric mean g = 3 of those factors. Both reach 27, a total factor of 27. The factors in the first chart can be changed, and the second chart follows their geometric mean."
         text_after: |-
           Scaling by the numbers $x_1, \dots, x_n$ one after another gives the same result as scaling by their geometric mean $g$ at each of the $n$ steps, because
 

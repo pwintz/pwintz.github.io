@@ -14,7 +14,7 @@ figure:
       - { point: [0, -1], color: 1, label: "(0, -1)" }
   caption: |-
     The circle $x^2 + y^2 = 1$, with the line $x = 0$ (dashed) and the points $(0, 1)$ and $(0, -1)$.
-  alt: "A unit circle crossed by the vertical line x = 0 at the two points (0, 1) and (0, -1)."
+  alt: "The unit circle and the vertical line x = 0, which meets the circle at two points, (0, 1) and (0, -1)."
 is: [relation]
 is_not: [
   function,

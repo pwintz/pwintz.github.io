@@ -28,5 +28,5 @@ figure:
   caption: |-
     An airplane before the rotation (faint) and after it, with its axes $R \vect{e}_1$, $R \vect{e}_2$, and $R \vect{e}_3$, the axis of rotation $\vect{u}$ (dashed), and the rings of a $z$-$y$-$x$ gimbal.
     Drag to turn the view.
-  alt: "An airplane turned a quarter turn about the y-axis, so that its nose points straight down, inside three gimbal rings, two of which lie in the same plane."
+  alt: "An airplane rotated a quarter turn about the y-axis, so that its nose points straight down, inside the three rings of a gimbal, two of which lie in the same plane."
 ---

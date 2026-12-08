@@ -15,7 +15,7 @@ levels:
         show: complement
       caption: |-
         The set $X$ (the rectangle), a set $A$ (the disk), and the complement $A^c$ (shaded). Drag $x$ and $A$.
-      alt: "A rectangle X with a disk A inside it; everything in the rectangle outside the disk is shaded blue, and a draggable point x is marked as in or not in the complement."
+      alt: "A Venn diagram of a set A inside a set X, highlighting the complement of A: the elements of X that are not in A. A movable point x is marked as in or not in the complement."
   undergraduate:
     context: a set $X$
     text: |-

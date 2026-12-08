@@ -12,7 +12,7 @@ figure:
       - {"at": [0, 1], "open": true}
   caption: |-
     The graph of $f(x) = (\sin x)/x$ on $(0, \infty)$.
-  alt: "A wave starting near height 1 at the left and rippling toward the x-axis, with smaller and smaller ripples."
+  alt: "The graph of y = sin(x)/x for x greater than 0, which starts near 1 and oscillates toward 0 with shrinking oscillations."
 values:
   riemann_integral: 'None'
   improper_integral: '$\lim_{t \to \infty} \int_0^t \frac{\sin x}{x} \dx = \frac{\pi}{2}$'

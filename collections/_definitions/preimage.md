@@ -20,7 +20,7 @@ levels:
         b: ["6", "8"]
       caption: |-
         A function $f$, a set $B$ of possible outputs, and the preimage $f^{-1}(B)$.
-      alt: "An oval of inputs 1 to 4 with arrows to an oval of outputs 5 to 8; the outputs 6 and 8 are circled as the set B, and the inputs 2 and 3, which map to 6, are circled as its preimage."
+      alt: "A function from the inputs 1 to 4 to the outputs 5 to 8. The set B contains the outputs 6 and 8, and its preimage is the inputs 2 and 3, which map to 6."
   undergraduate:
     text: |-
       Consider a function $f : X \to Y$ and a set $B \subseteq Y$.

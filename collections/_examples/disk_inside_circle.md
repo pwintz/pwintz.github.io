@@ -11,7 +11,7 @@ figure:
       - { circle: [0, 0, 1] }
   caption: |-
     The circle $x^2 + y^2 = 1$.
-  alt: "A circle of radius 1 around the origin."
+  alt: "The unit circle, the circle of radius 1 around the origin."
 values:
   interior: '$\emptyset$'
 why:

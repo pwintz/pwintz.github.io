@@ -10,7 +10,7 @@ figure:
       - {"f": "sin(1/x)", "samples": 8000, "from": 0, "to": 1, "ends": " ]"}
   caption: |-
     The graph of $x \mapsto \sin(1/x)$ on $(0, 1]$.
-  alt: "A wave between -1 and 1 whose oscillations crowd together toward x = 0."
+  alt: "The graph of y = sin(1/x), which oscillates between -1 and 1 faster and faster toward x = 0."
 is: [
   continuous,
   continuously_differentiable,

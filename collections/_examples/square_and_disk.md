@@ -13,7 +13,7 @@ figure:
       - { disk: [0, 0, 0.3], color: 1 }
   caption: |-
     A square (blue) and a small disk centered at the origin (orange).
-  alt: "A shaded square with a small shaded disk at its center."
+  alt: "A square region with a small disk at its center."
 values:
   minkowski_sum: 'A square with rounded corners'
 ---

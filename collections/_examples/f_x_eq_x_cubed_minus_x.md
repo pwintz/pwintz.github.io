@@ -17,7 +17,7 @@ figure:
       - { at: [0, 0], color: 1 }
   caption: |-
     The graph of $f(x) = x^3 - x$, with the points at $x = -1$, $x = -1/2$, and $x = 0$ (dots).
-  alt: "An S-shaped cubic curve that crosses the x-axis at -1, 0, and 1, with a hump between -1 and 0 and a dip between 0 and 1, and dots at x = -1, -1/2, and 0."
+  alt: "The graph of f(x) = x cubed minus x, which has its zeros at -1, 0, and 1, a local maximum between -1 and 0, and a local minimum between 0 and 1, with the points at x = -1, -1/2, and 0."
 is_not: [quasiconvex_function]
 why:
   quasiconvex_function: >-

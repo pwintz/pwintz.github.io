@@ -8,7 +8,7 @@ figure:
     The points $(m, n)$ of $X = \nats^2$ with $m, n \leq 7$, in the columns $X_m$, with $(0, 0)$ circled.
     The points of the chosen set are filled, and the other points are hollow.
     For a set that contains $(0, 0)$, the columns that the set misses infinitely many points of are orange.
-  alt: A square grid of dots for the points (m, n), grouped into vertical columns X0 to X7, with dots continuing up and to the right. A menu chooses a set, whose points are filled dots.
+  alt: "The points (m, n) of the Arens-Fort space, grouped into the columns X0 to X7, continuing up and to the right. A set can be chosen, and its points are marked."
 # !! I spent some time revising this but am
 detail: |-
   A topological space $X$ with underlying set $X = \nats^2$ (where $\nats = \setdef{0, 1, 2, \dots}$) and a topology such that each set $U \subseteq X$ is open if either 

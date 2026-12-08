@@ -21,7 +21,7 @@ levels:
           - { f: "0.5 sin(3t)", dash: true, key: "\\tfrac{1}{2} \\sin 3t" }
       caption: |-
         A signal $f(t) = \sin t + \tfrac{1}{2} \sin 3t$ and the two sine waves that add up to it, with frequencies in the ratio $1 : 3$.
-      alt: A wavy curve, and two dashed sine waves, one slow with height 1 and one three times as fast with height one half, which add up to the wavy curve.
+      alt: "A function that is the sum of two sine waves: one slow with amplitude 1, and one three times as fast with amplitude one half."
   undergraduate:
     text: |-
       Consider an integrable function $f : \reals \to \complexes$.

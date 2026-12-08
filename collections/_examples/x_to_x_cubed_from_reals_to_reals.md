@@ -10,7 +10,7 @@ figure:
       - {"f": "x^3"}
   caption: |-
     The graph of $x \mapsto x^3$.
-  alt: "A curve through the origin, flat there, falling steeply to the left and rising steeply to the right."
+  alt: "The graph of y = x cubed, which passes through the origin with slope 0, decreases steeply to the left, and increases steeply to the right."
 is: [
   continuous,
   open_map,

@@ -15,7 +15,7 @@ figure:
       - { point: [0.45, -0.3], open: true, color: 1 }
   caption: |-
     A closed disk, with two points removed (hollow dots).
-  alt: "A shaded disk with two hollow dots inside it."
+  alt: "A closed disk with two points inside it removed."
 is_not: [circle_topological]
 why:
   circle_topological: >-

@@ -11,7 +11,7 @@ figure:
       - { interval: [0, 1], ends: "[)" }
   caption: |-
     The interval $[0, 1)$.
-  alt: "A number line with the segment from 0 to 1 highlighted, with a filled dot at 0 and a hollow dot at 1."
+  alt: "A number line with the interval from 0 to 1, which includes 0 and excludes 1."
 is: [borel_set]
 is_not: [
   open_set,

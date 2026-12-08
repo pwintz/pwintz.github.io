@@ -12,7 +12,7 @@ figure:
       - { polygon: [[-1, -1], [1, -1], [1, 1], [-1, 1]] }
   caption: |-
     A solid square.
-  alt: "A shaded square with solid edges."
+  alt: "A square together with its inside, including its sides."
 values:
   interior: 'The inside of the square, without its edges'
   boundary: 'Its four edges'

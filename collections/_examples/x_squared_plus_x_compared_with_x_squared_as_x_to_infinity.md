@@ -11,7 +11,7 @@ figure:
       - {"f": "x^2", "label": "g"}
   caption: |-
     The graphs of $f(x) = x^2 + x$ and $g(x) = x^2$.
-  alt: "Two upward parabolas of the same shape, one shifted from the other."
+  alt: "The graphs of y = x squared plus x and y = x squared, two parabolas of the same shape, one shifted from the other."
 is: [
   big_O,
   big_Theta,

@@ -14,7 +14,7 @@ figure:
       - { point: [1, 0], label: "(1, 0)" }
   caption: |-
     The closed unit disk (blue), with the set $v_1 \leq 0$ drawn from the point $(1, 0)$ (orange).
-  alt: "A shaded unit disk, and a shaded half-plane to the left of the vertical line through (1, 0)."
+  alt: "The closed unit disk, and the half-plane of points to the left of the vertical line x = 1, which contains the disk and touches it at (1, 0)."
 is: [
   contingent_cone,
   clarke_tangent_cone

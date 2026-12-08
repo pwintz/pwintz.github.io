@@ -10,7 +10,7 @@ figure:
       - { f: "-exp(-x^2)", label: f }
   caption: |-
     The graph of $f(x) = -e^{-x^2}$.
-  alt: "An upside-down bell curve with its lowest point at (0, -1), rising toward the x-axis on both sides."
+  alt: "The graph of f, which has its minimum, -1, at x = 0 and increases toward 0 on both sides."
 is: [
   pseudoconvex_function,
   quasiconvex_function

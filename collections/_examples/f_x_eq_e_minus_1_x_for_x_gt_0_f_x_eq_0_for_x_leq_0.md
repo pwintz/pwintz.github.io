@@ -12,7 +12,7 @@ figure:
       - {"f": "e^(-1/x)", "same": true, "from": 0}
   caption: |-
     The graph of $f(x) = e^{-1/x}$ for $x > 0$ and $f(x) = 0$ for $x \leq 0$.
-  alt: "A graph along the x-axis for negative x, then rising very slowly from the origin and leveling off below height 1."
+  alt: "The graph of f, which is 0 for x less than or equal to 0, then increases very slowly from the origin and approaches 1."
 is: [
   differentiable,
   continuously_differentiable,

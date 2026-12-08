@@ -12,7 +12,7 @@ figure:
       - {"f": "sin t"}
   caption: |-
     The graph of $t \mapsto \sin t$.
-  alt: "A wave between -1 and 1 that passes through the origin."
+  alt: "The graph of sin(t), which oscillates between -1 and 1 and passes through the origin."
 is: [
   periodic,
   recurrent

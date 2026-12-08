@@ -437,11 +437,14 @@ figure:
     # calc_corner / key_corner: (Optional) move the calculation box or the key to another corner.
   caption: |-
     The graph of $f(x) = x^2$.
-  alt: "A parabola opening upward with its vertex at the origin."
+  alt: "The graph of f(x) = x squared, a parabola with its minimum at the origin."
 ```
 
 **Captions** only say what is drawn (and, briefly, how to use the controls, such as "Drag $a$.").
 Explanations go in the definition or the example's `why`.
+
+**Alt text** (`alt`) is for readers who can't see the figure, so it says what the figure shows, not how it looks: name the mathematical objects and how they are related ("the interval from 0 to 1, which excludes 0", not "a hollow dot at 0"), and what the reader can change.
+Never name colors, shading, line styles, or the shapes used to draw sets (ovals, disks, boxes).
 
 **Conventions** (handled by the helpers in `widget.ts`, `plot2d.ts`, and `common/scene3d.ts`):
 text in the figure matches the page (math is typeset by MathJax); calculations go in a box over a corner of the canvas (`showCalc`) and keys in another (`showKey`); sliders, menus, and buttons (`addSlider`, `addSelect`, `addButton`) go in a panel beside the canvas (below it only on a narrow screen), never in a row under the figure, and a menu's math label uses `mathLabel`; numbers that change keep a steady width; labels keep clear of curves; dots can show their values on hover (`HoverTips`); and plots where shapes or slopes matter use equal scales (`equal: true` in `function-plot`, and always in `plane`).

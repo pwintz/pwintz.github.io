@@ -18,7 +18,7 @@ figure:
   caption: |-
     The probability density $f$ of $X$, with the area for $P(a \leq X \leq b)$ shaded.
     Drag $a$ and $b$.
-  alt: The bell-shaped graph of the standard normal density, with the area under it shaded between a and b, which can be dragged.
+  alt: "The density of the standard normal distribution and the area under it between a and b, which is the probability that the random variable is between a and b. The numbers a and b can be moved."
 is: [continuous_distribution]
 is_not: [
   discrete_distribution,

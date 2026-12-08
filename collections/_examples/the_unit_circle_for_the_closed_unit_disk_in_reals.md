@@ -12,7 +12,7 @@ figure:
       - { circle: [0, 0, 1], color: 1 }
   caption: |-
     The closed unit disk (blue), with the unit circle (orange).
-  alt: "A shaded disk of radius 1 with its boundary circle drawn in orange."
+  alt: "The closed unit disk and its boundary, the unit circle."
 is: [boundary]
 is_not: [
   edge_polygon,

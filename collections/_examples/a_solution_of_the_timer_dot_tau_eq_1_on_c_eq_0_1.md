@@ -18,7 +18,7 @@ figure:
       - { f: "t - 5", from: 5, to: 6, ends: "[ ", same: true }
   caption: |-
     The timer $\tau$ against the flow time $t$, starting from $\tau = 0$.
-  alt: "A sawtooth: line segments rising from 0 to 1, each followed by a jump back to 0."
+  alt: "A solution of the timer: it increases from 0 to 1 at slope 1, then jumps back to 0, over and over."
 # Note: Solutions to the timer system are not inherently maximal---we can stop a solution prematurely. So, we need to consider a maximal solution to ensure it is complete.
 is: [
   complete_solution,

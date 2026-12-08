@@ -12,7 +12,7 @@ figure:
       - {"f": "x^2"}
   caption: |-
     The set $\setdef{(x, x^2) \suchthat x \in \reals}$.
-  alt: "A parabola opening upward with its vertex at the origin."
+  alt: "The graph of y = x squared, a parabola with its minimum at the origin."
 is: [
   graph_of_function,
   curve

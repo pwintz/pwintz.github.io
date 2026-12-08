@@ -10,7 +10,7 @@ figure:
       - { f: "ln(x)", from: 0.01, label: f }
   caption: |-
     The graph of $f(x) = \ln x$.
-  alt: "A curve that rises steeply from far below near x = 0, crosses the x-axis at x = 1, and then rises more and more slowly."
+  alt: "The graph of y = ln(x), which goes to minus infinity as x approaches 0, is 0 at x = 1, and increases more and more slowly."
 is: [
   pseudoconvex_function,
   quasiconvex_function

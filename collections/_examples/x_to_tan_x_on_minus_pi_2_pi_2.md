@@ -10,7 +10,7 @@ figure:
       - {"f": "tan x", "from": -1.5707963, "to": 1.5707963}
   caption: |-
     The graph of $x \mapsto \tan(x)$ on $(-\pi/2, \pi/2)$.
-  alt: "A curve through the origin that falls to minus infinity toward -pi/2 and rises to infinity toward pi/2."
+  alt: "The graph of y = tan(x), which passes through the origin, goes to minus infinity toward -pi/2, and goes to infinity toward pi/2."
 is: [continuous]
 is_not: [uniformly_continuous]
 why:

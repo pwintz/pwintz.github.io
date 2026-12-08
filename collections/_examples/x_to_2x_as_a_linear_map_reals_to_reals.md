@@ -12,7 +12,7 @@ figure:
       - {"f": "2x"}
   caption: |-
     The graph of $x \mapsto 2x$.
-  alt: "A straight line through the origin with slope 2."
+  alt: "The graph of y = 2x, a line through the origin with slope 2."
 is: [
   injective,
   surjective,

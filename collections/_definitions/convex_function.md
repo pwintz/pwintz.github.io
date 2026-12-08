@@ -19,7 +19,7 @@ levels:
       caption: |-
         The graph of $f(x) = x^2$ (blue) and the segment between two points on the graph (orange).
         Drag the endpoints.
-      alt: "An upward-opening parabola and a straight segment joining two of its points, lying above the parabola between them."
+      alt: "The graph of a convex function and a line segment joining two points on it, which is above the graph between them."
   undergraduate:
     text: |-
       Consider a function $f : C \to \reals$ on a [convex set](/dictionary/definitions/convex-set) $C$.
@@ -40,7 +40,7 @@ levels:
       caption: |-
         The graph of $f(t) = t^2$ (blue), the segment between $(\vect{x}, f(\vect{x}))$ and $(\vect{y}, f(\vect{y}))$ (orange), and $\lambda \vect{x} + (1 - \lambda) \vect{y}$ (green) as $\lambda$ goes from $0$ to $1$ and back.
         Drag the endpoints.
-      alt: "An upward-opening parabola and a segment joining two of its points; a point slides back and forth between the endpoints, and the segment above it stays on or above the parabola."
+      alt: "The graph of a convex function and a line segment joining two points on it; a point moves back and forth along the segment, and the segment stays on or above the graph."
 properties:
   - |-
     A twice-differentiable function of one variable is convex if and only if $f^{\prime\prime}(x) \geq 0$ for all $x$.

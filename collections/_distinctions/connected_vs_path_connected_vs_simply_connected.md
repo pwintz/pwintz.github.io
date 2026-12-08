@@ -18,7 +18,7 @@ figure:
     A shape made of round pieces, each piece of the shape in its own color, and whether the shape is connected and whether it is simply connected.
     Holes are shaded.
     Drag the pieces: pieces that touch, or come close, merge into one piece.
-  alt: Six disks merged into a ring with a gap, and a seventh disk apart from them, which can be dragged into the gap to close the ring around a hole, with a note saying whether the shape is connected and whether it is simply connected.
+  alt: "A set in the plane made of overlapping disks that form a ring with a gap, and a separate disk. The separate disk can be moved into the gap, which closes the ring around a hole. A note says whether the set is connected and whether it is simply connected."
 terms:
   - connected
   - path_connected

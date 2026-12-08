@@ -19,7 +19,7 @@ levels:
         show: difference
       caption: |-
         Sets $A$ and $B$ (the disks) and the set difference $A \setdiff B$ (shaded). Drag $x$, $A$, and $B$.
-      alt: "Two overlapping disks A and B in a rectangle, with the part of A outside B shaded blue, and a draggable point x marked as in or not in the set difference."
+      alt: "A Venn diagram of two overlapping sets A and B, highlighting the set difference A minus B: the elements of A that are not in B. A movable point x is marked as in or not in the set difference."
   undergraduate:
     text: |-
       Consider two sets $A$ and $B$.

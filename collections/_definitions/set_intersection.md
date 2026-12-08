@@ -19,7 +19,7 @@ levels:
         show: intersection
       caption: |-
         Sets $A$ and $B$ (the disks) and their intersection $A \cap B$ (shaded). Drag $x$, $A$, and $B$.
-      alt: "Two overlapping disks A and B in a rectangle, with only the lens where they overlap shaded blue, and a draggable point x marked as in or not in the intersection."
+      alt: "A Venn diagram of two overlapping sets A and B, highlighting their intersection: the elements in both A and B. A movable point x is marked as in or not in the intersection."
   undergraduate:
     text: |-
       Consider two sets $A$ and $B$.
@@ -37,7 +37,7 @@ figures:
       b: [1.25, 0, 1]
     caption: |-
       Sets $A$ and $B$ (the disks), and whether $A$ and $B$ are disjoint. Drag $A$ and $B$.
-    alt: "Two disks A and B in a rectangle, apart from each other, which can be dragged so that they overlap, with the overlap shaded in vermillion."
+    alt: "A Venn diagram of two sets A and B with no elements in common, so A and B are disjoint. The sets can be moved so that they overlap, and then they are not disjoint."
 ---
 
 Sets $A$ and $B$ are _disjoint_ if $A \cap B = \emptyset$.

@@ -15,7 +15,7 @@ levels:
         A block on a spring and a damper, pushed by a force $u$ (the input), with velocity $y$ (the output) and position $q$.
         Below the block, the energy stored in the spring and the motion, $V = \tfrac{1}{2} q^2 + \tfrac{1}{2} y^2$, the energy dissipated by the damper, and the initial energy plus the energy supplied by the force, over time.
         Choose the input or the damping $c$.
-      alt: An animation of a block on a spring and a damper attached to a wall, pushed by a force, above a plot over time of the stored energy and the dissipated energy, stacked, with a line for the initial energy plus the supplied energy running along the top of the stack.
+      alt: "An animation of a block on a spring and a damper attached to a wall, pushed by a force, above a plot over time of the stored energy and the dissipated energy, which add up to the initial energy plus the supplied energy."
   graduate:
     context: nonlinear control
     text: |-

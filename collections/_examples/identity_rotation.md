@@ -22,5 +22,5 @@ figure:
   caption: |-
     An airplane with its axes $R \vect{e}_1$, $R \vect{e}_2$, and $R \vect{e}_3$ for $R = I$.
     Drag to turn the view.
-  alt: "An airplane at the origin with its nose along the x-axis, its left wing along the y-axis, and its fin up along the z-axis."
+  alt: "An airplane at the origin with its nose along the x-axis, its left wing along the y-axis, and its tail fin up along the z-axis."
 ---

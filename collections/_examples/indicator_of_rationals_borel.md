@@ -12,7 +12,7 @@ figure:
       - {"f": "0", "dash": true, "same": true}
   caption: |-
     A sketch of the graph of the indicator function of $\rationals$: points at height $1$ above the rational numbers and at height $0$ above the irrational numbers (dashed).
-  alt: "Two dashed horizontal lines, at heights 0 and 1."
+  alt: "The graph of the indicator function of the rationals, which is 1 at every rational number and 0 at every irrational number, so its values fill the lines at heights 0 and 1."
 is: [
   measurable_map,
   indicator_function

@@ -10,7 +10,7 @@ figure:
       - {"f": "sqrt(x)", "from": 0, "to": 1, "ends": "[]"}
   caption: |-
     The graph of $x \mapsto \sqrt{x}$ on $[0, 1]$.
-  alt: "A curve rising steeply from the origin and leveling off toward (1, 1), with dots at its ends."
+  alt: "The graph of y = the square root of x on the interval from 0 to 1, which increases steeply from (0, 0) and then more slowly to (1, 1), including both endpoints."
 is: [
   Holder_continuous,
   uniformly_continuous,

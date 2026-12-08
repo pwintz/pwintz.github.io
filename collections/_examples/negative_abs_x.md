@@ -12,7 +12,7 @@ figure:
       - {"f": "-abs(x)", "label": "f"}
   caption: |-
     The graph of $f(x) = -\abs{x}$.
-  alt: "An upside-down V-shaped graph with its corner at the origin."
+  alt: "The graph of y = minus the absolute value of x, which increases to its maximum, 0, at the origin, where it has a corner, and then decreases."
 values:
   one_sided_derivative: '$f_{+}^{\prime}(0) = -1$ and $f_{-}^{\prime}(0) = 1$'
   clarke_generalized_directional_derivative: '$f^{\circ}(0; v) = \abs{v}$'

@@ -20,7 +20,7 @@ figure:
       - { from: c, to: e }
   caption: |-
     Dots for five towns and lines for the roads between them.
-  alt: Five dots labeled with town names, joined by six lines for roads.
+  alt: "A network of five towns, labeled by name, joined by six roads."
 is: [
   graph_network,
   diagram

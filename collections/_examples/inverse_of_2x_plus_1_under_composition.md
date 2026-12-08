@@ -14,7 +14,7 @@ figure:
       - {"f": "x", "dash": true, "color": 5}
   caption: |-
     The graphs of $f(x) = 2x + 1$, its inverse $f\invs(x) = (x - 1)/2$, and the line $y = x$ (dashed).
-  alt: "Two straight lines for f and its inverse, mirror images of each other across a dashed diagonal line."
+  alt: "The graphs of f(x) = 2x + 1 and its inverse, which are reflections of each other across the line y = x."
 is: [function_composition]
 values:
   function_composition: '$(f \circ f\invs)(x) = (f\invs \circ f)(x) = x$'

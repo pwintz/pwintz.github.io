@@ -12,7 +12,7 @@ figure:
       - {"at": [0, 0]}
   caption: |-
     The graph of $f(x) = x^2 \sin(1/x)$, with $f(0) = 0$ (dot).
-  alt: "A wave that oscillates faster and faster toward x = 0 while its height shrinks like x squared, with a dot at the origin."
+  alt: "The graph of f, which oscillates faster and faster toward x = 0 while its height shrinks like x squared, and the point (0, 0)."
 is: [differentiable]
 is_not: [
   continuously_differentiable,

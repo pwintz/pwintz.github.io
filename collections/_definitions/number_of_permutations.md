@@ -18,7 +18,7 @@ levels:
       caption: |-
         The calculation of $P(n, k)$.
         Type $n$ and $k$.
-      alt: "P of n and k with boxes to type n and k inside the parentheses, and the calculation of P(n, k) as a product of k factors and as n factorial over (n minus k) factorial."
+      alt: "P of n and k, with boxes to type n and k, and the calculation of P(n, k) as a product of k factors and as n factorial over (n minus k) factorial."
 properties:
   - |-
     The product $n (n - 1) \cdots (n - k + 1)$ counts the choices one position at a time: there are $n$ choices for the first object, $n - 1$ for the second, and so on, down to $n - k + 1$ for the $k$th.

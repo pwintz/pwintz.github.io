@@ -16,7 +16,7 @@ figure:
   caption: |-
     The first $8$ decimal approximations of $\sqrt{2}$, with the line $y = \sqrt{2}$ (dashed).
     Zoom in to tell the later approximations apart from $\sqrt{2}$.
-  alt: "Dots rising quickly toward a dashed line at height square root of 2. Each zoom stretches the vertical axis by 10 around the square root of 2, which separates the next approximation from the line."
+  alt: "The decimal approximations 1, 1.4, 1.41, and so on, which increase toward the square root of 2. Each zoom stretches the vertical axis by 10 around the square root of 2, which separates the next approximation from it."
 is: [cauchy_sequence]
 is_not: [convergent_sequence]
 why:

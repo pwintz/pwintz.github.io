@@ -19,7 +19,7 @@ figure:
       - {"f": "x^32", "from": 0, "to": 1, "ends": "[)"}
   caption: |-
     The graphs of $f_n(x) = x^n$ on $[0, 1)$ for $n = 1, 2, 4, 8, 16, 32$.
-  alt: "Six curves from the origin toward (1, 1), each flatter near 0 and steeper near 1 than the last."
+  alt: "The graphs of x to the power n for six values of n, on the interval from 0 to 1, each from (0, 0) to (1, 1). As n increases, the graph is closer to 0 near x = 0 and steeper near x = 1."
 is_not: [
   uniform_in_parameter,
   uniform_convergence

@@ -15,7 +15,7 @@ figure:
       - { at: [0, 1] }
   caption: |-
     The solution $x(t) = 1/(1 - t)$, with $x(0) = 1$ (dot).
-  alt: "A curve through (0, 1) that rises faster and faster, without bound, as t approaches 1."
+  alt: "The solution starting from x = 1 at t = 0, which increases faster and faster and grows without bound as t approaches 1."
 is: [maximal_solution]
 is_not: [complete_solution]
 why:

@@ -19,7 +19,7 @@ levels:
         show: union
       caption: |-
         Sets $A$ and $B$ (the disks) and their union $A \cup B$ (shaded). Drag $x$, $A$, and $B$.
-      alt: "Two overlapping disks A and B in a rectangle, both shaded blue, with a draggable point x marked as in or not in the union."
+      alt: "A Venn diagram of two overlapping sets A and B, highlighting their union: every element in A, in B, or in both. A movable point x is marked as in or not in the union."
   undergraduate:
     text: |-
       Consider two sets $A$ and $B$.

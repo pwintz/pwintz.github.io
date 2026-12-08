@@ -22,7 +22,7 @@ levels:
         check: [identity, bijective]
       caption: |-
         The identity function on a set $X$.
-      alt: "An oval of the elements 1, 2, and 3 with an arrow from each to the same element in a second oval of 1, 2, and 3."
+      alt: "The identity function on the set of 1, 2, and 3, which maps each element to itself."
   undergraduate:
     text: |-
       Consider a set $X$.

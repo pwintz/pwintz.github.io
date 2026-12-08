@@ -10,7 +10,7 @@ figure:
       - {"f": "x^2", "from": 0, "to": 1, "ends": "[]"}
   caption: |-
     The graph of $x \mapsto x^2$ on $[0, 1]$.
-  alt: "A curve rising from the origin to (1, 1), with dots at its ends."
+  alt: "The graph of y = x squared on the interval from 0 to 1, from (0, 0) to (1, 1), including both endpoints."
 values:
   riemann_integral: '$\int_0^1 x^2 \dx = \frac{1}{3}$'
   lebesgue_integral: '$\frac{1}{3}$'

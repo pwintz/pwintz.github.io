@@ -13,7 +13,7 @@ figure:
       - { segment: [[-1, -1], [1, -1]], color: 1 }
   caption: |-
     A square (dashed), with one side (orange).
-  alt: "A dashed square with its bottom side drawn solid in orange."
+  alt: "A square and one of its sides, the bottom side."
 is: [edge_polygon]
 is_not: [boundary]
 why:

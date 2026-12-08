@@ -19,7 +19,7 @@ levels:
         y: [-1, 4.5]
       caption: |-
         The complex number $z = 3 + 4 i$ in the complex plane, with its real part $a$ (blue), its imaginary part $b$ (dark red), its modulus $\abs{z}$ (vermillion), and its [argument](/dictionary/definitions/complex-argument) $\theta$ (green), with an arrowhead showing the direction of rotation.
-      alt: "An arrow from the origin to the point 3 + 4i, labeled with its length 5, dashed segments of lengths 3 and 4 along the real axis and up to the point, and a counterclockwise arc with an arrowhead from the real axis to the arrow, labeled theta."
+      alt: "The complex number 3 + 4i as a vector from the origin with length 5, its real part 3 and imaginary part 4, and its argument theta, the angle from the positive real axis."
 properties:
   - |-
     The modulus of a [real number](/dictionary/definitions/real-number) $a$ is its absolute value, because $\sqrt{a^2 + 0^2} = \abs{a}$.

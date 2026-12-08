@@ -11,7 +11,7 @@ figure:
       - { polygon: [[8, 1], [8, 5], [5, 1]], color: 1 }
   caption: |-
     Two $3$-$4$-$5$ triangles (blue and orange).
-  alt: "Two right triangles with legs 3 and 4, in different positions and turned differently."
+  alt: "Two right triangles with legs 3 and 4, in different positions and rotated differently."
 is: [
   congruent,
   similar_figures,

@@ -13,7 +13,7 @@ figure:
       - { f: "1/n", from: 1, to: 15, discrete: true }
   caption: |-
     The terms $1, 1/2, 1/3, \dots, 1/15$.
-  alt: "Dots starting at height 1 and decreasing toward 0."
+  alt: "The terms of the sequence 1, 1/2, 1/3, and so on, which decrease toward 0."
 is: [
   bounded,
   convergent_sequence

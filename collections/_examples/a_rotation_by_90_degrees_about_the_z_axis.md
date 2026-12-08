@@ -23,5 +23,5 @@ figure:
   caption: |-
     An airplane before the rotation (faint) and after it, with its axes $R \vect{e}_1$, $R \vect{e}_2$, and $R \vect{e}_3$ and the axis of rotation $\vect{u}$ (dashed).
     Drag to turn the view.
-  alt: "An airplane turned a quarter turn about the vertical z-axis, so that its nose points along the y-axis, next to a faint copy pointing along the x-axis."
+  alt: "An airplane rotated a quarter turn about the vertical z-axis, so that its nose points along the y-axis, and its starting position, with its nose along the x-axis."
 ---

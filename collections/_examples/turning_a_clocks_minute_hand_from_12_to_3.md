@@ -10,7 +10,7 @@ figure:
   caption: |-
     A clock's minute hand, with its starting position at 12 (dashed) and its turn so far (orange for clockwise), labeled with the angle of rotation.
     Play the turn from 12 to 3.
-  alt: A clock face with a blue minute hand that a button turns from 12 to 3, a dashed line at 12 marking its starting position, and a curved arrow showing how far it has turned.
+  alt: "A clock whose minute hand a button turns from 12 to 3, with its starting position and how far it has turned."
 is: [rotation]
 is_not: [orientation_rigid_body]
 values:

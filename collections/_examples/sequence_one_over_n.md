@@ -12,7 +12,7 @@ figure:
       - { f: "1/n", from: 1, to: 15, discrete: true }
   caption: |-
     The terms $a_n = 1/n$, for $n$ from $1$ to $15$.
-  alt: "Dots starting at height 1 and decreasing toward 0."
+  alt: "The terms of the sequence 1/n, which start at 1 and decrease toward 0."
 is: [
   convergent_sequence,
   cauchy_sequence

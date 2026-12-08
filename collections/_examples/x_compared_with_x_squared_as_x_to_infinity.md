@@ -11,7 +11,7 @@ figure:
       - {"f": "x^2", "label": "g"}
   caption: |-
     The graphs of $f(x) = x$ and $g(x) = x^2$.
-  alt: "A straight line through the origin and an upward parabola, which meet at (0, 0) and (1, 1)."
+  alt: "The graphs of y = x and y = x squared, which meet at (0, 0) and (1, 1). For x greater than 1, x squared is greater than x."
 is: [
   big_O,
   little_o

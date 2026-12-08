@@ -14,7 +14,7 @@ figure:
   caption: |-
     The graph of $\sin(1/x)$ for $0 < x \leq 1$ (blue) and the segment from $(0, -1)$ to $(0, 1)$ (orange).
     Point at a part to highlight it.
-  alt: "A curve that oscillates faster and faster as it approaches the y-axis, next to a vertical segment on the y-axis."
+  alt: "The topologist's sine curve: the graph of sin(1/x), which oscillates faster and faster as it approaches the y-axis, and the segment of the y-axis from -1 to 1."
 is: [connected]
 is_not: [
   path_connected,

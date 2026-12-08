@@ -17,7 +17,7 @@ levels:
       caption: |-
         A Riemann sum of $f(x) = 1/2 + \sin x$ over $n$ equal subintervals of $[a, b]$, with the ends $x_k$ of the subintervals and the sample points $t_k$.
         Drag $a$ and $b$, and change $n$ with the slider.
-      alt: The graph of one half plus sine of x over rectangles of a Riemann sum from a to b. A slider sets the number of rectangles, and a menu sets where each rectangle samples the function.
+      alt: "The graph of one half plus sine of x and the rectangles of a Riemann sum from a to b. The number of rectangles and where each samples the function can be changed."
 properties:
   - |-
     Every [continuous](/dictionary/definitions/continuous) function on $[a, b]$ is Riemann integrable.

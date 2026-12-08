@@ -15,7 +15,7 @@ figure:
   caption: |-
     A quadcopter drone in gusty wind (blue arrows), with the target where it tries to hover (dashed outline) and its recent path (fading line).
     Change the gust's strength with the slider, or pause the animation.
-  alt: An animated side view of a quadcopter drone that wanders around a dashed outline of the drone at its target as wind arrows change in strength and direction. A slider sets the gust's strength.
+  alt: "An animated side view of a quadcopter drone that wanders around its target position as gusts of wind change in strength and direction. The strength of the gusts can be changed."
 why:
   exogenous_input: >-
     A gust of wind hitting a quadcopter drone is an exogenous input, because it comes from outside the drone and its flight controller.

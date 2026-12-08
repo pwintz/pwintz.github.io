@@ -11,7 +11,7 @@ figure:
       - { disk: [0, 0, 1], open: true }
   caption: |-
     The set $x^2 + y^2 < 1$ (shaded), without its boundary circle (dashed).
-  alt: "A shaded disk of radius 1 around the origin, with a dashed boundary circle."
+  alt: "The open unit disk, the points at distance less than 1 from the origin, which excludes its boundary circle."
 is: [
   ball,
   open_ball

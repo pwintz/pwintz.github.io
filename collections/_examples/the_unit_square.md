@@ -8,7 +8,7 @@ figure:
   caption: |-
     The unit square $[0, 1]^2$, as $4$ copies of itself scaled down by a factor of $2$ (in colors).
     Choose "A cover by small balls" to cover the set with balls of diameter $\delta$, and set the exponent $s$.
-  alt: A square split into four smaller squares in four colors.
+  alt: "The unit square as four copies of itself scaled down by a factor of 2."
 values:
   area: '$1$'
   diameter: '$\sqrt{2}$'

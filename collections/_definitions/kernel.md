@@ -18,7 +18,7 @@ levels:
         x: [1.5, 0]
       caption: |-
         The matrix $A = [1, -1; -1, 1]$, a vector $\vect{x}$, its image $A \vect{x}$, and the kernel $\nullspace{A}$.
-      alt: "A plane with a dashed green line through the origin labeled N(A), a draggable blue vector x, and an orange vector Ax; when x is on the line, Ax is the zero vector."
+      alt: "A vector x in the plane, which can be moved, its image Ax, and the kernel N(A), a line through the origin. When x is in the kernel, Ax is the zero vector."
 properties:
   - |-
     The kernel of $T$ is a subspace of $V$, and its dimension is the [nullity](/dictionary/definitions/nullity-linear-map) of $T$.

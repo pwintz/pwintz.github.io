@@ -11,7 +11,7 @@ figure:
       - {"f": "-ln(2 - x^2)", "from": -1.41421356, "to": 1.41421356}
   caption: |-
     The graph of $-\log(2 - x^2)$ on $(-\sqrt{2}, \sqrt{2})$.
-  alt: "A U-shaped curve with its lowest point at x = 0, rising to infinity toward minus and plus the square root of 2."
+  alt: "The graph of the function, which has its minimum at x = 0 and increases to infinity toward minus and plus the square root of 2."
 is: [barrier_function_optimization]
 is_not: [barrier_function]
 why:

@@ -29,7 +29,7 @@ levels:
       caption: |-
         A probability tree for two events $A$ and $B$, where $A^c$ and $B^c$ are their complements.
         Choose a probability to calculate, or click a leaf.
-      alt: A tree that splits into A and not A, and then each branch splits into B and not B. Each branch is labeled with its conditional probability, such as P of B given A, and each leaf with the probability of its path.
+      alt: "A probability tree that splits into A and not A, and then each branch splits into B and not B. Each branch is labeled with its conditional probability, such as P of B given A, and each leaf with the probability of its path."
 properties:
   - |-
     The probabilities of the branches that leave one point of a probability tree add up to $1$, because exactly one of those events occurs.

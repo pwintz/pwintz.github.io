@@ -12,7 +12,7 @@ figure:
       - {"f": "x", "label": "g", "from": 0, "to": 1, "ends": "[]"}
   caption: |-
     The graph of $g(x) = x$ on $[0, 1]$.
-  alt: "A segment from the origin to (1, 1), with dots at its ends."
+  alt: "The graph of g(x) = x for x from 0 to 1, a line segment from (0, 0) to (1, 1) that includes both endpoints."
 is: [
   identity_function,
   inclusion_map

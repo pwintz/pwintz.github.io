@@ -18,7 +18,7 @@ levels:
         Top: the [probability density](/dictionary/definitions/probability-density) $f$ of a standard [normal](/dictionary/definitions/normal-distribution) random variable $X$, shaded to the left of $x$ and labeled with its area.
         Bottom: the cumulative distribution function $F$ of $X$, with the point $(x, F(x))$ labeled with its height.
         Drag $x$.
-      alt: Two plots. On top, the bell-shaped standard normal density, shaded to the left of a point x that can be dragged. Below, the S-shaped graph of its cumulative distribution function, with a dot at height F(x).
+      alt: "Two plots. On top, the density of the standard normal distribution and the area under it to the left of a point x, which can be moved. Below, its cumulative distribution function F, with the point (x, F(x)); F(x) equals that area."
 properties:
   - |-
     Every cumulative distribution function is nondecreasing and right-continuous, with $F(x) \to 0$ as $x \to -\infty$ and $F(x) \to 1$ as $x \to \infty$.
