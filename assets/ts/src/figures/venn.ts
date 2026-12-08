@@ -217,7 +217,7 @@ export const venn: Widget = env => {
       }]);
     }
 
-    // showReadout puts the verdict over the canvas, since the figure has no controls panel; it goes in this panel.
+    // The verdict goes in this panel (showReadout leaves it there once it is in a panel).
     if (env.readout.parentElement !== panel) panel.insertBefore(env.readout, env.calc);
 
     // ── Layout ──

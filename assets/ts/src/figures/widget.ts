@@ -239,7 +239,9 @@ const calcShown = new WeakMap<HTMLElement, string>();
 export function showReadout(env: FigureEnv, html: string, corner: Corner = "bottom-left", opts: ReadoutOptions = {}): void {
   const box = env.readout;
   const home = [...env.controls.children].some(c => c !== box) ? env.controls : env.canvas.parentElement!;
-  if (box.parentElement !== home) home.append(box);
+  // A widget can move the box into a panel of its own (dict-figure__panel, as venn.ts does); it stays there, since moving
+  // it each frame would restart its pop animation, making it flash.
+  if (box.parentElement !== home && !box.parentElement?.classList.contains("dict-figure__panel")) home.append(box);
   const wasHidden = box.hidden;
   box.hidden = html === "";
   // A verdict (the point of the figure, such as "v is an eigenvector") stands out: larger text in a white box outlined in the
