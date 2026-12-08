@@ -1,5 +1,4 @@
 ---
-published: false
 title: Indefinite Integral
 term: indefinite integral
 applies_to: functions
@@ -15,7 +14,7 @@ levels:
       where $F$ is one antiderivative of $f$ and $C$ stands for an arbitrary constant.
 properties:
   - |-
-    The indefinite integral of $f$ is a family of functions, not a number.
+    The indefinite integral of $f$ is a family of functions, not a single function or number.
     Two members of the family differ by a constant, because two functions with the same derivative on an interval differ by a constant.
   - |-
     The derivative of every member of the indefinite integral of $f$ is $f$:

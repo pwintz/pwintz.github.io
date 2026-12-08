@@ -79,11 +79,11 @@ export function parenTex(x: Fraction, display = true): string {
 }
 
 /** A sum of numbers, such as "2 + 4 - 3", with "+ -3" written "- 3". */
-export function sumTex(xs: Fraction[], display = true): string {
+export function sumTex(xs: Fraction[], display = true, wrap: (t: string) => string = t => t): string {
   return xs.map((x, i) => {
     const t = exactTex(x, display);
-    if (i === 0) return t;
-    return t.startsWith("-") ? ` - ${t.slice(1)}` : ` + ${t}`;
+    if (i === 0) return wrap(t);
+    return t.startsWith("-") ? ` - ${wrap(t.slice(1))}` : ` + ${wrap(t)}`;
   }).join("") || "0";
 }
 

@@ -32,7 +32,7 @@ properties:
   - |-
     If the columns of $A$ are [linearly independent](/dictionary/definitions/linearly-independent), then the least squares solution of $A \vect{x} = \vect{b}$ is
 
-    $$\vect{x}^{\ast} = (A\trans A)^{-1} A\trans \vect{b}.$$
+    $$\vect{x}^{\ast} = (A\trans A)\invs A\trans \vect{b}.$$
   - |-
     If the linear system $A \vect{x} = \vect{b}$ has a solution, then the least squares solutions of $A \vect{x} = \vect{b}$ are exactly its solutions.
 ---

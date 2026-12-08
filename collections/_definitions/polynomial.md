@@ -19,7 +19,7 @@ levels:
       Two polynomials are defined to be equal when their coefficients are equal.
 properties:
   - |-
-    The _degree_ of a nonzero polynomial is the largest $n$ such that $a_n \neq 0$.
+    The [degree](/dictionary/definitions/degree-of-polynomial) of a nonzero polynomial is the largest $n$ such that $a_n \neq 0$.
   - |-
     A nonzero polynomial with coefficients in a field has at most as many [roots](/dictionary/definitions/root-of-polynomial) as its degree.
 ---

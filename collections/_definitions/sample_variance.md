@@ -1,5 +1,4 @@
 ---
-published: false
 title: Sample Variance
 term: sample variance
 applies_to: data sampled from a population
@@ -18,6 +17,7 @@ levels:
       params:
         data: [2, 4, 9]
         show: [mean, sample_variance]
+        colors: true
       caption: |-
         The calculation of the sample mean $\bar{x}$ and the sample variance $s^2$.
   undergraduate:
@@ -31,7 +31,8 @@ properties:
   - |-
     The sample variance is an [unbiased estimator](/dictionary/definitions/unbiased-estimator) of the [variance](/dictionary/definitions/variance) $\sigma^2$ of each $X_i$: $\mathbb{E}[S^2] = \sigma^2$.
   - |-
-    The data are closer, on average, to their own sample mean $\bar{x}$ than to the [population mean](/dictionary/definitions/expected-value) $\mu$, because $\bar{x}$ is the number that minimizes the sum of squared distances to the data.
+    The _population mean_ $\mu$ is the [expected value](/dictionary/definitions/expected-value) of each data point before it is drawn: $\mu = \mathbb{E}[X_i]$.
+    The data are closer, on average, to their own sample mean $\bar{x}$ than to the population mean $\mu$, because $\bar{x}$ is the number that minimizes the sum of squared distances to the data.
     Dividing by $n$ would therefore underestimate the [variance](/dictionary/definitions/variance) on average, and dividing by $n - 1$ instead (Bessel's correction) exactly compensates.
   - |-
     The sample variance of a single data point is undefined, because one data point carries no information about the spread of the population.

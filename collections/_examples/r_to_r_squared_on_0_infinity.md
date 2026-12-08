@@ -1,5 +1,4 @@
 ---
-published: false
 title: '$r \mapsto r^2$ on $[0, \infty)$'
 level: graduate
 figure:

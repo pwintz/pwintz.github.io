@@ -205,6 +205,7 @@ export function showCalc(env: FigureEnv, lines: string[], corner: Corner = "top-
     calcShown.set(box, html);
     box.innerHTML = html;
   }
+  fitWidth(box);
   const height = box.hidden ? 0 : box.offsetHeight;
   if (calcHeight.get(box) !== height) {
     calcHeight.set(box, height);
@@ -212,6 +213,20 @@ export function showCalc(env: FigureEnv, lines: string[], corner: Corner = "top-
   }
 }
 const calcHeight = new WeakMap<HTMLElement, number>();
+
+/**
+ * Shrinks the text of a box over the canvas (calculations or key) until it fits inside the box, whose width is at most
+ * the canvas's less a margin, so that a long line on a narrow canvas never sticks out past the box's border.
+ */
+function fitWidth(box: HTMLElement): void {
+  box.style.fontSize = "";
+  if (box.hidden || box.clientWidth === 0) return;
+  const over = box.scrollWidth / box.clientWidth;
+  if (over <= 1.001) return;
+  const base = parseFloat(getComputedStyle(box).fontSize);
+  // Padding is in em, so it shrinks with the text; a little extra makes up for the rounding of the widths.
+  box.style.fontSize = `${(0.98 * base) / over}px`;
+}
 const calcShown = new WeakMap<HTMLElement, string>();
 
 /**
@@ -221,11 +236,22 @@ const calcShown = new WeakMap<HTMLElement, string>();
  * for a drawing that would be covered there. Over the canvas, the box overlays the drawing without moving it, so that
  * the plot doesn't jump when the text appears, disappears, or wraps differently.
  */
-export function showReadout(env: FigureEnv, html: string, corner: Corner = "bottom-left"): void {
+export function showReadout(env: FigureEnv, html: string, corner: Corner = "bottom-left", opts: ReadoutOptions = {}): void {
   const box = env.readout;
   const home = [...env.controls.children].some(c => c !== box) ? env.controls : env.canvas.parentElement!;
   if (box.parentElement !== home) home.append(box);
+  const wasHidden = box.hidden;
   box.hidden = html === "";
+  // A verdict (the point of the figure, such as "v is an eigenvector") stands out: larger text in a white box outlined in the
+  // color of the part of the drawing it is about, and a short pop each time it appears.
+  box.classList.toggle("dict-figure__readout--verdict", opts.accent !== undefined);
+  if (opts.accent !== undefined) box.style.setProperty("--readout-accent", opts.accent);
+  else box.style.removeProperty("--readout-accent");
+  if (opts.accent !== undefined && wasHidden && !box.hidden) {
+    box.classList.remove("dict-figure__readout--pop");
+    void box.offsetWidth; // Restarts the animation.
+    box.classList.add("dict-figure__readout--pop");
+  }
   box.dataset.corner = String(env.params.readout_corner ?? corner);
   // Rewriting the box only when it changes keeps it from flickering and from repeating itself to screen readers.
   if (readoutShown.get(box) !== html) {
@@ -234,6 +260,11 @@ export function showReadout(env: FigureEnv, html: string, corner: Corner = "bott
   }
 }
 const readoutShown = new WeakMap<HTMLElement, string>();
+
+export interface ReadoutOptions {
+  /** Marks the readout as the figure's verdict, in a prominent white box outlined in this color (see showReadout). */
+  accent?: string;
+}
 
 /**
  * Shows a key to the figure's symbols in a box over a corner of the canvas: each entry is a symbol (HTML, drawn in its
@@ -252,6 +283,7 @@ export function showKey(env: FigureEnv, entries: { symbol: string; color: string
     calcShown.set(box, html);
     box.innerHTML = html;
   }
+  fitWidth(box);
   const height = box.hidden ? 0 : box.offsetHeight;
   if (calcHeight.get(box) !== height) {
     calcHeight.set(box, height);

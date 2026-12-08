@@ -1,5 +1,4 @@
 ---
-published: false
 title: Complement of a Set
 term: complement
 applies_to: sets
@@ -9,6 +8,14 @@ levels:
     text: |-
       Consider a set $A$ whose elements are all in $X$.
       The _complement_ of $A$ is the set of elements of $X$ that are not in $A$.
+    figure:
+      widget: venn
+      aspect: 16 / 9
+      params:
+        show: complement
+      caption: |-
+        The set $X$ (the rectangle), a set $A$ (the disk), and the complement $A^c$ (shaded). Drag $x$ and $A$.
+      alt: "A rectangle X with a disk A inside it; everything in the rectangle outside the disk is shaded blue, and a draggable point x is marked as in or not in the complement."
   undergraduate:
     context: a set $X$
     text: |-

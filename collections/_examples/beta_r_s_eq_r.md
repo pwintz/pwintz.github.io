@@ -1,5 +1,4 @@
 ---
-published: false
 title: '$\beta(r, s) = r$'
 level: graduate
 is_not: [class_KL]

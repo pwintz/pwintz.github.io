@@ -1,5 +1,4 @@
 ---
-published: false
 title: Hilbert Space
 term: Hilbert space
 applies_to: spaces

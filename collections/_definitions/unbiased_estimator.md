@@ -1,5 +1,4 @@
 ---
-published: false
 title: Unbiased Estimator
 term: unbiased estimator
 applies_to: estimators
@@ -7,7 +6,7 @@ levels:
   undergraduate:
     context: statistics
     text: |-
-      Consider an unknown parameter $\theta$ of a distribution, and an [estimator](/dictionary/definitions/estimator) $\hat{\theta}$ of $\theta$, computed from a random sample from the distribution.
+      Consider an unknown [parameter](/dictionary/definitions/parameter-of-distribution) $\theta$ of a [distribution](/dictionary/definitions/probability-distribution), and an [estimator](/dictionary/definitions/estimator) $\hat{\theta}$ of $\theta$, computed from a [random sample](/dictionary/definitions/random-sample) from the distribution.
       The estimator $\hat{\theta}$ is _unbiased_ if its [expected value](/dictionary/definitions/expected-value) is the true value of the parameter, for every possible value of $\theta$:
 
       $$\mathbb{E}[\hat{\theta}] = \theta.$$

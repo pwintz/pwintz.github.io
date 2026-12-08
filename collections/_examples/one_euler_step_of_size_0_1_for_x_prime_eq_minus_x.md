@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'One step of size $h = 0.1$ for $x^{\prime} = -x$, starting from $x(0) = 1$'
 level: high-school
 description: >-

@@ -22,7 +22,7 @@ properties:
   - |-
     $\det e^{A} = e^{\trace{A}}$, so $e^{A}$ is [invertible](/dictionary/definitions/invertible-matrix), and its inverse is $e^{-A}$.
   - |-
-    If $A = P D P^{-1}$, then $e^{A} = P e^{D} P^{-1}$, and if $D$ is diagonal, then $e^{D}$ is the diagonal matrix whose entries are $e$ raised to the entries of $D$.
+    If $A = P D P\invs$, then $e^{A} = P e^{D} P\invs$, and if $D$ is diagonal, then $e^{D}$ is the diagonal matrix whose entries are $e$ raised to the entries of $D$.
 ---
 In MATLAB, the matrix exponential is `expm(A)`, and in Python it is `scipy.linalg.expm(A)`.
 The functions `exp(A)` in MATLAB and `numpy.exp(A)` in Python compute the [entrywise exponential](/dictionary/definitions/entrywise-exponential) instead.

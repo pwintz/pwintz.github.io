@@ -54,6 +54,7 @@ import { selfSimilar } from "./figures/self_similar";
 import { setMap } from "./figures/set_map";
 import { storageFunction } from "./figures/storage_function";
 import { taylor } from "./figures/taylor";
+import { venn } from "./figures/venn";
 import { truthTable } from "./figures/truth_table";
 import { weightedAverage } from "./figures/weighted_average";
 import { eigenDrag } from "./figures/eigen_drag";
@@ -103,6 +104,7 @@ const WIDGETS: Record<string, Widget> = {
   "storage-function": storageFunction,
   "taylor": taylor,
   "truth-table": truthTable,
+  "venn": venn,
   "eigen-drag": eigenDrag,
   "refraction": refraction,
   "regression": regression,

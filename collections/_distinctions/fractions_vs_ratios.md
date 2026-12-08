@@ -4,9 +4,9 @@ title: Fraction vs. Ratio vs. Rational Number
 kind: siblings
 areas: [numbers]
 summary: >
-  Fractions, ratios, and [rational numbers](/dictionary/definitions/rational-number) all involve dividing one quantity by another, so the words are often used interchangeably.
-  A fraction is a way of writing a number as one quantity divided by another.
-  A ratio compares quantities.
+  [Fractions](/dictionary/definitions/fraction), [ratios](/dictionary/definitions/ratio), and [rational numbers](/dictionary/definitions/rational-number) all involve dividing one quantity by another.
+  A fraction is a way of writing a quantity as one quantity divided by another.
+  A ratio, such as $3 : 2$, compares the sizes of two or more quantities, such as the numbers of boys and girls in a class.
   A rational number is a number that some fraction of [integers](/dictionary/definitions/integer) represents.
 terms:
   - fraction
@@ -14,7 +14,7 @@ terms:
   - rational_number
 examples:
   - example: one_half_and_two_quarters
-  - example: sqrt_2_over_2
+  - example: sqrt_2_over_2o
   - example: 3_2_boys_to_girls
   - example: ratio_2_3_5
   - example: pi

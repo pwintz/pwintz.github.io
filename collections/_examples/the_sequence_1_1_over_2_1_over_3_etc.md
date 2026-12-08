@@ -16,10 +16,10 @@ figure:
   alt: "Dots starting at height 1 and decreasing toward 0."
 is: [
   bounded,
-  convergent
+  convergent_sequence
 ]
 why:
-  convergent: >-
+  convergent_sequence: >-
     The sequence $1, \frac{1}{2}, \frac{1}{3}, \dots$ is convergent because it converges to $0$.
   bounded: >-
     The sequence $1, \frac{1}{2}, \frac{1}{3}, \dots$ is bounded because all of its terms are between $0$ and $1$.

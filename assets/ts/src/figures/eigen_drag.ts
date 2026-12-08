@@ -3,7 +3,7 @@
 // ╰───────────────────────────────────────────────────────────────╯
 // In the style of kernel_map.ts: the reader drags a vector v in the plane, and the figure draws Av from the origin too.
 // The eigenvector directions of the 2 × 2 matrix A are dashed lines through the origin; v snaps onto one when it comes
-// close, and there Av lies along v: Av = λv, and the box works out the eigenvalue λ. Elsewhere, Av points in another
+// close, and there Av lies along v: Av = λv, and a prominent readout gives the eigenvalue λ. Elsewhere, Av points in another
 // direction, and the box works out Av.
 //
 // Params:
@@ -18,7 +18,7 @@ import { PLOT_COLORS } from "./function_plot";
 import { productTex } from "./kernel_map";
 import { Plot2D, canvasRect, equalRanges } from "./plot2d";
 import { drawArrow } from "./plane_arrows";
-import { Widget, showCalc, texColor, showReadout } from "./widget";
+import { Widget, showCalc, texColor, texHTML, showReadout } from "./widget";
 
 type Mat = [[number, number], [number, number]];
 const V_COLOR = PLOT_COLORS[0], AV_COLOR = PLOT_COLORS[1], LINE_COLOR = OKABE_ITO.bluishGreen;
@@ -80,14 +80,14 @@ export const eigenDrag: Widget = env => {
     const s = env.scene;
     const av: [number, number] = [m[0][0] * v[0] + m[0][1] * v[1], m[1][0] * v[0] + m[1][1] * v[1]];
     const e = along();
-    const lines = [productTex(m, v, V_COLOR, AV_COLOR).replace(/\\vect\{x\}/g, "\\vect{v}")];
-    if (e) lines.push(`${texColor(AV_COLOR, "A \\vect{v}")} = ${num(e.value)} ${texColor(V_COLOR, "\\vect{v}")}, \\text{ so } \\lambda = ${num(e.value)}`);
-    showCalc(env, lines, "top-left");
-    showReadout(env, e ? `<i>A</i><b>v</b> lies along <b>v</b>, so <b>v</b> is an eigenvector of <i>A</i>, with the eigenvalue ${num(e.value)}.` : "");
+    // The verdict, with its equation, goes in one prominent readout rather than as a line of the calculation box.
+    showCalc(env, [productTex(m, v, V_COLOR, AV_COLOR).replace(/\\vect\{x\}/g, "\\vect{v}")], "top-left");
+    showReadout(env, e
+      ? `${texHTML(env, `${texColor(AV_COLOR, "A \\vect{v}")} = ${num(e.value)} ${texColor(V_COLOR, "\\vect{v}")}`)}, so ${texHTML(env, "\\vect{v}")} is an <strong>eigenvector</strong> of ${texHTML(env, "A")}, with the eigenvalue ${texHTML(env, `\\lambda = ${num(e.value)}`)}.`
+      : "", "bottom-left", { accent: LINE_COLOR });
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
-    // The whole canvas, under the box: the box grows a line when v is an eigenvector, and the plot must not move then
-    // (it would jitter while v is dragged on and off the lines).
+    // The whole canvas, under the box, so that the plot doesn't move when the boxes change.
     const rect = canvasRect(s, 4);
     const [ex, ey] = equalRanges([-4, 4], [-4, 4], rect.w, rect.h);
     plot = new Plot2D(s, rect, ex, ey);

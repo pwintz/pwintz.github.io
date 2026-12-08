@@ -3,7 +3,7 @@ published: false
 title: Inverse Laplace Transform
 term: inverse Laplace transform
 applies_to: functions
-synonyms: ['$\mathcal{L}^{-1} F$']
+synonyms: ['$\mathcal{L}\invs F$']
 levels:
   high-school:
     text: |-

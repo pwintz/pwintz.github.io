@@ -1,6 +1,13 @@
 ---
-published: false
 title: 'The space $\ell^2$ of square-summable sequences'
+detail: |-
+  The set of sequences $x = (x_1, x_2, x_3, \dots)$ of real numbers such that the sum of the squares of the terms is finite:
+
+  $$\ell^2 = \setdef{(x_1, x_2, x_3, \dots) \suchthat x_n \in \reals \text{ for each } n \text{ and } \sum_{n=1}^{\infty} x_n^2 < \infty}.$$
+
+  Sequences are added and multiplied by scalars term by term, and the inner product and norm are
+
+  $$\ip{x}{y} = \sum_{n=1}^{\infty} x_n y_n \quad \text{and} \quad \norm{x} = \sqrt{\sum_{n=1}^{\infty} x_n^2}.$$
 level: graduate
 is: [
   metric_space,

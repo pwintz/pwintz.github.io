@@ -9,7 +9,7 @@ levels:
     text: |-
       Two $n \times n$ matrices $A$ and $B$ are _similar_ if there is an [invertible](/dictionary/definitions/invertible-matrix) $n \times n$ matrix $P$ such that
 
-      $$B = P^{-1} A P.$$
+      $$B = P\invs A P.$$
 properties:
   - |-
     Two matrices are similar exactly when they represent the same [linear map](/dictionary/definitions/linear-map) from a [vector space](/dictionary/definitions/vector-space) to itself, in two bases.

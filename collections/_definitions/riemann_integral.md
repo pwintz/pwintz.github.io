@@ -1,5 +1,4 @@
 ---
-published: false
 title: Riemann Integral
 term: Riemann integral
 applies_to: bounded functions on intervals

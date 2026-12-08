@@ -38,6 +38,9 @@ test("Riemann sums sample where asked and approach the integral", () => {
   assert.deepEqual(left.map(r => r.t), [0, 0.25, 0.5, 0.75]);
   assert.deepEqual(riemannRects(sq, 0, 1, 2, "right").map(r => r.t), [0.5, 1]);
   assert.deepEqual(riemannRects(sq, 0, 1, 2, "midpoint").map(r => r.t), [0.25, 0.75]);
+  // A fraction of the way along each subinterval, as while the sample points move.
+  assert.deepEqual(riemannRects(sq, 0, 1, 2, 0.25).map(r => r.t), [0.125, 0.625]);
+  assert.deepEqual(riemannRects(sq, 0, 1, 2, 0.5), riemannRects(sq, 0, 1, 2, "midpoint"));
   // Left sums of an increasing function are too small, and right sums too large.
   assert.ok(riemannSum(left) < 1 / 3);
   assert.ok(riemannSum(riemannRects(sq, 0, 1, 4, "right")) > 1 / 3);

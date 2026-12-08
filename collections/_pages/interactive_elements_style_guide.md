@@ -111,6 +111,7 @@ A readout is a short sentence that says something the box doesn't, such as "|1 +
 It doesn't restate the numbers in the calculation box, and it doesn't explain the figure: explanations go in the page's text.
 A readout goes on the figure (`showReadout`): in the control panel under the controls, or, in a figure without controls, in a box over a corner of the canvas.
 Never put text in a line below the figure, whether it is fixed or changes with the figure: the caption is the only text below a figure.
+When the readout is the point of the figure (such as "v is an eigenvector"), make it a verdict: pass `{ accent: color }` to `showReadout`, with the color of the part of the drawing that it is about, for a larger white box outlined in that color.
 Where a part of the drawing has a title, a verdict can go in it instead, such as "Their sum: destructive interference".
 
 ### Labels on the figure

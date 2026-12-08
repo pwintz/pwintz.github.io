@@ -16,9 +16,9 @@ figure:
   alt: "Dots starting at height 1 and halving at each step toward 0."
 is: [
   sequence,
-  convergent
+  convergent_sequence
 ]
-is_not: [divergent]
+is_not: [divergent_sequence]
 values:
   limit_of_sequence: '$\lim_{n \to \infty} a_n = 0$'
 ---

@@ -1,5 +1,4 @@
 ---
-published: false
 title: '$f(x) = -e^{-x^2}$'
 level: high-school
 figure:

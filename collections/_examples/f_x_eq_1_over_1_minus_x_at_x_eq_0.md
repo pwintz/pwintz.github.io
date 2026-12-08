@@ -1,5 +1,4 @@
 ---
-published: false
 title: '$f(x) = 1/(1 - x)$, at $x = 0$'
 level: undergraduate
 figure:

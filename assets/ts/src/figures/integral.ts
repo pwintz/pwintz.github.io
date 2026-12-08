@@ -4,7 +4,9 @@
 // The graph of a function with the region between the graph and the x-axis shaded from a to b,
 // blue above the axis and orange below it, where the area counts as negative. The reader drags
 // a and b along the x-axis. With `riemann`, the figure draws the rectangles of a Riemann sum
-// instead, with a slider for the number of subintervals and a menu for the sample points.
+// instead, with a slider for the number of subintervals and a menu for the sample points. When the menu changes, the
+// sample points slide along their subintervals to their new places (at once, for readers who prefer reduced motion),
+// and the rectangles' heights and the sum change with them.
 //
 // Params (all optional):
 //   fn:      a key of FUNCTIONS in ./functions.ts (default "half-plus-sine").
@@ -12,8 +14,8 @@
 //   a, b:    where the endpoints start (default: the function's own).
 
 import { enableDrag } from "../common/drag_points";
-import { OKABE_ITO, Scene } from "../common/scene3d";
-import { FUNCTIONS, Tag, areaCentroid, integrate, riemannRects, riemannSum, signPieces } from "./functions";
+import { DARK_RED, OKABE_ITO, Scene } from "../common/scene3d";
+import { FUNCTIONS, Tag, areaCentroid, integrate, riemannRects, riemannSum, sampleFraction, signPieces } from "./functions";
 import { Plot2D, canvasRect } from "./plot2d";
 import { FigureEnv, Widget, addSelect, addSlider, fixed, it, HoverTips, showCalc, showKey, steadyFixedTex, steadyTex, texColor, texHTML, texNumber, showReadout } from "./widget";
 
@@ -26,9 +28,14 @@ export const HANDLE = "#2f3542";
 /** The font of the area written in a shaded region. */
 export const AREA_FONT = (s: Scene) => `bold ${s.px(15)}px system-ui, sans-serif`;
 
-// The ends x_k of a Riemann sum's subintervals, and its sample points t_k.
+// The ends x_k of a Riemann sum's subintervals, in the figure's ink, and its sample points t_k, in dark red (darker than
+// the vermillion of the area below the axis, and the figure has no green), as are t_k and f(t_k) wherever they are
+// written.
 const ENDS = "#2f3542";
-const SAMPLE = OKABE_ITO.reddishPurple;
+const SAMPLE = DARK_RED;
+const tk = (k: string | number) => texColor(SAMPLE, `t_{${k}}`);
+// The heights f(t_k), which the sample points on the graph mark, in the same color.
+const ftk = (k: string | number) => texColor(SAMPLE, `f(t_{${k}})`);
 
 export const integralHtml = (a: string, b: string, f = "f") =>
   `∫<sub>${a}</sub><sup>${b}</sup> ${it(f)}(${it("x")}) d${it("x")}`;
@@ -91,9 +98,29 @@ export const integral: Widget = env => {
   const riemann = env.params.riemann === true;
   let n = 4;
   let tag: Tag = "midpoint";
+  // How far along its subinterval each sample point is now (see sampleFraction), which moves smoothly to the menu's
+  // choice.
+  let along = sampleFraction(tag);
+  let frame = 0;
+  const moveSamples = (target: number) => {
+    cancelAnimationFrame(frame);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { along = target; return; }
+    const start = along, t0 = performance.now(), duration = 600;
+    const step = (now: number) => {
+      const u = Math.min(1, (now - t0) / duration);
+      // Eased in and out, so that the points start and stop gently.
+      along = start + (target - start) * (u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) ** 2);
+      env.redraw();
+      if (u < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+  };
   if (riemann) {
     addSlider(env, `Subintervals ${it("n")}`, { min: 1, max: 40, step: 1, value: n }, v => { n = v; });
-    addSelect<Tag>(env, "Sample points", [["left", "Left endpoints"], ["midpoint", "Midpoints"], ["right", "Right endpoints"]], tag, v => { tag = v; });
+    addSelect<Tag>(env, "Sample points", [["left", "Left endpoints"], ["midpoint", "Midpoints"], ["right", "Right endpoints"]], tag, v => {
+      tag = v;
+      moveSamples(sampleFraction(v));
+    });
   }
 
   let plot = new Plot2D(env.scene, { x: 0, y: 0, w: 1, h: 1 }, named.x, named.y);
@@ -108,7 +135,7 @@ export const integral: Widget = env => {
     // No tick labels where the labels of a and b go.
     plot.axes({ names: [{ text: "x", tex: "x" }, { text: "y", tex: "y" }], clearOf: [a, b] });
 
-    const rects = riemann ? riemannRects(f, a, b, n, tag) : [];
+    const rects = riemann ? riemannRects(f, a, b, n, along) : [];
     plot.clipped(() => {
       if (riemann) {
         for (const r of rects) {
@@ -131,15 +158,40 @@ export const integral: Widget = env => {
       ends.forEach(x => plot.dot(x, 0, radius, ENDS));
       for (const r of rects) {
         plot.dot(r.t, 0, radius * 0.75, SAMPLE);
-        plot.dot(r.t, r.height, radius * 0.75, SAMPLE);
+        // The points (t_k, f(t_k)) on the graph larger, so that they stand out on the curve.
+        plot.dot(r.t, r.height, radius * 1.25, SAMPLE);
+      }
+      // Each rectangle's signed area f(t_k) Δx written in its middle, in the color of its region, where the rectangle is
+      // wide and tall enough on the screen for the number.
+      s.ctx.font = s.font(AREA_FONT(s));
+      s.ctx.textBaseline = "middle";
+      for (const r of rects) {
+        const text = fixed(r.height * (r.x1 - r.x0));
+        const [left, top] = plot.px(r.x0, Math.max(r.height, 0)), [right, bottom] = plot.px(r.x1, Math.min(r.height, 0));
+        const size = s.px(15);
+        if (right - left < s.ctx.measureText(text).width + 6 || bottom - top < size + 6) continue;
+        s.haloText(text, (left + right) / 2, (top + bottom) / 2, (r.height >= 0 ? ABOVE : BELOW).text, AREA_FONT(s));
+      }
+      s.ctx.textBaseline = "alphabetic";
+      // With few subintervals, each wide enough on the screen for its label, the heights f(t_1), f(t_2), … are named
+      // directly above a point over the x-axis and directly below one under it (away from its rectangle), so that the
+      // labels line up with the evenly spaced sample points.
+      const wide = rects.length > 0 && plot.px(rects[0].x1, 0)[0] - plot.px(rects[0].x0, 0)[0] >= 3.2 * s.px(16);
+      if (n <= 8 && wide) {
+        rects.forEach((r, i) => {
+          const [px, py] = plot.px(r.t, r.height);
+          const up = r.height >= 0 ? -1 : 1;
+          plot.label({ text: `f(t${i + 1})`, tex: `f(t_{${i + 1}})` }, r.t, r.height, SAMPLE, [[px, py, 0, up]], 6);
+        });
       }
       // What each dot is, while the pointer is over it. (The sample points first, so that one that is also an end
       // shows as a sample point.)
       tips.clear();
       rects.forEach((r, i) => {
         const k = i + 1;
-        tips.add(...plot.px(r.t, 0), texHTML(env, `t_{${k}} = ${texNumber(fixed(r.t))}`));
-        tips.add(...plot.px(r.t, r.height), texHTML(env, `(t_{${k}}, f(t_{${k}})) = (${texNumber(fixed(r.t))}, ${texNumber(fixed(r.height))})`));
+        const t = texColor(SAMPLE, texNumber(fixed(r.t)));
+        tips.add(...plot.px(r.t, 0), texHTML(env, `${tk(k)} = ${t}`));
+        tips.add(...plot.px(r.t, r.height), texHTML(env, `(${tk(k)}, ${ftk(k)}) = (${t}, ${texColor(SAMPLE, texNumber(fixed(r.height)))})`));
       });
       ends.forEach((x, k) => tips.add(...plot.px(x, 0), texHTML(env, `x_{${k}} = ${texNumber(fixed(x))}`)));
       tips.update();
@@ -162,13 +214,13 @@ export const integral: Widget = env => {
       const where = { left: "left endpoints", midpoint: "midpoints", right: "right endpoints" }[tag];
       // Side by side, with three decimals, to compare them, or one above the other on a canvas too narrow for that
       // (about 26 times the text size wide).
-      const sum = `\\displaystyle\\sum_{k=1}^{${steadyTex(String(n), "40")}} f(t_k) \\, \\Delta x = ${steadyFixedTex(riemannSum(rects), -9, 9, 3)}`;
+      const sum = `\\displaystyle\\sum_{k=1}^{${steadyTex(String(n), "40")}} ${ftk("k")} \\, \\Delta x = ${steadyFixedTex(riemannSum(rects), -9, 9, 3)}`;
       const integral = integralLine(texNumber(fixed(value, 3)));
       const wide = env.canvas.clientWidth >= 26 * (env.scene.pageText?.size ?? 16);
       showCalc(env, wide ? [`${sum}, \\qquad ${integral}`] : [`${sum},`, integral]);
       showKey(env, [
         { symbol: "●", color: ENDS, label: `${texHTML(env, "x_k")}: ends of the subintervals` },
-        { symbol: "●", color: SAMPLE, label: `${texHTML(env, "t_k")}: sample points (${where})` },
+        { symbol: "●", color: SAMPLE, label: `${texHTML(env, tk("k"))}: sample points (${where})` },
       ], "bottom-right");
       showReadout(env, `Δ${it("x")} = (${it("b")} − ${it("a")})/${it("n")} = ${fixed((b - a) / n)}`);
       return;

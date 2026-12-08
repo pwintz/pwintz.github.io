@@ -1,5 +1,4 @@
 ---
-published: false
 title: Differential Equation
 term: differential equation
 applies_to: equations

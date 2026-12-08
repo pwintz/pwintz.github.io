@@ -18,11 +18,11 @@ figure:
     Zoom in to tell the later approximations apart from $\sqrt{2}$.
   alt: "Dots rising quickly toward a dashed line at height square root of 2. Each zoom stretches the vertical axis by 10 around the square root of 2, which separates the next approximation from the line."
 is: [cauchy_sequence]
-is_not: [convergent]
+is_not: [convergent_sequence]
 why:
   cauchy_sequence: >-
     The decimal approximations of $\sqrt{2}$ form a Cauchy sequence, because the $m$th and $n$th approximations, for $m, n \geq N$, agree in their first $N$ decimal places and so differ by less than $10^{-N}$.
-  convergent: >-
+  convergent_sequence: >-
     The decimal approximations of $\sqrt{2}$ do not converge in $\rationals$, because their only possible limit, $\sqrt{2}$, is not rational.
     In $\reals$, the same sequence converges to $\sqrt{2}$.
 ---

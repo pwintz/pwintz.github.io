@@ -1,5 +1,4 @@
 ---
-published: false
 title: Definite Integral vs. Indefinite Integral
 kind: siblings
 areas: [analysis]

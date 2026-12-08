@@ -12,6 +12,14 @@ levels:
     text: |-
       Consider two sets $A$ and $B$.
       The _union_ of $A$ and $B$, written $A \cup B$, is the set of every element that is in $A$, in $B$, or in both.
+    figure:
+      widget: venn
+      aspect: 16 / 9
+      params:
+        show: union
+      caption: |-
+        Sets $A$ and $B$ (the disks) and their union $A \cup B$ (shaded). Drag $x$, $A$, and $B$.
+      alt: "Two overlapping disks A and B in a rectangle, both shaded blue, with a draggable point x marked as in or not in the union."
   undergraduate:
     text: |-
       Consider two sets $A$ and $B$.

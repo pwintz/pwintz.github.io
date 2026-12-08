@@ -11,6 +11,6 @@ why:
 
     $$\mathbf{j} \mathbf{i} = -\mathbf{k},$$
 
-    which follows from $(\mathbf{i} \mathbf{j})(\mathbf{j} \mathbf{i}) = \mathbf{i} \mathbf{j}^2 \mathbf{i} = \mathbf{i} (-1) \mathbf{i} = 1$, so $\mathbf{j} \mathbf{i} = \mathbf{k}^{-1} = -\mathbf{k}$.
+    which follows from $(\mathbf{i} \mathbf{j})(\mathbf{j} \mathbf{i}) = \mathbf{i} \mathbf{j}^2 \mathbf{i} = \mathbf{i} (-1) \mathbf{i} = 1$, so $\mathbf{j} \mathbf{i} = \mathbf{k}\invs = -\mathbf{k}$.
     So multiplication of quaternions is not commutative, unlike multiplication of complex numbers.
 ---

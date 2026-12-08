@@ -1,5 +1,4 @@
 ---
-published: false
 title: '$f(x) = \frac{\sin x}{x}$ on $(0, \infty)$'
 level: undergraduate
 figure:

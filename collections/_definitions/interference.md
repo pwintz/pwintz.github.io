@@ -24,7 +24,7 @@ levels:
     context: linear waves
     text: |-
       Consider two [waves](/dictionary/definitions/wave) of the same angular [frequency](/dictionary/definitions/frequency-oscillation) $\omega$ that satisfy a linear wave equation, written as $\realpartOf{A_1(x) e^{i \omega t}}$ and $\realpartOf{A_2(x) e^{i \omega t}}$ with complex [amplitudes](/dictionary/definitions/amplitude) $A_1(x)$ and $A_2(x)$ at each point $x$.
-      The sum of the two waves has complex amplitude $A_1 + A_2$, so the intensity of the sum is proportional to
+      The sum of the two waves has complex amplitude $A_1 + A_2$, so the [intensity](/dictionary/definitions/intensity-wave) of the sum is proportional to
 
       $$\abs{A_1 + A_2}^2 = \abs{A_1}^2 + \abs{A_2}^2 + 2 \abs{A_1} \abs{A_2} \cos(\phi_1 - \phi_2),$$
 

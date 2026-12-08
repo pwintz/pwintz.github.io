@@ -10,8 +10,8 @@ why:
   transmission_zero: >-
     The system has no transmission zeros, because its transfer function $G(s) = \frac{1}{s + 1}$ has a constant numerator.
   pole: >-
-    The pole of the system is $-1$, because its transfer function is $G(s) = C (s I - A)^{-1} B = \frac{1}{s + 1}$.
-    The transfer function is $G(s) = C (s I - A)^{-1} B = \frac{1}{s + 1}$.
+    The pole of the system is $-1$, because its transfer function is $G(s) = C (s I - A)\invs B = \frac{1}{s + 1}$.
+    The transfer function is $G(s) = C (s I - A)\invs B = \frac{1}{s + 1}$.
   eigenvalue: >-
     The mode with eigenvalue $2$ is uncontrollable, so it does not appear in the transfer function.
 ---

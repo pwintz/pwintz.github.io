@@ -16,9 +16,9 @@ figure:
   alt: "Dots alternating between heights 1 and -1."
 is: [
   bounded,
-  divergent
+  divergent_sequence
 ]
-is_not: [convergent]
+is_not: [convergent_sequence]
 values:
   limit_of_sequence: '$\lim_{n \to \infty} a_n$ does not exist'
   limsup: '$\limsup_{n \to \infty} a_n = 1$'
@@ -28,9 +28,9 @@ why:
     The terms keep returning to both $1$ and $-1$, so they do not approach a single number.
   bounded: >-
     The sequence $1, -1, 1, -1, \dots$ is bounded because all of its terms are between $-1$ and $1$.
-  convergent: >-
+  convergent_sequence: >-
     The sequence $1, -1, 1, -1, \dots$ is not convergent, because it oscillates between $1$ and $-1$.
-  divergent: >-
+  divergent_sequence: >-
     The sequence $1, -1, 1, -1, \dots$ is divergent because it does not converge.
   liminf: >-
     The limit inferior of $1, -1, 1, -1, \dots$ is $-1$, because the terms keep returning to $-1$ and none is smaller.

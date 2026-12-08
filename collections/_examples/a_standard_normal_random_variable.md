@@ -19,11 +19,13 @@ figure:
     The probability density $f$ of $X$, with the area for $P(a \leq X \leq b)$ shaded.
     Drag $a$ and $b$.
   alt: The bell-shaped graph of the standard normal density, with the area under it shaded between a and b, which can be dragged.
+is: [continuous_distribution]
+is_not: [
+  discrete_distribution,
+  mixed_distribution,
+  singular_distribution
+]
 values:
-  discrete_distribution: 'No'
-  continuous_distribution: 'Yes'
-  mixed_distribution: 'No'
-  singular_distribution: 'No'
   probability_density: '$f(x) = e^{-x^2/2} / \sqrt{2\pi}$'
   cumulative_distribution_function: '$F(x) = \int_{-\infty}^{x} e^{-t^2/2} / \sqrt{2\pi} \, \dt$, which has no elementary formula'
   probability_mass_function: 'None'

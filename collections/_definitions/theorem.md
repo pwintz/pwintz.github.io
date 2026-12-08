@@ -1,5 +1,4 @@
 ---
-published: false
 title: Theorem
 term: theorem
 applies_to: mathematical results

@@ -1,5 +1,4 @@
 ---
-published: false
 title: Central Moment
 term: central moment
 applies_to: random variables
@@ -7,8 +6,10 @@ synonyms: [moment about the mean]
 levels:
   high-school:
     text: |-
-      Consider a random quantity $X$ with average $\mu$.
-      The _central moments_ of $X$ are the long-run averages of the powers of the deviation $X - \mu$: the second central moment is the average of $(X - \mu)^2$, the third central moment is the average of $(X - \mu)^3$, and so on.
+      Consider a random quantity $X$ with [average](/dictionary/definitions/expected-value) $\mu$.
+      The second central moment is the long-run average of $(X - \mu)^2$. 
+      The third central moment is the average of $(X - \mu)^3$, and so on.
+      In general, for $k = 1, 2, \dots$, the _$k$th  central moment_ is the average of the $(X - \mu)^k$: 
   undergraduate:
     context: probability
     text: |-
@@ -26,4 +27,6 @@ properties:
   - |-
     Central moments can be computed from moments, such as $\mathbb{E}[(X - \mu)^2] = \mathbb{E}[X^2] - \mu^2$.
 ---
+The difference $X - \mu$ is the [deviation](/dictionary/definitions/deviation) of $X$, so the $k$th central moment is the expected value of the $k$th power of the deviation.
+
 The third and fourth central moments, divided by $\sigma^3$ and $\sigma^4$, where $\sigma$ is the [standard deviation](/dictionary/definitions/standard-deviation), are the skewness and the kurtosis.

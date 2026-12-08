@@ -1,14 +1,18 @@
 ---
-published: false
 title: Claim
 term: claim
-applies_to: statements in proofs
+applies_to: mathematical statements
 levels:
   undergraduate:
     text: |-
-      Consider a proof of a mathematical result.
-      A _claim_ is a statement inside the proof that is stated and proved separately, as a step toward the result.
+      A _claim_ is a mathematical statement that the writer believes is true, whether or not a proof of the statement is given.
 properties:
   - |-
-    A claim is used only within its proof, unlike a [lemma](/dictionary/definitions/lemma), which can be cited elsewhere.
+    A claim is typically a smaller result than a [lemma](/dictionary/definitions/lemma).
+  - |-
+    The belief in a claim is usually stronger than the belief in a [conjecture](/dictionary/definitions/conjecture).
+    Often, a claim follows directly from known facts, or a proof of the claim is known but left out because the proof is simple.
+  - |-
+    A claim can also be a working conjecture: a statement that the writer is trying to prove as a step toward a larger result, but whose truth is not yet certain.
 ---
+In ordinary mathematical prose, "claim" is also a verb for asserting any statement, as in "Goldbach's conjecture claims that every even number greater than $2$ is the sum of two primes."

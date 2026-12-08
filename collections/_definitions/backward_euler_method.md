@@ -1,5 +1,4 @@
 ---
-published: false
 title: Backward Euler Method
 term: backward Euler method
 applies_to: differential equations

@@ -1,5 +1,4 @@
 ---
-published: false
 title: Limit of a Sequence
 term: limit
 applies_to: sequences

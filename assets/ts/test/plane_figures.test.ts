@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { assertClose } from "./helpers";
 import { chebyshevLegLabels, colorNameAndValue, distance, distanceLine, distanceLines, distanceName, unitBall } from "../src/figures/distances";
-import { dot, dotLines, productRectangles, projectionFoot, tipLabel } from "../src/figures/dot_product";
+import { dot, dotLines, productRectangles, projectionFoot, rectangleKeyTex, boxFits, tipLabel } from "../src/figures/dot_product";
 import { cubicStep, cubicStepLines, cubicValues, eulerValues, rotationStepLines, rotationStepMatrix, rotationValues, stepFactor, stepLines, stepSlopes } from "../src/figures/euler_method";
 import { complexTex, evalPoly, numericRoots, parseCoefficients, polyTex, rootLines } from "../src/figures/polynomial_roots";
 import { fraction } from "../src/matrix/fraction";
@@ -85,7 +85,7 @@ test("Euler's methods on x' = λx", () => {
   assert.deepEqual(eulerValues("forward", 1, -3, 3), [1, -2, 4, -8], "too large a step: the values grow");
   assert.deepEqual(stepLines("forward", 0.25, -2), ["x_{k+1} = x_k + h \\lambda x_k = (1 + h \\lambda) x_k", "\\phantom{x_{k+1}} = (1 + {0.25}({-2.00})) x_k = {\\phantom{88.88}\\llap{0.50}} x_k"]);
   assert.deepEqual(stepLines("forward", 0.25, -2, false), ["x_{k+1} = (1 + {0.25}({-2.00})) x_k = {\\phantom{88.88}\\llap{0.50}} x_k"]);
-  assert.match(stepLines("backward", 0.25, -2)[1], /= \\frac\{x_k\}\{1 - \{0\.25\}\(\{-2\.00\}\)\} = \{\\phantom\{88\.88\}\\llap\{0\.67\}\} x_k$/);
+  assert.match(stepLines("backward", 0.25, -2)[2], /= \\frac\{x_k\}\{1 - \{0\.25\}\(\{-2\.00\}\)\} = \{\\phantom\{88\.88\}\\llap\{0\.67\}\} x_k$/);
   // If hλ = 1, the backward step has no solution (here with λ = 0.1 + … + 0.1, as the slider makes it).
   const lambda = Array(10).fill(0.1).reduce((a, b) => a + b, 0);
   assert.deepEqual(eulerValues("backward", 1, lambda, 4), [1]);
@@ -165,6 +165,10 @@ test("Euler's methods for x′ = A x with A = [0, −1; 1, 0]: forward spirals o
     "x_{k+1} = x_k + h A x_k = (I + h A) x_k",
     "\\phantom{x_{k+1}} = \\begin{bmatrix} 1 & -0.25 \\\\ 0.25 & 1 \\end{bmatrix} x_k",
   ]);
+  // The paint colors only the values x_k and x_{k+1}, not the rest of the equation.
+  const red = (t: string) => `[${t}]`;
+  assert.deepEqual(stepLines("backward", 0.25, -2, true, red).slice(0, 2), ["[x_{k+1}] = [x_k] + h \\lambda [x_{k+1}], \\text{ so }", "[x_{k+1}] = \\frac{[x_k]}{1 - h \\lambda}"]);
+  assert.deepEqual(cubicStepLines("forward", 0.3, 2, red), ["[x_1] = x_0 - h x_0^3 = {2.00} - {0.30}({2.00})^3 = [-0.40]"]);
   assert.equal(rotationStepLines("backward", 0.25, false)[0], "x_{k+1} = \\begin{bmatrix} 0.94 & -0.24 \\\\ 0.24 & 0.94 \\end{bmatrix} x_k");
 });
 
@@ -185,6 +189,24 @@ test("the rectangles for ‖x‖ ‖y‖ and |x · y|", () => {
   assert.deepEqual(r.outer.map(p => p.map(v => v + 0)), [[0, 0], [-5, 0], [-5, -2], [0, -2]]);
   assert.deepEqual(r.inner.map(p => p.map(v => v + 0)), [[0, 0], [-3, 0], [-3, -2], [0, -2]]);
   assert.equal(productRectangles([0, 0], [1, 2]), null);
+});
+
+test("the key for the rectangles for ‖x‖ ‖y‖ and |x · y|", () => {
+  // x = (2, 0), y = (−3, 4): ‖x‖ ‖y‖ = 10, |x · y| = 6.
+  assert.deepEqual(rectangleKeyTex([2, 0], [-3, 4], "x", "y", true), { outer: "\\norm{x} \\norm{y} = 10.00", inner: "\\abs{x \\cdot y} = 6.00" });
+  assert.deepEqual(rectangleKeyTex([2, 0], [-3, 4], "x", "y", false), { outer: "\\norm{x} \\norm{y}", inner: "\\abs{x \\cdot y}" });
+});
+
+test("a label's box fits in a rectangle", () => {
+  const square: [number, number][] = [[0, 0], [100, 0], [100, 100], [0, 100]];
+  assert.equal(boxFits(square, 90, 90), true);
+  assert.equal(boxFits(square, 110, 20), false);
+  // The square turned 45°: a 60 × 60 box needs 60√2 ≈ 85 of each 100-long side, and an 80 × 80 box 113.
+  const r = 50 * Math.SQRT2;
+  const diamond: [number, number][] = [[0, -r], [r, 0], [0, r], [-r, 0]];
+  assert.equal(boxFits(diamond, 60, 60), true);
+  assert.equal(boxFits(diamond, 80, 80), false);
+  assert.equal(boxFits([[0, 0], [0, 0], [0, 0], [0, 0]], 1, 1), false);
 });
 
 test("the dot product in vector notation", () => {

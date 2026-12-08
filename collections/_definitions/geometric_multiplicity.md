@@ -1,5 +1,4 @@
 ---
-published: false
 title: Geometric Multiplicity
 term: geometric multiplicity
 applies_to: eigenvalues of square matrices

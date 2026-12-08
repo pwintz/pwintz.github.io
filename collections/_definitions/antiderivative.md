@@ -1,5 +1,4 @@
 ---
-published: false
 title: Antiderivative
 term: antiderivative
 applies_to: functions
@@ -19,4 +18,6 @@ properties:
   - |-
     Not every function has an antiderivative: the step function that jumps from $0$ to $1$ at $0$ has none on an interval containing $0$, because derivatives cannot jump.
 ---
-The family of all of the antiderivatives of $f$ is the [indefinite integral](/dictionary/definitions/indefinite-integral) $\int f(x) \dx$, as in $\int 2x \dx = x^2 + C$.
+The family of all of the antiderivatives of $f$ is the [indefinite integral](/dictionary/definitions/indefinite-integral) $\int f(x) \dx$, as in 
+
+$$\int 2x \dx = x^2 + C.$$

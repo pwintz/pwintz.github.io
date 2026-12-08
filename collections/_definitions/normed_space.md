@@ -1,5 +1,4 @@
 ---
-published: false
 title: Normed Space
 term: normed space
 applies_to: spaces

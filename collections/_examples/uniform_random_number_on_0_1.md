@@ -2,11 +2,13 @@
 published: false
 title: 'A uniform random number $X$ on $[0, 1]$'
 level: undergraduate
+is: [continuous_distribution]
+is_not: [
+  discrete_distribution,
+  mixed_distribution,
+  singular_distribution
+]
 values:
-  discrete_distribution: 'No'
-  continuous_distribution: 'Yes'
-  mixed_distribution: 'No'
-  singular_distribution: 'No'
   probability_density: '$f(x) = 1$ for $0 \leq x \leq 1$, and $0$ otherwise'
   cumulative_distribution_function: '$F(x) = x$ for $0 \leq x \leq 1$'
   probability_mass_function: 'None'

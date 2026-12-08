@@ -28,8 +28,12 @@ levels:
           - { find: [B] }
           - { find: [A, B] }
         branch_labels: both
+        sliders:
+          - [A, B]
+          - [A^c, B]
+        independence: [A, B]
       caption: |-
-        A probability tree for two independent events $A$ and $B$, where $A^c$ and $B^c$ are their complements.
+        A probability tree for two events $A$ and $B$, where $A^c$ and $B^c$ are their complements.
   undergraduate:
     context: events
     text: |-
@@ -56,8 +60,12 @@ levels:
           - { find: [B] }
           - { find: [A, B] }
         branch_labels: both
+        sliders:
+          - [A, B]
+          - [A^c, B]
+        independence: [A, B]
       caption: |-
-        A probability tree for two independent events $A$ and $B$, where $A^c$ and $B^c$ are their complements.
+        A probability tree for two events $A$ and $B$, where $A^c$ and $B^c$ are their complements.
 
   graduate:
     context: random variables

@@ -107,3 +107,24 @@ test("STAT_TITLES: every statistic has a heading, capitalized like a heading", (
   for (const stat of STATS) assert.match(STAT_TITLES[stat], /^[A-Z][a-z ]+$/, stat);
   assert.equal(STAT_TITLES.geometric_mean, "Geometric mean");
 });
+
+test("with colors, the data are blue and the mean vermillion", () => {
+  const blue = (t: string) => `{\\color[RGB]{0,114,178}{${t}}}`;
+  const verm = (t: string) => `{\\color[RGB]{213,94,0}{${t}}}`;
+  const xs = list(2, 4, 9);
+  assert.deepEqual(statBlock("mean", xs, { colors: true }).block, {
+    left: verm("\\bar{x}"),
+    lines: [
+      `= \\frac{${blue("x_{1}")} + ${blue("x_{2}")} + ${blue("x_{3}")}}{3}`,
+      `= \\frac{${blue("2")} + ${blue("4")} + ${blue("9")}}{3}`,
+      `= \\frac{15}{3} = ${verm("5")}`,
+    ],
+  });
+  assert.equal(statBlock("mean", list(1, 2, 2), { words: true, colors: true }).block.left,
+    `${verm("\\operatorname{mean}(")}${blue("1")}, ${blue("2")}, ${blue("2")}${verm(")")}`);
+  const variance = statBlock("variance", xs, { colors: true }).block.lines;
+  assert.equal(variance[0], `= \\frac{(${blue("x_{1}")} - ${verm("\\bar{x}")})^2 + (${blue("x_{2}")} - ${verm("\\bar{x}")})^2 + (${blue("x_{3}")} - ${verm("\\bar{x}")})^2}{3}`);
+  assert.equal(variance[1], `= \\frac{(${blue("2")} - ${verm("5")})^2 + (${blue("4")} - ${verm("5")})^2 + (${blue("9")} - ${verm("5")})^2}{3}`);
+  // The squares and the variance itself stay black.
+  assert.deepEqual(variance.slice(2), ["= \\frac{9 + 1 + 16}{3}", "= \\frac{26}{3} \\approx 8.67"]);
+});

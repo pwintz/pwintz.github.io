@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { assertClose } from "./helpers";
 import { cantorFunction, parseFormula } from "../src/figures/expression";
-import { fitRange, sampleRuns, termName, termText, zoomRange, nearestPart } from "../src/figures/function_plot";
+import { awayFromGraph, fitRange, lambdaAt, sampleRuns, termName, termText, zoomRange, nearestPart } from "../src/figures/function_plot";
 import { tickLabel } from "../src/common/scene3d";
 import { equalRanges } from "../src/figures/plot2d";
 
@@ -132,4 +132,22 @@ test("nearestPart finds the part near the pointer, the nearest of several, and n
   assert.equal(nearestPart(parts, [-2, 4], 8), "segment");
   assert.equal(nearestPart(parts, [50, 25], 8), null);
   assert.equal(nearestPart([{ id: "empty", lines: [] }], [0, 0], 8), null);
+});
+
+test("awayFromGraph points across the graph, away from the other end of the chord", () => {
+  // A graph going down to the right (in canvas pixels, y grows downward), with the other end up and to the right.
+  const [ux, uy] = awayFromGraph([1, 1], [10, -2]);
+  assertClose(Math.hypot(ux, uy), 1);
+  assert.ok(ux * 10 + uy * -2 <= 0);
+  assertClose(ux * 1 + uy * 1, 0);
+  // A flat graph: straight down when the other end is above.
+  const [fx, fy] = awayFromGraph([0, 0], [5, -3]);
+  assert.deepEqual([fx, fy], [0, 1]);
+});
+
+test("lambdaAt goes from 0 to 1 and back once a period", () => {
+  assertClose(lambdaAt(0, 8), 0);
+  assertClose(lambdaAt(2, 8), 0.5);
+  assertClose(lambdaAt(4, 8), 1);
+  assertClose(lambdaAt(8, 8), 0);
 });

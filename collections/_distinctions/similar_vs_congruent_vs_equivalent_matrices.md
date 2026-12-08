@@ -5,7 +5,7 @@ kind: siblings
 areas: [linear-algebra]
 summary: >
   [Similar](/dictionary/definitions/similar-matrices), [congruent](/dictionary/definitions/congruent-matrices), and [equivalent](/dictionary/definitions/equivalent-matrices) matrices are matrices that describe the same object in different bases, and the three relations differ in which object and which change of basis.
-  Similar matrices, $B = P^{-1} A P$, describe the same [linear map](/dictionary/definitions/linear-map) from a space to itself, with one basis change on both sides, so they have the same [eigenvalues](/dictionary/definitions/eigenvalue).
+  Similar matrices, $B = P\invs A P$, describe the same [linear map](/dictionary/definitions/linear-map) from a space to itself, with one basis change on both sides, so they have the same [eigenvalues](/dictionary/definitions/eigenvalue).
   Congruent matrices, $B = P\trans A P$, describe the same [bilinear form](/dictionary/definitions/bilinear-form) or quadratic form, so they have the same numbers of positive and negative eigenvalues (when symmetric).
   Equivalent matrices, $B = Q A P$, describe the same linear map between two spaces, with separate basis changes, so they need only have the same shape and the same rank.
 relation: similar ⇒ equivalent, and congruent ⇒ equivalent
@@ -24,7 +24,7 @@ see_also:
 ---
 ## Notes
 
-- If $P$ is an [orthogonal matrix](/dictionary/definitions/orthogonal-matrix), then $P\trans = P^{-1}$, so $P\trans A P$ is both [similar](/dictionary/definitions/similar-matrices) and congruent to $A$ (orthogonal similarity).
+- If $P$ is an [orthogonal matrix](/dictionary/definitions/orthogonal-matrix), then $P\trans = P\invs$, so $P\trans A P$ is both [similar](/dictionary/definitions/similar-matrices) and congruent to $A$ (orthogonal similarity).
   The spectral theorem says that every real [symmetric matrix](/dictionary/definitions/symmetric-matrix) is orthogonally similar to a diagonal matrix.
 - Similarity and congruence keep the shape of a square matrix, but equivalence allows separate changes of basis in the domain and the [codomain](/dictionary/definitions/codomain), which makes equivalence the coarsest of the three relations: similar matrices are equivalent, and congruent matrices are equivalent.
 - "Congruent" also means having the same shape and size in geometry; see [congruent](/dictionary/definitions/congruent).

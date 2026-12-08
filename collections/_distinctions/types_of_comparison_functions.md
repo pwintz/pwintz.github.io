@@ -1,12 +1,16 @@
 ---
-published: false
+# TODO: This could be fleshed out further. 
+# TODO: Add a figure for comparison.
 title: Types of Comparison Functions
 kind: family
 areas: [dynamics, control]
 summary: >
   Comparison functions are scalar functions with simple monotonicity properties, used to state stability bounds without specific formulas.
   Class-$\mathcal{K}$ functions start at zero and increase, class-$\mathcal{L}$ functions decrease to zero, and class-$\mathcal{KL}$ functions combine both.
-relation: class-$$\mathcal{K}_\infty$$ ⊂ class-$\mathcal{K}$, and every class-$\mathcal{K}$ function is positive definite on its domain.
+relation:
+  - relation: class-$\mathcal{K}_\infty$ ⊂ class-$\mathcal{K}$
+  - context: 'On $[0, a)$:'
+    relation: class-$\mathcal{K}$ ⊂ positive definite
 terms:
   - positive_definite_function
   - class_K

@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'The roll of a fair die'
 level: high-school
 figure:
@@ -11,11 +10,13 @@ figure:
     weights: [1/6, 1/6, 1/6, 1/6, 1/6, 1/6]
   caption: |-
     The expected value of the roll of a fair die.
+is: [discrete_distribution]
+is_not: [
+  continuous_distribution,
+  mixed_distribution,
+  singular_distribution
+]
 values:
-  discrete_distribution: 'Yes'
-  continuous_distribution: 'No'
-  mixed_distribution: 'No'
-  singular_distribution: 'No'
   probability_mass_function: '$p(k) = \frac{1}{6}$ for $k = 1, \dots, 6$'
   cumulative_distribution_function: '$F(x) = \frac{\lfloor x \rfloor}{6}$ for $0 \leq x \leq 6$'
   # probability_density: 'None'

@@ -15,6 +15,6 @@ levels:
 
       $$F(s) = \int_0^{\infty} f(t) e^{-s t} \dt,$$
 
-      for the complex numbers $s$ where the [integral](/dictionary/definitions/integral) converges (its region of convergence).
+      for the complex numbers $s$ where the [integral](/dictionary/definitions/improper-integral) converges (its region of convergence).
 ---
 Laplace transforms are useful because they turn linear [differential equations](/dictionary/definitions/differential-equation) into [algebraic equations](/dictionary/definitions/polynomial-equation).

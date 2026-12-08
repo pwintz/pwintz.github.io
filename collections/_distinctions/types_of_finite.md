@@ -12,7 +12,7 @@ summary: >
 terms:
   - finite_set
   - bounded
-  - convergent
+  - convergent_sequence
   - compact
 examples:
   - example: set_1_2_3

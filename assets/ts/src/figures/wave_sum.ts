@@ -2,7 +2,7 @@
 // │   Two sinusoids and their sum: beats, interference, standing    │
 // ╰───────────────────────────────────────────────────────────────╯
 // Two plots, one above the other: on top, two sinusoids of amplitude 1 (in dark red and blue, both solid so that
-// they have equal weight), and below, their sum (in beats, over the two waves stacked as filled bands)
+// they have equal weight), and below, their sum (in beats and interference, over the two waves stacked as filled bands)
 // (in violet, the mix of the two colors, to show that it combines them), which is what is heard or seen when both waves are present. The mode chooses what varies:
 //
 //   - beats:         two frequencies f₁ and f₂ (sliders), over 1 second: the sum swells and fades |f₁ − f₂| times a
@@ -189,7 +189,7 @@ export const waveSum: Widget = env => {
       w1.path(xs.map(x => [x, f2(x)] as [number, number]), C2, 1.75);
     });
     w2.clipped(() => {
-      if (mode === "beats") {
+      if (mode === "beats" || mode === "interference") {
         // The two waves stacked: the first wave filled from 0 to y₁, and the second filled from y₁ to y₁ + y₂, so the
         // second band ends at the sum. When the waves have the same sign the second band goes on away from 0 (they
         // add); when the signs differ it comes back over the first (they subtract).
@@ -197,6 +197,8 @@ export const waveSum: Widget = env => {
           w2.polygon([...xs.map(t => [t, hi(t)] as [number, number]), ...[...xs].reverse().map(t => [t, lo(t)] as [number, number])], color);
         band(() => 0, f1, "rgba(178, 24, 43, 0.35)");
         band(f1, t => f1(t) + f2(t), "rgba(0, 114, 178, 0.35)");
+      }
+      if (mode === "beats") {
         const env1 = (t: number) => 2 * Math.abs(Math.cos(Math.PI * (o.f1 - o.f2) * t));
         w2.path(xs.map(t => [t, env1(t)] as [number, number]), "#9aa0a6", 1.25, [4, 4]);
         w2.path(xs.map(t => [t, -env1(t)] as [number, number]), "#9aa0a6", 1.25, [4, 4]);

@@ -1,5 +1,4 @@
 ---
-published: false
 title: '$f(x) = \ln x$ on $(0, \infty)$'
 level: high-school
 figure:

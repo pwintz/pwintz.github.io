@@ -5,7 +5,7 @@ import { assertClose } from "./helpers";
 import { beatLines, interferenceLines, sumAmplitude } from "../src/figures/wave_sum";
 import { criticalAngle, refractedAngle, snellLines } from "../src/figures/refraction";
 import { fit, fitLines } from "../src/figures/regression";
-import { SEQUENCES, findN } from "../src/figures/sequence_limit";
+import { D_MAX, D_MIN, SEQUENCES, distanceText, epsilonFromD, epsilonText, findN, nAxisStep, termsShown } from "../src/figures/sequence_limit";
 import { eigenpairs } from "../src/figures/eigen_drag";
 
 test("sums of two sinusoids", () => {
@@ -58,6 +58,33 @@ test("least squares lines, covariance, and correlation", () => {
   assert.equal(fit([[1, 1], [1, 2]]).b, null);
   assert.match(fitLines(fit([[1, 1], [1, 2]]), ["line"])[0], /no line/);
   assert.match(fitLines(fit([[1, 2], [3, 2]]), ["correlation"])[0], /undefined/);
+});
+
+test("the n axis of a limit of a sequence zooms to N", () => {
+  assert.equal(termsShown(6), 10, "N = 6 (1/n, ε = 0.2) is in the first 10 terms");
+  assert.equal(termsShown(11), 20);
+  assert.equal(termsShown(20), 30);
+  assert.equal(termsShown(51), 100, "N = 51 (1/n, ε = 0.02)");
+  assert.equal(termsShown(5000), 2000, "past the largest count, the largest");
+  assert.equal(termsShown(51, 30), 30, "a terms param fixes the count");
+  // Every N on the slider (ε from 0.02) is drawn, with room after it.
+  for (const seq of Object.values(SEQUENCES)) {
+    for (let d = D_MIN; d <= D_MAX + 1e-9; d += 0.01) {
+      const N = findN(seq, epsilonFromD(d));
+      assert.ok(1.5 * N <= termsShown(N), `N = ${N} is at most two thirds of the way along the axis`);
+    }
+  }
+  assert.equal(termsShown(1001), 2000, "N = 1001 (1/n, ε = 0.001)");
+  assert.deepEqual([10, 20, 30, 50, 100, 200, 500, 1000, 2000].map(nAxisStep), [1, 2, 5, 5, 10, 20, 50, 100, 200]);
+});
+
+test("ε on a log scale, with 2 significant digits", () => {
+  assert.equal(epsilonFromD(-3), 0.001);
+  assert.equal(epsilonFromD(0), 1);
+  assert.equal(epsilonFromD(Math.log10(0.2)), 0.2, "the default ε comes back from its slider position");
+  assert.equal(epsilonFromD(-2.37), 0.0043);
+  assert.deepEqual([0.2, 0.0043, 0.001, 1, 0.5].map(epsilonText), ["0.20", "0.0043", "0.0010", "1.0", "0.50"]);
+  assert.deepEqual([1 / 6, 1 / 1001, 0.05].map(distanceText), ["0.167", "0.000999", "0.0500"]);
 });
 
 test("the N of a limit of a sequence", () => {

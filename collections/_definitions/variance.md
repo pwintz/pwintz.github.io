@@ -1,5 +1,4 @@
 ---
-published: false
 title: Variance
 term: variance
 applies_to: random variables and data
@@ -15,6 +14,7 @@ levels:
       params:
         data: [2, 4, 9]
         show: [mean, variance]
+        colors: true
       caption: |-
         The calculation of the mean $\bar{x}$ and the variance $\operatorname{Var}$.
   undergraduate:

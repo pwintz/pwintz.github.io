@@ -18,10 +18,11 @@
 //                    it (default false).
 //   rectangles:      true to draw two rectangles beside the line of x, on the side away from y, that share the side
 //                    ‖x‖ (x turned a quarter turn): one with the side ‖y‖ along the line of x (y turned onto it), with
-//                    area ‖x‖ ‖y‖, and one with the projection's length ‖y‖ |cos θ| along it, with area |x · y|
-//                    (default false).
-//   values:          true to write the values in the figure's labels (‖x‖ = 3.16, the projection's length, and the
-//                    rectangles' areas) and, in a box at the bottom, only the Cauchy–Schwarz inequality, without the
+//                    area ‖x‖ ‖y‖, and one with the projection's length ‖y‖ |cos θ| along it, with area |x · y|,
+//                    with each area's name in it when it fits, and a key in the top-right corner that names their
+//                    areas (default false).
+//   values:          true to write the values in the figure's labels (‖x‖ = 3.16 and the projection's length) and
+//                    the key (the rectangles' areas) and, in a box at the bottom, only the Cauchy–Schwarz inequality, without the
 //                    steps that work out x · y (default false).
 //   snap:            the grid step that the tips snap to (default 0.5).
 //   decimals:        the entries are written with this many decimals and the products and lengths with twice as many
@@ -32,7 +33,7 @@ import { OKABE_ITO } from "../common/scene3d";
 import { PLOT_COLORS } from "./function_plot";
 import { Plot2D, canvasRect, equalRanges } from "./plot2d";
 import { drawArrow, dragPoints } from "./plane_arrows";
-import { Widget, fixed, showCalc, snapDecimals, steadyTex, texColor, showReadout } from "./widget";
+import { Widget, fixed, showCalc, showKey, snapDecimals, steadyTex, texColor, texHTML, showReadout } from "./widget";
 import { n2 } from "./distances";
 
 const X_COLOR = PLOT_COLORS[0], Y_COLOR = PLOT_COLORS[1], ANGLE_COLOR = OKABE_ITO.bluishGreen;
@@ -157,7 +158,7 @@ export function productRectangles(x: [number, number], y: [number, number]): { o
   return { outer: box(ny), inner: box(Math.abs(d) / nx) };
 }
 
-const OUTER_FILL = "rgba(47, 53, 66, 0.10)", INNER_FILL = "rgba(230, 159, 0, 0.35)";
+const OUTER_FILL = "rgba(0, 158, 115, 0.18)", OUTER_EDGE = OKABE_ITO.bluishGreen, INNER_FILL = "rgba(230, 159, 0, 0.35)";
 
 /** An arc about 0 from p to q (the shorter way), dashed: the path of p turned onto q. */
 function turnArc(plot: Plot2D, p: [number, number], q: [number, number]): void {
@@ -172,30 +173,65 @@ function turnArc(plot: Plot2D, p: [number, number], q: [number, number]): void {
   }), GUIDE, 1.5, [4, 4]);
 }
 
-function drawRectangles(plot: Plot2D, x: [number, number], y: [number, number], xTex: string, yTex: string, values: boolean): void {
+/**
+ * Whether a w × h box (in pixels, upright) centered in the rectangle with the corners `c` (in pixels, in order around
+ * it) fits inside it.
+ */
+export function boxFits(c: [number, number][], w: number, h: number): boolean {
+  const ux = c[1][0] - c[0][0], uy = c[1][1] - c[0][1], vx = c[3][0] - c[0][0], vy = c[3][1] - c[0][1];
+  const a = Math.hypot(ux, uy), b = Math.hypot(vx, vy);
+  if (a === 0 || b === 0) return false;
+  // The box's extent along each side of the rectangle.
+  const along = (dx: number, dy: number, l: number) => (w * Math.abs(dx) + h * Math.abs(dy)) / l;
+  return along(ux, uy, a) <= a && along(vx, vy, b) <= b;
+}
+
+function drawRectangles(plot: Plot2D, x: [number, number], y: [number, number], xTex: string, yTex: string): void {
   const rects = productRectangles(x, y);
   if (!rects) return;
   const { outer, inner } = rects;
-  const nx = Math.hypot(...x), ny = Math.hypot(...y), d = Math.abs(dot(x, y));
+  const d = Math.abs(dot(x, y));
   plot.clipped(() => {
-    plot.polygon(outer, OUTER_FILL, INK, 1);
+    // The green fill only past the inner rectangle, so that the orange over it stays orange.
+    plot.polygon([inner[1], outer[1], outer[2], inner[2]], OUTER_FILL);
+    plot.polygon(outer, "transparent", OUTER_EDGE, 1.5);
     if (d > 1e-9) plot.polygon(inner, INNER_FILL, PROJECTION, 1.5);
     // y turned onto the line of x, and x turned a quarter turn, to the sides of the rectangles.
     turnArc(plot, y, outer[1]);
     turnArc(plot, x, outer[3]);
   });
-  const s = plot.scene, font = `${s.px(14)}px serif`;
-  const center = (a: [number, number], b: [number, number]) => plot.px((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
-  // ‖x‖ ‖y‖ outside the outer rectangle's far corner (or else in the part of it past the inner one), and |x · y| in
-  // the inner one.
-  const [cx, cy] = plot.px(...outer[2]), [mx, my] = center(outer[0], outer[2]), [sx, sy] = center(inner[1], outer[2]);
-  const l = Math.hypot(cx - mx, cy - my) || 1;
-  const [ix, iy] = center(inner[0], inner[2]);
-  const outerTex = `\\norm{${xTex}} \\norm{${yTex}}${values ? ` = ${(nx * ny).toFixed(2)}` : ""}`;
-  const innerTex = `\\abs{${xTex} \\cdot ${yTex}}${values ? ` = ${d.toFixed(2)}` : ""}`;
-  s.labelAway({ text: "‖x‖ ‖y‖", tex: outerTex }, [[cx, cy, (cx - mx) / l, (cy - my) / l], [sx, sy, 0, 0]], INK, font, 4);
-  if (d > 1e-9) s.labelAway({ text: "|x · y|", tex: innerTex }, [[ix, iy, 0, 0]], INK, font, 0);
+  // Each area's name in its rectangle when it fits (the key gives the values): ‖x‖ ‖y‖ in the part of the outer
+  // rectangle past the inner one, and |x · y| in the inner one.
+  const s = plot.scene, size = s.px(14), font = `${size}px serif`;
+  const px = (r: [number, number][]) => r.map(p => plot.px(...p));
+  const name = (text: string, tex: string, r: [number, number][]) => {
+    s.ctx.font = s.font(font);
+    // MathJax draws TeX a little larger than the text, so the box has room to spare.
+    const w = 1.3 * s.ctx.measureText(text).width + 8, h = 1.5 * size + 6;
+    const c = px(r);
+    if (!boxFits(c, w, h)) return;
+    const cx = (c[0][0] + c[2][0]) / 2, cy = (c[0][1] + c[2][1]) / 2;
+    s.labelAway({ text, tex }, [[cx, cy, 0, 0]], INK, font, 0);
+  };
+  name("‖x‖ ‖y‖", `\\norm{${xTex}} \\norm{${yTex}}`, [inner[1], outer[1], outer[2], inner[2]]);
+  if (d > 1e-9) name("|x · y|", `\\abs{${xTex} \\cdot ${yTex}}`, inner);
 }
+
+/**
+ * The TeX for the key's entries for the rectangles: their areas ‖x‖ ‖y‖ (green) and |x · y| (orange), each with its
+ * value when `values` is true.
+ */
+export function rectangleKeyTex(x: [number, number], y: [number, number], xTex: string, yTex: string, values: boolean): { outer: string; inner: string } {
+  const value = (v: number) => (values ? ` = ${v.toFixed(2)}` : "");
+  return {
+    outer: `\\norm{${xTex}} \\norm{${yTex}}${value(Math.hypot(...x) * Math.hypot(...y))}`,
+    inner: `\\abs{${xTex} \\cdot ${yTex}}${value(Math.abs(dot(x, y)))}`,
+  };
+}
+
+/** A small square filled and outlined like a rectangle in the figure, as a key's symbol. */
+const swatch = (fill: string, border: string) =>
+  `<span style="display: inline-block; width: 0.9em; height: 0.9em; vertical-align: -0.1em; background: ${fill}; border: 1.5px solid ${border}"></span>`;
 
 export const dotProduct: Widget = env => {
   const params = env.params;
@@ -216,6 +252,14 @@ export const dotProduct: Widget = env => {
     showCalc(env, dotLines(x, y, { angle: params.angle !== false, cs: params.cauchy_schwarz === true, decimals, vectors, steps: !values }, color), values ? "bottom-left" : "top-left");
     // When x · y = 0, the readout says so.
     const zero = Math.abs(dot(x, y)) < 1e-9 && Math.hypot(...x) > 0 && Math.hypot(...y) > 0;
+    // With `rectangles`, a key names the rectangles' areas.
+    if (params.rectangles === true) {
+      const key = rectangleKeyTex(x, y, xTex, yTex, values);
+      showKey(env, [
+        { symbol: swatch(OUTER_FILL, OUTER_EDGE), color: OUTER_EDGE, label: texHTML(env, key.outer) },
+        { symbol: swatch(INNER_FILL, PROJECTION), color: PROJECTION, label: texHTML(env, key.inner) },
+      ]);
+    }
     showReadout(env, zero ? "<i>x</i> · <i>y</i> = 0, so <i>x</i> and <i>y</i> are orthogonal." : "");
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
@@ -248,7 +292,7 @@ export const dotProduct: Widget = env => {
         plot.label(theta, r * Math.cos(mid), r * Math.sin(mid), ANGLE_COLOR);
       }
     }
-    if (params.rectangles === true) drawRectangles(plot, x, y, xTex, yTex, values);
+    if (params.rectangles === true) drawRectangles(plot, x, y, xTex, yTex);
     if (params.projection === true) drawProjection(plot, x, y, values, params.rectangles !== true);
     drawArrow(plot, [0, 0], y, Y_COLOR);
     drawArrow(plot, [0, 0], x, X_COLOR);

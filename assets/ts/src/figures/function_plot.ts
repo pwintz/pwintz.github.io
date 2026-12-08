@@ -35,18 +35,37 @@
 // `zoom: { at: "sqrt(2)", factor: 10, steps: 6 }` adds buttons that stretch the y-axis by `factor` (default 10)
 // about the height `at` (a number or a formula), up to `steps` times (default 6), to tell apart values too close
 // to see apart, such as the terms of a sequence near its limit.
+//
+// `chord` draws the segment between two points of a curve's graph, which the reader drags along the graph:
+//
+//   chord:
+//     curve: 0                    # the curve, by number (default 0)
+//     at: [-1.5, 0.5]             # where the endpoints start (their x-coordinates)
+//     names: ["a", "b"]           # (TeX) the endpoints are labeled (a, f(a)) and (b, f(b)), with the curve's `label` as f
+//     color: 1                    # the segment's color, by number (default 1)
+//     lambda: true                # (optional) a point sliding back and forth along the segment, as λ goes from 0 to 1
+//                                 # and back, over the point of the graph below it; a box works out both heights
+//
+// With `lambda`, the endpoints are named x and y as in the definition of a convex function (λx + (1 − λ)y is at x
+// when λ = 1), and the moving point's place on the horizontal axis is labeled λx + (1 − λ)y.
 
+import { enableDrag } from "../common/drag_points";
 import { OKABE_ITO } from "../common/scene3d";
+import { addAnimation } from "./animation";
 import { Fn, parseFormula } from "./expression";
 import { distanceToPolyline } from "./geometry";
 import { Plot2D, canvasRect, equalRanges, stepFor } from "./plot2d";
-import { HoverTips, Widget, addButton, hoverKey, markKey, showKey, texHTML, texNumber, showReadout } from "./widget";
+import {
+  HoverTips, Widget, addButton, anchorsAround, fixed, hoverKey, markKey, showCalc, showKey, steadyFixedTex, texColor, texHTML,
+  texNumber, showReadout,
+} from "./widget";
 
 interface CurveSpec {
   f: string; from?: number; to?: number; ends?: string; label?: string; label_at?: number;
   same?: boolean; color?: number; dash?: boolean; samples?: number; discrete?: boolean; key?: string;
 }
 interface PointSpec { at: [number, number]; open?: boolean; color?: number }
+interface ChordSpec { curve?: number; at: [number, number]; names?: [string, string]; color?: number; lambda?: boolean }
 interface SegmentSpec { from: [number, number]; to: [number, number]; color?: number; dash?: boolean; key?: string }
 
 // The last, a neutral gray (number 6), is for guides, such as lines of symmetry, that should not compete with the shapes.
@@ -119,6 +138,22 @@ export function nearestPart(parts: { id: string; lines: [number, number][][] }[]
   }
   return best;
 }
+
+/**
+ * The direction (a unit vector, in canvas pixels) in which to label a point of a graph: across the graph, whose
+ * direction there is `tangent`, on the side away from `from` (such as the other end of a chord), so that the label
+ * keeps clear of both. Straight up or down, if the tangent is not a direction.
+ */
+export function awayFromGraph(tangent: [number, number], from: [number, number]): [number, number] {
+  const len = Math.hypot(...tangent);
+  if (!(len > 0)) return [0, from[1] > 0 ? -1 : 1];
+  let n: [number, number] = [-tangent[1] / len, tangent[0] / len];
+  if (n[0] * from[0] + n[1] * from[1] > 0) n = [-n[0], -n[1]];
+  return n;
+}
+
+/** λ at the time t (in seconds), going from 0 to 1 and back once every `period` seconds, slowing down at the ends. */
+export const lambdaAt = (t: number, period: number) => (1 - Math.cos((2 * Math.PI * t) / period)) / 2;
 
 /** The integers from a to b (at most 1000 of them). */
 export function integersIn(a: number, b: number): number[] {
@@ -217,6 +252,39 @@ export const functionPlot: Widget = env => {
     env.canvas.addEventListener("pointerleave", () => hover(null));
   }
 
+  // The chord: its endpoints, which the reader drags along the graph, and, with `lambda`, the time of the animation.
+  const chord = p.chord as ChordSpec | undefined;
+  const chordCurve = chord ? curves[chord.curve ?? 0] : undefined;
+  const ends = chord ? [...chord.at] : [];
+  let plotNow: Plot2D | null = null, time = 0;
+  if (chord && chordCurve) {
+    const { f } = chordCurve;
+    enableDrag<number>(env.canvas, {
+      pick: (px, py) => {
+        if (!plotNow) return null;
+        let best: number | null = null, bestD = 16;
+        ends.forEach((x, i) => {
+          const [ex, ey] = plotNow!.px(x, f(x));
+          const d = Math.hypot(px - ex, py - ey);
+          if (d < bestD) { bestD = d; best = i; }
+        });
+        return best;
+      },
+      move: (i, px, py) => {
+        if (!plotNow) return;
+        const [x0, x1] = domain(chordCurve.spec, plotNow.xRange), [y0, y1] = plotNow.yRange;
+        const margin = (plotNow.xRange[1] - plotNow.xRange[0]) / 80;
+        const x = Math.min(x1 - margin, Math.max(x0 + margin, plotNow.fromPx(px, py)[0]));
+        // The endpoint stays in view.
+        const y = f(x);
+        if (!Number.isFinite(y) || y < y0 || y > y1 - 0.03 * (y1 - y0)) return;
+        ends[i] = x;
+        env.redraw();
+      },
+    });
+    if (chord.lambda) addAnimation(env, dt => { time += dt; });
+  }
+
   return () => {
     const zoomed = zoom ? zoomRange(fullRange, at, Math.pow(factor, shown)) : fullRange;
     const s = env.scene;
@@ -224,10 +292,22 @@ export const functionPlot: Widget = env => {
     const rect = parts.length ? canvasRect(s, 4, env.key) : canvasRect(s);
     // The ranges shown: as asked for, or wider for equal scales.
     const [xRange, yRange] = p.equal === true ? equalRanges(xAsked, zoomed, rect.w, rect.h) : [xAsked, zoomed];
-    const plot = new Plot2D(s, rect, xRange, yRange);
+    const plot = new Plot2D(s, chord?.lambda ? canvasRect(s, 4, env.key, env.calc) : rect, xRange, yRange);
+    plotNow = plot;
+    const lambda = lambdaAt(time, 8);
+    // Half the width of the moving point's label on the horizontal axis, in the units of the axis.
+    const lambdaHalf = (s.px(16) * 4.5) * (xRange[1] - xRange[0]) / plot.rect.w;
+    const chordAt = chord && chordCurve ? (() => {
+      const [a, b] = ends, f = chordCurve.f;
+      const z = lambda * a + (1 - lambda) * b;
+      return { a, b, fa: f(a), fb: f(b), z, fz: f(z), cz: lambda * f(a) + (1 - lambda) * f(b) };
+    })() : null;
     // With equal scales, the same grid step on both axes, so that the grid is of squares.
     const step = p.equal === true ? stepFor(Math.max(xRange[1] - xRange[0], yRange[1] - yRange[0])) : undefined;
-    plot.axes({ names: [{ text: v, tex: v }, { text: yName, tex: yName }], xStep: step, yStep: step });
+    plot.axes({
+      names: [{ text: v, tex: v }, { text: yName, tex: yName }], xStep: step, yStep: step,
+      clearOf: chord?.lambda && chordAt ? [chordAt.z - lambdaHalf, chordAt.z, chordAt.z + lambdaHalf] : [],
+    });
     const jump = 2 * (yRange[1] - yRange[0]);
     // While a part of the key is pointed at, the other parts are faded, and it is drawn wider, over them.
     const ctx = plot.ctx;
@@ -253,6 +333,43 @@ export const functionPlot: Widget = env => {
       const id = sg.key ? `segment-${i}` : undefined;
       if (id) drawn.set(id, [pxLine([sg.from, sg.to])]);
       faded(id, () => plot.segment(sg.from, sg.to, PLOT_COLORS[(sg.color ?? 0) % PLOT_COLORS.length], id === hovered ? 4.5 : 2.5, sg.dash ? [7, 5] : []));
+    };
+    const chordColor = PLOT_COLORS[(chord?.color ?? 1) % PLOT_COLORS.length], lambdaColor = PLOT_COLORS[2];
+    const fName = chordCurve?.spec.label ?? "f";
+    const names = chord?.names ?? (chord?.lambda ? ["\\vect{x}", "\\vect{y}"] : ["a", "b"]);
+    const combo = `\\lambda ${names[0]} + (1 - \\lambda) ${names[1]}`;
+    const drawChord = (c: ChordSpec, at: NonNullable<typeof chordAt>, curveColor: string) => {
+      const f = curves[c.curve ?? 0].f;
+      if (c.lambda) {
+        // The moving point: its place on the horizontal axis, and the points of the graph and of the chord above it.
+        plot.segment([at.z, 0], [at.z, at.cz], lambdaColor, 1.25, [4, 3]);
+        plot.dot(at.z, 0, 4.5, lambdaColor);
+        const [zx, zy] = plot.px(at.z, 0);
+        plot.label({ text: "λx + (1 − λ)y", tex: combo }, at.z, 0, lambdaColor, at.cz >= 0 ? [[zx, zy, 0, 1], [zx, zy, 0, -1]] : [[zx, zy, 0, -1], [zx, zy, 0, 1]], 7);
+      }
+      plot.clipped(() => plot.segment([at.a, at.fa], [at.b, at.fb], chordColor, 2.5));
+      if (c.lambda) {
+        plot.dot(at.z, at.fz, 4.5, curveColor);
+        plot.dot(at.z, at.cz, 4.5, chordColor);
+      }
+      // The labels keep clear of the graph, the chord, the axes, and the numbers along the horizontal axis.
+      const [left, top] = plot.px(xRange[0], yRange[1]), [right, bottom] = plot.px(xRange[1], yRange[0]);
+      const [ax, ay] = plot.px(0, 0);
+      const avoid = (pts: [number, number][]) => pts.slice(1).forEach((q, i) => s.avoidSegment(...pts[i], ...q));
+      for (const run of sampleRuns(f, xRange[0], xRange[1], 200, jump)) avoid(run.map(([x, y]) => plot.px(x, y)));
+      avoid([plot.px(at.a, at.fa), plot.px(at.b, at.fb)]);
+      if (ay >= top && ay <= bottom) { avoid([[left, ay], [right, ay]]); avoid([[left, ay + s.px(12)], [right, ay + s.px(12)]]); }
+      if (ax >= left && ax <= right) avoid([[ax, top], [ax, bottom]]);
+      // The endpoints, each labeled across the graph on the side away from the other endpoint (or wherever is clearest).
+      ([[at.a, at.fa, at.b, at.fb, names[0]], [at.b, at.fb, at.a, at.fa, names[1]]] as [number, number, number, number, string][])
+        .forEach(([x, y, ox, oy, name]) => {
+          plot.dot(x, y, 6, chordColor);
+          const [px, py] = plot.px(x, y), h = (xRange[1] - xRange[0]) / 1000;
+          const [qx, qy] = plot.px(x + h, f(x + h)), [rx, ry] = plot.px(x - h, f(x - h)), [ox2, oy2] = plot.px(ox, oy);
+          const [ux, uy] = awayFromGraph([qx - rx, qy - ry], [ox2 - px, oy2 - py]);
+          const tex = `(${name}, ${fName}(${name}))`;
+          plot.label({ text: tex, tex }, x, y, chordColor, [[px, py, ux, uy], [px, py, -ux, -uy], ...anchorsAround(px, py)], 7);
+        });
     };
     plot.clipped(() => {
       curves.forEach((_, i) => { if (`curve-${i}` !== hovered) drawCurve(i); });
@@ -283,6 +400,7 @@ export const functionPlot: Widget = env => {
         if (Number.isFinite(y)) plot.dot(x, y, 4.5, colors[i], mark === "(" || mark === ")");
       }
     });
+    if (chord && chordCurve && chordAt) drawChord(chord, chordAt, colors[chord.curve ?? 0]);
     for (const pt of points) plot.dot(pt.at[0], pt.at[1], 4.5, PLOT_COLORS[(pt.color ?? 0) % PLOT_COLORS.length], pt.open === true);
     // The names of the curves, beside their graphs.
     curves.forEach(({ spec, f }, i) => {
@@ -306,6 +424,14 @@ export const functionPlot: Widget = env => {
       markKey(env, hovered);
     }
     s.finish();
+    if (chord?.lambda && chordAt) {
+      const lo = yRange[0], hi = yRange[1], applied = `${fName}(${combo})`;
+      showCalc(env, [
+        `${texColor(lambdaColor, "\\lambda")} = ${texNumber(fixed(lambda))}`,
+        `${texColor(colors[chord.curve ?? 0], applied)} = ${steadyFixedTex(chordAt.fz, lo, hi)}`,
+        `${texColor(chordColor, `\\lambda ${fName}(${names[0]}) + (1 - \\lambda) ${fName}(${names[1]})`)} = ${steadyFixedTex(chordAt.cz, lo, hi)}`,
+      ]);
+    }
     showReadout(env, "");
   };
 };

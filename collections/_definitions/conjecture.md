@@ -1,5 +1,4 @@
 ---
-published: false
 title: Conjecture
 term: conjecture
 applies_to: mathematical statements

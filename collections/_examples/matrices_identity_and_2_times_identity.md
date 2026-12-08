@@ -11,7 +11,7 @@ is: [
 is_not: [similar_matrices]
 why:
   similar_matrices: >-
-    The matrices $I$ and $2I$ are not similar, because $P^{-1} I P = I$ for every invertible matrix $P$, so the identity matrix is similar only to itself.
+    The matrices $I$ and $2I$ are not similar, because $P\invs I P = I$ for every invertible matrix $P$, so the identity matrix is similar only to itself.
     Also, the eigenvalues of $I$ are $1$ and $1$, but the eigenvalues of $2I$ are $2$ and $2$.
   congruent_matrices: >-
     The matrices $I$ and $2I$ are congruent, because the matrix $P = \sqrt{2} I$ satisfies $P\trans I P = 2 I$.

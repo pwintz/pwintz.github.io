@@ -83,10 +83,16 @@ export interface RiemannRect {
   height: number;
 }
 
-/** The rectangles of the Riemann sum of f over n equal subintervals of [a, b]. */
-export function riemannRects(f: Fn, a: number, b: number, n: number, tag: Tag): RiemannRect[] {
+/** How far along its subinterval each sample point is: 0 at the left end, 1/2 at the midpoint, and 1 at the right end. */
+export const sampleFraction = (tag: Tag) => (tag === "left" ? 0 : tag === "right" ? 1 : 0.5);
+
+/**
+ * The rectangles of the Riemann sum of f over n equal subintervals of [a, b], with the sample points given by `tag`, or
+ * by a fraction of the way along each subinterval (as while the sample points move from one kind to another).
+ */
+export function riemannRects(f: Fn, a: number, b: number, n: number, tag: Tag | number): RiemannRect[] {
   const w = (b - a) / n;
-  const along = tag === "left" ? 0 : tag === "right" ? 1 : 0.5;
+  const along = typeof tag === "number" ? tag : sampleFraction(tag);
   return Array.from({ length: n }, (_, k) => {
     const x0 = a + k * w, x1 = a + (k + 1) * w;
     const t = x0 + along * w;

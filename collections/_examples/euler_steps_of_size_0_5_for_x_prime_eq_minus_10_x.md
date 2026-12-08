@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'Steps of size $h = 0.5$ for $x^{\prime} = -10 x$, starting from $x(0) = 1$'
 level: undergraduate
 description: >-

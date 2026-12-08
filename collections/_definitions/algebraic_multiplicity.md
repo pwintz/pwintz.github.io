@@ -1,5 +1,4 @@
 ---
-published: false
 title: Algebraic Multiplicity
 term: algebraic multiplicity
 applies_to: eigenvalues of square matrices
@@ -7,9 +6,10 @@ levels:
   undergraduate:
     text: |-
       Consider an $n \times n$ [matrix](/dictionary/definitions/matrix) $A$ and an [eigenvalue](/dictionary/definitions/eigenvalue) $\lambda$ of $A$ (real or complex).
-      The _algebraic multiplicity_ of $\lambda$ is the number $\mathrm{AM}(\lambda)$ of times that $\lambda$ is a [root](/dictionary/definitions/root-of-polynomial) of the characteristic [polynomial](/dictionary/definitions/polynomial) $\det(A - x I)$, that is, the exponent $\mathrm{AM}(\lambda)$ such that
+      The _algebraic multiplicity_ of $\lambda$ is the number $\mathrm{AM}(\lambda)$ of times that $\lambda$ is a [root](/dictionary/definitions/root-of-polynomial) of the characteristic [polynomial](/dictionary/definitions/polynomial) $\det(A - x I)$. 
+      That is, $\mathrm{AM}(\lambda)$ the largest $m$ such that
 
-      $$\det(A - x I) = (\lambda - x)^{\mathrm{AM}(\lambda)} q(x),$$
+      $$\det(A - x I) = (\lambda - x)^m q(x),$$
 
       where $q$ is a polynomial such that $q(\lambda) \neq 0$.
 properties:

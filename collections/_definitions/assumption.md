@@ -1,5 +1,4 @@
 ---
-published: false
 title: Assumption (of a Result)
 term: assumption
 applies_to: mathematical results

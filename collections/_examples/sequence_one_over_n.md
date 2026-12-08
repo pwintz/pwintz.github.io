@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'The sequence $a_n = 1/n$'
 level: high-school
 figure:
@@ -15,7 +14,7 @@ figure:
     The terms $a_n = 1/n$, for $n$ from $1$ to $15$.
   alt: "Dots starting at height 1 and decreasing toward 0."
 is: [
-  convergent,
+  convergent_sequence,
   cauchy_sequence
 ]
 values:

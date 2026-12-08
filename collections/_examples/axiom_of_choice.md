@@ -1,7 +1,6 @@
 ---
-published: false
 title: 'The axiom of choice'
-detail: 'Every collection of nonempty sets has a function that picks one element from each set.'
+detail: 'The axiom of choice states that every collection of nonempty sets has a function that picks one element from each set.'
 level: undergraduate
 is: [axiom]
 is_not: [assumption]

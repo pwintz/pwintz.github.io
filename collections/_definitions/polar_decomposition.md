@@ -12,7 +12,7 @@ levels:
 properties:
   - |-
     Every square matrix $A$ has a polar decomposition, and its factor $S$ is always $S = \sqrt{A\trans A}$, the unique [positive semidefinite](/dictionary/definitions/positive-semidefinite-matrix) square root of $A\trans A$.
-    If $A$ is [invertible](/dictionary/definitions/invertible-matrix), then $Q = A S^{-1}$ is also unique.
+    If $A$ is [invertible](/dictionary/definitions/invertible-matrix), then $Q = A S\invs$ is also unique.
   - |-
     The [eigenvalues](/dictionary/definitions/eigenvalue) of $S$ are the [singular values](/dictionary/definitions/singular-value) of $A$.
     If $A = U \Sigma V\trans$ is a [singular value decomposition](/dictionary/definitions/singular-value-decomposition), then $Q = U V\trans$ and $S = V \Sigma V\trans$.

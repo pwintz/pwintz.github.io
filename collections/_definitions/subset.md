@@ -10,6 +10,16 @@ levels:
   high-school:
     text: |-
       $A$ is a _subset_ of $B$, written $A \subseteq B$, if every element of $A$ is also an element of $B$.
+    figure:
+      widget: venn
+      aspect: 16 / 9
+      params:
+        show: subset
+        a: [-0.3, 0, 0.9]
+        b: [0.2, 0, 1.7]
+      caption: |-
+        Sets $A$ and $B$ (the disks), and whether $A \subseteq B$. Drag $A$ and $B$.
+      alt: "A small disk A inside a larger disk B in a rectangle, which can be dragged so that part of A, shaded in vermillion, sticks out of B."
 properties:
   - |-
     Every set is a subset of itself, and the [empty set](/dictionary/definitions/empty-set) is a subset of every set.

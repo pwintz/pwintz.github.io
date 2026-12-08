@@ -1,5 +1,4 @@
 ---
-published: false
 title: Forward Euler Method
 term: forward Euler method
 applies_to: differential equations

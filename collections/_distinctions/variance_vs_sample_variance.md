@@ -12,6 +12,7 @@ figure:
   params:
     data: [2, 4, 9]
     show: [mean, variance, sample_variance]
+    colors: true
   caption: |-
     The calculations of the mean $\bar{x}$, the variance $\operatorname{Var}$, and the sample variance $s^2$.
 terms:
@@ -38,12 +39,15 @@ The denominator depends on the question being asked.
 
   $$\sigma^2 = \mathbb{E}[(X - \mu)^2],$$
 
-  which measures distances from the [population mean](/dictionary/definitions/expected-value) $\mu$.
+  which measures distances from the _population mean_ $\mu$.
+  The population mean $\mu$ is the [expected value](/dictionary/definitions/expected-value) of a value $X$ drawn at random from the population: $\mu = \mathbb{E}[X]$.
   The population mean $\mu$ is unknown, so the formula uses the sample mean $\bar{x}$ in place of $\mu$.
   The sample mean is computed from the same data, so the sample mean is pulled toward the data: $\bar{x}$ is the number $c$ that minimizes $\sum_{i} (x_i - c)^2$.
   Therefore, the squared distances from $\bar{x}$ are smaller, on average, than the squared distances from $\mu$, and dividing their sum by $n$ underestimates $\sigma^2$.
 
-How much smaller the squared distances are follows from the identity
+
+<!-- TODO: I need to review and understand this. -->
+How much smaller the squared distances are follows from the [identity](/dictionary/definitions/identity-equation)
 
 $$\sum_{i = 1}^{n} (x_i - \mu)^2 = \sum_{i = 1}^{n} (x_i - \bar{x})^2 + n (\bar{x} - \mu)^2.$$
 

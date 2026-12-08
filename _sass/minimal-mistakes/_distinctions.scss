@@ -891,6 +891,29 @@ $figure-ink: #2f3542;
     line-height: 1.4;
   }
 
+  // A readout that is the figure's verdict (showReadout with an accent): larger, in a white box outlined in the color of the
+  // part of the drawing it is about, with a thick border, and a short pop when it appears.
+  .dict-figure__box.dict-figure__readout--verdict {
+    --readout-accent: #{$primary-color};
+    font-size: $type-size-5;
+    border: 2px solid var(--readout-accent);
+    border-left-width: 6px;
+    background: $background-color;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  }
+
+  .dict-figure__readout--pop { animation: dict-readout-pop 0.35s ease-out; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dict-figure__readout--pop { animation: none; }
+  }
+
+  @keyframes dict-readout-pop {
+    0% { transform: scale(0.85); opacity: 0; }
+    60% { transform: scale(1.04); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+
   // A changing number in a readout (steady() in assets/ts/src/figures/widget.ts): the number and invisible copies of
   // its widest values share one grid cell, so the cell keeps the widest width and the text after it doesn't shift.
   .dict-figure__num {

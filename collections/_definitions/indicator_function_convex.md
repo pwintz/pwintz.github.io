@@ -1,5 +1,4 @@
 ---
-published: false
 title: Indicator Function (Convex Analysis)
 term: indicator function (convex analysis)
 applies_to: sets

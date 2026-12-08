@@ -15,9 +15,9 @@ why:
 
     $$P = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix},$$
 
-    $P^{-1} = P$, and $P^{-1} A P = B$.
+    $P\invs = P$, and $P\invs A P = B$.
   congruent_matrices: >-
-    The matrices $A = [1, 0; 0, 2]$ and $B = [2, 0; 0, 1]$ are congruent, because the swap matrix $P = [0, 1; 1, 0]$ satisfies $P\trans = P$, so $P\trans A P = P^{-1} A P = B$.
+    The matrices $A = [1, 0; 0, 2]$ and $B = [2, 0; 0, 1]$ are congruent, because the swap matrix $P = [0, 1; 1, 0]$ satisfies $P\trans = P$, so $P\trans A P = P\invs A P = B$.
   equivalent_matrices: >-
     The matrices $A = [1, 0; 0, 2]$ and $B = [2, 0; 0, 1]$ are equivalent, because both are $2 \times 2$ matrices of rank $2$.
 ---

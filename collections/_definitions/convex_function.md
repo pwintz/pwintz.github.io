@@ -15,13 +15,10 @@ levels:
         y: [-0.5, 3.5]
         curves:
           - { f: "x^2", label: f }
-        segments:
-          - { from: [-1.5, 2.25], to: [0.5, 0.25], color: 1 }
-        points:
-          - { at: [-1.5, 2.25], color: 1 }
-          - { at: [0.5, 0.25], color: 1 }
+        chord: { at: [-1.5, 1] }
       caption: |-
         The graph of $f(x) = x^2$ (blue) and the segment between two points on the graph (orange).
+        Drag the endpoints.
       alt: "An upward-opening parabola and a straight segment joining two of its points, lying above the parabola between them."
   undergraduate:
     text: |-
@@ -29,6 +26,21 @@ levels:
       The function $f$ is _convex_ if, for all $\vect{x}, \vect{y} \in C$ and every $\lambda \in [0, 1]$,
 
       $$f(\lambda \vect{x} + (1 - \lambda) \vect{y}) \leq \lambda f(\vect{x}) + (1 - \lambda) f(\vect{y}).$$
+    figure:
+      widget: function-plot
+      aspect: 1 / 1
+      params:
+        x: [-2, 2]
+        y: [-0.5, 3.5]
+        var: t
+        y_var: "f(t)"
+        curves:
+          - { f: "t^2", label: f }
+        chord: { at: [-1.5, 1], lambda: true }
+      caption: |-
+        The graph of $f(t) = t^2$ (blue), the segment between $(\vect{x}, f(\vect{x}))$ and $(\vect{y}, f(\vect{y}))$ (orange), and $\lambda \vect{x} + (1 - \lambda) \vect{y}$ (green) as $\lambda$ goes from $0$ to $1$ and back.
+        Drag the endpoints.
+      alt: "An upward-opening parabola and a segment joining two of its points; a point slides back and forth between the endpoints, and the segment above it stays on or above the parabola."
 properties:
   - |-
     A twice-differentiable function of one variable is convex if and only if $f^{\prime\prime}(x) \geq 0$ for all $x$.

@@ -1,5 +1,4 @@
 ---
-published: false
 title: Associative vs. Commutative
 kind: siblings
 areas: [algebra]
@@ -9,15 +8,15 @@ summary: >
   An [associative](/dictionary/definitions/associative) operation gives the same result when the order in which the _operations_ are performed changes, while the inputs stay in place, as in $(a \ast b) \ast c = a \ast (b \ast c)$: on the left, $a \ast b$ is computed first; on the right, $b \ast c$ is computed first.
   A [commutative](/dictionary/definitions/commutative) operation gives the same result when the order of the _inputs_ changes, as in $a \ast b = b \ast a$: $a$ and $b$ trade places.
   An operation can have either property without the other.
-figure:
-  widget: operation-table
-  params:
-    n: 4
-    op: subtract
-    set: all
-    checks: [associative, commutative]
-  caption: |-
-    The table of an operation modulo $n$.
+# figure:
+#   widget: operation-table
+#   params:
+#     n: 4
+#     op: subtract
+#     set: all
+#     checks: [associative, commutative]
+#   caption: |-
+#     The table of an operation modulo $n$.
 terms:
   - associative
   - commutative

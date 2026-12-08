@@ -9,7 +9,7 @@ summary: >
   Every convergent sequence is Cauchy, and in a complete space, such as $\reals$, every Cauchy sequence converges.
 relation: convergent ⊂ Cauchy
 terms:
-  - convergent
+  - convergent_sequence
   - cauchy_sequence
   - complete_metric_space
 examples:

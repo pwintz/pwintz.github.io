@@ -16,6 +16,7 @@ properties:
     A box plot shows the center, the spread, and the skew of a data set, but it does not show how many peaks the data have: data with two separate clusters can have the same box plot as data with one peak.
   - |-
     Several box plots side by side compare several data sets compactly.
+# TODO: Add a figure.
 ---
 Many box plots end each whisker at the most extreme data value within $1.5$ interquartile ranges of the box, and draw each value beyond that as a separate point, called an outlier.
 Software also differs in how it computes the quartiles, so the box of a small data set can differ slightly between programs.

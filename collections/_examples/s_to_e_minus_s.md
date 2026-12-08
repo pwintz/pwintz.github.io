@@ -1,5 +1,4 @@
 ---
-published: false
 title: '$s \mapsto e^{-s}$'
 level: graduate
 figure:

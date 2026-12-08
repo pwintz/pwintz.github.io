@@ -56,25 +56,31 @@ export function eulerValues(method: Method, h: number, lambda: number, tMax: num
 /** A number in TeX with 2 decimals, or as an integer when it is one. */
 const t2 = (v: number) => (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : v.toFixed(2)).replace(/^-0(\.0+)?$/, "0");
 
+/** TeX unchanged: the default for `paint`, which colors the values of the method (such as x_k) in the figure's color. */
+const plain = (t: string) => t;
+
 /**
  * The lines of TeX that work out one step of the method: from the method's rule (with `rule`), and then with the
- * numbers, such as "= (1 + 0.25(−2)) x_k = 0.50 x_k".
+ * numbers, such as "= (1 + 0.25(−2)) x_k = 0.50 x_k". `paint` colors the values x_k and x_{k+1} (only those symbols,
+ * so the rest of each equation stays in the default ink). The backward method's numbers go on a line of their own, so
+ * the box stays narrow enough for the canvas.
  */
-export function stepLines(method: Method, h: number, lambda: number, rule = true): string[] {
+export function stepLines(method: Method, h: number, lambda: number, rule = true, paint = plain): string[] {
+  const xk = paint("x_k"), xk1 = paint("x_{k+1}");
   // Each number with 2 decimals and as wide as its largest size (h and λ one digit before the point, and the factor two),
   // so that the lines hold still while the reader moves the sliders.
   const hl = `${steadyTex(fixed(h, 2), "8.88")}(${steadyTex(fixed(lambda, 2), "8.88")})`;
   const factor = (v: number) => steadyTex(fixed(v, 2), "88.88");
   if (method === "forward") {
-    const numbers = `(1 + ${hl}) x_k = ${factor(stepFactor("forward", h, lambda))} x_k`;
-    return rule ? ["x_{k+1} = x_k + h \\lambda x_k = (1 + h \\lambda) x_k", `\\phantom{x_{k+1}} = ${numbers}`] : [`x_{k+1} = ${numbers}`];
+    const numbers = `(1 + ${hl}) ${xk} = ${factor(stepFactor("forward", h, lambda))} ${xk}`;
+    return rule ? [`${xk1} = ${xk} + h \\lambda ${xk} = (1 + h \\lambda) ${xk}`, `\\phantom{x_{k+1}} = ${numbers}`] : [`${xk1} = ${numbers}`];
   }
   const numbers = backwardUndefined(h, lambda)
-    ? `\\frac{x_k}{1 - ${hl}} = \\frac{x_k}{0}, \\text{ which is undefined}`
-    : `\\frac{x_k}{1 - ${hl}} = ${factor(stepFactor("backward", h, lambda))} x_k`;
+    ? `\\frac{${xk}}{1 - ${hl}} = \\frac{${xk}}{0}, \\text{ which is undefined}`
+    : `\\frac{${xk}}{1 - ${hl}} = ${factor(stepFactor("backward", h, lambda))} ${xk}`;
   return rule
-    ? ["x_{k+1} = x_k + h \\lambda x_{k+1}, \\text{ so }", `x_{k+1} = \\frac{x_k}{1 - h \\lambda} = ${numbers}`]
-    : [`x_{k+1} = ${numbers}`];
+    ? [`${xk1} = ${xk} + h \\lambda ${xk1}, \\text{ so }`, `${xk1} = \\frac{${xk}}{1 - h \\lambda}`, `\\phantom{x_{k+1}} = ${numbers}`]
+    : [`${xk1} = ${numbers}`];
 }
 
 /** The matrix [a, b; c, d] (as [[a, b], [c, d]]) that multiplies x_k at each step of the method, for x′ = A x with A = [0, −1; 1, 0]. */
@@ -97,17 +103,18 @@ export function rotationValues(method: Method, h: number, tMax: number): [number
 }
 
 /** The lines of TeX that work out one step of the method for x′ = A x, as `stepLines` does for x′ = λx. */
-export function rotationStepLines(method: Method, h: number, rule = true): string[] {
+export function rotationStepLines(method: Method, h: number, rule = true, paint = plain): string[] {
+  const xk = paint("x_k"), xk1 = paint("x_{k+1}");
   const [[a, b], [c, d]] = rotationStepMatrix(method, h);
   // Two decimals throughout (the 1s of I + hA are exact), so the entries keep their widths as h changes.
   const f = (v: number) => (v === 1 ? "1" : v.toFixed(2));
-  const matrix = `\\begin{bmatrix} ${f(a)} & ${f(b)} \\\\ ${f(c)} & ${f(d)} \\end{bmatrix} x_k`;
+  const matrix = `\\begin{bmatrix} ${f(a)} & ${f(b)} \\\\ ${f(c)} & ${f(d)} \\end{bmatrix} ${xk}`;
   if (method === "forward") {
-    return rule ? ["x_{k+1} = x_k + h A x_k = (I + h A) x_k", `\\phantom{x_{k+1}} = ${matrix}`] : [`x_{k+1} = ${matrix}`];
+    return rule ? [`${xk1} = ${xk} + h A ${xk} = (I + h A) ${xk}`, `\\phantom{x_{k+1}} = ${matrix}`] : [`${xk1} = ${matrix}`];
   }
   return rule
-    ? ["x_{k+1} = x_k + h A x_{k+1}, \\text{ so }", `x_{k+1} = (I - h A)^{-1} x_k = ${matrix}`]
-    : [`x_{k+1} = ${matrix}`];
+    ? [`${xk1} = ${xk} + h A ${xk1}, \\text{ so }`, `${xk1} = (I - h A)^{-1} ${xk}`, `\\phantom{x_{k+1}} = ${matrix}`]
+    : [`${xk1} = ${matrix}`];
 }
 
 /** The figure for x′ = A x with A = [0, −1; 1, 0]: the phase plane, with the unit circle and the values of the methods. */
@@ -128,7 +135,7 @@ const rotationFigure: Widget = env => {
 
   return () => {
     const s = env.scene;
-    showCalc(env, methods.flatMap(m => rotationStepLines(m, h, methods.length === 1).map(l => texColor(COLORS[m], `\\displaystyle ${l}`))), "top-right");
+    showCalc(env, methods.flatMap(m => rotationStepLines(m, h, methods.length === 1, t => texColor(COLORS[m], t)).map(l => `\\displaystyle ${l}`)), "top-right");
     const tex = (t: string) => texHTML(env, t);
     showKey(env, [
       { symbol: "──", color: EXACT_COLOR, label: tex("x(t) = (\\cos t, \\sin t)") },
@@ -187,12 +194,13 @@ export function cubicValues(method: Method, h: number, x0: number, tMax: number)
 }
 
 /** The lines of TeX that work out the first step of the method for x′ = −x³ from x₀. */
-export function cubicStepLines(method: Method, h: number, x0: number): string[] {
+export function cubicStepLines(method: Method, h: number, x0: number, paint = plain): string[] {
   const x1 = cubicStep(method, h, x0);
   // x₀ and h in the middle of the line with 2 decimals and room for one digit before the point.
   const mid = (v: number) => steadyTex(fixed(v, 2), "8.88");
-  if (method === "forward") return [`x_1 = x_0 - h x_0^3 = ${mid(x0)} - ${mid(h)}(${mid(x0)})^3 = ${t2(x1)}`];
-  return [`x_1 + h x_1^3 = x_0, \\text{ so } x_1 = ${t2(x1)}`];
+  const v1 = paint("x_1");
+  if (method === "forward") return [`${v1} = x_0 - h x_0^3 = ${mid(x0)} - ${mid(h)}(${mid(x0)})^3 = ${paint(t2(x1))}`];
+  return [`${v1} + h ${v1}^3 = x_0, \\text{ so } ${v1} = ${paint(t2(x1))}`];
 }
 
 /** A slider for h, from `min` to `max`, labeled in TeX, that redraws the figure. */
@@ -224,10 +232,13 @@ const stepFigure: Widget = env => {
     const s = env.scene;
     const { h } = o;
     const sl = stepSlopes(h, lambda);
+    // Only the name of each slope and its value in the color of its line; the formulas in the default ink.
+    const named = (color: string, name: string, formula: string, value: number) =>
+      `${texColor(color, `\\text{${name}}`)}\\text{: } ${formula} = ${texColor(color, value.toFixed(2))}`;
     showCalc(env, [
-      texColor(COLORS.forward, `\\text{forward slope: } \\lambda x_0 = ${sl.forward.toFixed(2)}`),
-      texColor(EXACT_COLOR, `\\text{exact average slope: } \\frac{x(h) - x_0}{h} = ${sl.exact.toFixed(2)}`),
-      texColor(COLORS.backward, `\\text{backward slope: } \\lambda x_1 = ${sl.backward.toFixed(2)}`),
+      named(COLORS.forward, "forward slope", "\\lambda x_0", sl.forward),
+      named(EXACT_COLOR, "exact average slope", "\\frac{x(h) - x_0}{h}", sl.exact),
+      named(COLORS.backward, "backward slope", "\\lambda x_1", sl.backward),
     ].map(l => `\\displaystyle ${l}`), "top-right");
     const tex = (t: string) => texHTML(env, t);
     showKey(env, [
@@ -280,7 +291,7 @@ const cubicFigure: Widget = env => {
   return () => {
     const s = env.scene;
     const { h } = o;
-    showCalc(env, methods.flatMap(m => cubicStepLines(m, h, x0).map(l => texColor(COLORS[m], `\\displaystyle ${l}`))), "top-right");
+    showCalc(env, methods.flatMap(m => cubicStepLines(m, h, x0, t => texColor(COLORS[m], t)).map(l => `\\displaystyle ${l}`)), "top-right");
     const tex = (t: string) => texHTML(env, t);
     showKey(env, [
       { symbol: "──", color: EXACT_COLOR, label: tex(`x(t) = \\frac{${t2(x0)}}{\\sqrt{1 + ${t2(2 * x0 * x0)} t}}`) },
@@ -337,7 +348,7 @@ export const eulerMethod: Widget = env => {
     const s = env.scene;
     const { h, lambda } = o;
     // With both methods, one short line each; with one, its rule and then the numbers.
-    showCalc(env, methods.flatMap(m => stepLines(m, h, lambda, methods.length === 1).map(l => texColor(COLORS[m], `\\displaystyle ${l}`))), "top-right");
+    showCalc(env, methods.flatMap(m => stepLines(m, h, lambda, methods.length === 1, t => texColor(COLORS[m], t)).map(l => `\\displaystyle ${l}`)), "top-right");
     const tex = (t: string) => texHTML(env, t);
     showKey(env, [
       { symbol: "──", color: EXACT_COLOR, label: tex("x(t) = e^{\\lambda t}") },

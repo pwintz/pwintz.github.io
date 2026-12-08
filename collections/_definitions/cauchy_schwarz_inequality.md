@@ -1,5 +1,4 @@
 ---
-published: false
 title: Cauchy–Schwarz Inequality
 term: Cauchy–Schwarz inequality
 applies_to: inner product spaces
@@ -16,6 +15,7 @@ levels:
         x: [3, 1]
         y: [1, 2]
         cauchy_schwarz: true
+        angle: false
         snap: 0.1
         decimals: 1
         vectors: true
@@ -24,7 +24,7 @@ levels:
         values: true
         rectangles: true
       caption: |-
-        The vectors $\vect{x}$ and $\vect{y}$, their lengths, the angle $\theta$ between them, the projection of $\vect{y}$ onto the line of $\vect{x}$ (dashed), and rectangles with areas $\norm{\vect{x}} \norm{\vect{y}}$ (gray) and $\abs{\vect{x} \cdot \vect{y}}$ (orange). Drag the tips of $\vect{x}$ and $\vect{y}$.
+        The vectors $\vect{x}$ and $\vect{y}$, their lengths, the projection of $\vect{y}$ onto the line of $\vect{x}$ (dashed), and rectangles with areas $\norm{\vect{x}} \norm{\vect{y}}$ (green) and $\abs{\vect{x} \cdot \vect{y}}$ (orange). Drag the tips of $\vect{x}$ and $\vect{y}$.
   undergraduate:
     text: |-
       Consider an [inner product space](/dictionary/definitions/inner-product-space) $V$ with [inner product](/dictionary/definitions/inner-product) $\ip{\cdot}{\cdot}$ and [norm](/dictionary/definitions/norm) $\norm{\vect{x}} = \sqrt{\ip{\vect{x}}{\vect{x}}}$.
@@ -39,6 +39,7 @@ levels:
         x: [3, 1]
         y: [1, 2]
         cauchy_schwarz: true
+        angle: false
         snap: 0.1
         decimals: 1
         vectors: true
@@ -47,7 +48,7 @@ levels:
         values: true
         rectangles: true
       caption: |-
-        The vectors $\vect{x}$ and $\vect{y}$, their lengths, the angle $\theta$ between them, the projection of $\vect{y}$ onto the line of $\vect{x}$ (dashed), and rectangles with areas $\norm{\vect{x}} \norm{\vect{y}}$ (gray) and $\abs{\vect{x} \cdot \vect{y}}$ (orange). Drag the tips of $\vect{x}$ and $\vect{y}$.
+        The vectors $\vect{x}$ and $\vect{y}$, their lengths, the projection of $\vect{y}$ onto the line of $\vect{x}$ (dashed), and rectangles with areas $\norm{\vect{x}} \norm{\vect{y}}$ (green) and $\abs{\vect{x} \cdot \vect{y}}$ (orange). Drag the tips of $\vect{x}$ and $\vect{y}$.
 properties:
   - |-
     For vectors in $\reals^n$, the inequality is

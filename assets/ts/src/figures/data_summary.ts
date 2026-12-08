@@ -15,6 +15,9 @@
 //           elementary level (default false).
 //   label:  the word before the box for the numbers (default "Data").
 //   max:    the most numbers the figure takes (default 10).
+//   colors: true to write the data in blue and the mean in vermillion (as mean-points does), in the box for the numbers
+//           and in the mean, the variance, and the sample variance (default false). Don't use it with the median, the
+//           mode, or the range, which mark numbers in vermillion.
 
 import { numberListChars } from "../common/number_input";
 import { OKABE_ITO } from "../common/scene3d";
@@ -34,6 +37,8 @@ export const STAT_TITLES: Record<Stat, string> = {
 
 /** The color of the numbers that a statistic uses, in the sorted list. */
 export const MARK_COLOR = OKABE_ITO.vermillion;
+/** With `colors`, the colors of the data and of the mean, in the order of the color guide (/style-guide/color/). */
+export const DATA_COLOR = OKABE_ITO.blue, MEAN_COLOR = OKABE_ITO.vermillion;
 
 // ⋘──────── The statistics ────────⋙
 
@@ -93,12 +98,15 @@ function indexedSum(n: number, term: (i: string) => string, max = 3): string {
   return `${term("1")} + ${term("2")} + \\cdots + ${term(String(n))}`;
 }
 
-/** "= \frac{top}{n}" and then the value, without repeating a fraction that is already in lowest terms. */
-function quotientLines(top: Fraction, n: number, value: Fraction): string {
+/**
+ * "= \frac{top}{n}" and then the value, without repeating a fraction that is already in lowest terms. The value is
+ * written by `wrap` (in the mean's color, for the mean).
+ */
+function quotientLines(top: Fraction, n: number, value: Fraction, wrap: (t: string) => string = t => t): string {
   const shown = `\\frac{${exactTex(top)}}{${n}}`;
-  if (isShort(value)) return `= ${shown} = ${exactTex(value)}`;
-  if (shown === exactTex(value)) return `= ${shown} \\approx ${roundedTex(toNumber(value))}`;
-  return `= ${shown} = ${valueTex(value)}`;
+  if (isShort(value)) return `= ${shown} = ${wrap(exactTex(value))}`;
+  if (shown === exactTex(value)) return `= ${wrap(shown)} \\approx ${wrap(roundedTex(toNumber(value)))}`;
+  return `= ${shown} = ${wrap(valueTex(value))}`;
 }
 
 /** The numbers a statistic marks, as positions in the sorted list. */
@@ -122,17 +130,21 @@ function andList(items: string[]): string {
  * The block of a statistic's calculation for the numbers `xs`, or, when the statistic is undefined for them, the
  * block and why it is undefined (HTML).
  */
-export function statBlock(stat: Stat, xs: Fraction[], o: { words?: boolean } = {}): { block: Block; problem?: string } {
+export function statBlock(stat: Stat, xs: Fraction[], o: { words?: boolean; colors?: boolean } = {}): { block: Block; problem?: string } {
   const n = xs.length;
   const mark = (t: string) => texColor(MARK_COLOR, t);
+  // With `colors`, the data in blue and the mean in vermillion.
+  const num = (t: string) => (o.colors ? texColor(DATA_COLOR, t) : t);
+  const avg = (t: string) => (o.colors ? texColor(MEAN_COLOR, t) : t);
+  const xBar = avg("\\bar{x}");
   const list = listTex(xs);
   const m = meanOf(xs);
   const mTex = exactTex(m);
   if (stat === "mean") {
-    const numbers = `= \\frac{${sumTex(xs)}}{${n}}`;
-    const value = quotientLines(sum(xs), n, m);
-    if (o.words) return { block: { left: `\\operatorname{mean}(${list})`, lines: [numbers, value] } };
-    return { block: { left: "\\bar{x}", lines: [`= \\frac{${indexedSum(n, i => `x_{${i}}`, 4)}}{${n}}`, numbers, value] } };
+    const numbers = `= \\frac{${sumTex(xs, true, num)}}{${n}}`;
+    const value = quotientLines(sum(xs), n, m, avg);
+    if (o.words) return { block: { left: `${avg("\\operatorname{mean}(")}${listTex(xs, xs.map((_, i) => i), num)}${avg(")")}`, lines: [numbers, value] } };
+    return { block: { left: xBar, lines: [`= \\frac{${indexedSum(n, i => num(`x_{${i}}`), 4)}}{${n}}`, numbers, value] } };
   }
   if (stat === "median" || stat === "mode" || stat === "range") {
     const s = sorted(xs);
@@ -156,11 +168,11 @@ export function statBlock(stat: Stat, xs: Fraction[], o: { words?: boolean } = {
     const sample = stat === "sample_variance";
     const left = sample ? "s^2" : "\\operatorname{Var}";
     const divisor = sample ? `${n} - 1` : String(n);
-    const general = `= \\frac{${indexedSum(n, i => `(x_{${i}} - \\bar{x})^2`)}}{${divisor}}`;
+    const general = `= \\frac{${indexedSum(n, i => `(${num(`x_{${i}}`)} - ${xBar})^2`)}}{${divisor}}`;
     // (x − x̄)², with stretchy parentheses around a fraction, and x̄ in parentheses when it is negative.
-    const meanTex = m.num < 0n ? parenTex(m) : mTex;
+    const meanTex = avg(m.num < 0n ? parenTex(m) : mTex);
     const deviations = xs.map(x => {
-      const inner = `${exactTex(x)} - ${meanTex}`;
+      const inner = `${num(exactTex(x))} - ${meanTex}`;
       return inner.includes("\\frac") ? `\\left(${inner}\\right)^2` : `(${inner})^2`;
     });
     const squares = xs.map(x => exactTex(mul(sub(x, m), sub(x, m))));
@@ -221,7 +233,8 @@ export const dataSummary: Widget = env => {
   const show = (Array.isArray(p.show) ? p.show : [p.show ?? "mean"]).filter((s): s is Stat => STATS.includes(s as Stat));
   const start = Array.isArray(p.data) ? p.data.join(", ") : String(p.data ?? "2, 4, 9");
   const { head, body, note } = workedBox(env);
-  const field = textField("The numbers, separated by commas", start, render, { width: "min(16em, 60vw)", chars: numberListChars });
+  const colors = p.colors === true;
+  const field = textField("The numbers, separated by commas", start, render, { width: "min(16em, 60vw)", chars: numberListChars, color: colors ? DATA_COLOR : undefined });
   head.append(headLabel(`${String(p.label ?? "Data")}:`), field);
 
   function render() {
@@ -235,7 +248,7 @@ export const dataSummary: Widget = env => {
     const xs = (parseList(field.value) as { values: Fraction[] }).values;
     // With several statistics, each block has a heading that names it.
     const results = show.map(stat => {
-      const r = statBlock(stat, xs, { words: p.words === true });
+      const r = statBlock(stat, xs, { words: p.words === true, colors });
       return show.length > 1 ? { ...r, block: { ...r.block, title: STAT_TITLES[stat] } } : r;
     });
     setHTML(body, blocksHTML(results.map(r => r.block), render));
