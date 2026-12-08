@@ -20,6 +20,18 @@ layout: default
 <!-- <script src="/assets/ts/out/404_suggestions.js" type="module"></script> -->
 <script src="/assets/ts/out/404_suggestions.js" type="module"></script>
 
+<!--
+  GoatCounter records the path of the page's canonical link, which on this page is /404.html for every missing URL.
+  Record the requested URL instead, with a "404: " prefix so that the visits are not counted as visits to a real page.
+  This script must run before GoatCounter's count.js, which is loaded at the end of the page (_includes/scripts.html).
+-->
+<script>
+  window.goatcounter = {
+    path: '404: ' + location.pathname + location.search,
+    title: '404: ' + location.pathname,
+  };
+</script>
+
 <div class="container">
   <h1>404</h1>
 
