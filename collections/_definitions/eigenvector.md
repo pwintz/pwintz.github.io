@@ -1,5 +1,4 @@
 ---
-published: false
 title: Eigenvector
 term: eigenvector
 applies_to: square matrices and linear maps
@@ -13,8 +12,8 @@ levels:
 
       for some number $\lambda$, the [eigenvalue](/dictionary/definitions/eigenvalue) of $\vect{v}$.
     caveat: >-
-      An eigenvector can have complex entries, with a complex [eigenvalue](/dictionary/definitions/eigenvalue).
-      Then the picture of stretching without turning does not apply in the real plane: the matrix that rotates the plane by $90°$ turns every real vector off its line, but $(1, -i)$ is an eigenvector with eigenvalue $i$.
+      An eigenvector can have [complex](/dictionary/definitions/complex-number) entries, with a complex [eigenvalue](/dictionary/definitions/eigenvalue).
+      Then the picture of stretching without turning does not apply in the real plane: the matrix that [rotates](/dictionary/definitions/rotation) the plane by $90°$ turns every real vector off its line, but $(1, -i)$ is an eigenvector with eigenvalue $i$.
     figure:
       widget: eigen-drag
       params:
@@ -24,12 +23,12 @@ levels:
         A vector $\vect{v}$ and its image $A \vect{v}$. Drag $\vect{v}$.
   undergraduate:
     text: |-
-      Consider a square [matrix](/dictionary/definitions/matrix) $A$.
-      An _eigenvector_ of $A$ is a nonzero [vector](/dictionary/definitions/vector) $\vect{v}$ such that
+      Consider a square [matrix](/dictionary/definitions/matrix) $A$ with [real](/dictionary/definitions/real-number) entries.
+      An _eigenvector_ of $A$ is a nonzero [vector](/dictionary/definitions/vector) $\vect{v}$, with real or [complex](/dictionary/definitions/complex-number) entries, such that
 
       $$A \vect{v} = \lambda \vect{v}$$
 
-      for some number $\lambda$, called the [eigenvalue](/dictionary/definitions/eigenvalue) of $\vect{v}$.
+      for some $\lambda \in \complexes$, called the [eigenvalue](/dictionary/definitions/eigenvalue) of $\vect{v}$.
     figure:
       widget: eigen-drag
       params:

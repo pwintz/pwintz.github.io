@@ -1,5 +1,4 @@
 ---
-published: false
 title: Eigenvalue
 term: eigenvalue
 applies_to: square matrices and linear maps
@@ -11,12 +10,12 @@ levels:
 
       $$A \vect{v} = \lambda \vect{v}.$$
     caveat: >-
-      An eigenvalue can be a complex number, with a complex [eigenvector](/dictionary/definitions/eigenvector).
-      Then the picture of stretching without turning does not apply in the real plane: for example, the matrix that rotates the plane by $90°$ turns every real vector off its line, but it has the complex eigenvalues $i$ and $-i$.
+      An eigenvalue can be a [complex number](/dictionary/definitions/complex-number), with a complex [eigenvector](/dictionary/definitions/eigenvector).
+      Then the picture of stretching without turning does not apply in the real plane: for example, the matrix that [rotates](/dictionary/definitions/rotation) the plane by $90°$ turns every real vector off its line, but it has the complex eigenvalues $i$ and $-i$.
     figure:
       widget: eigen-drag
       params:
-        matrix: [[2, 1], [1, 2]]
+        matrix: [[0.5, 1.5], [1.5, 0.5]]
         v: [1.5, 0]
       caption: |-
         A vector $\vect{v}$ and its image $A \vect{v}$. Drag $\vect{v}$.
@@ -31,7 +30,7 @@ levels:
     figure:
       widget: eigen-drag
       params:
-        matrix: [[2, 1], [1, 2]]
+        matrix: [[0.5, 1.5], [1.5, 0.5]]
         v: [1.5, 0]
       caption: |-
         A vector $\vect{v}$ and its image $A \vect{v}$. Drag $\vect{v}$.
