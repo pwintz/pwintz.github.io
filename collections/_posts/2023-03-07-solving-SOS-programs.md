@@ -32,7 +32,7 @@ Working with polynomials directly is difficult.
 It is easier to work with matrices. 
 Thankfully, every polynomial $$z \mapsto p(z)$$ can be written as $$z \mapsto z^\top A z$$ for some square matrix $$A$$. 
 <!-- TODO: Clean up! -->
-This is called the _Square Matrix Representation_ (SMR) of $$$$ by (Wang et al., 2018) and (Chesi, 2011).
+This is called the _Square Matrix Representation_ (SMR) of $$p$$ by (Wang et al., 2018) and (Chesi, 2011).
 A polynomial can always be written as a sum of monomials, such as, 
 
 $$p(x, y) = a + b x + c y + d xy + e x^2 + f y^2.$$ 
@@ -85,7 +85,7 @@ Each entry in the vector $$U [x]_{d/2}$$ is a polynomial. The squared euclidean 
 ## Verify that a Polynomial is Positive Semidefinite
 Suppose we have a polynomial $$p$$, and we want to determine whether $$p$$ is positive semidefinite. 
 To do so, we will try to find a positive semidefinite $$A$$ such that $$p(x) = [x]_{d/2}^\top A [x]_{d/2}$$
-<!-- TODO: We need to define positive (semi)definite and the notation \succeq. -->
+A symmetric matrix $$A$$ is _positive semidefinite_, written $$A \succeq 0$$, if $$z^\top A z \geq 0$$ for every vector $$z$$, and _positive definite_, written $$A \succ 0$$, if $$z^\top A z > 0$$ for every nonzero vector $$z$$.
 We can write the findings of the previous section as a semidefinite programming problem. We want to find $$A$$ such that 
 $$A \succeq 0 \text{ and } p = [x]_{d/2}^\top A [x]_{d/2}.$$
 The right-hand equation generates a set of affine constraints because the coefficients of each monomial in $$p$$ must equal the sum of the coefficients of the matching monomials in $$[x]_{d/2}^\top A [x]_{d/2}.$$
