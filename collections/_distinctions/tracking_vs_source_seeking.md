@@ -19,7 +19,7 @@ examples:
     why: >-
       A drone following a moving radio beacon by its signal strength has the goal of tracking, to stay with a moving target, but the information of source seeking: the drone measures only the signal strength, not the beacon's position, so it cannot compute its tracking error and must keep searching.
 see_also:
-  - regulation_vs_tracking_vs_stabilization
+  - types_of_control_objectives
   - tracking_vs_rendezvous
   - optimization_problem_vs_extremum_seeking_control
 ---

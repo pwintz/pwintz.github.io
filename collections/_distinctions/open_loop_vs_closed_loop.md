@@ -20,7 +20,7 @@ examples:
 see_also:
   - state_vs_output_feedback
   - static_vs_dynamic_feedback
-  - regulation_vs_tracking_vs_stabilization
+  - types_of_control_objectives
 ---
 ## Notes
 

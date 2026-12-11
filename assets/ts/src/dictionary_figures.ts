@@ -34,6 +34,9 @@ import { complexPoint } from "./figures/complex_point";
 import { eulerMethod } from "./figures/euler_method";
 import { extremumSeeking } from "./figures/extremum_seeking";
 import { filterResponse } from "./figures/filter_response";
+import { frequencyPlots } from "./figures/frequency_plots";
+import { rungeKutta } from "./figures/runge_kutta";
+import { regulation } from "./figures/regulation";
 import { functionGraph } from "./figures/function_graph";
 import { functionLimit } from "./figures/function_limit";
 import { kernelMap } from "./figures/kernel_map";
@@ -90,6 +93,9 @@ const WIDGETS: Record<string, Widget> = {
   "euler-method": eulerMethod,
   "extremum-seeking": extremumSeeking,
   "filter-response": filterResponse,
+  "frequency-plots": frequencyPlots,
+  "runge-kutta": rungeKutta,
+  "regulation": regulation,
   "complex-point": complexPoint,
   "function-graph": functionGraph,
   "function-limit": functionLimit,

@@ -22,7 +22,7 @@ examples:
     why: >-
       An aircraft refueling in flight solves both problems in turn: rendezvous to reach the tanker, and then tracking to stay with the tanker while refueling.
 see_also:
-  - regulation_vs_tracking_vs_stabilization
+  - types_of_control_objectives
 ---
 ## Notes
 

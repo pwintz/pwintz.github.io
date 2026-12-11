@@ -7,10 +7,10 @@ synonyms: [setpoint, reference value]
 levels:
   elementary:
     text: |-
-      Think of a controller, like a thermostat, that tries to keep something at a target.
+      Think of a [controller](/dictionary/definitions/controller), like a thermostat, that tries to keep something at a target.
       A _set point_ is the target value that the controller tries to reach and hold.
   high-school:
     text: |-
-      Consider a controller that adjusts a quantity, such as temperature or speed.
+      Consider a [controller](/dictionary/definitions/controller) that adjusts a quantity, such as temperature or speed.
       A _set point_ is the desired value of the controlled quantity, given to the controller as a target.
 ---

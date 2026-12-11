@@ -1,0 +1,34 @@
+---
+published: false
+title: '$L(s) = e^{-s}/(s + 1)$, as an open-loop transfer function'
+level: undergraduate
+description: >-
+  The open loop $1/(s + 1)$ with a time delay of $1$ second.
+figure:
+  widget: frequency-plots
+  params:
+    system: delay
+    margins: true
+    criterion: true
+  caption: |-
+    The Bode plot (left) and the Nyquist plot (right: $\omega > 0$ solid, $\omega < 0$ dashed) of $L(s) = e^{-s}/(s + 1)$ (blue), the frequency $\omega$ and the value $L(i \omega)$ (orange), and the gain margin GM (green).
+    Set $\omega$.
+  alt: "The Bode plot of e^(-s)/(s + 1), whose phase falls without bound as the frequency increases, and its Nyquist plot, which spirals into 0, with the gain margin of about 2.26, read where the phase first reaches -180 degrees. The frequency can be changed, and its point is marked on both plots."
+values:
+  bode_plot: |-
+    The magnitude $-10 \log_{10}(1 + \omega^2)$ decibels, the same as for $1/(s + 1)$, and the phase $-\omega - \arctan(\omega)$ radians, which decreases without bound
+  nyquist_plot: |-
+    A curve from $1$, at $\omega = 0$, that spirals clockwise into $0$, crossing the negative real axis first at about $-0.44$, at $\omega \approx 2.03$
+  gain_margin: 'about $2.26$ (about $7.1$ dB), at $\omega \approx 2.03$'
+  phase_margin: 'infinite'
+why:
+  bode_plot: >-
+    The Bode plot of $L(s) = e^{-s}/(s + 1)$ is the Bode plot of $1/(s + 1)$ with the phase of the delay, $-\omega$ radians, added, because the delay $e^{-s}$ has magnitude $\abs{e^{-i \omega}} = 1$ at every frequency.
+  nyquist_plot: >-
+    The Nyquist plot of $L(s) = e^{-s}/(s + 1)$ spirals into $0$, because the phase decreases without bound while the magnitude $1/\sqrt{1 + \omega^2}$ decreases to $0$.
+    The spiral does not encircle $-1$, so the closed loop is stable by the Nyquist criterion.
+  gain_margin: >-
+    The gain margin of $L(s) = e^{-s}/(s + 1)$ is $\sqrt{1 + \omega_{p}^2} \approx 2.26$, where $\omega_{p} \approx 2.03$ is the smallest frequency such that $\omega_{p} + \arctan(\omega_{p}) = \pi$, so that the phase is $-180^{\circ}$.
+  phase_margin: >-
+    The phase margin of $L(s) = e^{-s}/(s + 1)$ is infinite, because $\abs{L(i \omega)} = 1/\sqrt{1 + \omega^2}$ is less than $1$ for every $\omega > 0$.
+---

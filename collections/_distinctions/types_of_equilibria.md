@@ -23,7 +23,7 @@ examples:
   - example: x_ast_u_ast_eq_1_1_for_xdot_eq_minus_x_plus_u
   - example: a_thermostat_setting_of_20_degrees
 see_also:
-  - regulation_vs_tracking_vs_stabilization
+  - types_of_control_objectives
   - types_of_dynamic_stability
   - types_of_unchanging
 ---

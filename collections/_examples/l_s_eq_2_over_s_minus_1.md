@@ -1,0 +1,28 @@
+---
+published: false
+title: '$L(s) = 2/(s - 1)$, as an open-loop transfer function'
+level: undergraduate
+description: >-
+  An unstable open loop, with a pole at $s = 1$, whose closed loop $1 + L(s) = 0$ has its pole at $s = -1$.
+figure:
+  widget: frequency-plots
+  params:
+    system: unstable
+    criterion: true
+  caption: |-
+    The Bode plot (left) and the Nyquist plot (right: $\omega > 0$ solid, $\omega < 0$ dashed) of $L(s) = 2/(s - 1)$ (blue), the point $-1$, and the frequency $\omega$ and the value $L(i \omega)$ (orange).
+    Set $\omega$.
+  alt: "The Bode plot of 2/(s - 1), whose phase rises from -180 degrees to -90 degrees, and its Nyquist plot, the circle of radius 1 about -1, which encircles -1 once counterclockwise, so the closed loop is stable. The frequency can be changed, and its point is marked on both plots."
+values:
+  bode_plot: |-
+    The magnitude $20 \log_{10} 2 - 10 \log_{10}(1 + \omega^2)$ decibels, the same as for $2/(s + 1)$, and the phase $-180^{\circ} + \arctan(\omega)$, rising from $-180^{\circ}$ to $-90^{\circ}$
+  nyquist_plot: |-
+    The circle of radius $1$ about $-1$, traced once counterclockwise around $-1$ as $\omega$ goes from $-\infty$ to $\infty$
+why:
+  bode_plot: >-
+    The Bode plot of $L(s) = 2/(s - 1)$ has the phase $-180^{\circ}$ at $\omega = 0$, where the magnitude is $2$, so the rule for stable open loops would give the gain margin $1/2$ and call the closed loop unstable.
+    That rule does not apply, because $L$ has the pole $s = 1$ in the right half-plane, and the closed loop is stable.
+  nyquist_plot: >-
+    The Nyquist plot of $L(s) = 2/(s - 1)$ encircles $-1$ once counterclockwise, so $N = -1$, and $L$ has one pole in the right half-plane, so $P = 1$.
+    By the Nyquist criterion, the closed loop has $Z = N + P = 0$ poles in the right half-plane, which agrees with its only pole, $s = -1$.
+---
