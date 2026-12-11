@@ -1,5 +1,4 @@
 ---
-published: false
 title: '$A = \setdef{1, 2, 3}$ and $B = \setdef{2, 3, 4}$'
 level: elementary
 figure:

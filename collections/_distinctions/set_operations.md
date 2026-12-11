@@ -1,5 +1,4 @@
 ---
-published: false
 title: Types of Set Operations
 kind: siblings
 areas: [sets]

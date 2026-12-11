@@ -1,5 +1,4 @@
 ---
-published: false
 title: Extremum (of a Function)
 term: extremum
 applies_to: real-valued functions

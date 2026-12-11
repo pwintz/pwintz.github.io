@@ -1,5 +1,4 @@
 ---
-published: false
 title: Set Point
 term: set point
 applies_to: control systems

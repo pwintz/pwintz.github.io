@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'The real line $\reals$ combined with itself'
 level: undergraduate
 values:

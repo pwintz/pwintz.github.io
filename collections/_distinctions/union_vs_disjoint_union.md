@@ -1,5 +1,4 @@
 ---
-published: false
 title: Union vs. Disjoint Union
 kind: siblings
 areas: [sets]

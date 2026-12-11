@@ -1,5 +1,4 @@
 ---
-published: false
 title: Meanings of "Measurable"
 kind: conflicting
 areas: [language, analysis, control]
