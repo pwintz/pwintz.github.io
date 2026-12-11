@@ -9,7 +9,7 @@ is: [
 ]
 why:
   lyapunov_stable: >-
-    A small push moves the marble only a little away from the bottom.
+    A marble resting at the bottom of a bowl is Lyapunov stable, because a small push moves the marble only a little away from the bottom.
   asymptotically_stable: >-
-    After a small push, the marble rolls back, and friction makes it settle at the bottom.
+    A marble resting at the bottom of a bowl, with friction, is asymptotically stable, because, after a small push, the marble rolls back, and friction makes the marble settle at the bottom.
 ---

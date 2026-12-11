@@ -9,7 +9,7 @@
 //
 // Params:
 //   method:  forward (default), backward, or both.
-//   lambda:  λ at the start (default −2; the slider goes from −6 to 3).
+//   lambda:  λ at the start (default −2; the slider goes from −6 to 3, or farther to reach λ).
 //   h:       the step size at the start (default 0.25; the slider goes from 0.05 to 1.5).
 //   t_max:   the end of the time axis (default 4; with `system: rotation`, 2π, one turn of the solution).
 //   system:  scalar (default) for x′ = λx, or rotation for the system x′ = A x in the plane with A = [0, −1; 1, 0] and
@@ -342,7 +342,8 @@ export const eulerMethod: Widget = env => {
     label();
   };
   slider("h", { min: 0.05, max: 1.5, step: 0.05 }, "h");
-  slider("\\lambda", { min: -6, max: 3, step: 0.1 }, "lambda");
+  // The slider reaches λ from the front matter, even outside its usual range (such as λ = −10 for a stiff equation).
+  slider("\\lambda", { min: Math.min(-6, Math.floor(o.lambda)), max: Math.max(3, Math.ceil(o.lambda)), step: 0.1 }, "lambda");
 
   return () => {
     const s = env.scene;

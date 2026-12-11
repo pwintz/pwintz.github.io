@@ -18,7 +18,7 @@ why:
   rotation_matrix: >-
     The rotation matrix of the rotation by $90^\circ$ about the $y$-axis has the images of the coordinate axes as its columns: the $x$-axis turns to the negative $z$-axis, the $y$-axis stays fixed, and the $z$-axis turns to the $x$-axis.
   unit_quaternion: >-
-    The unit quaternions of the rotation by $90^\circ$ about the $y$-axis are $\pm(\cos 45^\circ + \mathbf{j} \sin 45^\circ) = \pm \frac{\sqrt{2}}{2}(1 + \mathbf{j})$, using half of the angle and the axis $\mathbf{j}$.
+    The unit quaternions of the rotation by $90^\circ$ about the $y$-axis are $\pm(\cos 45^\circ + \mathbf{j} \sin 45^\circ) = \pm (\sqrt{2}/2)(1 + \mathbf{j})$, using half of the angle and the axis $\mathbf{j}$.
 figure:
   widget: rotation
   params:

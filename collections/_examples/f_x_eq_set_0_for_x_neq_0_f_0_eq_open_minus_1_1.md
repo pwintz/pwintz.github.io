@@ -9,7 +9,9 @@ is: [
 is_not: [
   outer_semicontinuous,
   inner_semicontinuous,
-  lower_semicontinuous_setvalued
+  lower_semicontinuous_setvalued,
+  continuous_setvalued_upper_lower,
+  continuous_setvalued_inner_outer
 ]
 why:
   outer_semicontinuous: >-
@@ -20,4 +22,8 @@ why:
     $F$ is not inner semicontinuous at $0$, because the point $1/2 \in F(0)$ is not a limit of points of $F(y) = \setdef{0}$.
   lower_semicontinuous_setvalued: >-
     $F$ is not lower semicontinuous at $0$, because the open set $(1/4, 3/4)$ intersects $F(0)$, but $F(y) = \setdef{0}$ does not intersect it for $y \neq 0$.
+  continuous_setvalued_upper_lower: >-
+    $F$ is not continuous (in the upper and lower sense) at $0$, because $F$ is not lower semicontinuous at $0$, even though $F$ is upper semicontinuous at $0$.
+  continuous_setvalued_inner_outer: >-
+    $F$ is not continuous (in the inner and outer sense) at $0$, because $F$ is neither inner semicontinuous nor outer semicontinuous at $0$.
 ---

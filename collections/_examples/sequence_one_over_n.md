@@ -1,6 +1,6 @@
 ---
-title: 'The sequence $a_n = 1/n$'
-level: high-school
+title: 'The sequence $a_n = 1/n$: $1, 1/2, 1/3, \dots$'
+level: elementary
 figure:
   widget: function-plot
   params:
@@ -14,6 +14,7 @@ figure:
     The terms $a_n = 1/n$, for $n$ from $1$ to $15$.
   alt: "The terms of the sequence 1/n, which start at 1 and decrease toward 0."
 is: [
+  bounded,
   convergent_sequence,
   cauchy_sequence
 ]
@@ -22,8 +23,16 @@ values:
   limsup: '$\limsup_{n \to \infty} a_n = 0$'
   liminf: '$\liminf_{n \to \infty} a_n = 0$'
 why:
-  limsup: >-
-    When the limit exists, it equals the limit superior and the limit inferior.
+  bounded: >-
+    The sequence $1, 1/2, 1/3, \dots$ is bounded, because every term is between $0$ and $1$.
+  convergent_sequence: >-
+    The sequence $a_n = 1/n$ is convergent, because the sequence converges to $0$.
+  cauchy_sequence: >-
+    The sequence $a_n = 1/n$ is Cauchy, because every two terms after the $N$th term are between $0$ and $1/N$, so the terms differ by less than $1/N$.
   limit_of_sequence: >-
-    The sequence $1/n$ converges to $0$, because $1/n < \varepsilon$ for all $n > 1/\varepsilon$.
+    The limit of the sequence $a_n = 1/n$ is $0$, because $1/n < \varepsilon$ for every $n > 1/\varepsilon$.
+  limsup: >-
+    The limit superior of the sequence $a_n = 1/n$ is $0$, because the sequence converges to $0$, and the limit superior of a convergent sequence equals its limit.
+  liminf: >-
+    The limit inferior of the sequence $a_n = 1/n$ is $0$, because the sequence converges to $0$, and the limit inferior of a convergent sequence equals its limit.
 ---

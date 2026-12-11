@@ -16,9 +16,9 @@ why:
   expression: >-
     $x^2 + 1$ is an expression, because it names a number once $x$ is given.
   proposition: >-
-    $x^2 + 1$ is not a proposition, because it has no relation sign, so it is never true or false.
+    The expression $x^2 + 1$ is not a proposition, because the expression has no relation sign, so the expression is neither true nor false.
   predicate: >-
-    $x^2 + 1$ is not a predicate, because it has no relation sign, so it is never true or false.
+    The expression $x^2 + 1$ is not a predicate, because the expression has no relation sign, so the expression is neither true nor false for a value of $x$.
   sentence_logic: >-
     $x^2 + 1$ is not a sentence, because every sentence is a formula and $x^2 + 1$ is a term, which names a number instead of making a claim.
   formula_logic: >-

@@ -12,5 +12,5 @@ why:
   causation: >-
     The result of one coin flip does not cause the result of a separate coin flip, because the flips have no physical connection.
   statistical_independence: >-
-    The results of two separate flips of a fair coin are independent, because each of the $4$ pairs of results has probability $\frac{1}{4} = \frac{1}{2} \cdot \frac{1}{2}$.
+    The results of two separate flips of a fair coin are independent, because each of the $4$ pairs of results has probability $1/4 = (1/2)(1/2)$.
 ---

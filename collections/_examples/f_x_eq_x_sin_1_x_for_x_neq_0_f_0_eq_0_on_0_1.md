@@ -18,7 +18,7 @@ is: [uniformly_continuous]
 is_not: [absolutely_continuous]
 why:
   absolutely_continuous: >-
-    ([source](https://en.wikipedia.org/wiki/Absolute_continuity#Examples))
+    The function $f(x) = x \sin(1/x)$ for $x \neq 0$, $f(0) = 0$, is not absolutely continuous on $[0, 1]$, because $f$ does not have bounded variation: near $0$, the graph of $f$ swings up and down by amounts of size about $2/((n + 1/2) \pi)$, and these amounts add up to $\infty$, like the harmonic series ([source](https://en.wikipedia.org/wiki/Absolute_continuity#Examples)).
   uniformly_continuous: >-
     The function $f(x) = x \sin(1/x)$ is uniformly continuous on $[0, 1]$, because it is continuous on a compact interval.
 ---

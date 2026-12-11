@@ -11,7 +11,8 @@ is: [
   closed_set,
   locally_compact,
   paracompact,
-  uncountable
+  uncountable,
+  complete_metric_space
 ]
 is_not: [
   compact,
@@ -41,4 +42,12 @@ why:
     The set of real numbers, $\reals$, is not compact, because the sequence $1, 2, 3, \dots$ has no convergent subsequence.
   paracompact: >-
     $\reals$ is paracompact, because it is a metric space.
+  complete_metric_space: >-
+    $\reals$, with the distance $\abs{x - y}$, is complete, because every Cauchy sequence of real numbers is bounded, so it has a convergent subsequence by the Bolzano–Weierstrass theorem, and a Cauchy sequence with a convergent subsequence converges to the same limit.
+  countable: >-
+    The set of real numbers $\reals$ is not countable, because Cantor's diagonal argument shows that every list of real numbers misses some real number.
+  finite_set: >-
+    The set of real numbers $\reals$ is not finite, because $\reals$ contains the infinitely many integers.
+  countably_infinite: >-
+    The set of real numbers $\reals$ is not countably infinite, because $\reals$ is uncountable.
 ---

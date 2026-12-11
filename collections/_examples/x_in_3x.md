@@ -4,6 +4,5 @@ level: elementary
 is_not: [coefficient]
 why:
   coefficient: >-
-    $x$ is the variable.
-    The coefficient is $3$.
+    The $x$ in $3x$ is not a coefficient, because $x$ is the variable; the coefficient is $3$.
 ---

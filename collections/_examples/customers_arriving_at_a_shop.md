@@ -15,7 +15,7 @@ why:
   poisson_distribution: >-
     For customers arriving independently at an average rate of $3$ per hour, the number of customers in an hour has a Poisson distribution with mean $3$, because the number counts independent events at a constant rate.
   exponential_distribution: >-
-    For customers arriving independently at an average rate of $3$ per hour, the waiting time until the first customer has an exponential distribution with rate $3$, so the expected wait is $\frac{1}{3}$ hour, or $20$ minutes.
+    For customers arriving independently at an average rate of $3$ per hour, the waiting time until the first customer has an exponential distribution with rate $3$, so the expected wait is $1/3$ hour, or $20$ minutes.
   normal_distribution: >-
     For customers arriving at an average rate of $3$ per hour, the number of customers in $100$ hours is Poisson with mean $300$, which is approximately normal with mean $300$ and variance $300$ by the central limit theorem.
 ---

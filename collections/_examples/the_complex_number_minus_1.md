@@ -1,6 +1,18 @@
 ---
 title: 'The complex number $-1$'
 level: high-school
+figure:
+  widget: complex-point
+  aspect: 4 / 3
+  params:
+    z: [-1, 0]
+    x: [-2, 2]
+    y: [-1.5, 1.5]
+    argument: pi
+    drag: false
+  caption: |-
+    The complex number $-1$ in the complex plane, with its modulus $1$ and its argument $\pi$.
+  alt: "The complex number -1 as an arrow from the origin of the complex plane to -1 on the negative real axis, with length 1 and argument pi, half a turn from the positive real axis."
 is: [complex_number]
 values:
   complex_modulus: '$\abs{-1} = 1$'

@@ -28,7 +28,7 @@ examples:
   - example: the_unit_sphere_x_squared_plus_y_squared_plus_z_squared_eq_1
   - example: annulus
   - example: surface_of_a_donut
-  - example: the_unit_circle_x_squared_plus_y_squared_eq_1
+  - example: set_x_y_x_squared_plus_y_squared_eq_1
   - example: two_intervals
   - example: topologist_sine_curve
 see_also:

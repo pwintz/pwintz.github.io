@@ -16,6 +16,8 @@ examples:
   - example: sequence_one_over_n
   - example: decimals_of_sqrt_2_in_rationals
   - example: the_sequence_1_2_3_etc
+  - example: rationals
+  - example: reals
 see_also:
   - types_of_limits
   - types_of_metric_spaces

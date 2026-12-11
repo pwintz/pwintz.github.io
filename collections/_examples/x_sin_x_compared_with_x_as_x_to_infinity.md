@@ -21,7 +21,13 @@ is_not: [
 ]
 why:
   asymptotically_equivalent: >-
-    $x \sin x$ is not $\Omega(x)$, $\Theta(x)$, or asymptotically equivalent to $x$, because it is zero infinitely often, and it is not $o(x)$, because the ratio $\sin x$ does not tend to $0$.
+    The function $x \sin x$ is not asymptotically equivalent to $x$ as $x \to \infty$, because the ratio $\sin x$ of $x \sin x$ to $x$ does not tend to $1$.
   big_O: >-
-    $x \sin x$ is $O(x)$, because $\abs{x \sin x} \leq \abs{x}$.
+    The function $x \sin x$ is $O(x)$ as $x \to \infty$, because $\abs{x \sin x} \leq \abs{x}$.
+  little_o: >-
+    The function $x \sin x$ is not $o(x)$ as $x \to \infty$, because the ratio $\sin x$ of $x \sin x$ to $x$ does not tend to $0$.
+  big_Theta: >-
+    The function $x \sin x$ is not $\Theta(x)$ as $x \to \infty$, because $x \sin x$ is not $\Omega(x)$.
+  big_Omega: >-
+    The function $x \sin x$ is not $\Omega(x)$ as $x \to \infty$, because $x \sin x = 0$ at every multiple of $\pi$, so no positive constant $c$ gives $\abs{x \sin x} \geq c x$ for every large $x$.
 ---

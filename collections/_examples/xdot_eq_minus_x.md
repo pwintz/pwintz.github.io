@@ -17,7 +17,7 @@ is: [
 is_not: [finite_time_stable]
 why:
   autonomous_time_invariant: >-
-    $\dot{x} = -x$ has no input, so it is autonomous in both senses.
+    The system $\dot{x} = -x$ is autonomous in the sense of being time-invariant, because its right-hand side does not depend explicitly on $t$.
   time_invariant: >-
     $\dot{x} = -x$ is time-invariant because its right-hand side does not depend explicitly on $t$.
   unforced: >-

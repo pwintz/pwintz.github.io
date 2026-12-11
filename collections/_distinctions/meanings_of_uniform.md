@@ -15,7 +15,7 @@ terms:
   - uniform_distribution
   - spatially_uniform
 examples:
-  - example: x_to_sin_x_on_reals
+  - example: x_to_sin_x
   - example: x_sq_on_reals
     why: >-
       $x \mapsto x^2$ is continuous at every point, but the $\delta$ needed for a given $\varepsilon$ shrinks as $\abs{x}$ grows, so it is continuous but not uniformly continuous.

@@ -23,6 +23,10 @@ values:
   limit_of_sequence: '$\lim_{n \to \infty} a_n$ does not exist'
   limsup: '$\limsup_{n \to \infty} a_n = 1$'
   liminf: '$\liminf_{n \to \infty} a_n = -1$'
+  minimum: '$\min_n a_n = -1$'
+  maximum: '$\max_n a_n = 1$'
+  infimum: '$\inf_n a_n = -1$'
+  supremum: '$\sup_n a_n = 1$'
 why:
   limit_of_sequence: >-
     The terms keep returning to both $1$ and $-1$, so they do not approach a single number.
@@ -36,4 +40,12 @@ why:
     The limit inferior of $1, -1, 1, -1, \dots$ is $-1$, because the terms keep returning to $-1$ and none is smaller.
   limsup: >-
     The limit superior of $1, -1, 1, -1, \dots$ is $1$, because the terms keep returning to $1$ and none is larger.
+  minimum: >-
+    The minimum of the sequence $a_n = (-1)^{n + 1}$ is $-1$, because the terms take only the values $1$ and $-1$.
+  maximum: >-
+    The maximum of the sequence $a_n = (-1)^{n + 1}$ is $1$, because the terms take only the values $1$ and $-1$.
+  infimum: >-
+    The infimum of the sequence $a_n = (-1)^{n + 1}$ is $-1$, because $-1$ is the minimum of the terms.
+  supremum: >-
+    The supremum of the sequence $a_n = (-1)^{n + 1}$ is $1$, because $1$ is the maximum of the terms.
 ---

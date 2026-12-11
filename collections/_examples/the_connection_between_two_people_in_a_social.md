@@ -8,7 +8,7 @@ is_not: [
 ]
 why:
   edge_graph: >-
-    The connection is an edge of a graph whose vertices are people.
+    The connection between two people in a social network is an edge, because the connection joins two vertices of a graph whose vertices are people.
   boundary: >-
     The connection between two people in a social network is not a boundary, because a graph edge is a pair of vertices, with no geometry.
   edge_polygon: >-

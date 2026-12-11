@@ -9,5 +9,9 @@ is_not: [
 ]
 why:
   input_to_state_stable: >-
-    The integrator is not input-to-state stable, BIBO stable, or of finite $L^2$ gain, because a constant input produces a ramp.
+    The integrator $\dot{x} = d$, $y = x$ is not input-to-state stable, because the bounded constant input $d = 1$ produces the unbounded state $x(t) = x(0) + t$.
+  bibo_stable: >-
+    The integrator $\dot{x} = d$, $y = x$ is not BIBO stable, because the bounded constant input $d = 1$ produces the unbounded output $y(t) = t$ from $x(0) = 0$.
+  finite_l2_gain: >-
+    The integrator $\dot{x} = d$, $y = x$ does not have finite $L^2$ gain, because the input $d = 1$ on $[0, 1]$ and $d = 0$ afterward has finite energy, but the output $y(t) = 1$ for $t \geq 1$ has infinite energy.
 ---

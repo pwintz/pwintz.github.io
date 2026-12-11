@@ -8,7 +8,8 @@ is: [
 ]
 is_not: [
   diffraction,
-  convection
+  convection,
+  heat_diffusion
 ]
 why:
   diffusion: >-
@@ -20,4 +21,6 @@ why:
   convection: >-
     A drop of food coloring spreading through still water is not convection, because the water does not flow.
     Stirring the water would mix the coloring much faster, by convection.
+  heat_diffusion: >-
+    A drop of food coloring spreading through still water is not heat diffusion, because what spreads is the dye, a substance, not heat: the dye and the water can have the same temperature everywhere.
 ---

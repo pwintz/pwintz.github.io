@@ -18,7 +18,8 @@ figure:
 is: [steady_state]
 is_not: [
   equilibrium,
-  operating_point
+  operating_point,
+  fixed_point
 ]
 why:
   steady_state: >-
@@ -27,4 +28,6 @@ why:
     $\frac{1}{2}(\sin t - \cos t)$, for $\dot{x} = -x + \sin t$, is not an operating point, because it is not constant, and the system has no equilibrium.
   equilibrium: >-
     $\frac{1}{2}(\sin t - \cos t)$, for $\dot{x} = -x + \sin t$, is not an equilibrium, because it is not constant, and the system has no equilibrium.
+  fixed_point: >-
+    $\frac{1}{2}(\sin t - \cos t)$, for $\dot{x} = -x + \sin t$, is not a fixed point, because it changes over time, but a fixed point is a state that stays the same.
 ---

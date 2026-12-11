@@ -21,11 +21,11 @@ values:
   phase_margin: '$180^{\circ} + \angle L(i \omega_{g}) \approx 68^{\circ}$'
 why:
   bode_plot: >-
-    The Bode plot of $L(s) = \frac{2}{(s + 1)^3}$ is the sum of three copies of the Bode plot of $1/(s + 1)$, each with the break frequency $1$, and the constant magnitude $20 \log_{10} 2 \approx 6$ decibels.
+    The Bode plot of $L(s) = 2/(s + 1)^3$ is the sum of three copies of the Bode plot of $1/(s + 1)$, each with the break frequency $1$, and the constant magnitude $20 \log_{10} 2 \approx 6$ decibels.
   nyquist_plot: >-
-    The Nyquist plot of $L(s) = \frac{2}{(s + 1)^3}$ does not encircle $-1$, and $L$ has no poles in the right half-plane, so the closed loop is stable by the Nyquist criterion.
+    The Nyquist plot of $L(s) = 2/(s + 1)^3$ does not encircle $-1$, and $L$ has no poles in the right half-plane, so the closed loop is stable by the Nyquist criterion.
   gain_margin: >-
-    The gain margin of $L(s) = \frac{2}{(s + 1)^3}$ is measured at $\omega = \sqrt{3}$, where the phase of $L$ is $-180^{\circ}$.
+    The gain margin of $L(s) = 2/(s + 1)^3$ is measured at $\omega = \sqrt{3}$, where the phase of $L$ is $-180^{\circ}$.
   phase_margin: >-
-    The phase margin of $L(s) = \frac{2}{(s + 1)^3}$ is measured at the gain crossover frequency $\omega_{g} \approx 0.77$, where $\abs{L(i \omega_{g})} = 1$.
+    The phase margin of $L(s) = 2/(s + 1)^3$ is measured at the gain crossover frequency $\omega_{g} \approx 0.77$, where $\abs{L(i \omega_{g})} = 1$.
 ---

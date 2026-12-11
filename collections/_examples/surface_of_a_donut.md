@@ -23,6 +23,5 @@ why:
   simply_connected: >-
     The surface of a donut is not simply connected, because a loop that goes once around the hole cannot slide along the surface to a point.
   sphere_topological: >-
-    The surface of a donut is not a topological sphere.
-    A surface can be homeomorphic only to the sphere $S^2$, on which every loop can slide to a point, but a loop around the hole of the donut cannot.
+    The surface of a donut is not a topological sphere, because every loop on a sphere can slide to a point, but a loop around the hole of the donut cannot.
 ---

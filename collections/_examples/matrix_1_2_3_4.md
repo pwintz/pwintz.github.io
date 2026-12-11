@@ -21,7 +21,7 @@ values:
   nullity: '$\nullity{A} = 0$'
 why:
   symmetric_matrix: >-
-    The entries $2$ and $3$, across the diagonal from each other, differ.
+    The matrix $[1, 2; 3, 4]$ is not symmetric, because its entries $a_{12} = 2$ and $a_{21} = 3$ differ.
   leading_entry: >-
     The leading entries of $$\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}$$ are $1$ and $3$, the first nonzero entries of its rows, and both are in column $1$.
   pivot: >-

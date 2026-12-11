@@ -16,7 +16,8 @@ why:
   T1_space: >-
     The line with two origins is T₁, because each point is closed.
   hausdorff_space: >-
-    The line with two origins is not Hausdorff, because the two origins cannot be separated by disjoint open sets. This is why manifolds are required to be Hausdorff.
+    The line with two origins is not Hausdorff, because the two origins cannot be separated by disjoint open sets.
+    The line with two origins is why manifolds are required to be Hausdorff.
   normal_space: >-
     The line with two origins is not normal, because the two origins are disjoint closed sets that cannot be separated by disjoint open sets.
 ---

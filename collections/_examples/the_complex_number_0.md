@@ -1,6 +1,17 @@
 ---
 title: 'The complex number $0$'
 level: high-school
+figure:
+  widget: complex-point
+  aspect: 4 / 3
+  params:
+    z: [0, 0]
+    x: [-2, 2]
+    y: [-1.5, 1.5]
+    drag: false
+  caption: |-
+    The complex number $0$ at the origin of the complex plane, with its modulus $0$.
+  alt: "The complex number 0 at the origin of the complex plane, with modulus 0 and no argument, because no direction points from the origin to 0."
 is: [complex_number]
 values:
   complex_modulus: '$\abs{0} = 0$'

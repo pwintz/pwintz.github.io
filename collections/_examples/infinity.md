@@ -3,11 +3,15 @@ title: '$\infty$'
 definition: infinity
 level: elementary
 is: [infinity]
-is_not: [infinite_set, real_number]
+is_not: [
+  infinite_set,
+  real_number
+]
 why:
   infinity: >-
-    $\infty$ is infinity: a symbol (or an element of the extended reals) for something larger than every real number.
+    The symbol $\infty$ is infinity by definition: $\infty$ is a symbol, or an element of the extended real numbers, that is larger than every real number.
   infinite_set: >-
-    $\infty$ is not an infinite set, because it is not a set.
-    It is not a number because we cannot regular arithmetic on it.
+    The symbol $\infty$ is not an infinite set, because $\infty$ is not a set.
+  real_number: >-
+    The symbol $\infty$ is not a real number, because $\infty$ is larger than every real number; arithmetic such as $\infty - \infty$ is not defined.
 ---

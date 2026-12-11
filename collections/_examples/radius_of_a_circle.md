@@ -5,6 +5,5 @@ level: elementary
 is_not: [diameter]
 why:
   diameter: >-
-    That is the radius.
-    The diameter is twice the radius.
+    The distance from the center of a circle to its edge is not the diameter, because that distance is the radius, and the diameter is twice the radius.
 ---

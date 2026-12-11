@@ -22,7 +22,8 @@ is: [
   convex_function,
   pseudoconvex_function,
   quasiconvex_function,
-  locally_Lipschitz_continuous
+  locally_Lipschitz_continuous,
+  closed_map
 ]
 is_not: [
   Lipschitz_continuous,
@@ -30,15 +31,20 @@ is_not: [
   class_K,
   operator,
   functional,
-  transform
+  transform,
+  class_K_infinity,
+  graph_of_function,
+  curve,
+  open_map
 ]
 values:
   domain: '$\reals$'
   codomain: '$\reals$'
   image: '$f([-1, 2]) = [0, 4]$'
-  preimage: '$f^{-1}(\setdef{4}) = \setdef{-2, 2}$ and $f^{-1}(\setdef{-1}) = \emptyset$'
+  preimage: '$f\invs(\setdef{4}) = \setdef{-2, 2}$ and $f\invs(\setdef{-1}) = \emptyset$'
   range_image: '$f(\reals) = [0, \infty)$'
   range_codomain: '$\reals$'
+  fixed_point: '$0$ and $1$'
 why:
   convex_function: >-
     The function $x \mapsto x^2$ is convex, because its second derivative is $2 \geq 0$.
@@ -47,17 +53,18 @@ why:
   quasiconvex_function: >-
     The function $x \mapsto x^2$ is quasiconvex, because each sublevel set $\setdef{x \suchthat x^2 \leq c}$ is the interval $[-\sqrt{c}, \sqrt{c}]$ if $c \geq 0$ and is empty if $c < 0$.
   domain: >-
-    $f$ is declared as a function $\reals \to \reals$.
+    The domain of $f(x) = x^2$ on $\reals$ is $\reals$, because $f$ is declared as a function $\reals \to \reals$.
   codomain: >-
-    $f$ is declared as a function $\reals \to \reals$.
+    The codomain of $f(x) = x^2$ on $\reals$ is $\reals$, because $f$ is declared as a function $\reals \to \reals$.
   image: >-
     The squares of the numbers in $[-1, 2]$ are exactly the numbers in $[0, 4]$: the smallest is $0^2 = 0$, and the largest is $2^2 = 4$.
   range_image: >-
     The range of $f$ is $[0, \infty)$, because squares of real numbers are exactly the nonnegative numbers.
   range_codomain: >-
-    In the sense of the codomain, the range of $f$ is $\reals$, the set where outputs are allowed to land.
+    The range of $f(x) = x^2$ on $\reals$, in the sense of the codomain, is $\reals$, because $\reals$ is the set where the outputs of $f$ are allowed to land.
   preimage: >-
-    The preimage $f^{-1}(\setdef{4})$ exists even though $f$ has no inverse. No real number squares to $-1$, so $f^{-1}(\setdef{-1})$ is empty.
+    The preimage of $\setdef{4}$ under $f(x) = x^2$ is $\setdef{-2, 2}$, because $(-2)^2 = 2^2 = 4$, and the preimage exists even though $f$ has no inverse.
+    The preimage of $\setdef{-1}$ is empty, because no real number squares to $-1$.
   uniformly_continuous: >-
     $f(x) = x^2$ is not uniformly continuous on $\reals$, because its graph gets steeper and steeper, so no single closeness of inputs works everywhere.
   continuously_differentiable: >-
@@ -67,7 +74,7 @@ why:
   locally_Lipschitz_continuous: >-
     $x \mapsto x^2$ on $\reals$ is locally Lipschitz continuous, because on each interval $[-R, R]$ its slope $2x$ is bounded by $2R$.
   continuous: >-
-    $x \mapsto x^2$ is continuous.
+    The function $f(x) = x^2$ on $\reals$ is continuous, because $x^2$ is a polynomial, and every polynomial is continuous.
   relation: >-
     $f(x) = x^2$ is a relation between $\reals$ and $\reals$: it relates each $x$ to $x^2$, and its graph $\setdef{(x, x^2) \suchthat x \in \reals}$ is a subset of $\reals \times \reals$.
   function: >-
@@ -85,4 +92,17 @@ why:
     $f(x) = x^2$ on $\reals$ is not an operator, because its inputs are numbers, not elements of a space of functions.
   transform: >-
     $f(x) = x^2$ on $\reals$ is not a transform, because its inputs are numbers, not elements of a space of functions.
+  class_K_infinity: >-
+    $x \mapsto x^2$ on $\reals$ is not of class $\mathcal{K}_{\infty}$, because a class-$\mathcal{K}_{\infty}$ function is strictly increasing, but $x^2$ decreases on $(-\infty, 0]$.
+    The restriction $r \mapsto r^2$ to $[0, \infty)$ is of class $\mathcal{K}_{\infty}$.
+  graph_of_function: >-
+    The function $f(x) = x^2$ on $\reals$ is not a graph, because $f$ is a rule that assigns outputs to inputs, not a set of points; the graph of $f$ is the set $\setdef{(x, x^2) \suchthat x \in \reals}$.
+  curve: >-
+    The function $f(x) = x^2$ on $\reals$ is not a curve, because $f$ is a rule that assigns outputs to inputs, not a set of points.
+  fixed_point: >-
+    The fixed points of $f(x) = x^2$ on $\reals$ are $0$ and $1$, because $0$ and $1$ are the solutions of $x^2 = x$.
+  closed_map: >-
+    The function $f(x) = x^2$ on $\reals$ is a closed map, because $f$ maps closed sets to closed sets: if outputs $x_n^2$ converge, then the inputs $x_n$ are bounded, so a subsequence of the inputs converges to a point of the closed set, whose output is the limit.
+  open_map: >-
+    The function $f(x) = x^2$ on $\reals$ is not an open map, because the image of the open interval $(-1, 1)$ is $[0, 1)$, which is not open.
 ---

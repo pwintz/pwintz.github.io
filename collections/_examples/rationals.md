@@ -15,7 +15,8 @@ is_not: [
   sequentially_compact,
   locally_compact,
   nowhere_dense,
-  uncountable
+  uncountable,
+  complete_metric_space
 ]
 why:
   paracompact: >-
@@ -36,4 +37,9 @@ why:
     $\rationals$ is not locally compact, because no neighborhood of a point has a compact closure: every interval of rational numbers misses irrational limits of its points.
   compact: >-
     $\rationals$ is not compact, because it is not bounded.
+  complete_metric_space: >-
+    $\rationals$, with the distance $\abs{p - q}$, is not complete, because some Cauchy sequences of rational numbers have no limit in $\rationals$.
+    The decimal approximations $1, 1.4, 1.41, 1.414, \dots$ of $\sqrt{2}$ form such a sequence, because their limit in $\reals$, $\sqrt{2}$, is irrational.
+  uncountable: >-
+    The set of rational numbers $\rationals$ is not uncountable, because $\rationals$ is countable: a list that goes through the fractions $p/q$ in order of $\abs{p} + q$ reaches every rational number.
 ---

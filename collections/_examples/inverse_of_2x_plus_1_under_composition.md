@@ -23,5 +23,5 @@ why:
   function_composition: >-
     Composing $f(x) = 2x + 1$ with its inverse $f\invs(x) = (x - 1)/2$ in either order gives the identity function, because $f(f\invs(x)) = 2 \cdot (x - 1)/2 + 1 = x$ and $f\invs(f(x)) = ((2x + 1) - 1)/2 = x$.
   inverse_element: >-
-    For composition of functions $\reals \to \reals$, the identity element is the identity function $x \mapsto x$, so the inverse element of $f(x) = 2x + 1$ is the inverse function $f\invs(x) = \frac{x - 1}{2}$, because $f(f\invs(x)) = f\invs(f(x)) = x$ for all $x$.
+    For composition of functions $\reals \to \reals$, the identity element is the identity function $x \mapsto x$, so the inverse element of $f(x) = 2x + 1$ is the inverse function $f\invs(x) = (x - 1)/2$, because $f(f\invs(x)) = f\invs(f(x)) = x$ for all $x$.
 ---

@@ -1,6 +1,18 @@
 ---
 title: '$\emptyset$ and $\setdef{1, 2}$'
 level: elementary
+figure:
+  widget: venn
+  aspect: 16 / 9
+  params:
+    show: subset
+    sets: { a: [], b: [1, 2] }
+    a: [-0.6, 0, 0.7]
+    b: [0, 0, 1.75]
+    drag: false
+  caption: |-
+    The empty set $A = \emptyset$ and the set $B = \setdef{1, 2}$ (the disks), and whether $A \subseteq B$.
+  alt: "A Venn diagram of the empty set A, a disk with no elements, and B = {1, 2}. A is a subset of B, because A has no element outside B."
 is: [
   subset,
   proper_subset

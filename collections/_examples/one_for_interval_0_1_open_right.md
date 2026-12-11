@@ -18,7 +18,7 @@ is: [supremum]
 is_not: [maximum]
 why:
   maximum: >-
-    $1$ is not in the set, and the set has no largest element.
+    The number $1$ is not the maximum of $[0, 1)$, because $1$ is not in the interval; the interval $[0, 1)$ has no largest element.
   supremum: >-
     $1$ is the supremum of $[0, 1)$ because it is the least upper bound.
 ---

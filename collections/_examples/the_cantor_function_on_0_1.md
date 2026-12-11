@@ -35,4 +35,6 @@ why:
     The Cantor function is Hölder continuous with $\alpha = \log 2 / \log 3$, because it rises by at most $2^{-n}$ over each interval of length $3^{-n}$.
   continuous: >-
     The Cantor function is continuous, because it is nondecreasing and takes every value in $[0, 1]$, so it has no jumps.
+  continuously_differentiable: >-
+    The Cantor function is not continuously differentiable, because the Cantor function is not differentiable at the points of the Cantor set, where its difference quotients grow without bound.
 ---

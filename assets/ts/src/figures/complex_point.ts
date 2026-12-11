@@ -12,6 +12,7 @@
 //   z:     [a, b], the number at the start (default [3, 4]).
 //   x, y:  the ranges to show (default [-4.5, 4.5] each); z stays inside them.
 //   snap:  the grid step that z snaps to (default 1), so that a and b are whole numbers.
+//   drag:  false to keep z fixed, for an example of one given number (default true: the reader drags z).
 //   argument: pi to give θ on the arc as a multiple of π (such as θ = 3π/4, written with \frac, or θ ≈ 0.14π with the
 //          decimal cut off after 2 places) instead of in degrees.
 //   parts: false to leave out the real and imaginary parts a and b (default true). With the parts, the label of z gives
@@ -143,7 +144,7 @@ export const complexPoint: Widget = env => {
     const step = snap > 0 ? snap : 1e-9;
     return Math.min(Math.floor(hi / step) * step, Math.max(Math.ceil(lo / step) * step, Math.round(v / step) * step));
   };
-  enableDrag(env.canvas, {
+  if (p.drag !== false) enableDrag(env.canvas, {
     pick: (px, py) => {
       const [zx, zy] = plot.px(z[0], z[1]);
       return Math.hypot(px - zx, py - zy) <= 16 ? "z" : null;

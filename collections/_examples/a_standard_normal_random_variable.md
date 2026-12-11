@@ -29,6 +29,8 @@ values:
   probability_density: '$f(x) = e^{-x^2/2} / \sqrt{2\pi}$'
   cumulative_distribution_function: '$F(x) = \int_{-\infty}^{x} e^{-t^2/2} / \sqrt{2\pi} \, \dt$, which has no elementary formula'
   probability_mass_function: 'None'
+  probability_measure: '$P(X \in B) = \int_B e^{-x^2/2} / \sqrt{2\pi} \, \dx$ for every Borel set $B$'
+  probability_distribution: 'The standard normal distribution $N(0, 1)$'
 why:
   probability_density: >-
     A standard normal random variable $X$ has the bell-shaped density $f(x) = e^{-x^2/2} / \sqrt{2\pi}$, so the probability $P(a \leq X \leq b)$ is the area under the graph of $f$ from $a$ to $b$.
@@ -44,4 +46,8 @@ why:
     A standard normal random variable does not have a mixed distribution, because no single value has positive probability.
   singular_distribution: >-
     A standard normal random variable does not have a singular distribution, because every set of length $0$ has probability $0$.
+  probability_measure: >-
+    The probability measure of a standard normal random variable $X$ assigns to each set $B$ of values the area under the density $e^{-x^2/2} / \sqrt{2\pi}$ over $B$.
+  probability_distribution: >-
+    The distribution of a standard normal random variable is the standard normal distribution $N(0, 1)$, the normal distribution with mean $0$ and variance $1$.
 ---

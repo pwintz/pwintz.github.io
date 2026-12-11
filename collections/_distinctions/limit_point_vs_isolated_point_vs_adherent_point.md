@@ -13,7 +13,7 @@ terms:
   - isolated_point
   - adherent_point
 examples:
-  - example: zero_for_the_interval_0_1_half_open
+  - example: 0_for_s_eq_0_1
   - example: sqrt_2_for_rationals
   - example: one_for_1_union_2_3
   - example: one_half_for_reciprocals

@@ -27,6 +27,7 @@
 //   sets:   in place of `numbers`, the sets { a: [1, 2, 3], b: [2, 3, 4], others: [5] } (others: in neither), of numbers
 //           or words (such as { a: [apple, orange], b: [orange, banana] }), each element placed in its region, such as for an example of two given sets. The disks must have room for
 //           each region used (such as disks apart, through `a` and `b`, for disjoint sets).
+//           The elements are shown for `subset` and `disjoint` too (but `numbers` are shown only for an operation).
 //   drag:   false for a figure that the reader can't change (the buttons for `show` still work).
 
 import { enableDrag } from "../common/drag_points";
@@ -221,6 +222,7 @@ export const venn: Widget = env => {
   const b = diskFrom(p.b, { x: 0.7, y: 0, r: 1.15 });
   const startPoint = Array.isArray(p.point) ? p.point.map(Number) : null;
   const tokens: Token[] = [];
+  let givenSets = false;
   if (Array.isArray(p.numbers)) {
     const items = (p.numbers as unknown[]).map(v => (Array.isArray(v) ? v.map(Number) : [Number(v)]))
       .filter(v => Number.isFinite(v[0]));
@@ -233,6 +235,7 @@ export const venn: Widget = env => {
     }
   } else if (p.sets && typeof p.sets === "object") {
     // Given sets: each element (a number or a word) goes in its region.
+    givenSets = true;
     const given = p.sets as { a?: unknown[]; b?: unknown[]; others?: unknown[] };
     const elements = (v: unknown[] | undefined): SetElement[] =>
       (v ?? []).map(e => (typeof e === "number" ? e : String(e))).filter(e => e !== "");
@@ -248,7 +251,8 @@ export const venn: Widget = env => {
   const s = env.scene;
   const usesB = () => show !== "complement";
   const pointShown = () => hasPoint && isOperation(show);
-  const tokensShown = () => tokens.length > 0 && isOperation(show);
+  // The elements of given sets are shown for a relation, too, as in an example of two given sets.
+  const tokensShown = () => tokens.length > 0 && (isOperation(show) || givenSets);
   // The radius of a number's dot, in pixels, and how near the pointer must be to grab it.
   const TOKEN_DOT = 5.5;
   const tokenReach = () => s.px(14);

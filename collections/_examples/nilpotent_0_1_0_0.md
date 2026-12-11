@@ -12,6 +12,9 @@ values:
     $A^1 = A$
 
     $A^k = 0$ for every $k \geq 2$
+  eigenvalue: '$0$ (twice)'
+  determinant: '$\det A = 0$'
+  trace: '$\trace{A} = 0$'
 is: [
   singular_matrix,
   defective_matrix,
@@ -37,4 +40,10 @@ why:
     The matrix $$\begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}$$ is in row echelon form, because its zero row is at the bottom.
   reduced_row_echelon_form: >-
     The matrix $$\begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}$$ is in reduced row echelon form, because it is in row echelon form, every leading entry is $1$, and every entry above a leading entry is $0$.
+  eigenvalue: >-
+    The only eigenvalue of $A = [0, 1; 0, 0]$ is $0$, with algebraic multiplicity $2$, because the characteristic polynomial of $A$ is $\lambda^2$.
+  determinant: >-
+    The determinant of the upper triangular matrix $A = [0, 1; 0, 0]$ is the product $(0)(0) = 0$ of its diagonal entries.
+  trace: >-
+    The trace of $A = [0, 1; 0, 0]$ is the sum $0 + 0 = 0$ of its diagonal entries.
 ---

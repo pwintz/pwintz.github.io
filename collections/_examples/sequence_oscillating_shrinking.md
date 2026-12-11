@@ -26,12 +26,12 @@ values:
   limit_of_sequence: '$\lim_{n \to \infty} a_n$ does not exist'
 why:
   maximum: >-
-    The largest term is the second one.
+    The maximum of the sequence $a_n = (-1)^n (1 + 1/n)$ is $a_2 = 3/2$, because the odd terms are negative and the even terms $1 + 1/n$ decrease as $n$ grows.
   limsup: >-
-    The even terms decrease toward $1$.
+    The limit superior of the sequence $a_n = (-1)^n (1 + 1/n)$ is $1$, because the even terms $1 + 1/n$ decrease toward $1$.
     Early terms affect the supremum, but not the limit superior.
   liminf: >-
-    The odd terms increase toward $-1$.
+    The limit inferior of the sequence $a_n = (-1)^n (1 + 1/n)$ is $-1$, because the odd terms $-(1 + 1/n)$ increase toward $-1$.
   minimum: >-
-    The minimum and maximum of the terms, $-2$ and $\frac{3}{2}$, come from the first two terms, $a_1$ and $a_2$.
+    The minimum of the sequence $a_n = (-1)^n (1 + 1/n)$ is $a_1 = -2$, because the even terms are positive and the odd terms $-(1 + 1/n)$ increase as $n$ grows.
 ---

@@ -13,9 +13,21 @@ figure:
   caption: |-
     A shape $F$ (blue) and its rotation by $90°$ (orange).
   alt: "A letter F and its image under the rotation by a quarter turn counterclockwise about the origin."
-is: [linear_map]
+is: [
+  rotation,
+  linear_map
+]
 is_not: [
   matrix,
   array
 ]
+why:
+  rotation: >-
+    The rotation of the plane by $90°$ is a rotation by definition.
+  linear_map: >-
+    The rotation of the plane by $90°$ is a linear map, because rotating a sum of two vectors gives the sum of the rotated vectors, and rotating a stretched vector gives the stretched rotated vector.
+  matrix: >-
+    The rotation of the plane by $90°$ is not a matrix, because the rotation is a map that moves points; the matrix $[0, -1; 1, 0]$ only represents the rotation in the standard basis.
+  array: >-
+    The rotation of the plane by $90°$ is not an array, because the rotation is a map, not a grid of numbers.
 ---

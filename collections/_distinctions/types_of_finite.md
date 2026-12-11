@@ -19,7 +19,7 @@ examples:
   - example: closed_unit_interval
   - example: open_unit_interval
   - example: naturals
-  - example: the_sequence_1_1_over_2_1_over_3_etc
+  - example: sequence_one_over_n
   - example: sequence_alternating
 see_also:
   - types_of_infinity

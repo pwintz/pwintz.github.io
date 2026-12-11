@@ -19,7 +19,7 @@ values:
   dini_derivative: '$D^{+} f(0) = D^{-} f(0) = 1$ and $D_{+} f(0) = D_{-} f(0) = -1$'
 why:
   dini_derivative: >-
-    The difference quotient $\frac{f(h) - f(0)}{h} = \sin(1/h)$ oscillates, so the one-sided derivatives do not exist, but its limit superior and limit inferior do.
+    The difference quotient $(f(h) - f(0))/h = \sin(1/h)$ oscillates, so the one-sided derivatives do not exist, but its limit superior and limit inferior do.
   one_sided_derivative: >-
-    The difference quotient $\frac{f(h) - f(0)}{h} = \sin(1/h)$ oscillates between $-1$ and $1$, so the one-sided derivatives at $0$ do not exist.
+    The difference quotient $(f(h) - f(0))/h = \sin(1/h)$ oscillates between $-1$ and $1$, so the one-sided derivatives at $0$ do not exist.
 ---

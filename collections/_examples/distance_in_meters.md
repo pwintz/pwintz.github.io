@@ -5,5 +5,5 @@ values:
   physical_dimension: '$[d] = \mathsf{L}$ (length)'
 why:
   physical_dimension: >-
-    Meters are a unit of length.
+    The physical dimension of a distance measured in meters is length, because meters are a unit of length.
 ---

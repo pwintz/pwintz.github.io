@@ -1,6 +1,18 @@
 ---
 title: '$\setdef{1}$ and $\setdef{1, 2}$'
 level: elementary
+figure:
+  widget: venn
+  aspect: 16 / 9
+  params:
+    show: subset
+    sets: { a: [1], b: [1, 2] }
+    a: [-0.5, 0, 0.85]
+    b: [0, 0, 1.75]
+    drag: false
+  caption: |-
+    The sets $A = \setdef{1}$ and $B = \setdef{1, 2}$ (the disks), and whether $A \subseteq B$.
+  alt: "A Venn diagram of A = {1} inside B = {1, 2}, with 1 in both sets and 2 in B only. A is a subset of B, and a proper subset, because 2 is in B but not in A."
 is: [
   subset,
   proper_subset

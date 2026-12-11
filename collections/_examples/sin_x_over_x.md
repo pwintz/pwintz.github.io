@@ -28,9 +28,9 @@ why:
     As $x \to 0$, $\cos x \to 1$, so $(\sin x) / x$ is squeezed toward $1$ (the squeeze theorem).
     The value $f(0)$ is undefined, but the limit exists anyway.
   right_limit: >-
-    The right limit of $\frac{\sin x}{x}$ at $0$ is $1$, because $\frac{\sin x}{x}$ approaches $1$ as $x$ approaches $0$ from the right, even though $f(0)$ is undefined.
+    The right limit of $(\sin x)/x$ at $0$ is $1$, because $(\sin x)/x$ approaches $1$ as $x$ approaches $0$ from the right, even though $f(0)$ is undefined.
   continuous: >-
     The function $f(x) = (\sin x) / x$ is not continuous at $x = 0$, because $f(0)$ is undefined, so $x = 0$ is not in the domain of $f$.
   left_limit: >-
-    The left limit of $\frac{\sin x}{x}$ at $0$ is $1$, because $\frac{\sin x}{x}$ approaches $1$ as $x$ approaches $0$ from the left.
+    The left limit of $(\sin x)/x$ at $0$ is $1$, because $(\sin x)/x$ approaches $1$ as $x$ approaches $0$ from the left.
 ---

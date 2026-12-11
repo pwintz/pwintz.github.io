@@ -10,9 +10,9 @@ terms:
   - function
   - graph_of_function
 examples:
-  - example: x_to_x_squared
+  - example: x_sq_on_reals
   - example: set_x_x_squared_x_in_reals
-  - example: the_unit_circle_x_squared_plus_y_squared_eq_1
+  - example: set_x_y_x_squared_plus_y_squared_eq_1
 see_also:
   - domain_vs_range_vs_codomain_vs_image_vs_preimage
   - types_of_illustrations

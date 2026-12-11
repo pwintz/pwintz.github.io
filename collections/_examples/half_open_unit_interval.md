@@ -24,7 +24,7 @@ values:
   closure: '$\closureOf{[0, 1)} = [0, 1]$'
 why:
   closure: >-
-    The closure of $[0, 1)$ adds the missing boundary point $1$.
+    The closure of $[0, 1)$ is $[0, 1]$, because the closure adds the boundary point $1$ that $[0, 1)$ is missing.
   open_set: >-
     The interval $[0, 1)$ is not open in $\reals$, because every interval around $0$ contains negative numbers.
   closed_set: >-
@@ -32,7 +32,8 @@ why:
   borel_set: >-
     The interval $[0, 1)$ is a Borel set, because it is the intersection of the open set $(-1, 1)$ and the closed set $[0, \infty)$.
   boundary: >-
-    The boundary contains $1$ even though the set does not, and $0$ even though the set does.
+    The boundary of $[0, 1)$ is $\setdef{0, 1}$, because every interval around $0$ or $1$ contains points inside and outside of $[0, 1)$.
+    The boundary contains $1$ even though $[0, 1)$ does not, and $0$ even though $[0, 1)$ does.
   interior: >-
     The interior of $[0, 1)$ is $(0, 1)$, because every point of $(0, 1)$ has a small interval around it within $[0, 1)$.
 ---

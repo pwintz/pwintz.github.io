@@ -24,8 +24,7 @@ is: [
 ]
 why:
   homomorphism: >-
-    $x \mapsto 2x$ is a linear map, so it is a homomorphism of vector spaces.
-
+    The map $x \mapsto 2x$, as a linear map $\reals \to \reals$, is a homomorphism of vector spaces, because $x \mapsto 2x$ is linear.
   isomorphism: >-
     $x \mapsto 2x$ is an isomorphism because it is a bijective linear map, and its inverse $x \mapsto x / 2$ is also linear.
 

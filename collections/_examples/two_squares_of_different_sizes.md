@@ -14,9 +14,11 @@ figure:
   caption: |-
     A square of side $1$ (blue) and a square of side $2$ (orange).
   alt: "Two squares, one twice as wide as the other."
+is: [similar_figures]
 is_not: [congruent]
 why:
   congruent: >-
-    Two squares of different sizes are not congruent.
-    They have the same shape (they are similar), but not the same size.
+    Two squares of different sizes are not congruent, because congruent figures have the same size.
+  similar_figures: >-
+    Two squares of different sizes are similar, because enlarging the smaller square by the ratio of the side lengths gives a copy of the larger square.
 ---

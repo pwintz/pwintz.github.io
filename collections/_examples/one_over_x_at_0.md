@@ -24,6 +24,6 @@ why:
     The values grow without bound, so they do not approach a number.
     "$\lim_{x \to 0^{+}} f(x) = \infty$" is shorthand for this.
   limit_of_function: >-
-    $\frac{1}{x}$ tends to $-\infty$ from the left of $0$ and to $\infty$ from the right, so neither one-sided limit exists as a real number.
+    $1/x$ tends to $-\infty$ from the left of $0$ and to $\infty$ from the right, so neither one-sided limit exists as a real number.
     So the limit at $0$ does not exist.
 ---

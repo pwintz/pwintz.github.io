@@ -11,7 +11,7 @@ why:
   discrete_metric: >-
     The discrete distance between $p = (0, 0)$ and $q = (100, 100)$ is $1$, because $p \neq q$.
   geodesic_distance: >-
-    In the plane, the geodesic distance between $p$ and $q$ equals the Euclidean distance, because the straight segment from $p$ to $q$ stays in the plane.
+    The geodesic distance between $p = (0, 0)$ and $q = (100, 100)$ in the plane is $100 \sqrt{2}$, because the straight segment from $p$ to $q$ stays in the plane, so the geodesic distance equals the Euclidean distance.
   chebyshev_distance: >-
     The points $(0, 0)$ and $(100, 100)$ are far apart in the Euclidean, taxicab, and Chebyshev distances, which differ by factors of up to $2$.
 ---

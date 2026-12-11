@@ -9,7 +9,9 @@ is_not: [
 ]
 why:
   natural_numbers_from_one: >-
-    $-3$ is not a natural number under either convention, because it is negative.
+    The number $-3$ is not a natural number, because $-3$ is negative.
   whole_numbers: >-
-    $-3$ is not a whole number, because it is negative.
+    The number $-3$ is not a whole number, because $-3$ is negative.
+  natural_numbers_from_zero: >-
+    The number $-3$ is not a natural number, even when $0$ is counted as a natural number, because $-3$ is negative.
 ---

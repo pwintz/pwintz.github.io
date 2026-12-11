@@ -14,7 +14,7 @@ terms:
   - rational_number
 examples:
   - example: one_half_and_two_quarters
-  - example: sqrt_2_over_2o
+  - example: sqrt_2_over_2
   - example: 3_2_boys_to_girls
   - example: ratio_2_3_5
   - example: pi

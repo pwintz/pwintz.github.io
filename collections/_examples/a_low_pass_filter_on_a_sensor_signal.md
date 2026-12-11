@@ -8,7 +8,7 @@ is_not: [
 ]
 why:
   filter_estimation: >-
-    A low-pass filter is a filter in the signal-processing sense: it smooths a signal. It is not a filter estimator because it does not estimate an unknown value.
+    A low-pass filter on a sensor signal is not a filter in the estimation sense, because the low-pass filter does not estimate an unknown state from measurements: the low-pass filter only smooths the signal.
   predictor: >-
     A low-pass filter on a sensor signal is not a predictor, because it does not estimate the future state of a system.
   observer: >-

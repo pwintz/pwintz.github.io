@@ -10,12 +10,12 @@ terms:
   - surjective
   - bijective
 examples:
-  - example: x_to_e_x_as_a_function_reals_to_reals
+  - example: x_to_e_x_on_reals
   - example: x_to_e_x_as_a_function_reals_to_0_infinity
     why: >-
       Changing the codomain from $\reals$ to $(0, \infty)$ makes the same rule $x \mapsto e^x$ surjective.
-  - example: x_to_x_cubed_minus_x_as_a_function_reals_to_reals
-  - example: x_to_x_squared_as_a_function_reals_to_0_infinity
+  - example: f_x_eq_x_cubed_minus_x
+  - example: square_onto_nonnegatives
   - example: x_to_2x_as_a_linear_map_reals_to_reals
   - example: x_y_to_x_0_as_a_linear_map_R2_to_R
   - example: differentiation_p_to_p_prime_as_a_linear_map_from

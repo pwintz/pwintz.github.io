@@ -13,9 +13,9 @@ terms:
   - open_map
   - closed_map
 examples:
-  - example: x_to_sin_x_from_reals_to_reals
+  - example: x_to_sin_x
   - example: x_y_to_x_from_R2_to_R
-  - example: x_to_x_squared_from_reals_to_reals
+  - example: x_sq_on_reals
   - example: the_indicator_of_0_infinity_from_reals_to_set_0_1
   - example: x_to_x_cubed_from_reals_to_reals
 see_also:

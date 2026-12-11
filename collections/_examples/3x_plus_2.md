@@ -10,9 +10,7 @@ is_not: [
 ]
 why:
   expression: >-
-    $3x + 2$ is an expression.
-  # inequality: >-
-  #   $3x + 2$ is not an inequality, because it has no relation sign, so there is nothing to be true or false.
+    The expression $3x + 2$ is an expression, because $3x + 2$ combines numbers and the variable $x$ with operations, and has no relation sign.
   equation: >-
     $3x + 2$ is not an equation, because it has no relation sign, so there is nothing to be true or false.
   formula: >-

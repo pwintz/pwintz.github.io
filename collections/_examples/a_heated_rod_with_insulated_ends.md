@@ -8,7 +8,7 @@ is_not: [
 ]
 why:
   neumann_condition: >-
-    Insulated ends have zero heat flux.
+    A heated rod with insulated ends has Neumann boundary conditions, because no heat flows through an insulated end, so the derivative $u_x$ of the temperature is $0$ at each end.
   dirichlet_condition: >-
     A heated rod with insulated ends is not a Dirichlet, because it prescribes the flux, not the value.
   robin_condition: >-

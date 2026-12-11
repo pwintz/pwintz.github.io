@@ -1,6 +1,17 @@
 ---
 title: 'The complex number $3 + 4 i$'
 level: high-school
+figure:
+  widget: complex-point
+  aspect: 1 / 1
+  params:
+    z: [3, 4]
+    x: [-1, 4.5]
+    y: [-1, 4.5]
+    drag: false
+  caption: |-
+    The complex number $3 + 4 i$ in the complex plane, with its real part $3$, its imaginary part $4$, its modulus $5$, and its argument $\theta$.
+  alt: "The complex number 3 + 4i as an arrow from the origin of the complex plane with length 5, its real part 3 along the real axis, its imaginary part 4, and its argument theta, about 53 degrees from the positive real axis."
 is: [
   complex_number,
   quaternion

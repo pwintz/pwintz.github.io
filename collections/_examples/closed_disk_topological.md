@@ -19,5 +19,5 @@ figure:
 is_not: [circle_topological]
 why:
   circle_topological: >-
-    Removing two points of a circle disconnects it, but removing two points of a disk does not.
+    A closed disk is not a topological circle, because removing two points of a circle disconnects the circle, but removing two points of a disk does not disconnect the disk.
 ---

@@ -7,8 +7,8 @@ values:
   eigenvalue: '$i$ and $-i$'
   singular_value: '$1$ and $1$'
   transpose: '$$A\trans = \begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}$$'
-  determinant: '$\det A = 0 \cdot 0 - (-1) \cdot 1 = 1$'
-  trace: '$\trace{A} = 0 + 0 = 0$'
+  determinant: '$\det A = 1$'
+  trace: '$\trace{A} = 0$'
   invertible_matrix: '$$A\invs = \begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}$$'
   entrywise_exponential: '$$\begin{bmatrix} 1 & 1/e \\ e & 1 \end{bmatrix}$$'
   matrix_exponential: '$$\begin{bmatrix} \cos 1 & -\sin 1 \\ \sin 1 & \cos 1 \end{bmatrix}$$'
@@ -17,7 +17,8 @@ is: [
   matrix,
   invertible_matrix,
   orthogonal_matrix,
-  skew_symmetric_matrix
+  skew_symmetric_matrix,
+  rotation_matrix
 ]
 is_not: [
   linear_map,
@@ -34,8 +35,8 @@ why:
     The eigenvalues of $$A = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$$ are $i$ and $-i$, because $$A \begin{bmatrix} 1 \\ -i \end{bmatrix} = \begin{bmatrix} i \\ 1 \end{bmatrix} = i \begin{bmatrix} 1 \\ -i \end{bmatrix}$$ and $$A \begin{bmatrix} 1 \\ i \end{bmatrix} = \begin{bmatrix} -i \\ 1 \end{bmatrix} = -i \begin{bmatrix} 1 \\ i \end{bmatrix}$$.
     $A$ rotates every nonzero real vector by $90°$, so it has no real eigenvalues.
   singular_value: >-
-    The singular values of $$A = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$$ are $1$ and $1$, because $A\trans A = I$, whose eigenvalues are $1$ and $1$.
-    A rotation does not change the length of any vector.
+    The singular values of $A = [0, -1; 1, 0]$ are $1$ and $1$, because $A\trans A = I$, whose eigenvalues are $1$ and $1$.
+    A rotation does not change the length of a vector.
   transpose: >-
     For the rotation by $90°$, the transpose and the inverse are the same matrix, because the rotation is orthogonal.
   entrywise_exponential: >-
@@ -51,4 +52,14 @@ why:
     Row reduction gives the reduced row echelon form of the matrix:
 
     $$\operatorname{RREF}(A) = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}.$$
+  rotation_matrix: >-
+    The matrix $[0, -1; 1, 0]$ is a rotation matrix, because $[0, -1; 1, 0]$ is orthogonal and its determinant is $1$: multiplying by $[0, -1; 1, 0]$ rotates the plane by $90°$.
+  linear_map: >-
+    The matrix $[0, -1; 1, 0]$ is not a linear map, because the matrix is an array of numbers; the matrix represents the rotation by $90°$ in the standard basis, which is a linear map.
+  symmetric_matrix: >-
+    The matrix $[0, -1; 1, 0]$ is not symmetric, because its entries $a_{12} = -1$ and $a_{21} = 1$ differ.
+  determinant: >-
+    The determinant of $A = [0, -1; 1, 0]$ is $(0)(0) - (-1)(1) = 1$.
+  trace: >-
+    The trace of $A = [0, -1; 1, 0]$ is the sum $0 + 0 = 0$ of its diagonal entries.
 ---

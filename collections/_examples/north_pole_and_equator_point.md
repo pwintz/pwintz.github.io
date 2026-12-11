@@ -11,7 +11,7 @@ why:
   discrete_metric: >-
     The discrete distance between $p = (0, 0, 1)$ and $q = (1, 0, 0)$ is $1$, because $p \neq q$.
   geodesic_distance: >-
-    The geodesic distance on the unit sphere from the north pole to a point on the equator is the length of a quarter of a great circle, $\frac{2 \pi}{4} = \frac{\pi}{2}$.
+    The geodesic distance on the unit sphere from the north pole to a point on the equator is the length of a quarter of a great circle, $(2 \pi)/4 = \pi/2$.
   euclidean_distance: >-
     The Euclidean distance $\sqrt{2} \approx 1.41$ is shorter, because the straight segment cuts through the inside of the sphere.
 ---

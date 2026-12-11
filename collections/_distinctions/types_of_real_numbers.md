@@ -27,7 +27,7 @@ examples:
   - example: one_half
   - example: sqrt_2
   - example: pi
-  - example: i_eq_sqrt_minus_1
+  - example: the_imaginary_unit_i
 see_also:
   - natural_numbers
   - fractions_vs_ratios

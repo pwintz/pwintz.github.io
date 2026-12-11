@@ -1,6 +1,18 @@
 ---
 title: 'The vectors $(1, 0)$ and $(0, 1)$ in $\reals^2$'
 level: high-school
+figure:
+  widget: plane
+  aspect: 1 / 1
+  params:
+    x: [-0.6, 1.6]
+    y: [-0.6, 1.6]
+    shapes:
+      - { vector: [1, 0], color: 0, label: "(1, 0)" }
+      - { vector: [0, 1], color: 1, label: "(0, 1)" }
+  caption: |-
+    The vectors $(1, 0)$ (blue) and $(0, 1)$ (orange).
+  alt: "The vectors (1, 0) and (0, 1) as arrows from the origin, along the two axes, at a right angle to each other."
 is: [
   vector_basis,
   coordinate_system,
@@ -15,7 +27,7 @@ why:
     The vectors $(1, 0)$ and $(0, 1)$ form a basis of $\reals^2$, because every vector $(x, y)$ is $x (1, 0) + y (0, 1)$, in exactly one way.
     This basis is the _standard basis_.
   orthogonal_vectors: >-
-    The vectors $(1, 0)$ and $(0, 1)$ are orthogonal, because their dot product is $1 \cdot 0 + 0 \cdot 1 = 0$.
+    The vectors $(1, 0)$ and $(0, 1)$ are orthogonal, because their dot product is $(1)(0) + (0)(1) = 0$.
   pairwise_linearly_independent: >-
     The vectors $(1, 0)$ and $(0, 1)$ are pairwise linearly independent, because neither vector is a scalar multiple of the other.
   orthonormal: >-

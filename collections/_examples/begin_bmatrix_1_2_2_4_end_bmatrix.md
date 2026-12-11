@@ -7,11 +7,12 @@ values:
   domain: '$\reals^2$'
   codomain: '$\reals^2$'
   column_space: '$$\colspace{A} = \Span{\begin{bmatrix} 1 \\ 2 \end{bmatrix}}$$'
-  determinant: '$\det A = 1 \cdot 4 - 2 \cdot 2 = 0$'
-  trace: '$\trace{A} = 1 + 4 = 5$'
+  determinant: '$\det A = 0$'
+  trace: '$\trace{A} = 5$'
   kernel: '$$\nullspace{A} = \Span{\begin{bmatrix} 2 \\ -1 \end{bmatrix}}$$'
   matrix_rank: '$\rank{A} = 1$'
   nullity: '$\nullity{A} = 1$'
+  transpose: '$A\trans = A$'
 is: [
   positive_semidefinite_matrix,
   symmetric_matrix,
@@ -46,7 +47,7 @@ why:
   nullity: >-
     The matrix $$\begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}$$ has nullity $1$, because its kernel is the line spanned by $(2, -1)$.
   singular_matrix: >-
-    The matrix $$\begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}$$ is singular, because its determinant is $1 \cdot 4 - 2 \cdot 2 = 0$.
+    The matrix $$\begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}$$ is singular, because its determinant is $(1)(4) - (2)(2) = 0$.
   defective_matrix: >-
     The matrix $$\begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}$$ is not defective, because its eigenvalues $0$ and $5$ are distinct, so it has two linearly independent eigenvectors.
   row_echelon_form: >-
@@ -56,4 +57,12 @@ why:
     Row reduction gives the reduced row echelon form of the matrix:
 
     $$\operatorname{RREF}(A) = \begin{bmatrix} 1 & 2 \\ 0 & 0 \end{bmatrix}.$$
+  full_rank: >-
+    The matrix $[1, 2; 2, 4]$ does not have full rank, because its rank is $1$, but full rank for a $2 \times 2$ matrix is $2$: its second column is twice its first column.
+  transpose: >-
+    The transpose of $A = [1, 2; 2, 4]$ is $A$ itself, because $A$ is symmetric.
+  determinant: >-
+    The determinant of $A = [1, 2; 2, 4]$ is $(1)(4) - (2)(2) = 0$.
+  trace: >-
+    The trace of $A = [1, 2; 2, 4]$ is the sum $1 + 4 = 5$ of its diagonal entries.
 ---

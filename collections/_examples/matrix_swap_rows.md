@@ -3,6 +3,7 @@ title: 'The matrix $[0, 1; 1, 0]$'
 detail: |-
   $$A = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}.$$
 level: undergraduate
+is: [invertible_matrix]
 values:
   lu_decomposition: 'None, without exchanging rows'
   qr_decomposition: '$Q = A$, $R = I$'
@@ -15,16 +16,20 @@ values:
   schur_decomposition: '$T = \Lambda$, as in the diagonalization'
   jordan_normal_form: '$J = \Lambda$, as in the diagonalization'
   toeplitz_decomposition: '$H = A$, $K = 0$'
+  eigenvalue: '$1$ and $-1$'
+  determinant: '$\det A = -1$'
+  trace: '$\trace{A} = 0$'
+  invertible_matrix: '$A\invs = A$'
 is_not: [
   row_echelon_form,
   reduced_row_echelon_form
 ]
 why:
   lu_decomposition: >-
-    In every product $L U$, the top-left entry $0$ would force $L$ or $U$ to be singular, but $A$ is invertible.
+    The matrix $A = [0, 1; 1, 0]$ has no LU decomposition without exchanging rows, because, in every product $L U$, the top-left entry $0$ would force $L$ or $U$ to be singular, but $A$ is invertible.
     Exchanging the rows gives $P A = I = I \cdot I$.
   qr_decomposition: >-
-    The matrix is already orthogonal.
+    The QR decomposition of $A = [0, 1; 1, 0]$ has $Q = A$ and $R = I$, because $A$ is already orthogonal.
   plu_decomposition: >-
     The matrix $$A = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$$ has no LU decomposition, but it has the PLU decomposition $A = A \cdot I \cdot I$, because $A$ is itself the permutation matrix that exchanges the two rows.
   polar_decomposition: >-
@@ -45,4 +50,12 @@ why:
     Row reduction gives the reduced row echelon form of the matrix:
 
     $$\operatorname{RREF}(A) = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}.$$
+  eigenvalue: >-
+    The eigenvalues of $A = [0, 1; 1, 0]$ are $1$ and $-1$, because $A$ swaps the entries of a vector, so $A$ fixes $(1, 1)$ and negates $(1, -1)$.
+  determinant: >-
+    The determinant of $A = [0, 1; 1, 0]$ is $(0)(0) - (1)(1) = -1$.
+  trace: >-
+    The trace of $A = [0, 1; 1, 0]$ is the sum $0 + 0 = 0$ of its diagonal entries.
+  invertible_matrix: >-
+    The matrix $A = [0, 1; 1, 0]$ is its own inverse, because swapping the entries of a vector twice gives the vector back: $A^2 = I$.
 ---

@@ -40,7 +40,7 @@ why:
   exterior: >-
     The exterior of $(0, 1)$ is everything outside $[0, 1]$, because each of those points has a small interval around it that misses $(0, 1)$.
   bounded: >-
-    $(0, 1)$ is bounded.
+    The interval $(0, 1)$ is bounded, because every point $x$ of $(0, 1)$ satisfies $\abs{x} < 1$.
   compact: >-
     $(0, 1)$ is not compact, because it is not closed: the sequence $1/n$ has no limit in $(0, 1)$.
   finite_set: >-

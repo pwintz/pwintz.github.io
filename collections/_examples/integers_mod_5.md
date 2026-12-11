@@ -24,5 +24,5 @@ why:
   ring: >-
     The integers modulo $5$, with addition and multiplication modulo $5$, form a ring, because the rules of integer arithmetic still hold after taking remainders.
   field: >-
-    The integers modulo $5$ form a field, because every nonzero element has a multiplicative inverse: $1 \cdot 1 = 1$, $2 \cdot 3 = 6 = 1$, and $4 \cdot 4 = 16 = 1$ modulo $5$.
+    The integers modulo $5$ form a field, because every nonzero element has a multiplicative inverse: $(1)(1) = 1$, $(2)(3) = 6 = 1$, and $(4)(4) = 16 = 1$ modulo $5$.
 ---

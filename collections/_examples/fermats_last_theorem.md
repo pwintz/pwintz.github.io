@@ -8,5 +8,6 @@ why:
   theorem: >-
     Fermat's Last Theorem is a theorem, because Wiles proved it in 1994.
   conjecture: >-
-    Before 1994, it was a conjecture despite its name, since Fermat left no proof.
+    Fermat's Last Theorem is not a conjecture, because Andrew Wiles proved the statement in 1994.
+    Before 1994, the statement was a conjecture despite its name, because Fermat left no proof.
 ---

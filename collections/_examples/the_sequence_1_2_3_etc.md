@@ -19,13 +19,16 @@ is: [
 ]
 is_not: [
   bounded,
-  cauchy_sequence
+  cauchy_sequence,
+  convergent_sequence
 ]
 why:
   cauchy_sequence: >-
-    The sequence $1, 2, 3, \dots$ is not Cauchy, because consecutive terms always differ by $1$.
+    The sequence $1, 2, 3, \dots$ is not Cauchy, because every two consecutive terms differ by $1$.
   divergent_sequence: >-
     The sequence $1, 2, 3, \dots$ is divergent because it diverges to $\infty$.
   bounded: >-
-    The sequence $1, 2, 3, \dots$ is not bounded.
+    The sequence $1, 2, 3, \dots$ is not bounded, because the terms grow past every number $M$.
+  convergent_sequence: >-
+    The sequence $1, 2, 3, \dots$ does not converge, because its terms grow without bound, so they do not get closer and closer to one number.
 ---

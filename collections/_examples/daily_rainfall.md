@@ -14,7 +14,7 @@ why:
   continuous_distribution: >-
     The rainfall distribution is not continuous, because the single value $0$ has probability $\frac{1}{2}$.
   mixed_distribution: >-
-    The rainfall distribution is mixed, because it puts probability $\frac{1}{2}$ on the single value $0$ and spreads the other $\frac{1}{2}$ by the density $\frac{1}{20}$ on $[0, 10]$.
+    The rainfall distribution is mixed, because it puts probability $\frac{1}{2}$ on the single value $0$ and spreads the other $\frac{1}{2}$ by the density $1/20$ on $[0, 10]$.
   singular_distribution: >-
     The rainfall distribution is not singular, because the single value $0$ has positive probability.
 ---

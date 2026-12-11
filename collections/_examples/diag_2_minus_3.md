@@ -6,7 +6,13 @@ level: undergraduate
 values:
   eigenvalue: '$2$ and $-3$'
   singular_value: '$3$ and $2$'
-is: [row_echelon_form]
+  determinant: '$\det A = -6$'
+  trace: '$\trace{A} = -1$'
+  invertible_matrix: '$$A\invs = \begin{bmatrix} 1/2 & 0 \\ 0 & -1/3 \end{bmatrix}$$'
+is: [
+  row_echelon_form,
+  invertible_matrix
+]
 is_not: [reduced_row_echelon_form]
 why:
   eigenvalue: >-
@@ -21,4 +27,10 @@ why:
     Row reduction gives the reduced row echelon form of the matrix:
 
     $$\operatorname{RREF}(A) = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}.$$
+  determinant: >-
+    The determinant of the diagonal matrix $A = [2, 0; 0, -3]$ is the product $(2)(-3) = -6$ of its diagonal entries.
+  trace: >-
+    The trace of $A = [2, 0; 0, -3]$ is the sum $2 + (-3) = -1$ of its diagonal entries.
+  invertible_matrix: >-
+    The matrix $A = [2, 0; 0, -3]$ is invertible, because $\det A = -6 \neq 0$; the inverse of a diagonal matrix inverts each diagonal entry.
 ---

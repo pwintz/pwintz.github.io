@@ -16,7 +16,7 @@ why:
   zero_vector: >-
     The number $0$ is not a zero vector, because it is a number, not a vector.
   zero_number: >-
-    $0$ is the zero number.
+    The number $0$, for addition of numbers, is the number zero by definition.
   empty_set: >-
     $0$, for addition of numbers, is not the empty set, because it is a number.
 ---

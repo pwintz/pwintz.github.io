@@ -21,6 +21,13 @@ is: [
 is_not: [little_o]
 why:
   asymptotically_equivalent: >-
-    $x^2 + x$ is asymptotically equivalent to $x^2$ because the ratio $(x^2 + x) / x^2$ tends to $1$.
-    So it is $\Theta(x^2)$, $O(x^2)$, and $\Omega(x^2)$, but not $o(x^2)$.
+    The function $x^2 + x$ is asymptotically equivalent to $x^2$ as $x \to \infty$, because the ratio $(x^2 + x)/x^2 = 1 + 1/x$ tends to $1$.
+  big_O: >-
+    The function $x^2 + x$ is $O(x^2)$ as $x \to \infty$, because $x^2 + x \leq 2 x^2$ for every $x \geq 1$.
+  big_Theta: >-
+    The function $x^2 + x$ is $\Theta(x^2)$ as $x \to \infty$, because $x^2 + x$ is both $O(x^2)$ and $\Omega(x^2)$.
+  big_Omega: >-
+    The function $x^2 + x$ is $\Omega(x^2)$ as $x \to \infty$, because $x^2 + x \geq x^2$ for every $x \geq 0$.
+  little_o: >-
+    The function $x^2 + x$ is not $o(x^2)$ as $x \to \infty$, because the ratio $(x^2 + x)/x^2$ tends to $1$, not to $0$.
 ---

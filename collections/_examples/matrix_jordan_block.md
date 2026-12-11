@@ -19,9 +19,13 @@ values:
   toeplitz_decomposition: '$$H = \begin{bmatrix} 1 & 1/2 \\ 1/2 & 1 \end{bmatrix}$$, $$K = \begin{bmatrix} 0 & 1/2 \\ -1/2 & 0 \end{bmatrix}$$'
   entrywise_exponential: '$$\begin{bmatrix} e & e \\ 1 & e \end{bmatrix}$$'
   matrix_exponential: '$$e^{A} = \begin{bmatrix} e & e \\ 0 & e \end{bmatrix}$$'
+  determinant: '$\det A = 1$'
+  trace: '$\trace{A} = 2$'
+  invertible_matrix: '$$A\invs = \begin{bmatrix} 1 & -1 \\ 0 & 1 \end{bmatrix}$$'
 is: [
   defective_matrix,
-  row_echelon_form
+  row_echelon_form,
+  invertible_matrix
 ]
 is_not: [
   singular_matrix,
@@ -67,4 +71,10 @@ why:
     Row reduction gives the reduced row echelon form of the matrix:
 
     $$\operatorname{RREF}(A) = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}.$$
+  determinant: >-
+    The determinant of the upper triangular matrix $A = [1, 1; 0, 1]$ is the product $(1)(1) = 1$ of its diagonal entries.
+  trace: >-
+    The trace of $A = [1, 1; 0, 1]$ is the sum $1 + 1 = 2$ of its diagonal entries.
+  invertible_matrix: >-
+    The shear $A = [1, 1; 0, 1]$ is invertible, because $\det A = 1 \neq 0$; the inverse $[1, -1; 0, 1]$ shears in the opposite direction.
 ---

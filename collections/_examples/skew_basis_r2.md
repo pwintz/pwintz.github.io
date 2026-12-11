@@ -1,6 +1,18 @@
 ---
 title: 'The vectors $(1, 0)$ and $(1, 1)$ in $\reals^2$'
 level: high-school
+figure:
+  widget: plane
+  aspect: 1 / 1
+  params:
+    x: [-0.6, 1.6]
+    y: [-0.6, 1.6]
+    shapes:
+      - { vector: [1, 0], color: 0, label: "(1, 0)" }
+      - { vector: [1, 1], color: 1, label: "(1, 1)" }
+  caption: |-
+    The vectors $(1, 0)$ (blue) and $(1, 1)$ (orange).
+  alt: "The vectors (1, 0) and (1, 1) as arrows from the origin, at an angle of 45 degrees to each other."
 is: [
   vector_basis,
   linearly_independent,

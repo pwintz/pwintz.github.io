@@ -16,7 +16,7 @@ why:
   time_invariant: >-
     $\dot{x} = -t x$ is not time-invariant, because its right-hand side depends explicitly on $t$.
   autonomous_no_input: >-
-    $\dot{x} = -t x$ has no input, so it is autonomous in that sense.
+    The system $\dot{x} = -t x$ is autonomous in the sense of having no input, because no input appears in $\dot{x} = -t x$.
   autonomous_time_invariant: >-
     $\dot{x} = -t x$ is not time-invariant, because its right-hand side depends explicitly on $t$.
 ---

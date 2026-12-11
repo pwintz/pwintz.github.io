@@ -22,9 +22,9 @@ why:
   reflection_geometry: >-
     The map $f(x, y) = (y, x)$ is the reflection across the line $y = x$, because $f$ sends each point on the line $y = x$ to itself and sends each other point to the point at the same distance on the other side of the line.
   jacobian_determinant: >-
-    Areas are unchanged, but the reflection flips regions over, so the sign is negative.
-    The area scale factor is the absolute value, $1$.
+    The Jacobian determinant of $f(x, y) = (y, x)$ is $-1$, because $f$ keeps areas the same but flips regions over, which makes the sign negative.
   jacobian: >-
-    The Jacobian matrix of $f$ swaps the coordinates.
-    Its determinant is $-1$ because $f$ keeps areas the same but reverses orientation.
+    The Jacobian matrix of $f(x, y) = (y, x)$ is $[0, 1; 1, 0]$, because $\partial f_1/\partial y = 1$, $\partial f_2/\partial x = 1$, and the other two partial derivatives are $0$.
+  reflection_wave: >-
+    The map $f(x, y) = (y, x)$ is not the reflection of a wave, because $f$ moves points of the plane, not a wave that bounces off of a boundary.
 ---

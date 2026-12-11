@@ -12,5 +12,5 @@ why:
   ordinal_number: >-
     The "23" on a jersey is not an ordinal number: player 23 does not come after player 22.
   cardinal_number: >-
-    The "23" on a jersey is not a cardinal number: it doesn't count items in a set.
+    The "23" on a jersey is not a cardinal number, because the "23" does not count the items in a set: the "23" names a player.
 ---

@@ -18,7 +18,8 @@ is: [
 ]
 is_not: [
   uniformly_continuous,
-  Lipschitz_continuous
+  Lipschitz_continuous,
+  absolutely_continuous
 ]
 why:
   continuous: >-
@@ -42,4 +43,6 @@ why:
     which grows without bound as $n \to \infty$, so no Lipschitz constant $L$ works.
   locally_Lipschitz_continuous: >-
     $x \mapsto \sin(1/x)$ on $(0, 1]$ is locally Lipschitz continuous, because each point $x_0 \in (0, 1]$ has a neighborhood $[x_0 / 2, 1]$ on which the derivative $-\cos(1/x) / x^2$ is bounded by $4 / x_0^2$.
+  absolutely_continuous: >-
+    $x \mapsto \sin(1/x)$ on $(0, 1]$ is not absolutely continuous, because every absolutely continuous function is uniformly continuous, but $x \mapsto \sin(1/x)$ on $(0, 1]$ is not uniformly continuous.
 ---

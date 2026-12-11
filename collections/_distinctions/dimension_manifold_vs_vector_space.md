@@ -15,7 +15,7 @@ examples_note: >-
   Each cell is the dimension of the object in that row, in the ___ sense.
 examples:
   - example: R3
-  - example: the_unit_circle_x_squared_plus_y_squared_eq_1
+  - example: set_x_y_x_squared_plus_y_squared_eq_1
   - example: complex_numbers_as_a_complex_vector_space_and_as_a_manifold
 see_also:
   - meanings_of_dimension

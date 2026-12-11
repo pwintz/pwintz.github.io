@@ -18,10 +18,10 @@ is: [
   quasiconvex_function
 ]
 is_not: [
-  sequentially_continuous, 
-  continuous, 
-  removable_discontinuity, 
-  infinite_discontinuity, 
+  sequentially_continuous,
+  continuous,
+  removable_discontinuity,
+  infinite_discontinuity,
   oscillating_discontinuity,
   lower_semicontinuous,
   convex_function
@@ -32,11 +32,11 @@ values:
   right_limit: '$\lim_{x \to 0^{+}} f(x) = 1$'
 why:
   sequentially_continuous: >-
-    $x_n = -1/n \to 0$, but $f(x_n) = 0$ does not approach $f(0) = 1$.
+    The step function is not sequentially continuous at $0$, because $x_n = -1/n$ converges to $0$, but $f(x_n) = 0$ does not converge to $f(0) = 1$.
   limit_of_function: >-
-    The left and right limits differ.
+    The limit of the step function at $0$ does not exist, because its left limit $0$ and its right limit $1$ at $0$ differ.
   right_limit: >-
-    The step function jumps at $0$, so its left limit is $0$ and its right limit is $1$.
+    The right limit of the step function at $0$ is $1$, because $f(x) = 1$ for every $x > 0$.
   jump_discontinuity: >-
     The step function has a jump discontinuity at $0$, because the left limit at $0$ is $0$ and the right limit at $0$ is $1$.
   removable_discontinuity: >-
@@ -54,4 +54,8 @@ why:
     The step function is not convex, because the segment from $(-1, 0)$ to $(1, 1)$ passes through $(0, 1/2)$, which is below the point $(0, 1)$ on the graph.
   quasiconvex_function: >-
     The step function is quasiconvex, because each sublevel set $\setdef{x \suchthat f(x) \leq c}$ is empty if $c < 0$, is $(-\infty, 0)$ if $0 \leq c < 1$, and is $\reals$ if $c \geq 1$.
+  continuous: >-
+    The step function is not continuous at $0$, because its left limit $0$ at $0$ differs from its value $f(0) = 1$.
+  left_limit: >-
+    The left limit of the step function at $0$ is $0$, because $f(x) = 0$ for every $x < 0$.
 ---

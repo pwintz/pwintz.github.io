@@ -5,6 +5,5 @@ level: elementary
 is_not: [insert]
 why:
   insert: >-
-    Replacing changes an item.
-    Inserting adds a new one.
+    Replacing the second item of a list is not inserting, because replacing changes an item, but inserting adds a new item.
 ---

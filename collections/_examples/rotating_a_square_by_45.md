@@ -21,5 +21,7 @@ is_not: [
 ]
 why:
   geometric_symmetry: >-
-    The rotated square does not land on the original one.
+    Rotating a square by $45^\circ$ about its center is not a symmetry of the square, because the rotated square does not land on the original square.
+  automorphism: >-
+    Rotating a square by $45^\circ$ about its center is not an automorphism of the square, because the rotation does not map the square onto itself.
 ---

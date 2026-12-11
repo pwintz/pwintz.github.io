@@ -20,6 +20,7 @@ is: [circle]
 values:
   radius: '$r = 3$'
   diameter: '$d = 6$'
+  arc_length: '$L = 6 \pi$'
 why:
   circle: >-
     The set of points $(x, y)$ such that $x^2 + y^2 = 9$ is a circle, because $\sqrt{x^2 + y^2}$ is the distance from $(x, y)$ to the origin, so the equation says that the distance is $\sqrt{9} = 3$.
@@ -27,4 +28,6 @@ why:
     The radius of the circle $x^2 + y^2 = 9$ is $3$, because the points of the circle are at the distance $\sqrt{9} = 3$ from the center $(0, 0)$.
   diameter: >-
     The diameter of the circle $x^2 + y^2 = 9$ is $6$, which is twice the radius $3$.
+  arc_length: >-
+    The arc length of the circle of radius $3$ is its circumference $2 \pi r = 6 \pi$.
 ---

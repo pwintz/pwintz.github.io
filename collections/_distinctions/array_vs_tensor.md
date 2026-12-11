@@ -14,7 +14,7 @@ terms:
 examples:
   - example: a_2_by_3_by_4_block_of_numbers
   - example: a_pytorch_tensor
-  - example: dot_product_on_R2_as_bilinear_function
+  - example: x_y_to_x_1_y_1_plus_x_2_y_2_on_R2
 see_also:
   - array_vs_matrix_vs_linear_map
   - meanings_of_rank

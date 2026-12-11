@@ -4,8 +4,17 @@ title: 'The controller $C(s) = (s + 1)/(s + 10)$'
 level: undergraduate
 description: >-
   A controller with the transfer function $C(s)$ from the error $e$ to the input $u$.
-is: [dynamic_feedback, linear_controller, lead_compensator]
-is_not: [static_feedback, proportional_derivative_control]
+is: [
+  dynamic_feedback,
+  linear_controller,
+  lead_compensator
+]
+is_not: [
+  static_feedback,
+  proportional_derivative_control,
+  lag_compensator,
+  pid_control
+]
 why:
   dynamic_feedback: >-
     The controller $C(s) = (s + 1)/(s + 10)$ is dynamic feedback because its transfer function is not constant, so it has an internal state.
@@ -20,4 +29,8 @@ why:
   proportional_derivative_control: >-
     The controller $C(s) = (s + 1)/(s + 10)$ is not PD control, although $C(s)$ is close to the PD controller $0.1 + 0.1 s$ at frequencies well below $10$ rad/s.
     The pole at $s = -10$ makes the gain of $C$ level off at $1$, but the gain of a PD controller grows without bound as the frequency grows.
+  lag_compensator: >-
+    The controller $C(s) = (s + 1)/(s + 10)$ is not a lag compensator, because its pole at $s = -10$ is farther from the origin than its zero at $s = -1$, but a lag compensator has its pole closer to the origin than its zero.
+  pid_control: >-
+    The lead compensator $C(s) = (s + 1)/(s + 10)$ is not PID control, because $C(s)$ has a pole at $s = -10$, but the transfer function $k_p + k_i/s + k_d s$ of a PID controller has no pole other than $s = 0$.
 ---

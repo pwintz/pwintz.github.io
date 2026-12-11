@@ -17,10 +17,15 @@ figure:
     The solution $x(t) = 1/(1 - t)$, with $x(0) = 1$ (dot).
   alt: "The solution starting from x = 1 at t = 0, which increases faster and faster and grows without bound as t approaches 1."
 is: [maximal_solution]
-is_not: [complete_solution]
+is_not: [
+  complete_solution,
+  zeno_solution
+]
 why:
   maximal_solution: >-
-    The solution from $x = 1$ is $x(t) = \frac{1}{1 - t}$, which is maximal because it escapes to infinity at $t = 1$ and so cannot be extended.
+    The solution from $x = 1$ is $x(t) = 1/(1 - t)$, which is maximal because it escapes to infinity at $t = 1$ and so cannot be extended.
   complete_solution: >-
     The solution from $x = 1$ is not complete, because it exists only for $t < 1$.
+  zeno_solution: >-
+    The solution from $x = 1$ of $\dot{x} = x^2$ is not Zeno, even though it stops at a finite time, because it has no jumps: it escapes to infinity at $t = 1$ by flowing, not by jumping infinitely many times.
 ---

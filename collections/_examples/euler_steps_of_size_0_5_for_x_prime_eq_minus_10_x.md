@@ -1,6 +1,17 @@
 ---
 title: 'Steps of size $h = 0.5$ for $x^{\prime} = -10 x$, starting from $x(0) = 1$'
 level: undergraduate
+figure:
+  widget: euler-method
+  params:
+    method: both
+    lambda: -10
+    h: 0.5
+    t_max: 1.5
+  caption: |-
+    The solution $x(t) = e^{-10 t}$ of $x^{\prime} = -10 x$ with $x(0) = 1$, and the forward and backward Euler values with $h = 0.5$.
+    Set $h$ and $\lambda$.
+  alt: "The solution of x′ = −10x from x(0) = 1, which decays almost at once to 0, the forward Euler values with step size 0.5, which alternate in sign and grow, 1, −4, 16, −64, and the backward Euler values, which decay, 1, 1/6, 1/36, 1/216. The step size and λ can be changed."
 description: >-
   The exact solution $x(t) = e^{-10 t}$ decays quickly to $0$, so this equation is stiff for the step size $h = 0.5$.
 values:

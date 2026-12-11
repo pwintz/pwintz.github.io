@@ -8,6 +8,7 @@
 //     x: [-2, 2]                  # the x-range shown
 //     y: [-0.5, 1.5]              # the y-range shown (default: fit to the graphs)
 //     var: x                      # the variable's name in the formulas and on the axis (default x)
+//     var_tex: \omega              # (optional) the variable's name (TeX) on the axis, when the formulas use a plain name
 //     y_var: y                    # the name (TeX) on the vertical axis (default y)
 //     curves:
 //       - { f: "0", to: 0, ends: "  )", label: f }
@@ -166,6 +167,7 @@ export function integersIn(a: number, b: number): number[] {
 export const functionPlot: Widget = env => {
   const p = env.params;
   const v = String(p.var ?? "x");
+  const vTex = String(p.var_tex ?? v);
   const yName = String(p.y_var ?? "y");
   const xAsked = (p.x as [number, number] | undefined) ?? [-3, 3];
   const specs = (p.curves as CurveSpec[] | undefined) ?? [];
@@ -306,7 +308,7 @@ export const functionPlot: Widget = env => {
     // With equal scales, the same grid step on both axes, so that the grid is of squares.
     const step = p.equal === true ? stepFor(Math.max(xRange[1] - xRange[0], yRange[1] - yRange[0])) : undefined;
     plot.axes({
-      names: [{ text: v, tex: v }, { text: yName, tex: yName }], xStep: step, yStep: step,
+      names: [{ text: v, tex: vTex }, { text: yName, tex: yName }], xStep: step, yStep: step,
       clearOf: chord?.lambda && chordAt ? [chordAt.z - lambdaHalf, chordAt.z, chordAt.z + lambdaHalf] : [],
     });
     const jump = 2 * (yRange[1] - yRange[0]);

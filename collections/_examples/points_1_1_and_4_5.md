@@ -11,8 +11,7 @@ why:
   discrete_metric: >-
     The discrete distance between $p = (1, 1)$ and $q = (4, 5)$ is $1$, because $p \neq q$.
   geodesic_distance: >-
-    In the plane, the geodesic distance between $p$ and $q$ equals the Euclidean distance, because the straight segment from $p$ to $q$ stays in the plane.
+    The geodesic distance between $p = (1, 1)$ and $q = (4, 5)$ in the plane is $5$, because the straight segment from $p$ to $q$ stays in the plane, so the geodesic distance equals the Euclidean distance.
   euclidean_distance: >-
-    The straight-line distance is $5$, the distance along the axes is $3 + 4 = 7$, and the larger difference is $4$.
-    Every pair of different points is at discrete distance $1$.
+    The Euclidean distance between $p = (1, 1)$ and $q = (4, 5)$ is $5$, because the differences of the coordinates are $3$ and $4$, and $\sqrt{3^2 + 4^2} = 5$.
 ---

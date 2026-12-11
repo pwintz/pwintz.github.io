@@ -17,8 +17,8 @@ examples:
   - example: lie_bracket_of_1_0_and_0_x1
   - example: matrix_commutator
   - example: cross_product_on_R3
-  - example: dot_product_on_R2_as_bilinear_function
-  - example: derivative_on_polynomials
+  - example: x_y_to_x_1_y_1_plus_x_2_y_2_on_R2
+  - example: differentiation_p_to_p_prime_as_a_linear_map_from
   - example: second_derivative_on_polynomials
   - example: composition_of_partial_derivatives
   - example: commutator_with_a_fixed_matrix

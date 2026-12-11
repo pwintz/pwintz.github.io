@@ -32,11 +32,13 @@ is_not: [
 ]
 why:
   graph_of_function: >-
-    The dots and lines form a network, whose vertices is not a chart or the graph of a function, because the positions of the dots do not encode numbers.
+    Dots for cities and lines for roads are not the graph of a function, because the dots are not the points $(x, f(x))$ of a function $f$.
   diagram: >-
-    The dots and lines are a diagram of a network; in graph theory, the network itself is called a graph.
+    Dots for cities and lines for roads are a diagram, because the drawing shows how the cities are connected.
   plot: >-
-    The dots and lines are not a plot, because the positions of the dots do not encode numbers.
+    Dots for cities and lines for roads are not a plot, because the positions of the dots do not encode numbers on axes.
   graph_network: >-
-    The dots and lines form a network, whose vertices are cities and whose edges are roads.
+    Dots for cities and lines for roads form a graph, whose vertices are the cities and whose edges are the roads.
+  graph_chart: >-
+    Dots for cities and lines for roads are not a chart, because the positions of the dots do not encode numbers.
 ---

@@ -28,5 +28,5 @@ why:
   infinite_discontinuity: >-
     $f(x) = \sin(1/x)$ for $x \neq 0$, $f(0) = 0$, has no infinite discontinuity at $0$, because $\abs{f(x)} \leq 1$ for every $x$.
   oscillating_discontinuity: >-
-    $f(x) = \sin(1/x)$ for $x \neq 0$, $f(0) = 0$, has an oscillating discontinuity at $0$, because $f$ is bounded, but $f(x)$ takes the values $1$ and $-1$ at points $x = \frac{1}{\pi/2 + 2\pi n}$ and $x = \frac{1}{3\pi/2 + 2\pi n}$ arbitrarily close to $0$ on each side.
+    $f(x) = \sin(1/x)$ for $x \neq 0$, $f(0) = 0$, has an oscillating discontinuity at $0$, because $f$ is bounded, but $f(x)$ takes the values $1$ and $-1$ at points $x = 1/(\pi/2 + 2\pi n)$ and $x = 1/(3\pi/2 + 2\pi n)$ arbitrarily close to $0$ on each side.
 ---

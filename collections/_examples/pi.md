@@ -11,17 +11,23 @@ is: [
 is_not: [
   rational_number,
   integer,
-  algebraic_number
+  algebraic_number,
+  fraction
 ]
 why:
   ratio: >-
-    $\pi$ is the ratio of a circle's circumference to its diameter.
+    The number $\pi$ is a ratio, because $\pi$ is the ratio of the circumference of a circle to its diameter.
   rational_number: >-
-    $\pi$ is not a rational number, because it is not a ratio of two integers.
+    The number $\pi$ is not a rational number, because $\pi$ is not a ratio of two integers.
   real_number: >-
-    $\pi$ is a real number, because it is the ratio of a circle's circumference to its diameter, a point on the number line.
+    The number $\pi$ is a real number, because $\pi$ is the ratio of two lengths, the circumference of a circle and its diameter, so $\pi$ is a point on the number line.
   integer: >-
-    $\pi$ is irrational, not an integer, and not algebraic, because it is transcendental.
+    The number $\pi$ is not an integer, because $3 < \pi < 4$.
   transcendental_number: >-
-    $\pi$ is transcendental: Lindemann proved in 1882 that $\pi$ is not a root of any nonzero polynomial with integer coefficients.
+    The number $\pi$ is transcendental, because Lindemann proved in 1882 that $\pi$ is not a root of a nonzero polynomial with integer coefficients.
+  fraction: >-
+    $\pi$ is not a fraction, because $\pi$ is a number, not an expression written as a numerator over a denominator.
+    The ratio of a circle's circumference $C$ to its diameter $d$ is written as the fraction $C/d$, whose value is $\pi$.
+  algebraic_number: >-
+    The number $\pi$ is not an algebraic number, because $\pi$ is transcendental: Lindemann proved in 1882 that $\pi$ is not a root of a nonzero polynomial with integer coefficients.
 ---

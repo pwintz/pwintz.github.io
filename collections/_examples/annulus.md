@@ -26,7 +26,7 @@ why:
   convex_set: >-
     The annulus is not convex, because the segment between $(-1.5, 0)$ and $(1.5, 0)$ passes through the hole at the origin.
   simply_connected: >-
-    A loop around the hole cannot be shrunk to a point without leaving the ring.
+    The annulus $\setdef{(x, y) \suchthat 1 \leq x^2 + y^2 \leq 4}$ is not simply connected, because a loop around the hole cannot be shrunk to a point without leaving the annulus.
   path_connected: >-
     The annulus is path-connected, and so connected, because every two points can be joined by a path that goes around the ring.
 ---

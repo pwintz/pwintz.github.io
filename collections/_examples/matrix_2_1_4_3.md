@@ -25,11 +25,12 @@ values:
   jordan_normal_form: '$J = D$, as in the diagonalization'
   toeplitz_decomposition: '$$H = \begin{bmatrix} 2 & 5/2 \\ 5/2 & 3 \end{bmatrix}$$, $$K = \begin{bmatrix} 0 & -3/2 \\ 3/2 & 0 \end{bmatrix}$$'
   transpose: '$$A\trans = \begin{bmatrix} 2 & 4 \\ 1 & 3 \end{bmatrix}$$'
-  determinant: '$\det A = 2 \cdot 3 - 1 \cdot 4 = 2$'
-  trace: '$\trace{A} = 2 + 3 = 5$'
+  determinant: '$\det A = 2$'
+  trace: '$\trace{A} = 5$'
   invertible_matrix: '$$A\invs = \frac{1}{2} \begin{bmatrix} 3 & -1 \\ -4 & 2 \end{bmatrix}$$'
   minor: '$M_{11} = 3$, $M_{12} = 4$, $M_{21} = 1$, $M_{22} = 2$'
   cofactor: '$C_{11} = 3$, $C_{12} = -4$, $C_{21} = -1$, $C_{22} = 2$'
+  qr_decomposition: '$$Q = \frac{1}{\sqrt{5}} \begin{bmatrix} 1 & -2 \\ 2 & 1 \end{bmatrix}$$, $$R = \frac{1}{\sqrt{5}} \begin{bmatrix} 10 & 7 \\ 0 & 1 \end{bmatrix}$$'
 why:
   invertible_matrix: >-
     The matrix $$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$ is invertible, because $\det A = 2 \neq 0$; its inverse comes from the $2 \times 2$ formula.
@@ -40,7 +41,7 @@ why:
   cholesky_decomposition: >-
     The matrix $$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$ has no Cholesky decomposition, because $A$ is not symmetric.
   lu_decomposition: >-
-    Subtracting $2$ times row $1$ from row $2$ gives $U$, and $L$ records the multiplier $2$.
+    The LU decomposition of $[2, 1; 4, 3]$ comes from subtracting $2$ times row $1$ from row $2$: the result is $U$, and $L$ records the multiplier $2$.
   jordan_chevalley_decomposition: >-
     The matrix $$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$ has distinct eigenvalues, so it is diagonalizable.
     Thus its Jordan–Chevalley decomposition has $D = A$ and $N = 0$.
@@ -53,10 +54,10 @@ why:
   polar_decomposition: >-
     The polar factor $S$ of $$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$ is the positive semidefinite square root of $$A\trans A = \begin{bmatrix} 20 & 14 \\ 14 & 10 \end{bmatrix}$$, and $Q = A S\invs$ is a rotation.
   diagonalization: >-
-    The matrix $$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$ has the distinct eigenvalues $\lambda = \frac{5 \pm \sqrt{17}}{2}$, with eigenvectors $(1, \lambda - 2)$, so it has a diagonalization.
+    The matrix $$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$ has the distinct eigenvalues $\lambda = (5 \pm \sqrt{17})/2$, with eigenvectors $(1, \lambda - 2)$, so it has a diagonalization.
     The eigenvectors are not perpendicular, because $A$ is not symmetric.
   schur_decomposition: >-
-    In the Schur decomposition of $$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$, the first column of $Q$ is a unit eigenvector for $\frac{5 + \sqrt{17}}{2}$, and the second column is perpendicular to it.
+    In the Schur decomposition of $$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$, the first column of $Q$ is a unit eigenvector for $(5 + \sqrt{17})/2$, and the second column is perpendicular to it.
     The entry $-3$ above the diagonal is nonzero because $A$ is not normal.
   toeplitz_decomposition: >-
     The Toeplitz decomposition of $$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$ splits $A$ into its symmetric part $H = \frac{1}{2}(A + A\trans)$ and its skew-symmetric part $K = \frac{1}{2}(A - A\trans)$, which average and split the off-diagonal entries $1$ and $4$.
@@ -68,7 +69,7 @@ why:
     Each minor of $$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$ is the single entry left after deleting one row and one column; for example, deleting row $1$ and column $2$ leaves $4$, so $M_{12} = 4$.
   cofactor: >-
     The cofactors of $$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$ are its minors with the signs $+$ and $-$ in a checkerboard pattern, so $C_{12} = -M_{12} = -4$ and $C_{21} = -M_{21} = -1$.
-    Expanding along row $1$ gives $\det A = 2 \cdot 3 + 1 \cdot (-4) = 2$.
+    Expanding along row $1$ gives $\det A = (2)(3) + (1)(-4) = 2$.
   row_echelon_form: >-
     The matrix $$\begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$$ is not in row echelon form, because the leading entry $4$ of row $2$, in column $1$, is not to the right of the leading entry $2$ of row $1$, in column $1$.
   reduced_row_echelon_form: >-
@@ -76,4 +77,12 @@ why:
     Row reduction gives the reduced row echelon form of the matrix:
 
     $$\operatorname{RREF}(A) = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}.$$
+  skew_symmetric_matrix: >-
+    The matrix $[2, 1; 4, 3]$ is not skew-symmetric, because its diagonal entries $2$ and $3$ are not zero.
+  qr_decomposition: >-
+    The QR decomposition of $A = [2, 1; 4, 3]$ comes from the Gram–Schmidt process on the columns of $A$: the first column $(2, 4)$ has length $2 \sqrt{5}$, so the first column of $Q$ is $(1, 2)/\sqrt{5}$, and removing from $(1, 3)$ its component $7/\sqrt{5}$ along that column leaves $(-2/5, 1/5)$, of length $1/\sqrt{5}$.
+  determinant: >-
+    The determinant of $A = [2, 1; 4, 3]$ is $(2)(3) - (1)(4) = 2$.
+  trace: >-
+    The trace of $A = [2, 1; 4, 3]$ is the sum $2 + 3 = 5$ of its diagonal entries.
 ---

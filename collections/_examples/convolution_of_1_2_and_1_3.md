@@ -2,6 +2,16 @@
 published: false
 title: 'The convolution of the lists $(1, 2)$ and $(1, 3)$'
 level: high-school
+figure:
+  widget: list-convolution
+  params:
+    a: [1, 2]
+    b: [1, 3]
+    k: 1
+    polynomials: true
+    fixed: true
+  caption: |-
+    The calculation of the convolution of the lists $(1, 2)$ and $(1, 3)$.
 is: [convolution]
 values:
   convolution: '$(1, 2) \ast (1, 3) = (1, 5, 6)$'

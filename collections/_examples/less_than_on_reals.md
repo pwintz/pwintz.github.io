@@ -15,5 +15,7 @@ why:
   function: >-
     The relation $<$ on $\reals$ is not a function, because it relates $0$ to every positive number, not to exactly one number.
   operator: >-
-    The relation $<$ on $\reals$ is not an operator, because it is not a function.
+    The relation $<$ on $\reals$ is not an operator, because the relation $<$ is not a function.
+  binary_operation: >-
+    The relation $<$ on $\reals$ is not a binary operation, because $<$ assigns no output number to a pair $(x, y)$: $x < y$ is a statement that is true or false.
 ---

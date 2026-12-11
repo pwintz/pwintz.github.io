@@ -24,7 +24,7 @@ why:
   closed_set: >-
     The set $\rationals$ is not closed in $\reals$, because rational numbers converge to irrational ones, such as $1, 1.4, 1.41, 1.414, \dots \to \sqrt{2}$.
   boundary: >-
-    Every interval contains both rational and irrational numbers, so every real number is a boundary point.
+    The boundary of $\rationals$, as a subset of $\reals$, is $\reals$, because every interval contains both rational and irrational numbers, so every real number is a boundary point of $\rationals$.
   dense_set: >-
     $\rationals$ is dense in $\reals$ because every interval contains a rational number.
   borel_set: >-
@@ -34,5 +34,5 @@ why:
   full_measure: >-
     $\rationals$ does not have full measure in $\reals$, because its complement $\reals \setdiff \rationals$ does not have measure zero.
   interior: >-
-    Every interval contains rational and irrational numbers, so $\rationals$ has an empty interior and an empty exterior.
+    The interior of $\rationals$, as a subset of $\reals$, is empty, because every interval contains irrational numbers, so no interval fits inside $\rationals$.
 ---

@@ -5,5 +5,5 @@ level: elementary
 is_not: [change_delta]
 why:
   change_delta: >-
-    A change is a difference between two values, not a single value.
+    The temperature at the end of a day is not a change, because a change is a difference between two values, not a single value.
 ---

@@ -6,7 +6,7 @@ is: [identity_element]
 is_not: [zero_number]
 why:
   identity_element: >-
-    Multiplying by $1$ changes nothing.
+    The number $1$ is the identity element for multiplication, because $1 \times x = x \times 1 = x$ for every number $x$.
   zero_number: >-
-    $1$ is not the number zero.
+    The number $1$ is not the number zero, because $1 \neq 0$; $1$ is the identity element for multiplication, as $0$ is for addition.
 ---

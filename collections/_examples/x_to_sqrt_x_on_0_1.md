@@ -26,7 +26,7 @@ why:
   Lipschitz_continuous: >-
     $x \mapsto \sqrt{x}$ is not Lipschitz continuous, because its slope is unbounded near $0$.
   absolutely_continuous: >-
-    $x \mapsto \sqrt{x}$ is absolutely continuous because it is the integral of its derivative $\frac{1}{2 \sqrt{t}}$, which is integrable on $[0, 1]$.
+    $x \mapsto \sqrt{x}$ is absolutely continuous because it is the integral of its derivative $1/(2 \sqrt{t})$, which is integrable on $[0, 1]$.
   uniformly_continuous: >-
     $x \mapsto \sqrt{x}$ on $[0, 1]$ is uniformly continuous, because it is Hölder continuous: $\abs{\sqrt{x} - \sqrt{y}} \leq \abs{x - y}^{1/2}$.
   continuous: >-

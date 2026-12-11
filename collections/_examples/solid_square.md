@@ -19,9 +19,9 @@ values:
   exterior: 'Everything outside the square'
 why:
   interior: >-
-    Every point inside the square has a small disk around it within the square, so the inside is the interior.
+    The interior of a solid square is the inside of the square, without its edges, because every point inside the square has a small disk around the point within the square.
   boundary: >-
-    Every small disk around a point on an edge reaches both inside and outside the square, so the edges are the boundary.
+    The boundary of a solid square is its four edges, because every small disk around a point on an edge reaches both inside and outside the square.
   exterior: >-
-    The rest of the page is the exterior.
+    The exterior of a solid square, drawn on a page, is everything outside the square, because every point outside the square has a small disk around the point that misses the square.
 ---

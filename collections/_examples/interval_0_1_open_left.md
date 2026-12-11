@@ -19,7 +19,7 @@ values:
   supremum: '$\sup (0, 1] = 1$'
 why:
   minimum: >-
-    The infimum $0$ is not in the set. For every $x \in (0, 1]$, we can find another value in the interval that is smaller.
+    The interval $(0, 1]$ has no minimum, because the infimum $0$ of $(0, 1]$ is not in the interval: for every $x \in (0, 1]$, the number $x/2$ is a smaller element of the interval.
   supremum: >-
     The maximum of $(0, 1]$ is $1$, which equals the supremum.
 ---

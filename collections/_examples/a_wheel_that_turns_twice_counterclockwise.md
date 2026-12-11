@@ -25,4 +25,8 @@ why:
     The measure of the angle between the starting and final positions of a spoke of a wheel that turns twice is $0^\circ$.
   angle_of_rotation: >-
     The angle of rotation of a wheel that turns twice counterclockwise is $720^\circ$, because each full counterclockwise turn adds $360^\circ$.
+  rotation: >-
+    A wheel that turns twice counterclockwise is a rotation, because the wheel turns about its axle without sliding, stretching, or flipping.
+  orientation_rigid_body: >-
+    A wheel that turns twice counterclockwise is not an orientation, because the turning is a motion; the wheel has the same orientation at the end as at the start.
 ---

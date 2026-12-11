@@ -13,11 +13,15 @@ is_not: [
 ]
 why:
   countably_infinite: >-
-    The integers are countably infinite, because they can be listed as $0, 1, -1, 2, -2, \dots$
+    The set of integers $\integers$ is countably infinite, because the integers can be listed as $0, 1, -1, 2, -2, \dots$, and the list does not end.
   dense_set: >-
-    The integers are not dense in $\reals$, because there is no integer between $1$ and $2$.
+    The set of integers $\integers$ is not dense in $\reals$, because no integer is between $1$ and $2$.
   countable: >-
-    $\integers$ is countable because the list $0, 1, -1, 2, -2, \dots$ reaches every integer.
+    The set of integers $\integers$ is countable, because the list $0, 1, -1, 2, -2, \dots$ reaches every integer.
   finite_set: >-
-    $\integers$ is not finite, because the list does not end.
+    The set of integers $\integers$ is not finite, because the list $0, 1, -1, 2, -2, \dots$ of the integers does not end.
+  infinite_set: >-
+    The set of integers $\integers$ is infinite, because the list $0, 1, -1, 2, -2, \dots$ of the integers does not end.
+  uncountable: >-
+    The set of integers $\integers$ is not uncountable, because the list $0, 1, -1, 2, -2, \dots$ reaches every integer.
 ---

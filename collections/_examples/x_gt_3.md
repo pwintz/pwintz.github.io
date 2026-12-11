@@ -17,7 +17,7 @@ why:
   predicate: >-
     "$x > 3$" is a predicate because its truth depends on $x$.
   relation: >-
-    "$x > 3$" is not a relation, which is a set of pairs.
+    The statement "$x > 3$" is not a relation, because a relation is a set of pairs, but "$x > 3$" is a statement about one variable.
   proposition: >-
     "$x > 3$" is not a proposition, because it is not true or false until $x$ is given.
   sentence_logic: >-

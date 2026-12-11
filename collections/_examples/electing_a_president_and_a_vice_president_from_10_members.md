@@ -11,5 +11,5 @@ why:
   combination: >-
     An outcome of electing a president and a vice president from $10$ members is not a combination, because the order matters: Ana as president and Ben as vice president is a different outcome from Ben as president and Ana as vice president.
   number_of_permutations: >-
-    Electing a president and a vice president from $10$ members has $P(10, 2) = 10 \cdot 9 = 90$ outcomes, because there are $10$ choices for president and then $9$ for vice president.
+    Electing a president and a vice president from $10$ members has $P(10, 2) = (10)(9) = 90$ outcomes, because there are $10$ choices for president and then $9$ for vice president.
 ---

@@ -9,7 +9,9 @@ is: [
 ]
 why:
   stabilizable: >-
-    $\dot{x} = u$ is stabilizable, for example with $u = -x$.
+    The system $\dot{x} = u$ is stabilizable, for example with the feedback $u = -x$, which gives $\dot{x} = -x$.
   controllable: >-
-    $\dot{x} = u$ is controllable and reachable because any state can be steered to any other, for example with a constant input.
+    The system $\dot{x} = u$ is controllable, because every state can be steered to every other state, for example with a constant input.
+  reachable: >-
+    The system $\dot{x} = u$ is reachable, because every state can be reached from the origin, for example with a constant input.
 ---

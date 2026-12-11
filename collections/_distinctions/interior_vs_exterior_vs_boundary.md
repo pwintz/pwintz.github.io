@@ -22,7 +22,7 @@ examples:
   - example: half_open_unit_interval
   - example: closed_unit_disk
   - example: rationals_as_a_subset_of_reals
-  - example: disk_inside_circle
+  - example: set_x_y_x_squared_plus_y_squared_eq_1
 see_also:
   - boundary_vs_edge
   - sphere_vs_ball

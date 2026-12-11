@@ -1,6 +1,19 @@
 ---
 title: 'The vectors $(1, 0)$, $(0, 1)$, and $(1, 1)$ in $\reals^2$'
 level: high-school
+figure:
+  widget: plane
+  aspect: 1 / 1
+  params:
+    x: [-0.6, 1.6]
+    y: [-0.6, 1.6]
+    shapes:
+      - { vector: [1, 0], label: "(1, 0)" }
+      - { vector: [0, 1], color: 1, label: "(0, 1)" }
+      - { vector: [1, 1], color: 2, label: "(1, 1)" }
+  caption: |-
+    The vectors $(1, 0)$ (blue), $(0, 1)$ (orange), and $(1, 1)$ (green).
+  alt: "The vectors (1, 0), (0, 1), and (1, 1) as arrows from the origin. The vector (1, 1) is the sum of the other two."
 is: [
   spanning_set,
   pairwise_linearly_independent

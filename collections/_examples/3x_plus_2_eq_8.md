@@ -8,7 +8,8 @@ is: [
 is_not: [
   expression,
   identity_equation,
-  tautology
+  tautology,
+  formula
 ]
 why:
   tautology: >-
@@ -19,4 +20,6 @@ why:
     $3x + 2 = 8$ is not an expression, because it is an equation: it says that the two expressions $3x + 2$ and $8$ are equal.
   expression_logic: >-
     $3x + 2 = 8$ is an expression in the logic sense, because $3x + 2 = 8$ is a well-formed string of symbols, namely a formula.
+  formula: >-
+    $3x + 2 = 8$ is not a formula, because $3x + 2 = 8$ is a condition on one unknown, $x$, which holds only for $x = 2$, not a rule for calculating one quantity from others.
 ---

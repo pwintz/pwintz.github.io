@@ -5,5 +5,5 @@ level: high-school
 is: [proposition]
 why:
   proposition: >-
-    "$2 + 2 = 5$" is false, but it is still a proposition.
+    The statement "$2 + 2 = 5$" is a proposition, because the statement is either true or false: the statement is false.
 ---

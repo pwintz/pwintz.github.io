@@ -5,5 +5,5 @@ level: elementary
 is_not: [lower_bound]
 why:
   lower_bound: >-
-    $4$ is larger than $3$, which is in the set.
+    The number $4$ is not a lower bound of $\setdef{3, 5, 8}$, because $4$ is larger than the element $3$ of the set.
 ---

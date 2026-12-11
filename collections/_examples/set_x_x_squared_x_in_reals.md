@@ -1,5 +1,5 @@
 ---
-title: '$\setdef{(x, x^2) \suchthat x \in \reals}$'
+title: 'The parabola $\setdef{(x, x^2) \suchthat x \in \reals}$'
 level: high-school
 figure:
   widget: function-plot
@@ -27,9 +27,11 @@ why:
   # function: >-
   #   $\setdef{(x, x^2) \suchthat x \in \reals}$ is not a function itself, because it is a set of points, not a rule.
   graph_chart: >-
-    $\setdef{(x, x^2) \suchthat x \in \reals}$ is the graph of the function $x \mapsto x^2$. It is not a chart, because it is a set of points, not a picture, and it is not a network, because it has no vertices or edges.
+    The set $\setdef{(x, x^2) \suchthat x \in \reals}$ is not a chart, because the set is a set of points, not a picture; the set is the graph of the function $x \mapsto x^2$.
   graph_of_function: >-
     $\setdef{(x, x^2) \suchthat x \in \reals}$ is the graph of the function $x \mapsto x^2$, because it is the set of its input-output pairs.
   curve: >-
     $\setdef{(x, x^2) \suchthat x \in \reals}$ is a curve, the parabola, because it is a one-dimensional set in the plane.
+  graph_network: >-
+    The set $\setdef{(x, x^2) \suchthat x \in \reals}$ is not a graph in the sense of a network, because the set has no vertices and edges: the set is the graph of the function $x \mapsto x^2$.
 ---

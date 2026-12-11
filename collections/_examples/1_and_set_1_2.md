@@ -8,7 +8,9 @@ is_not: [
 ]
 why:
   element_of: >-
-    $1$ is an element of $\setdef{1, 2}$ because it is listed in the set.
+    The number $1$ is an element of $\setdef{1, 2}$, because $1$ is listed in the set.
   subset: >-
-    $1$ is not a subset, because it is not a set of elements of $\setdef{1, 2}$.
+    The number $1$ is not a subset of $\setdef{1, 2}$, because $1$ is not a set of elements of $\setdef{1, 2}$.
+  proper_subset: >-
+    The number $1$ is not a proper subset of $\setdef{1, 2}$, because $1$ is not a set of elements of $\setdef{1, 2}$; the set $\setdef{1}$ is a proper subset of $\setdef{1, 2}$.
 ---

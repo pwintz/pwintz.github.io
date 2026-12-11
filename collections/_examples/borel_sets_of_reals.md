@@ -10,8 +10,7 @@ is: [
 is_not: [topology]
 why:
   topology: >-
-    Every set is a union of one-point sets, which are Borel, but not every set is Borel.
-    So the Borel sets are not closed under arbitrary unions.
+    The Borel sets of $\reals$ are not a topology, because the Borel sets are not closed under arbitrary unions: every set is a union of one-point sets, which are Borel, but not every set is Borel.
   sigma_algebra: >-
     The Borel sets of $\reals$ form a σ-algebra: the smallest σ-algebra that contains the open sets.
   borel_sigma_algebra: >-

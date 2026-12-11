@@ -9,7 +9,8 @@ is: [
 is_not: [assumption]
 why:
   assumption: >-
-    Euclids parallel postulate is not an assumption, because it is a starting statement of a whole theory, not a hypothesis of a single result. Dropping it gives non-Euclidean geometries.
+    Euclid's parallel postulate is not an assumption, because the postulate is a starting statement of a whole theory, not a hypothesis of a single result.
+    Dropping the parallel postulate gives non-Euclidean geometries.
   postulate: >-
     Euclids parallel postulate is a postulate, because Euclidean geometry takes it as given without proof.
   axiom: >-

@@ -20,5 +20,13 @@ is_not: [
 ]
 why:
   big_O: >-
-    $x^2$ grows faster than every constant times $x$.
+    The function $x^2$ is not $O(x)$ as $x \to \infty$, because $x^2$ grows faster than every constant times $x$: $x^2 > c x$ for every $x > c$.
+  big_Omega: >-
+    The function $x^2$ is $\Omega(x)$ as $x \to \infty$, because $x^2 \geq x$ for every $x \geq 1$.
+  little_o: >-
+    The function $x^2$ is not $o(x)$ as $x \to \infty$, because the ratio $x^2/x = x$ grows without bound instead of tending to $0$.
+  big_Theta: >-
+    The function $x^2$ is not $\Theta(x)$ as $x \to \infty$, because $x^2$ is not $O(x)$.
+  asymptotically_equivalent: >-
+    The function $x^2$ is not asymptotically equivalent to $x$ as $x \to \infty$, because the ratio $x^2/x = x$ does not tend to $1$.
 ---

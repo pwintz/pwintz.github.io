@@ -16,11 +16,11 @@ why:
   array_rank: >-
     The $3 \times 4$ matrix of ones has array rank $2$, because it takes two indices (row and column) to pick out an entry.
   array_size: >-
-    In NumPy, `a.size` is $12$.
-    In MATLAB, `numel(A)` is $12$.
+    The size of the $3 \times 4$ matrix of ones is $12$, because the matrix has $3$ rows of $4$ entries.
+    In NumPy, `a.size` is $12$, and in MATLAB, `numel(A)` is $12$.
   array_shape: >-
-    In NumPy, `a.shape` is `(3, 4)`.
-    In MATLAB, `size(A)` is `[3 4]`.
+    The shape of the $3 \times 4$ matrix of ones is $(3, 4)$, because the matrix has $3$ rows and $4$ columns.
+    In NumPy, `a.shape` is `(3, 4)`, and in MATLAB, `size(A)` is `[3 4]`.
   matrix_rank: >-
     The rank of the $3 \times 4$ matrix of ones is $1$, because every row is $(1, 1, 1, 1)$.
     The $3 \times 4$ matrix of ones has matrix rank $1$, because all of its columns are equal, so only one is linearly independent.

@@ -18,7 +18,8 @@ is: [
 ]
 why:
   hilbert_space: >-
-    $\ell^2$ is the standard example of an infinite-dimensional Hilbert space.
+    The space $\ell^2$ of square-summable sequences is a Hilbert space, because $\ell^2$ is complete in the norm that comes from the inner product $\ip{a}{b} = \sum_n a_n b_n$.
+    The space $\ell^2$ is the standard example of an infinite-dimensional Hilbert space.
   inner_product_space: >-
     $\ell^2$ is a Hilbert space, with $\ip{x}{y} = \sum_n x_n y_n$, so it is also an inner product space, a Banach space, a normed space, and a metric space.
 ---

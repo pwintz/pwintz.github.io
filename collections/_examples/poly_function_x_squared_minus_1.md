@@ -14,10 +14,15 @@ is: [
   polynomial_function,
   function
 ]
-is_not: [polynomial_equation]
+is_not: [
+  polynomial_equation,
+  polynomial
+]
 why:
   polynomial_equation: >-
     $f(x) = x^2 - 1$ is not a polynomial equation, because its equals sign defines $f$ instead of posing an equation to be solved.
   polynomial_function: >-
     $f(x) = x^2 - 1$ for $x \in \reals$ is a polynomial function because it evaluates a polynomial at each real number.
+  polynomial: >-
+    The function $f(x) = x^2 - 1$ is not a polynomial, because $f$ is a function that sends each real number $x$ to the number $x^2 - 1$, but a polynomial is an expression, such as $x^2 - 1$ itself.
 ---

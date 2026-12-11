@@ -20,7 +20,7 @@ is_not: [
 ]
 why:
   differentiable: >-
-    $x \mapsto x \abs{x}$ is differentiable at every $x$: away from $0$, the function equals $x^2$ or $-x^2$, and at $0$, the difference quotient $\frac{h \abs{h}}{h} = \abs{h}$ tends to $0$, so the derivative at $0$ is $0$.
+    $x \mapsto x \abs{x}$ is differentiable at every $x$: away from $0$, the function equals $x^2$ or $-x^2$, and at $0$, the difference quotient $(h \abs{h})/h = \abs{h}$ tends to $0$, so the derivative at $0$ is $0$.
   continuously_differentiable: >-
     $x \mapsto x \abs{x}$ is continuously differentiable, because its derivative $x \mapsto 2 \abs{x}$ is continuous.
   smooth: >-

@@ -44,13 +44,14 @@ why:
   subdifferential: >-
     The subdifferential of $\abs{x}$ at $0$ equals its Clarke generalized gradient, because $\abs{x}$ is convex.
   weak_derivative: >-
-    The weak derivative of $\abs{x}$ is $\operatorname{sign}(x)$, because $\operatorname{sign}(x)$ satisfies the integration-by-parts formula for $\abs{x}$. The value of $\operatorname{sign}(x)$ at the single point $0$ does not matter.
+    The weak derivative of $\abs{x}$ is $\operatorname{sign}(x)$, because $\operatorname{sign}(x)$ satisfies the integration-by-parts formula for $\abs{x}$.
+    The value of $\operatorname{sign}(x)$ at the single point $0$ does not matter.
   differentiable: >-
     $x \mapsto \abs{x}$ is not differentiable at $0$, because it has a corner there.
   idempotent: >-
     $x \mapsto \abs{x}$ is idempotent, because $\abs{\abs{x}} = \abs{x}$.
   constant_function: >-
-    $x \mapsto \abs{x}$ is not constant.
+    The function $f(x) = \abs{x}$ is not constant, because $f(0) = 0$ but $f(1) = 1$.
   continuously_differentiable: >-
     $f(x) = \abs{x}$ is not continuously differentiable, because $f$ has no derivative at $0$, so the derivative is not a continuous function on all of $\reals$.
   one_sided_derivative: >-

@@ -21,4 +21,13 @@ is: [
 is_not: [divergent_sequence]
 values:
   limit_of_sequence: '$\lim_{n \to \infty} a_n = 0$'
+why:
+  sequence: >-
+    The list $1, 1/2, 1/4, 1/8, \dots$ is a sequence, because the list assigns the number $a_n = 1/2^n$ to each index $n \geq 0$.
+  convergent_sequence: >-
+    The sequence $a_n = 1/2^n$ converges, because $1/2^n$ gets as close to $0$ as you want as $n$ grows.
+  divergent_sequence: >-
+    The sequence $a_n = 1/2^n$ does not diverge, because the sequence converges to $0$.
+  limit_of_sequence: >-
+    The limit of the sequence $a_n = 1/2^n$ is $0$, because $1/2^n < \varepsilon$ for every $n > \log_2(1/\varepsilon)$.
 ---

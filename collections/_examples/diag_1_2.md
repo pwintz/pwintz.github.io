@@ -7,7 +7,14 @@ level: undergraduate
 values:
   entrywise_exponential: '$$\begin{bmatrix} e & 1 \\ 1 & e^2 \end{bmatrix}$$'
   matrix_exponential: '$$\begin{bmatrix} e & 0 \\ 0 & e^2 \end{bmatrix}$$'
-is: [row_echelon_form]
+  eigenvalue: '$1$ and $2$'
+  determinant: '$\det A = 2$'
+  trace: '$\trace{A} = 3$'
+  invertible_matrix: '$$A\invs = \begin{bmatrix} 1 & 0 \\ 0 & 1/2 \end{bmatrix}$$'
+is: [
+  row_echelon_form,
+  invertible_matrix
+]
 is_not: [reduced_row_echelon_form]
 why:
   entrywise_exponential: >-
@@ -21,4 +28,12 @@ why:
     Row reduction gives the reduced row echelon form of the matrix:
 
     $$\operatorname{RREF}(A) = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}.$$
+  eigenvalue: >-
+    The eigenvalues of the diagonal matrix $A = [1, 0; 0, 2]$ are its diagonal entries $1$ and $2$, because $A$ multiplies the vector $(1, 0)$ by $1$ and the vector $(0, 1)$ by $2$.
+  determinant: >-
+    The determinant of the diagonal matrix $A = [1, 0; 0, 2]$ is the product $(1)(2) = 2$ of its diagonal entries.
+  trace: >-
+    The trace of $A = [1, 0; 0, 2]$ is the sum $1 + 2 = 3$ of its diagonal entries.
+  invertible_matrix: >-
+    The matrix $A = [1, 0; 0, 2]$ is invertible, because $\det A = 2 \neq 0$; the inverse of a diagonal matrix inverts each diagonal entry.
 ---

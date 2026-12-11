@@ -13,5 +13,5 @@ why:
   identity_element: >-
     $\emptyset$ is the identity element for union, because $A \cup \emptyset = A$ for every set $A$.
   empty_set: >-
-    $\emptyset$ is the empty set, the set with no elements.
+    The set $\emptyset$, for union of sets, is the empty set by definition: $\emptyset$ is the set with no elements.
 ---

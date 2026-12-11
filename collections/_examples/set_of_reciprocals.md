@@ -15,7 +15,7 @@ why:
     Points of $S$ get arbitrarily close to $0$, though $0 \notin S$.
     Each point of $S$ is isolated; for example, the ball of radius $1/4$ around $1$ contains no other point of $S$.
   minimum: >-
-    For every $1/n$ in $S$, $1/(n + 1)$ is smaller.
+    The set $S = \setdef{1/n \suchthat n \geq 1}$ has no minimum, because, for every $1/n$ in $S$, $1/(n + 1)$ is a smaller element of $S$.
   supremum: >-
-    The maximum of $S$ is $1$, which equals the supremum.
+    The supremum of $S = \setdef{1/n \suchthat n \geq 1}$ is $1$, because $1$ is the maximum of $S$, and the maximum of a set is its supremum.
 ---

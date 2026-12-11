@@ -15,7 +15,7 @@ is: [continuous]
 is_not: [uniformly_continuous]
 why:
   continuous: >-
-    $x \mapsto \sin(1/x)$ is continuous on $(0, \infty)$.
+    The function $x \mapsto \sin(1/x)$ is continuous on $(0, \infty)$, because $x \mapsto \sin(1/x)$ is a composition of the continuous functions $x \mapsto 1/x$ (on $(0, \infty)$) and $\sin$.
   uniformly_continuous: >-
     $x \mapsto \sin(1/x)$ is not uniformly continuous, because it oscillates between $-1$ and $1$ faster and faster as $x \to 0$.
 ---

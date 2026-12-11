@@ -22,5 +22,6 @@ why:
   set_intersection: >-
     The intersection of $A = \setdef{1, 2, 3}$ and $B = \setdef{2, 3, 4}$ has everything that is in both $A$ and $B$.
   set_difference: >-
+    The set difference $A \setdiff B$ of $A = \setdef{1, 2, 3}$ and $B = \setdef{2, 3, 4}$ is $\setdef{1}$, because $1$ is the only element of $A$ that is not in $B$.
     In the other order, $B \setdiff A = \setdef{4}$.
 ---

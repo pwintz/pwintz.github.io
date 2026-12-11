@@ -22,7 +22,7 @@ is: [
 ]
 why:
   tangent_space: >-
-    $\setdef{v \suchthat v_1 = 0}$ is the tangent space of the unit circle at $(1, 0)$.
+    The set $\setdef{v \suchthat v_1 = 0}$ is the tangent space of the unit circle at $(1, 0)$, because the circle is vertical at $(1, 0)$: the velocity of every curve along the circle through $(1, 0)$ is a multiple of $(0, 1)$.
   clarke_tangent_cone: >-
     $\setdef{v \suchthat v_1 = 0}$ is the Clarke tangent cone of the unit circle at $(1, 0)$, because the circle is smooth there, so its Clarke tangent cone is its tangent space.
   contingent_cone: >-

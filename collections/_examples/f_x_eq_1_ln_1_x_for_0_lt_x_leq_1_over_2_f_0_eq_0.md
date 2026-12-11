@@ -24,5 +24,5 @@ why:
   uniformly_continuous: >-
     The function $f(x) = 1 / \ln(1/x)$ is uniformly continuous because it is continuous on the compact interval $[0, \frac{1}{2}]$.
   Holder_continuous: >-
-    $f(x) = 1 / \ln(1/x)$ for $0 < x \leq 1/2$, $f(0) = 0$, is not Hölder continuous for any $\alpha > 0$, because $f(x) / x^{\alpha} \to \infty$ as $x \to 0$.
+    The function $f(x) = 1/\ln(1/x)$ for $0 < x \leq 1/2$, $f(0) = 0$, is not Hölder continuous, because $f(x)/x^{\alpha} \to \infty$ as $x \to 0$ for every exponent $\alpha > 0$.
 ---

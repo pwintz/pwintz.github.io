@@ -10,14 +10,17 @@ values:
   lie_derivative: '$L_F f(x, y) = \nabla f(x, y) \cdot F(x, y) = -2x^2$, along the vector field $F(x, y) = (-x, 0)$'
 why:
   gradient: >-
-    A vector.
+    The gradient of $f(x, y) = x^2 + 3y$ is the vector $(2x, 3)$, because $\partial f/\partial x = 2x$ and $\partial f/\partial y = 3$.
   jacobian: >-
-    A $1 \times 2$ matrix, the transpose of the gradient.
+    The Jacobian of $f(x, y) = x^2 + 3y$ is the $1 \times 2$ matrix $[2x, 3]$, because its entries are the partial derivatives $\partial f/\partial x = 2x$ and $\partial f/\partial y = 3$; the Jacobian is the transpose of the gradient.
   directional_derivative: >-
-    $\nabla f \cdot (1, 0) = 2x$.
+    The directional derivative of $f(x, y) = x^2 + 3y$ in the direction $v = (1, 0)$ is $2x$, because $\nabla f(x, y) \cdot (1, 0) = 2x$.
   differential: >-
-    A linear map that takes a direction and returns a rate of change.
-  lie_derivative: >-
-    $\nabla f \cdot F = 2x \cdot (-x) + 3 \cdot 0$.
-    The direction varies from point to point.
+    The differential of $f(x, y) = x^2 + 3y$ at $(x, y)$ is the linear map $(v_1, v_2) \mapsto 2x v_1 + 3 v_2$, because the differential takes a direction and returns the rate of change of $f$ in that direction.
+  lie_derivative: |-
+    The Lie derivative of $f(x, y) = x^2 + 3y$ along $F(x, y) = (-x, 0)$ is $-2x^2$, because
+
+    $$\nabla f(x, y) \cdot F(x, y) = (2x)(-x) + (3)(0) = -2x^2.$$
+
+    The direction $F(x, y)$ varies from point to point.
 ---

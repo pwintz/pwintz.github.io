@@ -18,7 +18,8 @@ is: [
 ]
 is_not: [
   closed_ball,
-  circle
+  circle,
+  sphere
 ]
 why:
   open_ball: >-
@@ -27,4 +28,6 @@ why:
     $\setdef{(x, y) \suchthat x^2 + y^2 < 1}$ is not a closed ball, because it leaves out the circle $x^2 + y^2 = 1$.
   circle: >-
     $\setdef{(x, y) \suchthat x^2 + y^2 < 1}$ is not a circle, because it includes the inside.
+  sphere: >-
+    $\setdef{(x, y) \suchthat x^2 + y^2 < 1}$ is not a sphere, because it contains the points inside the unit circle, but a sphere in $\reals^2$ is only a circle.
 ---
