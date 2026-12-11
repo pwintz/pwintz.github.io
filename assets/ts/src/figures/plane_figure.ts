@@ -41,6 +41,9 @@
 //     dash:     dash the curve, segment, line, or circle.
 //     label:    TeX, placed beside the shape, or at `label_at: [x, y]`. With `words: true`, the label is
 //               words instead, in the page's font, like the text around the figure.
+//     label_side: where the label goes from its point (the shape's, or `label_at`): "center" (on it), or a
+//               side: "n", "s", "e", "w", "ne", "nw", "se", or "sw" (above, below, right, left, …). Without
+//               it, the label takes the first side that is clear, trying up-right first.
 //     map:      [[a, b], [c, d]], to draw the image of the shape under the linear map with this matrix.
 //     spin:     true, to turn the shape (after its `map`) with the figure's `spin`.
 
@@ -50,7 +53,7 @@ import { PLOT_COLORS } from "./function_plot";
 import { Pt, circlePoints } from "./geometry";
 import { addAnimation } from "./animation";
 import { AXIS_COLOR } from "./plot2d";
-import { Widget, addButton, anchorsAround, labelFont, showReadout } from "./widget";
+import { pointGap, Widget, addButton, anchorsAround, labelFont, pointAnchors, showReadout, sideDirection } from "./widget";
 
 type Matrix = [[number, number], [number, number]];
 // The radius of a point's dot, in pixels.
@@ -68,7 +71,7 @@ export interface ShapeSpec {
   point?: Pt;
   interval?: [number, number]; ends?: string; height?: number;
   trajectory?: Pt;
-  open?: boolean; color?: number; dash?: boolean; label?: string; label_at?: Pt; map?: Matrix; words?: boolean;
+  open?: boolean; color?: number; dash?: boolean; label?: string; label_at?: Pt; label_side?: string; map?: Matrix; words?: boolean;
   spin?: boolean;
 }
 
@@ -408,7 +411,10 @@ export const planeFigure: Widget = env => {
           // Its label outside, away from the middle of the view (such as outside the corner of a polygon).
           const [px, py] = s.project(v3(q)), [mx, my] = s.project(v3(center));
           const out = [px - mx, py - my], len = Math.hypot(out[0], out[1]) || 1;
-          anchors = anchorsAround(px, py).sort((u, v) => (v[2] * out[0] + v[3] * out[1] - u[2] * out[0] - u[3] * out[1]) / len);
+          // Centered on one side first (the most outward of the four), then on a diagonal.
+          const outward = (u: [number, number, number, number][]) => u.sort((p, q) => (q[2] * out[0] + q[3] * out[1] - p[2] * out[0] - p[3] * out[1]) / len);
+          const around = pointAnchors(px, py);
+          anchors = [...outward(around.slice(0, 4)), ...outward(around.slice(4))];
         }
       } else if (sh.interval) {
         const [a, b] = sh.interval, h = sh.height ?? 0;
@@ -425,9 +431,11 @@ export const planeFigure: Widget = env => {
       }
       if (label && at) {
         const [px, py] = s.project(v3(at));
+        const dir = sh.label_side ? sideDirection(sh.label_side) : null;
+        if (dir) anchors = [[px, py, dir[0], dir[1]]];
         // Clear of a point's dot (of radius DOT), not just of its center.
         const font = sh.words ? `${s.px(15)}px system-ui, sans-serif` : labelFont(s);
-        s.labelAway(label, anchors ?? anchorsAround(px, py), color, font, sh.point && !sh.label_at ? DOT + 4 : 6);
+        s.labelAway(label, anchors ?? anchorsAround(px, py), color, font, sh.point && !sh.label_at ? pointGap(s, DOT) : 6);
       }
     }
     s.finish();

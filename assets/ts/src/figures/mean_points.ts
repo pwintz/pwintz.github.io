@@ -16,7 +16,7 @@ import { add, div, fraction } from "../matrix/fraction";
 import { decimalText, exactTex, toNumber } from "./exact";
 import { snapTo } from "./plane_arrows";
 import { Plot2D, canvasRect } from "./plot2d";
-import { Widget, fixed, showCalc, steadyTex, texColor, texNumber, showReadout } from "./widget";
+import { pointGap, Widget, fixed, showCalc, steadyTex, texColor, texNumber, showReadout } from "./widget";
 
 // In the order of the color guide (/style-guide/color/): the numbers in blue, and their mean in vermillion. The box
 // writes them in the same colors, and the rest of it in black.
@@ -107,7 +107,7 @@ export const meanPoints: Widget = env => {
     values.forEach((v, i) => {
       plot.dot(i + 1, v, 7, POINT);
       const [x, y] = plot.px(i + 1, v);
-      plot.label({ text: String(v), tex: String(v) }, i + 1, v, POINT, [[x, y, 0, -1], [x, y, 1, 0], [x, y, -1, 0], [x, y, 0, 1]], 9);
+      plot.label({ text: String(v), tex: String(v) }, i + 1, v, POINT, [[x, y, 0, -1], [x, y, 1, 0], [x, y, -1, 0], [x, y, 0, 1]], pointGap(s, 7));
     });
     s.finish();
   };

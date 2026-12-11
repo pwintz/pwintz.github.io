@@ -13,7 +13,8 @@
 //       - { f: "0", to: 0, ends: "  )", label: f }
 //       - { f: "1", from: 0, ends: "[ ", same: true }
 //     points:
-//       - { at: [0, 1] }          # a filled dot; `open: true` for a hollow one
+//       - { at: [0, 1] }          # a filled dot; `open: true` for a hollow one; `label` (TeX) names it, centered
+//                                 # on a side clear of the graphs, or on `label_side` ("n", "e", "s", "w", "ne", …)
 //     segments:
 //       - { from: [0, -1], to: [0, 1], color: 1 }   # a segment, such as a vertical one; `dash: true` dashes it
 //
@@ -64,7 +65,7 @@ interface CurveSpec {
   f: string; from?: number; to?: number; ends?: string; label?: string; label_at?: number;
   same?: boolean; color?: number; dash?: boolean; samples?: number; discrete?: boolean; key?: string;
 }
-interface PointSpec { at: [number, number]; open?: boolean; color?: number }
+interface PointSpec { at: [number, number]; open?: boolean; color?: number; label?: string; label_side?: string }
 interface ChordSpec { curve?: number; at: [number, number]; names?: [string, string]; color?: number; lambda?: boolean }
 interface SegmentSpec { from: [number, number]; to: [number, number]; color?: number; dash?: boolean; key?: string }
 
@@ -402,6 +403,19 @@ export const functionPlot: Widget = env => {
     });
     if (chord && chordCurve && chordAt) drawChord(chord, chordAt, colors[chord.curve ?? 0]);
     for (const pt of points) plot.dot(pt.at[0], pt.at[1], 4.5, PLOT_COLORS[(pt.color ?? 0) % PLOT_COLORS.length], pt.open === true);
+    // The names of the points, after the graphs, keeping clear of them.
+    if (points.some(pt => pt.label)) {
+      curves.forEach(({ spec, f }) => {
+        const [a, b] = domain(spec, xRange);
+        for (const run of sampleRuns(f, a, b, 200, jump)) {
+          const pts = run.map(([x, y]) => plot.px(x, y));
+          pts.slice(1).forEach((q, i) => s.avoidSegment(...pts[i], ...q));
+        }
+      });
+    }
+    for (const pt of points) {
+      if (pt.label) plot.pointLabel({ text: pt.label, tex: pt.label }, pt.at[0], pt.at[1], PLOT_COLORS[(pt.color ?? 0) % PLOT_COLORS.length], 4.5, pt.label_side);
+    }
     // The names of the curves, beside their graphs.
     curves.forEach(({ spec, f }, i) => {
       if (!spec.label) return;

@@ -13,9 +13,10 @@ levels:
       aspect: 16 / 9
       params:
         show: complement
+        numbers: [1, 2, 3, 4, 5, 6]
       caption: |-
-        The set $X$ (the rectangle), a set $A$ (the disk), and the complement $A^c$ (shaded). Drag $x$ and $A$.
-      alt: "A Venn diagram of a set A inside a set X, highlighting the complement of A: the elements of X that are not in A. A movable point x is marked as in or not in the complement."
+        The set $X$ (the rectangle), a set $A$ (the disk), the complement $A^c$ (shaded), and the numbers $1$ to $6$ in $X$. Drag the numbers and $A$.
+      alt: "A Venn diagram of a set A inside a set X, highlighting the complement of A, with the numbers 1 to 6 placed inside and outside A. The numbers can be moved, and the elements of A and of its complement are listed and change to match."
   undergraduate:
     context: a set $X$
     text: |-

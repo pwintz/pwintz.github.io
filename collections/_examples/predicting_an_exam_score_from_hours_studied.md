@@ -2,9 +2,14 @@
 published: false
 title: "Predicting a student's exam score, out of $100$, from the number of hours the student studied"
 level: high-school
-is: [linear_regression]
+is: [
+  regression,
+  linear_regression
+]
 is_not: [logistic_regression]
 why:
+  regression: >-
+    Predicting a student's exam score from the hours the student studied is regression, because the scores of students who studied the same number of hours vary, so the prediction comes from a function fitted to the data that averages out that variation, not from a function through every data point.
   linear_regression: >-
     Predicting an exam score from hours studied is a problem for linear regression, because the score is a number that can be modeled as a linear function of the hours plus an error.
   logistic_regression: >-

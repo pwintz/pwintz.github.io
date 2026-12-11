@@ -4,7 +4,10 @@
 // A rectangle for the set X that the sets are in, with a disk for a set A (and one for a set B). For an operation
 // (complement, union, intersection, set difference, symmetric difference), the result is shaded in blue, with its
 // boundary in blue, and a box gives its definition in set-builder notation. A point x that the reader drags shows the
-// definition at work: a verdict says whether x is in A and in B, and so whether x is in the result. For a relation
+// definition at work: a verdict says whether x is in A and in B, and so whether x is in the result. Or, with `numbers`,
+// numbers that the reader drags, each a dot with its label: the box lists the numbers in A, in B, and in the result (in
+// place of the definition), and the numbers in the result are blue. For the intersection, the numbers in both sets are
+// blue in the lists of A and B too; for the difference, they are dark red there (the difference removes them from A). The reader can drag the disks over the numbers, too. For a relation
 // (subset, disjoint), the verdict says whether A and B have it, and the elements that break it are shaded in
 // vermillion: the part of A outside B (subset) or the part in both sets (disjoint). The reader drags the disks.
 // The verdict, the definition, the key, and the buttons for choosing what to show go in a panel on the right (below
@@ -17,12 +20,19 @@
 //   a, b:   the disks A and B, each as [x, y, r]: the center and the radius, in a rectangle X from (−2.4, −2) to (2.4, 2).
 //           Default: two disks of radius 1.15 that overlap.
 //   names:  the names of the sets, as TeX: { x: "X", a: "A", b: "B" } (each optional).
-//   point:  the point x at the start, as [x, y], or false for no point (default: a point in A outside B).
+//   point:  the point x at the start, as [x, y], or false for no point (default: a point in A outside B, unless there
+//           are `numbers`).
+//   numbers: a list of numbers (shown for an operation, in place of x), each a number, placed spread out over the
+//           regions (in A only, in both, in B only, in neither, in turn), or [number, x, y] to place it.
+//   sets:   in place of `numbers`, the sets { a: [1, 2, 3], b: [2, 3, 4], others: [5] } (others: in neither), of numbers
+//           or words (such as { a: [apple, orange], b: [orange, banana] }), each element placed in its region, such as for an example of two given sets. The disks must have room for
+//           each region used (such as disks apart, through `a` and `b`, for disjoint sets).
+//   drag:   false for a figure that the reader can't change (the buttons for `show` still work).
 
 import { enableDrag } from "../common/drag_points";
-import { OKABE_ITO } from "../common/scene3d";
+import { DARK_RED, OKABE_ITO } from "../common/scene3d";
 import { Pt } from "./geometry";
-import { Widget, addChoices, mathLabel, showCalc, showKey, showReadout, texColor, texHTML } from "./widget";
+import { pointGap, Widget, addChoices, mathLabel, pointAnchors, showCalc, showKey, showReadout, texColor, texHTML } from "./widget";
 
 // ⋘──────── The sets ────────⋙
 
@@ -107,6 +117,76 @@ export function runsOn(count: number, on: (i: number) => boolean): [number, numb
   return runs;
 }
 
+// ⋘──────── Numbers in the sets ────────⋙
+
+/** An element of the sets: a number, or a word (such as "apple"). */
+export type SetElement = number | string;
+
+/** An element that the reader drags (or that is placed for an example), and where it is. */
+export interface Token { value: SetElement; at: Pt }
+
+/** TeX for an element: a number as it is, and a word as text. */
+export const elementTex = (v: SetElement) => (typeof v === "number" ? String(v) : `\\text{${v}}`);
+
+/**
+ * TeX for the set of the elements in a list (numbers in increasing order; with words, in the order given), or \varnothing
+ * for none, with the elements for which `color` gives a color in that color.
+ */
+export function setTex(values: SetElement[], color: (v: SetElement) => string | undefined = () => undefined): string {
+  if (values.length === 0) return "\\varnothing";
+  const sorted = values.every(v => typeof v === "number") ? [...values].sort((u, v) => (u as number) - (v as number)) : values;
+  const items = sorted.map(v => {
+    const c = color(v);
+    return c ? texColor(c, elementTex(v)) : elementTex(v);
+  });
+  return `\\setdef{${items.join(", ")}}`;
+}
+
+/**
+ * Spots for `count` numbers in the rectangle from (−halfW, −halfH) to (halfW, halfH), spread over the regions of the disks
+ * A and B in turn: in A only, in both, in B only, and in neither (a region with no room is skipped). Each spot keeps
+ * `clear` from the curves, and is as far as it can be from the spots before it.
+ */
+export function spreadSpots(count: number, a: Disk, b: Disk, halfW: number, halfH: number, clear = 0.25): Pt[] {
+  return spotsInRegions(Array.from({ length: count }, (_, i) => i % 4), a, b, halfW, halfH, clear);
+}
+
+/** The region of a point: 0 in A only, 1 in both, 2 in B only, and 3 in neither. */
+export const regionOf = (a: Disk, b: Disk, q: Pt) => (inDisk(a, q) ? (inDisk(b, q) ? 1 : 0) : inDisk(b, q) ? 2 : 3);
+
+/**
+ * Spots for numbers in the given regions (see `regionOf`), in the rectangle from (−halfW, −halfH) to (halfW, halfH): each
+ * keeps `clear` from the curves and is as far as it can be from the spots before it. A region with no room is replaced
+ * by the next one.
+ */
+export function spotsInRegions(regions: number[], a: Disk, b: Disk, halfW: number, halfH: number, clear = 0.25): Pt[] {
+  const step = 0.05;
+  const candidates: { at: Pt; region: number; room: number }[] = [];
+  for (let x = -halfW + clear; x <= halfW - clear + 1e-9; x += step) {
+    for (let y = -halfH + clear; y <= halfH - clear + 1e-9; y += step) {
+      const q: Pt = [x, y];
+      const room = Math.min(halfW - Math.abs(x), halfH - Math.abs(y),
+        Math.abs(Math.hypot(x - a.x, y - a.y) - a.r), Math.abs(Math.hypot(x - b.x, y - b.y) - b.r));
+      if (room < clear) continue;
+      candidates.push({ at: q, region: regionOf(a, b, q), room });
+    }
+  }
+  const spots: Pt[] = [];
+  for (let i = 0; i < regions.length && candidates.length; i++) {
+    let region = regions[i];
+    for (let t = 0; t < 4 && !candidates.some(c => c.region === region); t++) region = (region + 1) % 4;
+    let best: Pt | null = null, bestScore = -Infinity;
+    for (const c of candidates) {
+      if (c.region !== region) continue;
+      const near = spots.reduce((m, q) => Math.min(m, Math.hypot(q[0] - c.at[0], q[1] - c.at[1])), Infinity);
+      const score = Math.min(near, 0.9) + 0.3 * Math.min(c.room, 0.6);
+      if (score > bestScore) { bestScore = score; best = c.at; }
+    }
+    spots.push(best!);
+  }
+  return spots;
+}
+
 // ⋘──────── The figure ────────⋙
 
 const INK = "#2f3542";
@@ -140,11 +220,38 @@ export const venn: Widget = env => {
   const a = diskFrom(p.a, { x: -0.7, y: 0, r: 1.15 });
   const b = diskFrom(p.b, { x: 0.7, y: 0, r: 1.15 });
   const startPoint = Array.isArray(p.point) ? p.point.map(Number) : null;
-  const hasPoint = p.point !== false;
+  const tokens: Token[] = [];
+  if (Array.isArray(p.numbers)) {
+    const items = (p.numbers as unknown[]).map(v => (Array.isArray(v) ? v.map(Number) : [Number(v)]))
+      .filter(v => Number.isFinite(v[0]));
+    // For the complement, only A matters: the numbers alternate between in A and outside A.
+    const spots = spreadSpots(items.filter(v => v.length < 3).length, a, show === "complement" ? a : b, HALF_W, HALF_H);
+    let next = 0;
+    for (const v of items) {
+      const at: Pt = v.length >= 3 && Number.isFinite(v[1]) && Number.isFinite(v[2]) ? [v[1], v[2]] : spots[next++] ?? [0, 0];
+      tokens.push({ value: v[0], at });
+    }
+  } else if (p.sets && typeof p.sets === "object") {
+    // Given sets: each element (a number or a word) goes in its region.
+    const given = p.sets as { a?: unknown[]; b?: unknown[]; others?: unknown[] };
+    const elements = (v: unknown[] | undefined): SetElement[] =>
+      (v ?? []).map(e => (typeof e === "number" ? e : String(e))).filter(e => e !== "");
+    const inA = new Set(elements(given.a)), inB = new Set(elements(given.b));
+    const values = [...new Set([...inA, ...inB, ...elements(given.others)])];
+    const regions = values.map(v => (inA.has(v) ? (inB.has(v) ? 1 : 0) : inB.has(v) ? 2 : 3));
+    const spots = spotsInRegions(regions, a, b, HALF_W, HALF_H);
+    values.forEach((value, i) => tokens.push({ value, at: spots[i] ?? [0, 0] }));
+  }
+  const draggable = p.drag !== false;
+  const hasPoint = p.point !== false && !(tokens.length > 0 && !startPoint);
   let x: Pt = startPoint && startPoint.length === 2 ? [startPoint[0], startPoint[1]] : [a.x - 0.6 * a.r, a.y + 0.2];
   const s = env.scene;
   const usesB = () => show !== "complement";
   const pointShown = () => hasPoint && isOperation(show);
+  const tokensShown = () => tokens.length > 0 && isOperation(show);
+  // The radius of a number's dot, in pixels, and how near the pointer must be to grab it.
+  const TOKEN_DOT = 5.5;
+  const tokenReach = () => s.px(14);
 
   // ── Panel ──
   const panel = document.createElement("div");
@@ -162,9 +269,17 @@ export const venn: Widget = env => {
   const toWorld = (cx: number, cy: number): Pt => [(cx - ox) / k, (oy - cy) / k];
   const clampTo = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
-  type Target = "x" | "a" | "b";
+  type Target = "x" | "a" | "b" | Token;
   enableDrag<Target>(env.canvas, {
     pick: (cx, cy) => {
+      if (!draggable) return null;
+      if (tokensShown()) {
+        // The number drawn last (on top) under the pointer.
+        for (let i = tokens.length - 1; i >= 0; i--) {
+          const [px, py] = toCanvas(tokens[i].at);
+          if (Math.hypot(cx - px, cy - py) <= tokenReach()) return tokens[i];
+        }
+      }
       if (pointShown()) {
         const [px, py] = toCanvas(x);
         if (Math.hypot(cx - px, cy - py) < 14) return "x";
@@ -176,7 +291,12 @@ export const venn: Widget = env => {
       return under.length ? under[0][0] : null;
     },
     move: (target, cx, cy, dx, dy) => {
-      if (target === "x") {
+      if (typeof target === "object") {
+        const [wx, wy] = toWorld(cx, cy), m = (TOKEN_DOT + 2) / k;
+        target.at = [clampTo(wx, -HALF_W + m, HALF_W - m), clampTo(wy, -HALF_H + m, HALF_H - m)];
+        // On top of the others.
+        tokens.push(...tokens.splice(tokens.indexOf(target), 1));
+      } else if (target === "x") {
         const [wx, wy] = toWorld(cx, cy);
         x = [clampTo(wx, -HALF_W + 0.05, HALF_W - 0.05), clampTo(wy, -HALF_H + 0.05, HALF_H - 0.05)];
       } else {
@@ -195,7 +315,21 @@ export const venn: Widget = env => {
     // ── Panel text ──
     const inA = inDisk(a, x), inB = inDisk(b, x);
     if (isOperation(show)) {
-      showCalc(env, [texColor(RESULT, definitionTex(show, n))]);
+      // With numbers, the box lists the sets of numbers instead of the definition.
+      const lines = tokensShown() ? [] : [texColor(RESULT, definitionTex(show, n))];
+      if (tokensShown()) {
+        const values = (keep: (t: Token) => boolean) => tokens.filter(keep).map(t => t.value);
+        const result = values(t => inResult(show, inDisk(a, t.at), inDisk(b, t.at)));
+        // The numbers in both sets stand out in the lists of A and B: in the result's color for the intersection, and in
+        // dark red for the difference, which removes them from A.
+        const both = new Set(values(t => inDisk(a, t.at) && inDisk(b, t.at)));
+        const mark = show === "intersection" ? RESULT : show === "difference" ? DARK_RED : undefined;
+        const color = (v: SetElement) => (mark && both.has(v) ? mark : undefined);
+        lines.push(`${n.a} = ${setTex(values(t => inDisk(a, t.at)), color)}`);
+        if (usesB()) lines.push(`${n.b} = ${setTex(values(t => inDisk(b, t.at)), color)}`);
+        lines.push(`${texColor(RESULT, resultTex(show, n))} = ${texColor(RESULT, setTex(result))}`);
+      }
+      showCalc(env, lines);
       if (pointShown()) {
         const inside = inResult(show, inA, inB);
         const verdict = `${T(membershipTex(show, inA, inB, n))}, so ${T(`x ${inside ? "\\in" : "\\notin"} ${resultTex(show, n)}`)}.`;
@@ -270,14 +404,6 @@ export const venn: Widget = env => {
     circle(a);
     if (usesB()) circle(b);
     ctx.stroke();
-    // The labels keep clear of the circles.
-    for (const d of usesB() ? [a, b] : [a]) {
-      for (let i = 0; i < 48; i++) {
-        const [x0, y0] = toCanvas([d.x + d.r * Math.cos((i * Math.PI) / 24), d.y + d.r * Math.sin((i * Math.PI) / 24)]);
-        const [x1, y1] = toCanvas([d.x + d.r * Math.cos(((i + 1) * Math.PI) / 24), d.y + d.r * Math.sin(((i + 1) * Math.PI) / 24)]);
-        s.avoidSegment(x0, y0, x1, y1);
-      }
-    }
     // For an operation, the parts of the curves that bound the result, in its color: where the result is on one side
     // of the curve and not on the other.
     if (isOperation(show)) {
@@ -329,8 +455,39 @@ export const venn: Widget = env => {
       ctx.lineCap = "butt";
     }
 
-    // ── Labels ──
+    // ── Numbers ──
+    // Each label to the right of its dot (a word: above it) (or on another side, if a label is there), and over the circles if need be: the
+    // labels of the sets keep clear of the numbers, but not the other way around.
     const font = `${s.px(17)}px serif`;
+    if (tokensShown()) {
+      for (const t of tokens) {
+        const [px, py] = toCanvas(t.at);
+        const inside = inResult(show, inDisk(a, t.at), inDisk(b, t.at));
+        ctx.beginPath();
+        ctx.arc(px, py, TOKEN_DOT, 0, 2 * Math.PI);
+        ctx.fillStyle = inside ? RESULT : INK;
+        ctx.fill();
+        s.avoidSegment(px - TOKEN_DOT, py, px + TOKEN_DOT, py);
+        s.avoidSegment(px, py - TOKEN_DOT, px, py + TOKEN_DOT);
+      }
+      for (const t of tokens) {
+        const [px, py] = toCanvas(t.at);
+        const inside = inResult(show, inDisk(a, t.at), inDisk(b, t.at));
+        // A word is wide, so it goes centered above (or below) its dot, to stay in the dot's region.
+        const sides: [number, number][] = typeof t.value === "number" ? [[1, 0], [-1, 0], [0, -1], [0, 1]] : [[0, -1], [0, 1], [1, 0], [-1, 0]];
+        s.labelAway({ text: String(t.value), tex: elementTex(t.value) }, sides.map(([ux, uy]): [number, number, number, number] => [px, py, ux, uy]), inside ? RESULT : INK, font, pointGap(s, TOKEN_DOT));
+      }
+    }
+
+    // ── Labels ──
+    // The labels keep clear of the circles.
+    for (const d of usesB() ? [a, b] : [a]) {
+      for (let i = 0; i < 48; i++) {
+        const [x0, y0] = toCanvas([d.x + d.r * Math.cos((i * Math.PI) / 24), d.y + d.r * Math.sin((i * Math.PI) / 24)]);
+        const [x1, y1] = toCanvas([d.x + d.r * Math.cos(((i + 1) * Math.PI) / 24), d.y + d.r * Math.sin(((i + 1) * Math.PI) / 24)]);
+        s.avoidSegment(x0, y0, x1, y1);
+      }
+    }
     s.labelAway({ text: n.x, tex: n.x }, [[rx0, ry0, 1, 1]], INK, font, 4);
     const diskLabel = (d: Disk, name: string, side: number) => {
       // Outside the disk's upper-left (A) or upper-right (B) edge, or a little lower or higher if a curve is there.
@@ -353,7 +510,7 @@ export const venn: Widget = env => {
       ctx.lineWidth = 2;
       ctx.strokeStyle = inside ? RESULT : BAD;
       ctx.stroke();
-      s.labelAway({ text: "x", tex: "x" }, [[px, py, 0.7, -0.7], [px, py, -0.7, -0.7], [px, py, 0.7, 0.7], [px, py, -0.7, 0.7]], inside ? RESULT : BAD, font, 6);
+      s.labelAway({ text: "x", tex: "x" }, pointAnchors(px, py), inside ? RESULT : BAD, font, pointGap(s, 5.5));
     }
     s.finish();
   };

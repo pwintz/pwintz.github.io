@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { assertClose } from "./helpers";
 import { beatLines, interferenceLines, sumAmplitude } from "../src/figures/wave_sum";
 import { criticalAngle, refractedAngle, snellLines } from "../src/figures/refraction";
-import { fit, fitLines } from "../src/figures/regression";
+import { fit, fitLines, interpolant } from "../src/figures/regression";
 import { D_MAX, D_MIN, SEQUENCES, distanceText, epsilonFromD, epsilonText, findN, nAxisStep, termsShown } from "../src/figures/sequence_limit";
 import { eigenpairs } from "../src/figures/eigen_drag";
 
@@ -146,4 +146,15 @@ test("Snell's law keeps four lines, so the box keeps its height", () => {
   for (const [n1, n2, t] of [[1, 1.33, 40], [1.33, 1, 30], [1.33, 1, 60]]) assert.equal(snellLines(n1, n2, t).length, 4);
   assert.match(snellLines(1, 1.33, 40)[3], /every ray refracts/);
   assert.match(snellLines(1.33, 1, 30)[3], /> \\theta_1$/);
+});
+
+test("the interpolant passes through every point, unless two points share an x but not a y", () => {
+  const points: [number, number][] = [[0.5, 1], [1.5, 2.5], [2.5, 2], [3.5, 4], [4.5, 3.5], [5.5, 5.5]];
+  const p = interpolant(points)!;
+  for (const [x, y] of points) assertClose(p(x), y, 1e-9);
+  // A point listed twice counts once; the same x with another y has no interpolant.
+  assertClose(interpolant([[0, 0], [1, 1], [1, 1], [2, 4]])!(3), 9, 1e-9);
+  assert.equal(interpolant([[0, 0], [1, 1], [1, 2]]), null);
+  assert.equal(fit([[0, 0], [1, 1], [1, 2]]).interpolates, false);
+  assert.deepEqual(fitLines(fit(points), ["interpolant"]), ["\\sum_{i} \\bigl(y_i - p(x_i)\\bigr)^2 = 0.00"]);
 });

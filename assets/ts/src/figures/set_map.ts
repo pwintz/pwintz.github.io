@@ -31,7 +31,7 @@
 
 import { OKABE_ITO } from "../common/scene3d";
 import { Pt } from "./geometry";
-import { HoverTips, Widget, addChoices, addSelect, nearestWithin, showCalc, showKey, texColor, texHTML, showReadout } from "./widget";
+import { HoverTips, pointGap, Widget, addChoices, addSelect, nearestWithin, showCalc, showKey, texColor, texHTML, showReadout } from "./widget";
 
 // ⋘──────── The sets ────────⋙
 
@@ -486,7 +486,7 @@ export const setMap: Widget = env => {
     domain.forEach((x, i) => {
       const [cx, cy] = domainPt(i);
       dot(cx, cy, sharedOut.has(map[i]) ? BAD : INK, false);
-      s.labelAway({ text: x, tex: x }, [[cx, cy, -1, 0]], INK, font, show === "image" ? r + 9 : r + 5);
+      s.labelAway({ text: x, tex: x }, [[cx, cy, -1, 0]], INK, font, pointGap(s, show === "image" ? r + 4.5 : r));
       dots.push({ x: cx, y: cy, side: "domain", id: x });
       tips.add(cx, cy, tex(`${name}(${x}) = ${map[i]}`));
     });
@@ -494,7 +494,7 @@ export const setMap: Widget = env => {
       const [cx, cy] = codomainPt(y);
       const hollow = missed.includes(y);
       dot(cx, cy, hollow || sharedOut.has(y) ? BAD : INK, hollow);
-      s.labelAway({ text: y, tex: y }, [[cx, cy, 1, 0]], hollow ? BAD : INK, font, show === "preimage" ? r + 9 : r + 5);
+      s.labelAway({ text: y, tex: y }, [[cx, cy, 1, 0]], hollow ? BAD : INK, font, pointGap(s, show === "preimage" ? r + 4.5 : r));
       dots.push({ x: cx, y: cy, side: "codomain", id: y });
       const ins = domain.filter((_, i) => map[i] === y);
       tips.add(cx, cy, ins.length ? ins.map(x => tex(`${name}(${x}) = ${y}`)).join(", ") : `No input maps to ${tex(y)}.`);

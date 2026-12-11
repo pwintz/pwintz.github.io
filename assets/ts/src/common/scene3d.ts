@@ -384,20 +384,7 @@ export class Scene {
     ctx.font = this.font(font);
     const hw = math ? math.w / 2 : ctx.measureText(text).width / 2;
     const hh = math ? math.h / 2 : size * 0.4;
-    const place = ([x, y, ux, uy]: [number, number, number, number]) => {
-      // The distance from the box's center to its edge in the direction (ux, uy).
-      const d = gap * this.textScale + Math.abs(ux) * hw + Math.abs(uy) * hh;
-      const lx = Math.max(hw + 2, Math.min(this.width - hw - 2, x + ux * d));
-      const ly = Math.max(hh + 2, Math.min(this.height - hh - 2, y + uy * d));
-      return { lx, ly, box: { x0: lx - hw - 2, y0: ly - hh - 2, x1: lx + hw + 2, y1: ly + hh + 2 } };
-    };
-    const cost = (b: { x0: number; y0: number; x1: number; y1: number }) =>
-      this.shafts.filter(s => segmentHitsBox(s, b)).length
-      + 10 * this.labelBoxes.filter(o => o.x0 < b.x1 && b.x0 < o.x1 && o.y0 < b.y1 && b.y0 < o.y1).length;
-    // The cheapest spot, keeping the earliest among ties.
-    const spot = anchors.map(place).map(c => ({ ...c, cost: cost(c.box) }))
-      .reduce((best, c) => (c.cost < best.cost ? c : best));
-    if (!background) this.labelBoxes.push(spot.box);
+    const spot = this.placeLabel(anchors, hw, hh, gap, background);
     if (math) {
       this.haloImage(math, spot.lx, spot.ly);
       return;
@@ -452,9 +439,9 @@ export class Scene {
   /** The spot for a label box of half-size (hw, hh) near one of `anchors` (see `labelAway`), recorded as taken. */
   private placeLabel(anchors: [number, number, number, number][], hw: number, hh: number, gap: number, background: boolean): { lx: number; ly: number } {
     const place = ([x, y, ux, uy]: [number, number, number, number]) => {
-      const d = gap * this.textScale + Math.abs(ux) * hw + Math.abs(uy) * hh;
-      const lx = Math.max(hw + 2, Math.min(this.width - hw - 2, x + ux * d));
-      const ly = Math.max(hh + 2, Math.min(this.height - hh - 2, y + uy * d));
+      const [cx, cy] = labelCenter(x, y, ux, uy, hw, hh, gap * this.textScale);
+      const lx = Math.max(hw + 2, Math.min(this.width - hw - 2, cx));
+      const ly = Math.max(hh + 2, Math.min(this.height - hh - 2, cy));
       return { lx, ly, box: { x0: lx - hw - 2, y0: ly - hh - 2, x1: lx + hw + 2, y1: ly + hh + 2 } };
     };
     const cost = (b: { x0: number; y0: number; x1: number; y1: number }) =>
@@ -825,6 +812,20 @@ function haloCanvas(m: MathImage): HTMLCanvasElement {
 }
 
 /** Whether the segment [x0, y0, x1, y1] passes through the box (by Liang–Barsky clipping). */
+/**
+ * The center of a label box of half-size (hw, hh) placed from the point (x, y) in the direction (ux, uy), so that the
+ * box is `gap` pixels from the point: a label straight above, below, or beside the point is centered on it, with its
+ * nearest edge `gap` away, and a label on a diagonal has its nearest corner `gap` away. The same gap for every label
+ * and every size of label. The direction (0, 0) puts the label's center on the point.
+ */
+export function labelCenter(x: number, y: number, ux: number, uy: number, hw: number, hh: number, gap: number): [number, number] {
+  const big = Math.max(Math.abs(ux), Math.abs(uy));
+  if (big === 0) return [x, y];
+  // The point of the box's edge that faces the point, relative to the box's center, is −(sx hw, sy hh).
+  const sx = ux / big, sy = uy / big, len = Math.hypot(ux, uy);
+  return [x + sx * hw + (gap * ux) / len, y + sy * hh + (gap * uy) / len];
+}
+
 function segmentHitsBox([x0, y0, x1, y1]: [number, number, number, number], b: { x0: number; y0: number; x1: number; y1: number }): boolean {
   const dx = x1 - x0, dy = y1 - y0;
   let t0 = 0, t1 = 1;

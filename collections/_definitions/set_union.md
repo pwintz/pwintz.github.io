@@ -17,9 +17,10 @@ levels:
       aspect: 16 / 9
       params:
         show: union
+        numbers: [1, 2, 3, 4, 5, 6]
       caption: |-
-        Sets $A$ and $B$ (the disks) and their union $A \cup B$ (shaded). Drag $x$, $A$, and $B$.
-      alt: "A Venn diagram of two overlapping sets A and B, highlighting their union: every element in A, in B, or in both. A movable point x is marked as in or not in the union."
+        Sets $A$ and $B$ (the disks), their union $A \cup B$ (shaded), and the numbers $1$ to $6$. Drag the numbers, $A$, and $B$.
+      alt: "A Venn diagram of two overlapping sets A and B, highlighting their union, with the numbers 1 to 6 placed in A only, in both, in B only, and in neither. The numbers can be moved, and the elements of A, of B, and of their union are listed and change to match."
   undergraduate:
     text: |-
       Consider two sets $A$ and $B$.

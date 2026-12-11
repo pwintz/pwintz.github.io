@@ -4,6 +4,8 @@ import { assertClose } from "./helpers";
 import { parseFormulaIn } from "../src/figures/expression";
 import { integersIn } from "../src/figures/function_plot";
 import { Affine, IDENTITY, SPIN_TIMES, applyAffine, applyMap, clipHalfPlane, composeAffine, constantValue, distanceToLine, fitExtent, integrate, lerpAffine, reflectionAcross, rotationAbout, spinAngle, translucent } from "../src/figures/plane_figure";
+import { POINT_LABEL_GAP, pointAnchors, sideAnchors, sideDirection } from "../src/figures/widget";
+import { labelCenter } from "../src/common/scene3d";
 
 test("parseFormulaIn reads formulas of several variables", () => {
   const f = parseFormulaIn("x^2 - 3 y", ["x", "y"]);
@@ -125,4 +127,44 @@ test("spinAngle rests at the start, eases through the turn, rests at the end, an
   assert.equal(spinAngle(start + turn + end / 2, 90), 90);
   assert.equal(spinAngle(cycle + start / 2, 90), 0);
   assertClose(spinAngle(2 * cycle + start + turn / 2, -45), -22.5);
+});
+
+test("sideDirection gives the direction of a label's side, with y down", () => {
+  assert.deepEqual(sideDirection("center"), [0, 0]);
+  assert.deepEqual(sideDirection("n"), [0, -1]);
+  assert.deepEqual(sideDirection("s"), [0, 1]);
+  assert.deepEqual(sideDirection("e"), [1, 0]);
+  assert.deepEqual(sideDirection("w"), [-1, 0]);
+  const [x, y] = sideDirection("sw")!;
+  assertClose(x, -Math.SQRT1_2);
+  assertClose(y, Math.SQRT1_2);
+  assert.equal(sideDirection("up"), null);
+  assert.equal(sideDirection("ns"), null);
+});
+
+test("pointAnchors put a point's label centered on a side first, above, then right, below, and left", () => {
+  const a = pointAnchors(10, 20);
+  assert.deepEqual(a.slice(0, 4).map(([, , ux, uy]) => [ux, uy]), [[0, -1], [1, 0], [0, 1], [-1, 0]]);
+  assert.equal(a.length, 8);
+  assert.ok(a.every(([x, y]) => x === 10 && y === 20));
+  assert.deepEqual(sideAnchors(1, 2, "e"), [[1, 2, 1, 0]]);
+  assert.deepEqual(sideAnchors(1, 2), pointAnchors(1, 2));
+  assert.deepEqual(sideAnchors(1, 2, "middle"), pointAnchors(1, 2));
+  assert.ok(POINT_LABEL_GAP > 0);
+});
+
+test("labelCenter keeps every label the same gap from its point, centered on the side it is on", () => {
+  const hw = 30, hh = 8, gap = 6;
+  // Above and to the right: centered, with the nearest edge `gap` away.
+  assert.deepEqual(labelCenter(100, 100, 0, -1, hw, hh, gap), [100, 100 - hh - gap]);
+  assert.deepEqual(labelCenter(100, 100, 1, 0, hw, hh, gap), [100 + hw + gap, 100]);
+  // On a diagonal, the nearest corner is `gap` away, for a wide label as for a narrow one.
+  for (const w of [5, 30, 80]) {
+    const [cx, cy] = labelCenter(0, 0, Math.SQRT1_2, -Math.SQRT1_2, w, hh, gap);
+    assertClose(Math.hypot(cx - w, cy + hh), gap);
+  }
+  // A direction that isn't a unit vector gives the same spot as its unit vector.
+  const [x1, y1] = labelCenter(0, 0, 2, 0, hw, hh, gap);
+  assert.deepEqual([x1, y1], [hw + gap, 0]);
+  assert.deepEqual(labelCenter(5, 7, 0, 0, hw, hh, gap), [5, 7]);
 });

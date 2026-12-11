@@ -30,7 +30,7 @@ import { enableDrag } from "../common/drag_points";
 import { OKABE_ITO, PlotLabel, SPAN_COLOR, SPAN_EDGE, SPAN_GRID, Scene, Vec3 } from "../common/scene3d";
 import { accumulate, angleBetween, angleKind, direction, signedAngle, snapDirection, turnSpiral, wrap } from "./angles";
 import { Pt } from "./geometry";
-import { FigureEnv, Widget, addButton, addSlider, anchorsAround, degrees, it, labelFont, showCalc, steadyDegrees, steadyDegreesTex, steadyFixed, steadyFixedTex, texNumber, showReadout } from "./widget";
+import { FigureEnv, pointGap, Widget, addButton, addSlider, anchorsAround, degrees, it, labelFont, showCalc, steadyDegrees, steadyDegreesTex, steadyFixed, steadyFixedTex, texNumber, showReadout } from "./widget";
 
 const v3 = ([x, y]: Pt): Vec3 => [x, y, 0];
 const tex = (t: string): PlotLabel => ({ text: t, tex: t });
@@ -222,12 +222,12 @@ function angleFigure(env: FigureEnv, measure: boolean): () => void {
     const bRadius = parts ? 6 : 4.5;
     s.dot(v3(B), bRadius, parts ? VERTEX : SIDE);
     const [bx, by] = s.project(v3(B));
-    s.labelAway(tex(parts ? "\\text{Vertex } B" : "B"), anchorsAround(bx, by).slice(3), parts ? VERTEX : SIDE, labelFont(s), bRadius + 4);
+    s.labelAway(tex(parts ? "\\text{Vertex } B" : "B"), anchorsAround(bx, by).slice(3), parts ? VERTEX : SIDE, labelFont(s), pointGap(s, bRadius));
     for (const k of ["A", "C"]) {
       const radius = square ? 4.5 : 6;
       s.dot(v3(pts[k]), radius, square ? SIDE : OKABE_ITO.blue);
       const [x, y] = s.project(v3(pts[k]));
-      s.labelAway(tex(k), anchorsAround(x, y), square ? SIDE : OKABE_ITO.blue, labelFont(s), radius + 4);
+      s.labelAway(tex(k), anchorsAround(x, y), square ? SIDE : OKABE_ITO.blue, labelFont(s), pointGap(s, radius));
     }
     if (parts) {
       // Each side's name, beside the side halfway from B to A (or to C), preferably outside the angle.

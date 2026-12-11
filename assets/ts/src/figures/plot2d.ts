@@ -7,7 +7,7 @@
 // with the Scene's canvas, and uses the Scene's labels, so that labels avoid each other.
 
 import { PlotLabel, Scene, gridStep, tickLabel, ticks } from "../common/scene3d";
-import { anchorsAround } from "./widget";
+import { anchorsAround, pointGap, sideAnchors } from "./widget";
 
 /** A rectangle of the canvas, in CSS pixels. */
 export interface Rect { x: number; y: number; w: number; h: number }
@@ -200,5 +200,14 @@ export class Plot2D {
   /** A label near the plot point (x, y), placed by the Scene to avoid other labels. */
   label(text: PlotLabel, x: number, y: number, color: string, anchors = anchorsAround(...this.px(x, y)), gap = 5): void {
     this.scene.labelAway(text, anchors, color, `${this.scene.px(16)}px serif`, gap);
+  }
+
+  /**
+   * The label of a dot of radius `dotRadius` (in pixels) at the plot point (x, y): on its `side` ("n", "e", "sw", …), if one
+   * is given, or else centered on the first clear side (above, right, below, left), then on a diagonal; `POINT_LABEL_GAP`
+   * pixels from the dot's edge.
+   */
+  pointLabel(text: PlotLabel, x: number, y: number, color: string, dotRadius: number, side?: string): void {
+    this.label(text, x, y, color, sideAnchors(...this.px(x, y), side), pointGap(this.scene, dotRadius));
   }
 }

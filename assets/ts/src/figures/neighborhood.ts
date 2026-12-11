@@ -14,7 +14,7 @@
 import { enableDrag } from "../common/drag_points";
 import { OKABE_ITO, PlotLabel, SPAN_COLOR, SPAN_EDGE, Vec3 } from "../common/scene3d";
 import { Blob, Pt, blobBoundary, circlePoints, distanceToBoundary, nearestOnBoundary, pointInPolygon } from "./geometry";
-import { Widget, anchorsAround, beginPlane, fixed, labelFont, steady, texHTML, showReadout } from "./widget";
+import { pointGap, Widget, anchorsAround, pointAnchors, beginPlane, fixed, labelFont, steady, texHTML, showReadout } from "./widget";
 
 const SET: Blob = { center: [0, 0], radius: 1.35, wobble: [[2, 0.22, 0.5], [3, 0.14, 2.2]] };
 const VIEW_EXTENT = 1.75;
@@ -91,7 +91,7 @@ export const neighborhood: Widget = env => {
 
     s.dot(v3(x), 5, OKABE_ITO.blue);
     const [sx, sy] = s.project(v3(x));
-    s.labelAway(tex("x", point), anchorsAround(sx, sy), OKABE_ITO.blue, labelFont(s), 5);
+    s.labelAway(tex("x", point), pointAnchors(sx, sy), OKABE_ITO.blue, labelFont(s), pointGap(s, 5));
     // The set's name, outside its upper-right edge.
     const corner = boundary.reduce((a, b) => (b[0] + b[1] > a[0] + a[1] ? b : a));
     const [cx, cy] = s.project(v3(corner));

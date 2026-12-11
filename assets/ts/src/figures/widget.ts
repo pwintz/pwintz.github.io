@@ -45,6 +45,47 @@ export function beginPlane(env: FigureEnv, center: Pt, extent: number): void {
 /** A label font for names of points and sets, enlarged on a large plot. */
 export const labelFont = (scene: Scene) => `${scene.px(17)}px serif`;
 
+/**
+ * The gap, in pixels, between a point's dot and its label (from the dot's edge to the nearest edge or corner of the
+ * label), the same in every figure. Pass `pointGap(scene, dotRadius)` as the gap of `Scene.labelAway`.
+ */
+export const POINT_LABEL_GAP = 5;
+
+/**
+ * The gap to pass to `Scene.labelAway` for the label of a dot of radius `dotRadius` pixels, so that the label is
+ * `POINT_LABEL_GAP` pixels from the dot's edge. (`labelAway` scales its gap with the size of the text, but the dots and this
+ * gap stay the same size.)
+ */
+export const pointGap = (scene: { textScale: number }, dotRadius: number) => (dotRadius + POINT_LABEL_GAP) / scene.textScale;
+
+/**
+ * Anchors for the label of a point at a canvas point, in order of preference: centered above, to the right, below,
+ * and to the left; then the diagonals, up-right first.
+ */
+export function pointAnchors(x: number, y: number): [number, number, number, number][] {
+  return [90, 0, -90, 180, 45, 135, -45, -135].map((deg): [number, number, number, number] => {
+    const t = (deg * Math.PI) / 180;
+    // Rounded, so that the sides are exactly 0 and ±1 (and not −0).
+    return [x, y, Math.round(Math.cos(t) * 1e12) / 1e12 + 0, Math.round(-Math.sin(t) * 1e12) / 1e12 + 0];
+  });
+}
+
+/** The direction (in pixels, y down) from a label's point to the label for a `label_side`, or null for an unknown side. */
+export function sideDirection(side: string): [number, number] | null {
+  if (side === "center") return [0, 0];
+  if (!/^(n|s|e|w|ne|nw|se|sw)$/.test(side)) return null;
+  const x = (side.includes("e") ? 1 : 0) - (side.includes("w") ? 1 : 0);
+  const y = (side.includes("s") ? 1 : 0) - (side.includes("n") ? 1 : 0);
+  const len = Math.hypot(x, y);
+  return [x / len, y / len];
+}
+
+/** The anchors for a point's label: on its `side` (see `sideDirection`), if one is given, or else `pointAnchors`. */
+export function sideAnchors(x: number, y: number, side?: string): [number, number, number, number][] {
+  const dir = side ? sideDirection(side) : null;
+  return dir ? [[x, y, dir[0], dir[1]]] : pointAnchors(x, y);
+}
+
 /** Anchors for `Scene.labelAway` around a canvas point, in order of preference: up-right first, then around. */
 export function anchorsAround(x: number, y: number): [number, number, number, number][] {
   return [45, 135, -45, -135, 90, 0, 180, -90].map((deg): [number, number, number, number] => {

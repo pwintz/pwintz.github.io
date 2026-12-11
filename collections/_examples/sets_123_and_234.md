@@ -2,13 +2,25 @@
 published: false
 title: '$A = \setdef{1, 2, 3}$ and $B = \setdef{2, 3, 4}$'
 level: elementary
+figure:
+  widget: venn
+  aspect: 16 / 9
+  params:
+    show: [union, intersection, difference]
+    sets: { a: [1, 2, 3], b: [2, 3, 4] }
+    drag: false
+  caption: |-
+    The sets $A = \setdef{1, 2, 3}$ and $B = \setdef{2, 3, 4}$ (the disks), and their union, intersection, or set difference (shaded), chosen with the buttons.
+  alt: "A Venn diagram of A = {1, 2, 3} and B = {2, 3, 4}, with 1 in A only, 2 and 3 in both sets, and 4 in B only. Buttons choose whether the union {1, 2, 3, 4}, the intersection {2, 3}, or the set difference A minus B = {1} is highlighted and listed."
 values:
   set_union: '$A \cup B = \setdef{1, 2, 3, 4}$'
   set_intersection: '$A \cap B = \setdef{2, 3}$'
   set_difference: '$A \setdiff B = \setdef{1}$'
 why:
+  set_union: >-
+    The union of $A = \setdef{1, 2, 3}$ and $B = \setdef{2, 3, 4}$ has everything that is in $A$ or in $B$ (or in both).
+  set_intersection: >-
+    The intersection of $A = \setdef{1, 2, 3}$ and $B = \setdef{2, 3, 4}$ has everything that is in both $A$ and $B$.
   set_difference: >-
     In the other order, $B \setdiff A = \setdef{4}$.
-  set_intersection: >-
-    The union has everything in $A$ or $B$ (or both), and the intersection has everything in both.
 ---

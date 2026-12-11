@@ -18,7 +18,7 @@ levels:
         x: [-1, 4.5]
         y: [-1, 4.5]
       caption: |-
-        The complex number $z = 3 + 4 i$ in the complex plane, with its real part $a$ (blue), its imaginary part $b$ (dark red), its modulus $\abs{z}$ (vermillion), and its [argument](/dictionary/definitions/complex-argument) $\theta$ (green), with an arrowhead showing the direction of rotation.
+        The complex number $z = 3 + 4 i$ in the complex plane, with its real part $a$ (blue), its imaginary part $b$ (dark red), its modulus $\abs{z}$ (orange), and its [argument](/dictionary/definitions/complex-argument) $\theta$ (green), with an arrowhead showing the direction of rotation.
       alt: "The complex number 3 + 4i as a vector from the origin with length 5, its real part 3 and imaginary part 4, and its argument theta, the angle from the positive real axis."
 properties:
   - |-

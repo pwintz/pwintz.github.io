@@ -20,7 +20,7 @@ import { addAnimation, fitHeight } from "./animation";
 import { Pt } from "./geometry";
 import { integrate } from "./plane_figure";
 import { Plot2D, Rect } from "./plot2d";
-import { Widget, addSelect, anchorsAround, showCalc, steadyFixedTex, texColor, showReadout } from "./widget";
+import { pointGap, Widget, addSelect, anchorsAround, pointAnchors, showCalc, steadyFixedTex, texColor, showReadout } from "./widget";
 
 export interface LyapunovSystem {
   /** The menu's text. */
@@ -525,7 +525,7 @@ export const lyapunov: Widget = env => {
     nameAt([sys.x[1], 0, 0], { text: "x₁", tex: "x_1" });
     nameAt([0, sys.y[1], 0], { text: "x₂", tex: "x_2" });
     const [lx, ly] = s.project([x[0], x[1], 0]);
-    s.labelAway({ text: "x(t)", tex: "x(t)" }, anchorsAround(lx, ly), STATE, font, 5);
+    s.labelAway({ text: "x(t)", tex: "x(t)" }, pointAnchors(lx, ly), STATE, font, pointGap(s, 5));
     ctx.restore();
 
     // The graph of V(x(t)).

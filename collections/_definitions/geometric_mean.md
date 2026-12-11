@@ -23,7 +23,7 @@ levels:
           data: [2, 9, 1.5]
         aspect: 5 / 4
         caption: |-
-          Bars of heights $1$, $x_1$, $x_1 x_2$, and $x_1 x_2 x_3$ for the factors $2$, $9$, and $1.5$ (blue), and of heights $1$, $g$, $g^2$, and $g^3$ for their geometric mean $g$ (vermillion), with the ratios between neighboring bars and the cumulative ratio.
+          Bars of heights $1$, $x_1$, $x_1 x_2$, and $x_1 x_2 x_3$ for the factors $2$, $9$, and $1.5$ (blue), and of heights $1$, $g$, $g^2$, and $g^3$ for their geometric mean $g$ (orange), with the ratios between neighboring bars and the cumulative ratio.
           Drag the tops of the blue bars.
         alt: "Two bar charts. In the first, the values 1, 2, 18, and 27, each the previous times 2, 9, and 1.5. In the second, the values 1, 3, 9, and 27, each the previous times the geometric mean g = 3 of those factors. Both reach 27, a total factor of 27. The factors in the first chart can be changed, and the second chart follows their geometric mean."
         text_after: |-

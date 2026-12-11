@@ -17,6 +17,7 @@ examples:
       $A$ and $B$ overlap, so their ordinary union $\setdef{\text{apple}, \text{orange}, \text{banana}}$ is not a disjoint union in either sense.
       The tagged disjoint union keeps both copies of orange, so it has $4$ elements.
 see_also:
+  - union_vs_disjoint_union
   - set_operations
   - types_of_adding
   - types_of_collections

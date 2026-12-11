@@ -11,7 +11,7 @@
 import { enableDrag } from "../common/drag_points";
 import { OKABE_ITO, PlotLabel, SPAN_COLOR, SPAN_EDGE, Vec3 } from "../common/scene3d";
 import { Blob, Pt, blobBoundary, circlePoints, distanceToBoundary, firstBasisBall, pointInPolygon, scaleAbout, translate } from "./geometry";
-import { Widget, anchorsAround, beginPlane, labelFont, steady, showReadout } from "./widget";
+import { pointGap, Widget, anchorsAround, beginPlane, labelFont, steady, showReadout } from "./widget";
 
 const U_BLOB: Blob = { center: [0.3, 0.1], radius: 1.2, wobble: [[2, 0.2, 1.1], [3, 0.12, 0.3]] };
 const VIEW_EXTENT = 1.6;
@@ -103,7 +103,7 @@ export const neighborhoodBasis: Widget = env => {
       const [bx, by] = s.project([x[0] + Math.cos(t) / j, x[1] + Math.sin(t) / j, 0]);
       s.labelAway(ballLabel(j), [[bx, by, Math.cos(t), -Math.sin(t)]], j === k ? FITS.stroke : BALL, labelFont(s), 4);
     }
-    s.labelAway({ text: "x", tex: "x" }, anchorsAround(sx, sy).slice(2), POINT, labelFont(s), 4);
+    s.labelAway({ text: "x", tex: "x" }, anchorsAround(sx, sy).slice(2), POINT, labelFont(s), pointGap(s, 4));
     const corner = U.reduce((a, b) => (b[0] + b[1] > a[0] + a[1] ? b : a));
     const [cx, cy] = s.project(v3(corner));
     s.labelAway({ text: name, tex: name }, anchorsAround(cx, cy), SPAN_EDGE, labelFont(s), 6);

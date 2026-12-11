@@ -309,8 +309,7 @@ export const distances: Widget = env => {
     }
     for (const [name, v] of Object.entries(pts)) {
       plot.dot(v[0], v[1], 6, POINT_COLOR);
-      // Farther from the dot than the default gap (which is measured from its center), so the name doesn't crowd it.
-      plot.label({ text: name, tex: name }, v[0], v[1], POINT_COLOR, undefined, 15);
+      plot.pointLabel({ text: name, tex: name }, v[0], v[1], POINT_COLOR, 6);
     }
     s.finish();
   };

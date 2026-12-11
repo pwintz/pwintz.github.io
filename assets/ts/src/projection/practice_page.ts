@@ -424,13 +424,13 @@ function stepPlotCheck(p: Problem, prereqs: number[]): Step {
     hints = [`On your line, ${$(`y = ${slashTex(c0)}`)} at ${$("x = 0")}, and \\(y\\) changes by ${$(slashTex(c1))} for each step of 1 to the right. Read the same values from the blue line, using the labels on the axes.`];
     worked = `<p>The blue line is ${$(`y = ${lineTex(c0, c1)}`)}: at ${$("x = 0")} its height is ${$(slashTex(c0))}, and its slope is ${$(slashTex(c1))}.</p>`;
   } else if (p.kind === "lsq") {
-    what = `The plot draws ${$("A\\vect{x}_*")} (vermillion) as the page computed it, reached from the origin by the dashed arrows ${$("x_1 \\vect{a}_1")} and then ${$("x_2 \\vect{a}_2")}, along the columns of \\(A\\).`;
+    what = `The plot draws ${$("A\\vect{x}_*")} (orange) as the page computed it, reached from the origin by the dashed arrows ${$("x_1 \\vect{a}_1")} and then ${$("x_2 \\vect{a}_2")}, along the columns of \\(A\\).`;
     question = `Does each dashed arrow look like your entry of ${$("\\vect{x}_*")} times its column?`;
     hints = [`Compare the length of each dashed arrow with the length of its column ${$("\\vect{a}_i")}: the ratio is ${$("|x_i|")}, and the arrow points the opposite way when ${$("x_i")} is negative.`];
     worked = `<p>With ${$(`\\vect{x}_* = ${vecTex(xstar)}`)}, the dashed arrows are ${xstar.map((c, i) => $(`${parenTex(c)} \\vect{a}_{${i + 1}}`)).join(" and ")}, and they end at ${$(`A\\vect{x}_* = ${vecTex(proj)}`)}.</p>`;
   } else {
     const name = family === "proj" ? "\\vect{p}" : "A\\vect{x}_*";
-    what = `The plot draws the projection ${$(name)} (vermillion) as the page computed it, without its values.`;
+    what = `The plot draws the projection ${$(name)} (orange) as the page computed it, without its values.`;
     question = `Is your projection close to the tip of ${$(name)} in the plot?`;
     hints = [`Read the coordinates of the tip of ${$(name)} from the labels on the axes, and compare them with the entries you found.`];
     worked = `<p>The tip of ${$(name)} in the plot is at ${$(vecTex(proj))}, the projection found above.</p>`;

@@ -32,6 +32,8 @@ import { distances } from "./figures/distances";
 import { discreteDistribution } from "./figures/discrete_distribution";
 import { complexPoint } from "./figures/complex_point";
 import { eulerMethod } from "./figures/euler_method";
+import { extremumSeeking } from "./figures/extremum_seeking";
+import { filterResponse } from "./figures/filter_response";
 import { functionGraph } from "./figures/function_graph";
 import { functionLimit } from "./figures/function_limit";
 import { kernelMap } from "./figures/kernel_map";
@@ -39,6 +41,7 @@ import { functionPlot } from "./figures/function_plot";
 import { integral } from "./figures/integral";
 import { kSelection } from "./figures/k_selection";
 import { listConvolution } from "./figures/list_convolution";
+import { matchedFilter } from "./figures/matched_filter";
 import { lyapunov } from "./figures/lyapunov";
 import { neighborhood } from "./figures/neighborhood";
 import { neighborhoodBasis } from "./figures/neighborhood_basis";
@@ -46,6 +49,7 @@ import { operationTable } from "./figures/operation_table";
 import { permutationCountWidget } from "./figures/permutation_count";
 import { planeFigure } from "./figures/plane_figure";
 import { polynomialRoots } from "./figures/polynomial_roots";
+import { primeSieve } from "./figures/prime_sieve";
 import { probabilityTree } from "./figures/probability_tree";
 import { quadcopter } from "./figures/quadcopter";
 import { rotation } from "./figures/rotation";
@@ -62,6 +66,10 @@ import { refraction } from "./figures/refraction";
 import { regression } from "./figures/regression";
 import { sequenceLimit } from "./figures/sequence_limit";
 import { waveSum } from "./figures/wave_sum";
+import { zetaWidget } from "./figures/zeta";
+import { interpolation } from "./figures/interpolation";
+import { localExtremum } from "./figures/local_extremum";
+import { trackingRendezvous } from "./figures/tracking_rendezvous";
 import { FigureEnv, Widget } from "./figures/widget";
 
 const WIDGETS: Record<string, Widget> = {
@@ -80,6 +88,8 @@ const WIDGETS: Record<string, Widget> = {
   "distances": distances,
   "dot-product": dotProduct,
   "euler-method": eulerMethod,
+  "extremum-seeking": extremumSeeking,
+  "filter-response": filterResponse,
   "complex-point": complexPoint,
   "function-graph": functionGraph,
   "function-limit": functionLimit,
@@ -88,6 +98,7 @@ const WIDGETS: Record<string, Widget> = {
   "integral": integral,
   "k-selection": kSelection,
   "list-convolution": listConvolution,
+  "matched-filter": matchedFilter,
   "lyapunov": lyapunov,
   "neighborhood": neighborhood,
   "neighborhood-basis": neighborhoodBasis,
@@ -95,6 +106,7 @@ const WIDGETS: Record<string, Widget> = {
   "permutation-count": permutationCountWidget,
   "plane": planeFigure,
   "polynomial-roots": polynomialRoots,
+  "prime-sieve": primeSieve,
   "probability-tree": probabilityTree,
   "quadcopter": quadcopter,
   "rotation": rotation,
@@ -111,6 +123,10 @@ const WIDGETS: Record<string, Widget> = {
   "sequence-limit": sequenceLimit,
   "wave-sum": waveSum,
   "weighted-average": weightedAverage,
+  "zeta": zetaWidget,
+  "interpolation": interpolation,
+  "local-extremum": localExtremum,
+  "tracking-rendezvous": trackingRendezvous,
 };
 
 /** Fills the math labels of a figure's controls (mathLabel in ./figures/widget.ts) once MathJax can typeset them. */
