@@ -21,11 +21,17 @@ figure:
   alt: "A solution of the timer: it increases from 0 to 1 at slope 1, then jumps back to 0, over and over."
 # Note: Solutions to the timer system are not inherently maximal---we can stop a solution prematurely. So, we need to consider a maximal solution to ensure it is complete.
 is: [
+  hybrid_arc,
+  solution_hybrid_system,
   complete_solution,
   maximal_solution
 ]
 is_not: [zeno_solution]
 why:
+  hybrid_arc: >-
+    A maximal solution of the timer is a hybrid arc, because its domain is a hybrid time domain, and between jumps it increases at slope $1$, so $t \mapsto \phi(t, j)$ is absolutely continuous on each interval of flow.
+  solution_hybrid_system: >-
+    A maximal solution of the timer satisfies the conditions for a solution of the timer hybrid system: it flows with $\dot{\tau} = 1$ in $C = [0, 1]$, and it jumps only from $\tau = 1$, which is in $D$, to $\tau^{+} = 0$.
   maximal_solution: >-
     A maximal solution of the timer is maximal by choice, since a solution of the timer that stops early is not maximal (see the restricted solution below).
   zeno_solution: >-

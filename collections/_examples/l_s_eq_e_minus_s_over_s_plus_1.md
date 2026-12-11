@@ -15,6 +15,8 @@ figure:
     Set $\omega$.
   alt: "The Bode plot of e^(-s)/(s + 1), whose phase falls without bound as the frequency increases, and its Nyquist plot, which spirals into 0, with the gain margin of about 2.26, read where the phase first reaches -180 degrees. The frequency can be changed, and its point is marked on both plots."
 values:
+  sensitivity_function: '$S(s) = (s + 1)/(s + 1 + e^{-s})$'
+  complementary_sensitivity_function: '$T(s) = e^{-s}/(s + 1 + e^{-s})$'
   bode_plot: |-
     The magnitude $-10 \log_{10}(1 + \omega^2)$ decibels, the same as for $1/(s + 1)$, and the phase $-\omega - \arctan(\omega)$ radians, which decreases without bound
   nyquist_plot: |-
@@ -22,6 +24,11 @@ values:
   gain_margin: 'about $2.26$ (about $7.1$ dB), at $\omega \approx 2.03$'
   phase_margin: 'infinite'
 why:
+  sensitivity_function: >-
+    The sensitivity function of the loop $L(s) = e^{-s}/(s + 1)$ is $S = 1/(1 + L) = (s + 1)/(s + 1 + e^{-s})$.
+    Its largest magnitude is about $1.84$, near $\omega \approx 1.88$, where the delay turns the feedback from reducing disturbances into amplifying them.
+  complementary_sensitivity_function: >-
+    The complementary sensitivity function of the loop $L(s) = e^{-s}/(s + 1)$ is $T = L/(1 + L) = e^{-s}/(s + 1 + e^{-s})$, with the delay $e^{-s}$ in its numerator: the output cannot respond to a change in the set point for $1$ second.
   bode_plot: >-
     The Bode plot of $L(s) = e^{-s}/(s + 1)$ is the Bode plot of $1/(s + 1)$ with the phase of the delay, $-\omega$ radians, added, because the delay $e^{-s}$ has magnitude $\abs{e^{-i \omega}} = 1$ at every frequency.
   nyquist_plot: >-

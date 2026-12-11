@@ -4,15 +4,21 @@ title: 'Integrator $\dot{x} = u$, $y = x$'
 level: undergraduate
 is: [
   passive,
-  lossless
+  lossless,
+  positive_real
 ]
 is_not: [
+  strictly_positive_real,
   input_strictly_passive,
   output_strictly_passive,
   strictly_passive,
   input_to_state_stable
 ]
 why:
+  positive_real: >-
+    The integrator $\dot{x} = u$, $y = x$, with the transfer function $1/s$, is positive real: its only pole, $s = 0$, is simple with the residue $1 > 0$, and $\operatorname{Re}\bigl(1/(i \omega)\bigr) = 0$ for every $\omega \neq 0$.
+  strictly_positive_real: >-
+    The integrator $\dot{x} = u$, $y = x$, with the transfer function $1/s$, is not strictly positive real, because its pole $s = 0$ does not have negative real part: shifting it to $1/(s - \varepsilon)$ puts the pole in the right half-plane.
   strictly_passive: >-
     The integrator is not strictly passive, because it dissipates no energy: $\dot{V} = u y$ exactly, with $V = \frac{1}{2} x^2$.
   lossless: >-
