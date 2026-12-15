@@ -1,5 +1,9 @@
 ---
-published: false
+# TODO: Separate into high school and undergraduate level. 
+# - For the high school level, show an animated figure that shows how the possoin distribution matches the histogrpm of how many independent events happen in a fixed unit of time.
+# - I imagine having dots coming down a pipeline with random spacing. Then we split them into different bin sizes and make a histrogram for the amount of dots in each bin. The bin widths is a slider, as is \lambda.
+# - For the undergraduate level, add a text summary of the shown data. Like, for k=2: "The probability of the even happening twice in the unit of time is P(X = 2) = 12%."
+# - Reset to published:false when you make these changes.
 title: Poisson Distribution
 term: Poisson distribution
 applies_to: random variables

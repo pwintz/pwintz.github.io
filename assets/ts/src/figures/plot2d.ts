@@ -197,6 +197,20 @@ export class Plot2D {
     }
   }
 
+  /** A filled diamond (a square standing on a corner) at the plot point (x, y), `radius` pixels from its center to each corner. */
+  diamond(x: number, y: number, radius: number, color: string): void {
+    const ctx = this.ctx;
+    const [px, py] = this.px(x, y);
+    ctx.beginPath();
+    ctx.moveTo(px, py - radius);
+    ctx.lineTo(px + radius, py);
+    ctx.lineTo(px, py + radius);
+    ctx.lineTo(px - radius, py);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
   /** A label near the plot point (x, y), placed by the Scene to avoid other labels. */
   label(text: PlotLabel, x: number, y: number, color: string, anchors = anchorsAround(...this.px(x, y)), gap = 5): void {
     this.scene.labelAway(text, anchors, color, `${this.scene.px(16)}px serif`, gap);

@@ -7,6 +7,7 @@ synonyms: [htd]
 levels:
   graduate:
     context: "the framework of Goebel, Sanfelice, and Teel"
+    # TODO: Revise based on Ricardo's recent revision to the definition of a hybrid time domain.
     text: |-
       A _compact hybrid time domain_ is a set $E \subset [0, \infty) \times \setdef{0, 1, 2, \dots}$ of the form
 
@@ -33,9 +34,9 @@ levels:
         points:
           - { at: [2.5, 2] }
         segments:
-          - { from: [1, 0], to: [1, 1], color: 6, dash: true }
-          - { from: [2.5, 1], to: [2.5, 2], color: 6, dash: true }
-          - { from: [2.5, 2], to: [2.5, 3], color: 6, dash: true }
+          - { from: [1, 0], to: [1, 1], color: 7, dash: true }
+          - { from: [2.5, 1], to: [2.5, 2], color: 7, dash: true }
+          - { from: [2.5, 2], to: [2.5, 3], color: 7, dash: true }
       caption: |-
         The hybrid time domain $E = \bigl([0, 1] \times \setdef{0}\bigr) \cup \bigl([1, 2.5] \times \setdef{1}\bigr) \cup \bigl(\setdef{2.5} \times \setdef{2}\bigr) \cup \bigl([2.5, \infty) \times \setdef{3}\bigr)$, with dashed segments at the jumps.
       alt: "A hybrid time domain: the times from 0 to 1 with no jumps, the times from 1 to 2.5 after one jump, the single time 2.5 after two jumps, and every time from 2.5 on after three jumps."

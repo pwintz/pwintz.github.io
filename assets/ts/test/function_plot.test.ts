@@ -2,7 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { assertClose } from "./helpers";
 import { cantorFunction, parseFormula } from "../src/figures/expression";
-import { awayFromGraph, fitRange, lambdaAt, sampleRuns, termName, termText, zoomRange, nearestPart } from "../src/figures/function_plot";
+import {
+  awayFromGraph, fitRange, lambdaAt, sampleRuns, sampleTipTex, termName, termText, uniformSample, zoomRange, nearestPart,
+} from "../src/figures/function_plot";
+import { seeded } from "../src/figures/matched_filter";
 import { tickLabel } from "../src/common/scene3d";
 import { equalRanges } from "../src/figures/plot2d";
 
@@ -150,4 +153,34 @@ test("lambdaAt goes from 0 to 1 and back once a period", () => {
   assertClose(lambdaAt(2, 8), 0.5);
   assertClose(lambdaAt(4, 8), 1);
   assertClose(lambdaAt(8, 8), 0);
+});
+
+test("uniformSample draws hundredths from the whole interval, the same ones for the same seed", () => {
+  const xs = uniformSample(seeded(1), 2000, -1, 1);
+  assert.equal(xs.length, 2000);
+  for (const x of xs) {
+    assert.ok(x >= -1 && x <= 1);
+    assertClose(x * 100, Math.round(x * 100));
+  }
+  // Both halves of the interval, and both ends, which are hundredths too.
+  assert.ok(xs.filter(x => x < 0).length > 900 && xs.filter(x => x > 0).length > 900);
+  assert.ok(xs.includes(-1) && xs.includes(1));
+  assert.deepEqual(uniformSample(seeded(1), 20, -1, 1), xs.slice(0, 20));
+  assert.notDeepEqual(uniformSample(seeded(2), 20, -1, 1), xs.slice(0, 20));
+});
+
+test("uniformSample picks a value by where the random number falls, and nothing from an interval without hundredths", () => {
+  // The 201 hundredths from -1 to 1 split [0, 1) evenly, so 0 gives -1, 0.5 gives 0, and just under 1 gives 1.
+  const values = [0, 0.5, 0.999999];
+  let i = 0;
+  assert.deepEqual(uniformSample(() => values[i++], 3, -1, 1), [-1, 0, 1]);
+  assert.deepEqual(uniformSample(() => 0.5, 1, 0.5, 0.5), [0.5]);
+  assert.deepEqual(uniformSample(() => 0.5, 3, 0.001, 0.009), []);
+});
+
+test("sampleTipTex names a value of the sample and its point on the graph", () => {
+  assert.deepEqual(sampleTipTex(["X", "Y"], 0.42, 0.42 * 0.42), ["X = 0.42", "(X, Y) = (0.42, 0.1764)"]);
+  assert.deepEqual(sampleTipTex(["x", "y"], -0.5, 0.25), ["x = -0.5", "(x, y) = (-0.5, 0.25)"]);
+  assert.deepEqual(sampleTipTex(["X", "Y"], -1, 1), ["X = -1", "(X, Y) = (-1, 1)"]);
+  assert.deepEqual(sampleTipTex(["X", "Y"], 0.03, 0.03 * 0.03), ["X = 0.03", "(X, Y) = (0.03, 0.0009)"]);
 });

@@ -1,4 +1,5 @@
 ---
+# TODO: Add a figure for the high school version that illustrates the relationship between the input and output frequencies and amplitutde. Include a transient.
 published: false
 title: Frequency Response
 term: frequency response

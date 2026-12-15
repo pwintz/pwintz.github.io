@@ -1,4 +1,7 @@
 ---
+# TODO: 
+# - Create an item for the logisitc curve.
+# - Create a figure showing logistic regression, matching the design of the linear regressino.
 published: false
 title: Logistic Regression
 term: logistic regression
@@ -25,10 +28,12 @@ properties:
   - |-
     In logistic regression, the log-odds is a linear function of $x$:
 
-    $$\ln \frac{p(x)}{1 - p(x)} = \beta_0 + \beta\trans x.$$
+    $$\ln \left(\frac{p(x)}{1 - p(x)}\right) = \beta_0 + \beta\trans x.$$
+  # TODO: Link formula
   - |-
     The log-likelihood of logistic regression is concave, but its maximizer has no closed-form formula, so the parameters are computed numerically.
   - |-
     Logistic regression is used for classification by predicting "yes" when $p(x) \geq \frac{1}{2}$, which happens when $\beta_0 + \beta\trans x \geq 0$.
 ---
+<!-- TODO: Make a page for "regression vs. classification" -->
 Despite the name "regression," logistic regression is mostly used for classification.

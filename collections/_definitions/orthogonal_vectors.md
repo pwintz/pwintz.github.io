@@ -1,4 +1,8 @@
 ---
+# TODO: Make the figure show the assessment of whether the vectors are orthogonal using the new, more conspicuous formatting. 
+# - Use the macros for the vectors. 
+# - Simplify the equations in the overlay box.
+# - Use the colorcodding for \theta for \cos(\theta) in the overlay box also.
 published: false
 title: Orthogonal Vectors
 term: orthogonal

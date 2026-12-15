@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { assertClose } from "./helpers";
 import { beatLines, interferenceLines, sumAmplitude } from "../src/figures/wave_sum";
 import { criticalAngle, refractedAngle, snellLines } from "../src/figures/refraction";
-import { fit, fitLines, interpolant } from "../src/figures/regression";
+import { fit, fitLines, interpolant, pointName, visibleRange } from "../src/figures/regression";
 import { D_MAX, D_MIN, SEQUENCES, distanceText, epsilonFromD, epsilonText, findN, nAxisStep, termsShown } from "../src/figures/sequence_limit";
 import { eigenpairs } from "../src/figures/eigen_drag";
 
@@ -55,9 +55,28 @@ test("least squares lines, covariance, and correlation", () => {
   assertClose(g.a!, 0.3);
   // a and b keep room for 2 digits before the point.
   assert.equal(fitLines(g, ["line"])[0], "y = a + b x = {\\phantom{88.88}\\llap{0.30}} + {\\phantom{88.88}\\llap{0.90}} x");
+  // Only the residuals are colored (orange), not the whole sum.
+  assert.equal(fitLines(g, ["line"])[1], "\\sum_{i} \\bigl({\\color[RGB]{213,94,0}{y_i - (a + b x_i)}}\\bigr)^2 = 1.90");
   assert.equal(fit([[1, 1], [1, 2]]).b, null);
+  assert.deepEqual(pointName(0), { text: "(x₁, y₁)", tex: "(x_{1}, y_{1})" });
+  assert.deepEqual(pointName(11), { text: "(x₁₂, y₁₂)", tex: "(x_{12}, y_{12})" });
+  // y = 1 + 2x enters the square [0, 6]² at x = 0 (y = 1) and leaves through the top at x = 2.5.
+  assert.deepEqual(visibleRange(1, 2, 0, 6), [0, 2.5]);
+  assert.deepEqual(visibleRange(6, -1, 0, 6), [0, 6]);
+  assert.deepEqual(visibleRange(3, 0, 0, 6), [0, 6]);
+  assert.equal(visibleRange(7, 0, 0, 6), null);
+  assert.equal(visibleRange(-20, 1, 0, 6), null);
   assert.match(fitLines(fit([[1, 1], [1, 2]]), ["line"])[0], /no line/);
   assert.match(fitLines(fit([[1, 2], [3, 2]]), ["correlation"])[0], /undefined/);
+});
+
+test("the regression figure writes the correlation and covariance in the notation of data or of random variables", () => {
+  const g = fit([[1, 1], [2, 3], [3, 2], [4, 4], [5, 5]]);
+  assert.equal(fitLines(g, ["correlation"])[0], "r = \\frac{\\operatorname{Cov}}{\\sigma_x \\sigma_y} = \\frac{1.80}{(1.41)(1.41)} = 0.90");
+  assert.equal(fitLines(g, ["correlation"], "random-variables")[0],
+    "\\rho(X, Y) = \\frac{\\operatorname{Cov}(X, Y)}{\\sigma_X \\sigma_Y} = \\frac{1.80}{(1.41)(1.41)} = 0.90");
+  assert.equal(fitLines(g, ["covariance"], "random-variables")[0], "\\operatorname{Cov}(X, Y) = \\mathbb{E}[(X - \\mu_X)(Y - \\mu_Y)] = 1.80");
+  assert.match(fitLines(fit([[1, 2], [3, 2]]), ["correlation"], "random-variables")[0], /\\sigma_X \\sigma_Y = 0$/);
 });
 
 test("the n axis of a limit of a sequence zooms to N", () => {
@@ -156,5 +175,5 @@ test("the interpolant passes through every point, unless two points share an x b
   assertClose(interpolant([[0, 0], [1, 1], [1, 1], [2, 4]])!(3), 9, 1e-9);
   assert.equal(interpolant([[0, 0], [1, 1], [1, 2]]), null);
   assert.equal(fit([[0, 0], [1, 1], [1, 2]]).interpolates, false);
-  assert.deepEqual(fitLines(fit(points), ["interpolant"]), ["\\sum_{i} \\bigl(y_i - p(x_i)\\bigr)^2 = 0.00"]);
+  assert.deepEqual(fitLines(fit(points), ["interpolant"]), ["\\sum_{i} \\bigl(y_i - {\\color[RGB]{0,158,115}{p}}(x_i)\\bigr)^2 = 0.00"]);
 });

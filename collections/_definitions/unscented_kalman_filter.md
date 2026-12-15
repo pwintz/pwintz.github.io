@@ -6,6 +6,7 @@ synonyms: [UKF]
 levels:
   high-school:
     text: |-
+      
       An _unscented Kalman filter_ is a version of the [Kalman filter](/dictionary/definitions/kalman-filter) for systems that are not linear.
       Instead of approximating the system by a linear one, it represents the current estimate and its uncertainty by a few carefully chosen sample points, passes each point through the system's model, and computes the new estimate and uncertainty from the results.
   graduate:

@@ -14,6 +14,12 @@ levels:
       $$P(x) = \varphi(\tau(x), x),$$
 
       where $\varphi(t, x)$ is the solution at time $t$ that starts at $x$, and $\tau(x) > 0$ is the first time when that solution returns to $\Sigma$.
+    # TODO: Change the figure in the following ways:
+    # - Add animation. 
+    # - Add a key to label \Sigma, \gamma, and \phi. 
+    # - Allow dragging x_0 and \Sigma. 
+    # - Give a few options for vector fields.
+    # - Show a conclusion box at the bottom that shows if \gamma is asymptotically stable.
     figure:
       widget: plane
       aspect: 1 / 1
@@ -34,6 +40,7 @@ levels:
         The vector field of $\dot{r} = r (1 - r^2) / 10$, $\dot{\theta} = 1$, with its periodic orbit $\gamma$, the circle $r = 1$ (green, dashed), the Poincaré section $\Sigma$ (orange), and a solution (blue) that crosses $\Sigma$ at $x_0$, $x_1 = P(x_0)$, $x_2 = P(x_1)$, and so on.
       alt: "A vector field in the plane whose solutions spiral out toward the unit circle, a periodic orbit. A segment along the positive x-axis is the Poincaré section. One solution starts at x_0 = 0.2 and crosses the section at x_1, x_2, and further points that approach the periodic orbit."
 properties:
+  # TODO: Link "fixed point", continuous-time system, discrete-time system, dimension (of a manifold), and section.
   - |-
     The point $x^{\ast}$ where $\gamma$ crosses $\Sigma$ is a [fixed point](/dictionary/definitions/fixed-point) of the Poincaré map: $P(x^{\ast}) = x^{\ast}$.
     Each [periodic orbit](/dictionary/definitions/periodic-orbit) that crosses $\Sigma$ once corresponds to a fixed point of $P$.

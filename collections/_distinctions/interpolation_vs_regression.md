@@ -13,7 +13,7 @@ figure:
     show: [interpolant, line]
     points: [[0.5, 1], [1.5, 2.5], [2.5, 2], [3.5, 4], [4.5, 3.5], [5.5, 5.5]]
   caption: |-
-    Data points, the polynomial $p$ through all of them (green), and their least squares line (yellow) with its errors (dashed). Drag the points.
+    Data points, the polynomial $p$ through all of them (green), and their least squares line (black) with its errors (orange, dashed). Drag the points.
   alt: "Six data points that lie roughly along a line, the polynomial of degree 5 that passes through all of them, and the least squares line, which passes through none of them. Moving a point bends the polynomial a lot, between and beyond the data points, and moves the line a little."
 terms:
   - interpolation

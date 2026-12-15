@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'Training a neural network by gradient descent on its loss'
 level: undergraduate
 is: [

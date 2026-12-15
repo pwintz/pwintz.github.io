@@ -1,5 +1,4 @@
 ---
-published: false
 title: Quasiconvex Function
 term: quasiconvex function
 applies_to: real-valued functions
@@ -24,6 +23,7 @@ levels:
       caption: |-
         The graph of $f(x) = \sqrt{\abs{x}}$ (blue), two points on the graph (dots), and the horizontal line through the higher of the two points (dashed).
       alt: "The graph of a quasiconvex function that is not convex, with a corner at its minimum at the origin, the points on it at x = -1 and x = 3, and the height of the higher point, which the graph stays below between them."
+  # TODO: Add a figure to the undergraduate version.
   undergraduate:
     text: |-
       Consider a function $f : C \to \reals$ on a [convex set](/dictionary/definitions/convex-set) $C$.
@@ -47,10 +47,11 @@ properties:
     1. $f$ is nondecreasing,
     2. $f$ is nonincreasing, or
     3. there is a point $c \in I$ such that $f$ is nonincreasing on the part of $I$ to the left of $c$ and nondecreasing on the part of $I$ to the right of $c$.
-  - |-
-    A [differentiable](/dictionary/definitions/differentiable) function $f$ on an open [convex set](/dictionary/definitions/convex-set) $C$ in $\reals^n$ is quasiconvex if and only if, for all $\vect{x}, \vect{y} \in C$,
-
-    $$f(\vect{y}) \leq f(\vect{x}) \implies \nabla f(\vect{x}) \cdot (\vect{y} - \vect{x}) \leq 0.$$
+  # TODO: I need to double check this. It looks like the condition for pseudoconvexity.
+#   - |-
+#     A [differentiable](/dictionary/definitions/differentiable) function $f$ on an open [convex set](/dictionary/definitions/convex-set) $C$ in $\reals^n$ is quasiconvex if and only if, for all $\vect{x}, \vect{y} \in C$,
+# 
+#     $$f(\vect{y}) \leq f(\vect{x}) \implies \nabla f(\vect{x}) \cdot (\vect{y} - \vect{x}) \leq 0.$$
   - |-
     Every strict local minimizer of a quasiconvex function is the unique global [minimizer](/dictionary/definitions/minimizer) of the function.
   - |-

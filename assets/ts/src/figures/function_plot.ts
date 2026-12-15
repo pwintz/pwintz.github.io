@@ -50,12 +50,28 @@
 //
 // With `lambda`, the endpoints are named x and y as in the definition of a convex function (λx + (1 − λ)y is at x
 // when λ = 1), and the moving point's place on the horizontal axis is labeled λx + (1 − λ)y.
+//
+// `sample` draws a random sample of the variable, uniform on a curve's domain (from `from` to `to`) and recorded to
+// hundredths, as dots on the horizontal axis, each with its point on the graph above it (a diamond in another color),
+// such as values of a random variable X uniform on [−1, 1] and of Y = X². A button draws a new sample, and the pointer
+// over a marker shows its value. With `keys`, the key names both kinds of marker.
+//
+//   sample:
+//     n: 20                       # how many values (default 20)
+//     curve: 0                    # the curve, by number (default 0)
+//     names: ["X", "Y"]           # (TeX) the names in the tips, such as X = 0.42 and (X, Y) = (0.42, 0.1764)
+//                                 # (default: the names on the axes)
+//     color: 1                    # the color of the values on the axis, by number (default 1)
+//     point_color: 4              # the color of their points on the graph, by number (default: black)
+//     keys: ["X", "(X, Y)"]       # (TeX, optional) the key's names for the values on the axis and their points
+//     seed: 1                     # the seed of the first sample (default 1), so that it is the same at every visit
 
 import { enableDrag } from "../common/drag_points";
-import { OKABE_ITO } from "../common/scene3d";
+import { DARK_RED, OKABE_ITO } from "../common/scene3d";
 import { addAnimation } from "./animation";
 import { Fn, parseFormula } from "./expression";
 import { distanceToPolyline } from "./geometry";
+import { seeded } from "./matched_filter";
 import { Plot2D, canvasRect, equalRanges, stepFor } from "./plot2d";
 import {
   HoverTips, Widget, addButton, anchorsAround, fixed, hoverKey, markKey, showCalc, showKey, steadyFixedTex, texColor, texHTML,
@@ -69,9 +85,16 @@ interface CurveSpec {
 interface PointSpec { at: [number, number]; open?: boolean; color?: number; label?: string; label_side?: string }
 interface ChordSpec { curve?: number; at: [number, number]; names?: [string, string]; color?: number; lambda?: boolean }
 interface SegmentSpec { from: [number, number]; to: [number, number]; color?: number; dash?: boolean; key?: string }
+interface SampleSpec {
+  n?: number; curve?: number; names?: [string, string]; color?: number; point_color?: number; keys?: [string, string]; seed?: number;
+}
 
-// The last, a neutral gray (number 6), is for guides, such as lines of symmetry, that should not compete with the shapes.
-export const PLOT_COLORS = [OKABE_ITO.blue, OKABE_ITO.vermillion, OKABE_ITO.bluishGreen, OKABE_ITO.orange, OKABE_ITO.reddishPurple, OKABE_ITO.skyBlue, "#5f6368"];
+// A neutral gray (number 6) is for guides, such as lines of symmetry, that should not compete with the shapes. Dark red
+// (number 7) is only for the jumps of hybrid systems, with the flows in blue (number 0), and for the first of two objects
+// that are combined (see the color style guide), so a curve is dark red only when its `color` asks for it.
+export const PLOT_COLORS = [
+  OKABE_ITO.blue, OKABE_ITO.vermillion, OKABE_ITO.bluishGreen, OKABE_ITO.orange, OKABE_ITO.reddishPurple, OKABE_ITO.skyBlue, "#5f6368", DARK_RED,
+];
 
 /**
  * Samples f on [a, b] and splits the samples into runs that can be joined by lines: a run ends at a
@@ -157,6 +180,25 @@ export function awayFromGraph(tangent: [number, number], from: [number, number])
 /** λ at the time t (in seconds), going from 0 to 1 and back once every `period` seconds, slowing down at the ends. */
 export const lambdaAt = (t: number, period: number) => (1 - Math.cos((2 * Math.PI * t) / period)) / 2;
 
+/**
+ * n values drawn uniformly from the hundredths in [a, b] (such as 0.42), with the random numbers in [0, 1) that `rand`
+ * gives: a sample of a random variable uniform on [a, b], recorded to two decimals. None if [a, b] has no hundredths.
+ */
+export function uniformSample(rand: () => number, n: number, a: number, b: number): number[] {
+  const lo = Math.ceil(a * 100 - 1e-9), hi = Math.floor(b * 100 + 1e-9);
+  if (!(hi >= lo)) return [];
+  return Array.from({ length: n }, () => (lo + Math.floor(rand() * (hi - lo + 1))) / 100);
+}
+
+/**
+ * The TeX of the tips over a value x of a sample (on the horizontal axis) and over its point (x, y) on the graph, with
+ * the exact values, such as (0.42, 0.1764) for y = x².
+ */
+export function sampleTipTex([xName, yName]: [string, string], x: number, y: number): [string, string] {
+  const xText = termText(x), yText = termText(y);
+  return [`${xName} = ${xText}`, `(${xName}, ${yName}) = (${xText}, ${yText})`];
+}
+
 /** The integers from a to b (at most 1000 of them). */
 export function integersIn(a: number, b: number): number[] {
   const out: number[] = [];
@@ -186,7 +228,8 @@ export const functionPlot: Widget = env => {
   const colors = curves.map(({ spec }) => {
     if (spec.color !== undefined) { next = spec.color; return PLOT_COLORS[spec.color % PLOT_COLORS.length]; }
     if (!spec.same || next < 0) next++;
-    return PLOT_COLORS[next % PLOT_COLORS.length];
+    // Dark red, the last color, only when asked for.
+    return PLOT_COLORS[next % (PLOT_COLORS.length - 1)];
   });
   // The part of a curve's domain within the x-range xr.
   const domain = (c: CurveSpec, xr: [number, number]): [number, number] =>
@@ -233,7 +276,16 @@ export const functionPlot: Widget = env => {
     const zoomOut = addButton(env, "Zoom out", () => zoomTo(level - 1));
     zoomOut.disabled = true;
   }
-  const tips = curves.some(c => c.spec.discrete) ? new HoverTips(env) : null;
+  // The sample: values of the variable, uniform on a curve's domain, taken again (with the next seed) by a button.
+  const sample = p.sample as SampleSpec | undefined;
+  const sampleCurve = sample ? curves[sample.curve ?? 0] : undefined;
+  let seed = sample?.seed ?? 1;
+  const takeSample = () => sample && sampleCurve
+    ? uniformSample(seeded(seed), Math.max(0, Math.min(1000, Math.round(sample.n ?? 20))), ...domain(sampleCurve.spec, xAsked))
+    : [];
+  let sampleXs = takeSample();
+  if (sampleCurve) addButton(env, "New sample", () => { seed += 1; sampleXs = takeSample(); env.redraw(); });
+  const tips = curves.some(c => c.spec.discrete) || sampleCurve ? new HoverTips(env) : null;
 
   // The parts named in the key (curves and segments with a `key`), where each was drawn on the canvas in the last
   // frame, and the one the reader points at, in the plot or in the key.
@@ -241,6 +293,13 @@ export const functionPlot: Widget = env => {
     ...curves.flatMap(({ spec }, i) => (spec.key ? [{ id: `curve-${i}`, key: spec.key, color: colors[i], dash: spec.dash === true }] : [])),
     ...segments.flatMap((sg, i) => (sg.key ? [{ id: `segment-${i}`, key: sg.key, color: PLOT_COLORS[(sg.color ?? 0) % PLOT_COLORS.length], dash: sg.dash === true }] : [])),
   ];
+  const sampleColors = sample
+    ? [PLOT_COLORS[(sample.color ?? 1) % PLOT_COLORS.length], sample.point_color === undefined ? "#000" : PLOT_COLORS[sample.point_color % PLOT_COLORS.length]] as [string, string]
+    : null;
+  const sampleKeys = sampleCurve && sampleColors && sample?.keys
+    ? [{ symbol: "●", color: sampleColors[0], tex: sample.keys[0] }, { symbol: "◆", color: sampleColors[1], tex: sample.keys[1] }]
+    : [];
+  const hasKey = parts.length > 0 || sampleKeys.length > 0;
   const drawn = new Map<string, [number, number][][]>();
   let hovered: string | null = null;
   const hover = (id: string | null) => { if (id !== hovered) { hovered = id; env.redraw(); } };
@@ -292,7 +351,7 @@ export const functionPlot: Widget = env => {
     const zoomed = zoom ? zoomRange(fullRange, at, Math.pow(factor, shown)) : fullRange;
     const s = env.scene;
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
-    const rect = parts.length ? canvasRect(s, 4, env.key) : canvasRect(s);
+    const rect = hasKey ? canvasRect(s, 4, env.key) : canvasRect(s);
     // The ranges shown: as asked for, or wider for equal scales.
     const [xRange, yRange] = p.equal === true ? equalRanges(xAsked, zoomed, rect.w, rect.h) : [xAsked, zoomed];
     const plot = new Plot2D(s, chord?.lambda ? canvasRect(s, 4, env.key, env.calc) : rect, xRange, yRange);
@@ -393,7 +452,6 @@ export const functionPlot: Widget = env => {
         tips?.add(...plot.px(n, y), texHTML(env, `${termName(yName, v, n)} = ${termText(y)}`));
       }
     });
-    tips?.update();
     curves.forEach(({ spec, f }, i) => {
       const ends = spec.ends ?? "";
       const at = [[spec.from, ends[0]], [spec.to, ends[ends.length - 1]]] as [number | undefined, string | undefined][];
@@ -403,6 +461,29 @@ export const functionPlot: Widget = env => {
         if (Number.isFinite(y)) plot.dot(x, y, 4.5, colors[i], mark === "(" || mark === ")");
       }
     });
+    // The sample, over the ends of the curves: each value on the horizontal axis and its point on the graph, with their
+    // values in tips. Labels keep clear of the dots.
+    if (sample && sampleCurve && sampleColors) {
+      const r = 4;
+      const names = sample.names ?? [vTex, yName];
+      const axisY = Math.min(yRange[1], Math.max(yRange[0], 0));
+      const sampleDot = (x: number, y: number, tex: string, onAxis: boolean) => {
+        if (x < xRange[0] || x > xRange[1] || y < yRange[0] || y > yRange[1]) return;
+        if (onAxis) plot.dot(x, y, r, sampleColors[0]);
+        else plot.diamond(x, y, r + 1.5, sampleColors[1]);
+        const [px, py] = plot.px(x, y);
+        s.avoidSegment(px - r, py, px + r, py);
+        s.avoidSegment(px, py - r, px, py + r);
+        tips?.add(px, py, texHTML(env, tex));
+      };
+      for (const x of sampleXs) {
+        const y = sampleCurve.f(x);
+        const [axisTip, pointTip] = sampleTipTex(names, x, y);
+        sampleDot(x, axisY, axisTip, true);
+        if (Number.isFinite(y)) sampleDot(x, y, pointTip, false);
+      }
+    }
+    tips?.update();
     if (chord && chordCurve && chordAt) drawChord(chord, chordAt, colors[chord.curve ?? 0]);
     for (const pt of points) plot.dot(pt.at[0], pt.at[1], 4.5, PLOT_COLORS[(pt.color ?? 0) % PLOT_COLORS.length], pt.open === true);
     // The names of the points, after the graphs, keeping clear of them.
@@ -435,8 +516,11 @@ export const functionPlot: Widget = env => {
       const dirs: [number, number, number, number][] = [[px, py, -0.6, -0.8], [px, py, 0.6, 0.8], [px, py, 0.6, -0.8], [px, py, -0.6, 0.8]];
       plot.label({ text: spec.label, tex: spec.label }, x, f(x), colors[i], dirs, 6);
     });
-    if (parts.length) {
-      showKey(env, parts.map(pt => ({ symbol: pt.dash ? "╍" : "━", color: pt.color, label: texHTML(env, pt.key), id: pt.id })));
+    if (hasKey) {
+      showKey(env, [
+        ...parts.map(pt => ({ symbol: pt.dash ? "╍" : "━", color: pt.color, label: texHTML(env, pt.key), id: pt.id })),
+        ...sampleKeys.map(k => ({ symbol: k.symbol, color: k.color, label: texHTML(env, k.tex) })),
+      ]);
       markKey(env, hovered);
     }
     s.finish();

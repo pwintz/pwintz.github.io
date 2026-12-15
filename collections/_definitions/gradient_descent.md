@@ -1,5 +1,5 @@
 ---
-published: false
+# TODO: For the figure, show a 3D plot of f(x) above the xy-plane. Add animation. Allow starting point to be dragged. Allow changes to step size. Include a plot of the decrease in f(x_k)
 title: Gradient Descent
 term: gradient descent
 applies_to: differentiable functions

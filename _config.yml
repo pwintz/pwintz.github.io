@@ -204,6 +204,7 @@ exclude:
   - Rakefile
   - README
   - "**/README.md"
+  - collections/LEVELS.md
   - tmp
   - assets/ts/test
   - .test-build # Compiled unit tests from `npm test`; excluding also stops `jekyll serve` from watching it.

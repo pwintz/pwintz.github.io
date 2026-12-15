@@ -196,6 +196,19 @@ The colors are `COLORS` in `assets/ts/src/figures/distances.ts`.
 - In the calculation box, only the name of each distance and its value are in its color, such as $d_1(p, q)$ and the final number in vermillion; the rest of the formula is in the figure ink.
 - The label $d_1$ beside the taxicab path is vermillion, but the lengths of its legs are in the figure ink, because they are not the distance.
 
+## Colors for hybrid systems
+
+Figures of [hybrid systems](/dictionary/definitions/hybrid-system) draw everything about flowing in blue and everything about jumping in dark red, on every page.
+
+| Swatch | Part | Hex | Contrast on white | Drawn as |
+|:------:|------|-----|:-----------------:|----------|
+| <span class="cg-swatch" style="background:#0072B2"></span> | Flows: the flow map, the flow set, and the intervals of flow of a hybrid time domain or a solution | `#0072B2` (blue) | 5.19 | Solid curves, intervals, and regions (color 0 in `PLOT_COLORS`) |
+| <span class="cg-swatch" style="background:#B2182B"></span> | Jumps: the jump map, the jump set, and the jumps of a hybrid time domain or a solution | `#B2182B` (dark red) | 6.9 | Dashed segments for the jumps; regions for the jump set (`DARK_RED`, color 7 in `PLOT_COLORS`) |
+
+- This is the one use of dark red outside [Combinations](#combinations-mix-the-colors).
+  The rule against green still holds: a hybrid figure has no bluish green.
+- Jumps are dashed, and intervals of flow are solid, so the figure can be read without color.
+
 ## Interface colors on tool pages
 
 Tool pages (the files in `collections/_pages/` such as `gaussian_elimination_practice.html`) use the following colors for controls and feedback.
