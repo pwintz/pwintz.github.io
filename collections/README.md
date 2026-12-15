@@ -166,6 +166,9 @@ Within a paragraph, a single line break renders as a space, so this does not cha
 Each definition has up to four levels (listed in `_data/definition_levels.yml`): `elementary`, `high-school`, `undergraduate`, and `graduate`.
 Levels are optional, and each has a `text`, an optional `context` (e.g., "metric spaces"), an optional `figure` or list of `figures` (see [Figures](#figures)), and an optional `caveat` explaining where a simpler definition breaks down.
 
+**Search results:** `_plugins/dictionary_seo.rb` gives each definition a page title that says what the page offers ("Disjoint Union: Definition, Examples, and Interactive Figure") and a meta description made from its lowest level's text, with the math in Unicode (search engines show it under the link).
+Set `seo_title:` or `description:` (plain text, about 155 characters at most) in the front matter only to replace them on a particular page.
+
 **Rule:** Levels of one definition must agree wherever they both apply.
 A higher level may be more rigorous or more general, but must not contradict a lower level.
 Rival definitions (e.g., whether the natural numbers include 0) go in separate files.

@@ -6,8 +6,9 @@
 
 {% assign title_separator = site.title_separator | default: '-' | replace: '|', '&#124;' %}
 
-{%- if page.title -%}
-  {%- assign seo_title = page.title | append: " " | append: title_separator | append: " " | append: site.title -%}
+{%- assign page_seo_title = page.seo_title | default: page.title -%}
+{%- if page_seo_title -%}
+  {%- assign seo_title = page_seo_title | append: " " | append: title_separator | append: " " | append: site.title -%}
 {%- endif -%}
 
 {%- if seo_title -%}
@@ -20,9 +21,15 @@
   {%- assign canonical_url = page.url | replace: "index.html", "" | absolute_url %}
 {% endif %}
 
-{%- assign seo_description = page.description | default: page.excerpt | default: site.description -%}
-{%- if seo_description -%}
-  {%- assign seo_description = seo_description | markdownify | strip_html | newline_to_br | strip_newlines | replace: '<br />', ' ' | escape_once | strip -%}
+{%- comment -%} seo_title and seo_description: set on dictionary definitions by _plugins/dictionary_seo.rb. {%- endcomment -%}
+{%- if page.description == nil and page.seo_description -%}
+  {%- comment -%} Already plain text: markdownify would read its "_" (in "lim_(h → 0)") as emphasis. {%- endcomment -%}
+  {%- assign seo_description = page.seo_description | escape_once -%}
+{%- else -%}
+  {%- assign seo_description = page.description | default: page.excerpt | default: site.description -%}
+  {%- if seo_description -%}
+    {%- assign seo_description = seo_description | markdownify | strip_html | newline_to_br | strip_newlines | replace: '<br />', ' ' | escape_once | strip -%}
+  {%- endif -%}
 {%- endif -%}
 
 {%- assign author = page.author | default: page.authors[0] | default: site.author -%}
