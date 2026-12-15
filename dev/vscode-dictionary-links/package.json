@@ -1,0 +1,13 @@
+{
+  "name": "dictionary-links",
+  "displayName": "Dictionary Links (pwintz.github.io)",
+  "description": "Ctrl+click on /dictionary/definitions/foo-bar opens collections/_definitions/foo_bar.md.",
+  "version": "0.0.2",
+  "publisher": "pwintz",
+  "license": "UNLICENSED",
+  "repository": { "type": "git", "url": "https://github.com/pwintz/pwintz.github.io" },
+  "engines": { "vscode": "^1.80.0" },
+  "main": "./extension.js",
+  "activationEvents": ["onLanguage:markdown", "onLanguage:yaml", "onLanguage:html"],
+  "contributes": {}
+}

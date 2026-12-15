@@ -146,6 +146,8 @@ The level filter sets a maximum: it shows the items available at that level or a
 
 Filters are stored in the URL, so filtered lists can be linked to, e.g., `/dictionary/definitions/?subject=topology&level=undergraduate`.
 
+To make Ctrl+click on links like `/dictionary/definitions/tangent-space` open the source file (`collections/_definitions/tangent_space.md`) in VS Code, install the local extension in [`dev/vscode-dictionary-links/`](/dev/vscode-dictionary-links/README.md).
+
 Pages that are incomplete or not yet reviewed have `published: false`, so they are not rendered on the live site.
 To publish a page, remove `published: false`.
 Every file in these collections needs front matter.
