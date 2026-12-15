@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { assertArrayClose, assertClose } from "./helpers";
 import {
   MAX_BETA, Mass, addVelocities, blackbodyRGB, formatScientific, formatTime, kinematics, maxProperSpeed,
-  metricFactor, seededRandom, segmentHitsCircle, segmentsCross, timeRateColor, wavelengthRGB,
+  metricFactor, seededRandom, segmentHitsCircle, segmentsCross, crossesGate, timeRateColor, wavelengthRGB,
 } from "../src/relativistic_flight/physics";
 import { GhostSample, Run, decodeGhost, encodeGhost, ghostKey, insertRun, sampleRunAt } from "../src/relativistic_flight/runs";
 
@@ -87,6 +87,18 @@ test("kinematics near a mass: clocks at rest run slow, radial motion is stretche
   assert.ok(radial.g > tangential.g);
   // At the mass's center, there is no direction to stretch along.
   assert.equal(kinematics({ x: 0, y: 0, ux: 30, uy: 0 }, [SUN], c).vx * kinematics({ x: 0, y: 0, ux: 30, uy: 0 }, [SUN], c).g, 30);
+});
+
+test("crossesGate", () => {
+  // Gate at the origin facing +x, half-width 10, posts of radius 2.
+  const g = [0, 0, 1, 0, 10, 2] as const;
+  assert.ok(crossesGate(-1, 0, 1, 0, ...g), "head-on");
+  assert.ok(!crossesGate(1, 0, -1, 0, ...g), "backward");
+  assert.ok(crossesGate(-0.1, -5, 0.1, 5, ...g), "highly oblique");
+  assert.ok(crossesGate(-1, 11, 1, 11, ...g), "through a post");
+  assert.ok(!crossesGate(-1, 13, 1, 13, ...g), "outside the posts");
+  assert.ok(!crossesGate(-3, 0, -1, 0, ...g), "short of the gate");
+  assert.ok(crossesGate(0, 0, 0.5, 0, ...g), "starts on the line");
 });
 
 test("segmentsCross", () => {

@@ -16,9 +16,10 @@ import { loadJSON, saveJSON } from "./common/storage";
 import { setupHelp } from "./common/help";
 import * as R from "./relativistic_flight/physics";
 import {
-  MAX_BETA, blackbodyRGB, formatScientific, formatTime, seededRandom, segmentHitsCircle, segmentsCross,
+  MAX_BETA, blackbodyRGB, formatScientific, formatTime, seededRandom, segmentHitsCircle, crossesGate,
   timeRateColor, wavelengthRGB,
 } from "./relativistic_flight/physics";
+import { DiskField, toneMap } from "./relativistic_flight/disk_field";
 import {
   GhostSample, MAX_BEST_RUNS, Run, StoredGhost, decodeGhost, encodeGhost, GHOST_SEPARATOR, ghostKey,
   insertRun, sampleRunAt,
@@ -54,7 +55,10 @@ const SHIP_RADIUS = 11;
 /** Whether the device has a touch screen and no mouse, so the game shows on-screen buttons. */
 const TOUCH_ONLY = window.matchMedia("(pointer: coarse)").matches;
 const LAMP_EVERY = 5; // samples between lamps along the track edges
-const POST_RADIUS = 14;
+/** Largest radius of the posts at a gate's ends; the posts count as part of the gate. */
+const POST_RADIUS = 7;
+/** Radius of the posts at a gate's ends, for a track of the given width. */
+const postRadius = (width: number) => Math.min(POST_RADIUS, width * 0.04);
 const STAR_TILE = 2000;
 const STARS_PER_TILE = 150;
 const CLOCK_SPACING = 1000;
@@ -180,7 +184,112 @@ const GM_KM3: Record<string, number> = {
   Jupiter: 1.26686534e8, Saturn: 3.7931187e7, Uranus: 5.793939e6, Neptune: 6.836529e6, Moon: 4902.8,
 };
 
-const DISK_SRC: Source = { T: 7000, lambda: 590 };
+/** Inner and outer radii of a black hole's accretion disk, in Schwarzschild radii. The inner edge is
+ *  the innermost stable circular orbit. */
+const DISK_INNER = 3;
+const DISK_OUTER = 8;
+/** Brightness of an accretion disk at radius r (in Schwarzschild radii), up to 1. A thin disk gives
+ *  off light per area like r^(-3) (1 - √(r_in / r)), which is brightest at r = (49/36) r_in. The edges
+ *  fade out softly, over at least `edge` Schwarzschild radii at the inner edge, and a floor keeps the
+ *  dim outer gas visible. */
+function diskGlow(r: number, edge = 0.25): number {
+  if (r <= DISK_INNER || r >= DISK_OUTER) return 0;
+  const e = diskEmission(r) / DISK_PEAK_EMISSION;
+  const innerFade = Math.min(1, (r - DISK_INNER) / edge);
+  const outerFade = Math.min(1, (DISK_OUTER - r) / 1.5);
+  return (0.2 + 0.8 * e) * innerFade * outerFade * outerFade;
+}
+
+const diskEmission = (r: number) => Math.pow(r, -3) * (1 - Math.sqrt(DISK_INNER / r));
+const DISK_PEAK_EMISSION = diskEmission((49 / 36) * DISK_INNER);
+
+/** The viscosity parameter α of the disks. Heated gas cools by radiating on the thermal timescale
+ *  1/(αΩ), a few orbits; gas pushed aside spreads back by viscosity on the much longer viscous
+ *  timescale, about (r/h)² times as long, with the disk's thickness h about r/10. */
+const DISK_ALPHA = 0.1;
+const DISK_VISCOUS_SLOWDOWN = 100;
+/** Fill of the ship and the ghosts: dark, so they show up against bright accretion disks. */
+const SHIP_FILL = "#0a0f1c";
+/** Standard deviation of the random density ripples a disk starts with, as a fraction of its density. */
+const DISK_ROUGHNESS = 0.07;
+/** Average number of random eddies that stir a disk per orbit of its inner edge, the most each one
+ *  turns the gas at its center over its life (in radians), and the most it pushes the gas. */
+const DISK_STIR_RATE = 20;
+const DISK_SWIRL_TURN = 1.5;
+const DISK_STIR_PUSH = 0.03;
+/** Seconds on a disk's clock between stirrings by its eddies. */
+const DISK_STIR_STEP = 0.05;
+/** Orbits of its inner edge that a fresh disk is spun for before it is shown. */
+const DISK_SETTLE_ORBITS = 40;
+/** Each black hole's disk: its gas, the ship time and idle time it was last brought up to, the
+ *  disk's own clock, and where the ship was then. */
+const diskFields = new Map<Body, {
+  field: DiskField; t: number; idle: number; clock: number; last: { x: number; y: number; t: number } | null;
+  /** For each ghost's recording, the time in its run up to which it has disturbed the gas. */
+  ghostT: Map<GhostSample[], number>;
+  /** The turbulent eddies now stirring the gas. */
+  eddies: Eddy[];
+  /** Seconds on the disk's clock since its eddies last stirred it. */
+  stirDt: number;
+  /** The young parts of wakes, which are still widening. */
+  wake: WakeBit[];
+}>();
+/** Seconds the disks have spun while the ship waits at the start line, where ship time stands still. */
+let diskIdleTime = 0;
+
+/** Color (0–255 per channel) and brightness of a light source seen with Doppler factor D, like
+ *  shiftedLight, but blended between neighboring table colors so that slowly changing colors show
+ *  no steps. Written into `out` as [r, g, b, brightness]. */
+function smoothShiftedLight(src: Source, D: number, out: number[]): void {
+  let lo: [number, number, number];
+  let hi: [number, number, number];
+  let w: number;
+  if (colorMode === "blackbody") {
+    const T = src.T * D;
+    const x = Math.min(BB_STEPS, Math.max(0, ((Math.log(Math.max(T, 300)) - BB_MIN_LOG) / (BB_MAX_LOG - BB_MIN_LOG)) * BB_STEPS));
+    const i = Math.min(BB_STEPS - 1, Math.floor(x));
+    lo = BB_TABLE[i];
+    hi = BB_TABLE[i + 1];
+    w = x - i;
+    out[3] = Math.min(1, Math.max(0.07, Math.pow(Math.min(D, 1), 3)));
+  } else {
+    const l = src.lambda / D;
+    const x = Math.min(760, Math.max(415, l)) - 415;
+    const i = Math.min(WL_TABLE.length - 2, Math.floor(x));
+    lo = WL_TABLE[i];
+    hi = WL_TABLE[i + 1];
+    w = x - i;
+    out[3] = l < 380 ? Math.max(0.6, 1 - (380 - l) / 80) : l > 780 ? Math.max(0.45, 1 - (l - 780) / 150) : 1;
+  }
+  out[0] = lo[0] + (hi[0] - lo[0]) * w;
+  out[1] = lo[1] + (hi[1] - lo[1]) * w;
+  out[2] = lo[2] + (hi[2] - lo[2]) * w;
+}
+
+/** Reused for the light of each point of an accretion disk. */
+const diskSrc: Source = { T: 0, lambda: 0 };
+const diskLight = [0, 0, 0, 0];
+/** Reused for the state of the gas at each point of an accretion disk. */
+const gasState = { heat: 0, dens: 0 };
+/** Offscreen canvas the accretion disk is drawn on, at low resolution, before being scaled up. */
+let diskCanvas: HTMLCanvasElement | null = null;
+/**
+ * The disks' resolution adapts to how fast this device draws them. Drawing a disk takes time in
+ * proportion to its number of cells, so the time per cell, averaged over recent frames, sets how many
+ * cells fit in DISK_DRAW_MS each frame. The disks on screen share them in proportion to their areas
+ * on screen. Every disk gets at least DISK_MIN_CELLS, so the resolution is never lower than the
+ * fixed resolution the disks used to have; on a fast device it is higher.
+ */
+const DISK_DRAW_MS = 6;
+const DISK_MIN_CELLS = 20000;
+const DISK_MAX_CELLS = 400000;
+/** Smallest cell, in pixels. */
+const DISK_MIN_CELL = 1;
+/** Average milliseconds to draw one cell; starts at a cautious guess. */
+let diskMsPerCell = 2.5e-4;
+/** Total screen area, in pixels, of the disks drawn in the last frame and so far in this one. */
+let diskAreaLastFrame = 1;
+let diskAreaThisFrame = 0;
 
 /** The planet run: a wide course strewn with planets to dodge, a black hole in the corridor, and a
  *  star inside the loop. Sizes are fixed in world units. Each body's mass is given by its compactness
@@ -627,33 +736,42 @@ for (let i = 0; i <= BB_STEPS; i++) {
 }
 const colorCache = new Map<string, string>();
 
-/** CSS color of a light source seen with Doppler factor D (observed / emitted frequency), with
- *  `alpha` scaling its opacity. */
-function sourceColor(src: Source, D: number, alpha = 1): string {
-  let rgb: [number, number, number];
-  let brightness: number;
-  let key: string;
+/** Color (0–255 per channel) and brightness (0–1) of a light source seen with Doppler factor D
+ *  (observed / emitted frequency), and a key naming the color. */
+function shiftedLight(src: Source, D: number): { rgb: [number, number, number]; brightness: number; key: string } {
   if (colorMode === "blackbody") {
     // A blackbody at temperature T looks like a blackbody at temperature D·T. Below 1000 K the color
     // stops changing, but the light keeps getting dimmer, since its brightness falls like D⁴.
     const T = src.T * D;
     const idx = Math.round(((Math.log(Math.max(T, 300)) - BB_MIN_LOG) / (BB_MAX_LOG - BB_MIN_LOG)) * BB_STEPS);
     const i = Math.min(BB_STEPS, Math.max(0, idx));
-    rgb = BB_TABLE[i];
+    let rgb = BB_TABLE[i];
     if (src.tint) rgb = [rgb[0] * src.tint[0], rgb[1] * src.tint[1], rgb[2] * src.tint[2]];
-    brightness = Math.min(1, Math.max(0.07, Math.pow(Math.min(D, 1), 3)));
-    key = `b${i}`;
-  } else {
-    // A single wavelength λ is received as λ / D. Light shifted out of the visible range is drawn
-    // as blue-violet (ultraviolet) or deep red (infrared), dimmer than visible light, so the course
-    // stays visible.
-    const l = Math.round(src.lambda / D);
-    rgb = wavelengthRGB(Math.min(760, Math.max(415, l)));
-    brightness = l < 380 ? Math.max(0.6, 1 - (380 - l) / 80) : l > 780 ? Math.max(0.45, 1 - (l - 780) / 150) : 1;
-    key = `w${Math.min(1000, Math.max(250, l))}`;
+    return { rgb, brightness: Math.min(1, Math.max(0.07, Math.pow(Math.min(D, 1), 3))), key: `b${i}` };
   }
-  const a = Math.round(Math.min(1, alpha * brightness) * 40);
-  key += `|${a}|${src.tint && colorMode === "blackbody" ? src.tint.join() : ""}`;
+  // A single wavelength λ is received as λ / D. Light shifted out of the visible range is drawn
+  // as blue-violet (ultraviolet) or deep red (infrared), dimmer than visible light, so the course
+  // stays visible.
+  const l = Math.round(src.lambda / D);
+  return {
+    rgb: WL_TABLE[Math.min(760, Math.max(415, l)) - 415],
+    brightness: l < 380 ? Math.max(0.6, 1 - (380 - l) / 80) : l > 780 ? Math.max(0.45, 1 - (l - 780) / 150) : 1,
+    key: `w${Math.min(1000, Math.max(250, l))}`,
+  };
+}
+
+/** wavelengthRGB for each whole wavelength from 415 to 760 nm. */
+const WL_TABLE: [number, number, number][] = Array.from({ length: 760 - 415 + 1 }, (_, i) => wavelengthRGB(415 + i));
+
+/** CSS color of a light source seen with Doppler factor D (observed / emitted frequency), with
+ *  `alpha` scaling its opacity. `minBrightness` keeps a strongly redshifted source from fading below
+ *  that brightness, and `lighten` mixes that fraction of white into the color, so dark shifted
+ *  colors stay visible on the dark background. */
+function sourceColor(src: Source, D: number, alpha = 1, minBrightness = 0, lighten = 0): string {
+  let { rgb, brightness, key } = shiftedLight(src, D);
+  if (lighten > 0) rgb = [rgb[0] + (255 - rgb[0]) * lighten, rgb[1] + (255 - rgb[1]) * lighten, rgb[2] + (255 - rgb[2]) * lighten];
+  const a = Math.round(Math.min(1, alpha * Math.max(brightness, minBrightness)) * 40);
+  key += `|${a}|${src.tint && colorMode === "blackbody" ? src.tint.join() : ""}|${lighten}`;
   let str = colorCache.get(key);
   if (!str) {
     str = `rgba(${Math.round(rgb[0])}, ${Math.round(rgb[1])}, ${Math.round(rgb[2])}, ${a / 40})`;
@@ -1093,14 +1211,12 @@ function step(state: State, track: Track, bodies: Body[], controls: Controls, dt
 
   let finished = false;
   if (state.phase === "racing") {
-    // Gates count only when crossed in order and in the direction of the course, and not while the
-    // ship returns to its checkpoint after a crash.
+    // Gates count only when crossed in order and forward (at any angle), and not while the ship
+    // returns to its checkpoint after a crash. Flying through a post counts.
     const gi = track.gates[state.passed % track.gates.length];
-    // Gates count only when crossed within 60° of the course direction, so a ship on another part of
-    // a self-crossing course can't pass them.
-    const along = (ship.x - x0) * track.tx[gi] + (ship.y - y0) * track.ty[gi];
     const flying = !crashing && state.crashTimer === 0;
-    if (flying && along > 0.5 * Math.hypot(ship.x - x0, ship.y - y0) && segmentsCross(x0, y0, ship.x, ship.y, track.lx[gi], track.ly[gi], track.rx[gi], track.ry[gi])) {
+    if (flying && crossesGate(x0, y0, ship.x, ship.y, track.cx[gi], track.cy[gi], track.tx[gi], track.ty[gi],
+                              track.width / 2, postRadius(track.width))) {
       state.passed++;
       state.checkpoints.push(snapshot(state));
       state.anchor = state.checkpoints[state.checkpoints.length - 1];
@@ -1116,6 +1232,296 @@ function step(state: State, track: Track, bodies: Body[], controls: Controls, dt
     }
   }
   return finished;
+}
+
+/** Material-angle offsets Ω(r)·t of the rows of a black hole's disk field at time t on the disk's clock. */
+function diskOffsets(hole: Body, field: DiskField, t: number): Float64Array {
+  const out = new Float64Array(field.nr);
+  for (let i = 0; i < field.nr; i++) out[i] = (diskOmega(hole, field.rowRadius(i)) * t) % (Math.PI * 2);
+  return out;
+}
+
+/** Orbital speed, as a fraction of c, of the gas at r Schwarzschild radii from a black hole,
+ *  measured by an observer at rest there. */
+function diskBeta(hole: Body, r: number): number {
+  return Math.min(0.7, Math.sqrt(hole.GM / ((r - 1) * hole.r)) / C);
+}
+
+/** Angular speed of the gas at r Schwarzschild radii from a black hole, in radians per second. */
+function diskOmega(hole: Body, r: number): number {
+  return (diskBeta(hole, r) * C) / (r * hole.r);
+}
+
+/**
+ * Brings a black hole's disk up to date: the gas orbits, the heated gas cools, the displaced gas
+ * slowly spreads back, and the ship and the ghosts of past runs disturb the gas along their paths
+ * since the last update. The disk keeps its own clock, which runs with ship time and also while the
+ * ship waits at the start line, so the disk spins before the race starts. Going back in ship time
+ * (a restart or a rewind after a crash) starts the disk afresh, with new random ripples. Returns the
+ * field and its row offsets for drawing.
+ */
+function updateDiskField(hole: Body, ship: Ship, view: { vx: number; vy: number },
+                         ghosts: { samples: GhostSample[]; t: number }[]):
+    { field: DiskField; offsets: Float64Array } {
+  for (const key of diskFields.keys()) if (!currentBodies.includes(key)) diskFields.delete(key);
+  let entry = diskFields.get(hole);
+  if (!entry) {
+    entry = { field: new DiskField(DISK_INNER, DISK_OUTER, 100, 720), t: ship.t, idle: diskIdleTime, clock: 0, last: null,
+              ghostT: new Map(), eddies: [], stirDt: 0, wake: [] };
+    entry.clock = settleDisk(hole, entry.field, entry.eddies);
+    diskFields.set(hole, entry);
+  }
+  const { field, eddies } = entry;
+  const t = ship.t;
+  const tPrev = entry.t;
+  // The disk's own clock runs with ship time, and also while the ship waits at the start line.
+  let dt = diskIdleTime - entry.idle;
+  entry.idle = diskIdleTime;
+  if (t < tPrev) {
+    entry.clock = settleDisk(hole, field, eddies);
+    entry.wake.length = 0;
+    entry.last = null;
+    entry.ghostT.clear();
+  } else {
+    dt += t - tPrev;
+  }
+  if (dt > 0) {
+    ageDisk(hole, field, dt);
+    entry.clock += dt;
+  }
+  entry.t = t;
+  const offsets = diskOffsets(hole, field, entry.clock);
+  if (dt > 0) stirDisk(hole, entry, offsets, dt);
+  spreadWake(hole, entry, offsets);
+
+  const here = { x: ship.x, y: ship.y, t };
+  const from = entry.last && t - entry.last.t < 1 ? entry.last : here;
+  entry.last = here;
+  disturbDisk(hole, entry, offsets, from.x, from.y, here.x, here.y, view.vx, view.vy);
+  // Each ghost disturbs the gas along its path up to where it is drawn: the event on its worldline
+  // that the ship considers simultaneous with now. With the Lorentz transformation on, that event
+  // isn't at the ship's rest-frame time; a ghost ahead of a moving ship is drawn later in its run,
+  // and a wake only brought up to the ship's time would lag behind it. When the ship's idea of now
+  // moves back along a ghost's worldline (the ship turned), the gas already disturbed is left as it is.
+  for (const { samples, t: tg } of ghosts) {
+    if (samples.length === 0) continue;
+    const prev = entry.ghostT.get(samples);
+    if (prev === undefined || tg - prev >= 1) {
+      entry.ghostT.set(samples, tg);
+    } else if (tg > prev) {
+      const a = sampleRunAt(samples, prev);
+      const b = sampleRunAt(samples, tg);
+      disturbDisk(hole, entry, offsets, a.x, a.y, b.x, b.y, b.vx, b.vy);
+      entry.ghostT.set(samples, tg);
+    }
+  }
+  return { field, offsets };
+}
+
+/** Cools the heated gas of a black hole's disk and lets its displaced gas spread back, over dt seconds. */
+function ageDisk(hole: Body, field: DiskField, dt: number): void {
+  const heatF = new Float64Array(field.nr);
+  const densF = new Float64Array(field.nr);
+  for (let i = 0; i < field.nr; i++) {
+    const rate = DISK_ALPHA * diskOmega(hole, field.rowRadius(i));
+    heatF[i] = Math.exp(-dt * rate);
+    densF[i] = Math.exp(-dt * rate / DISK_VISCOUS_SLOWDOWN);
+  }
+  field.decay(heatF, densF);
+}
+
+/** A turbulent eddy in an accretion disk, which rides along with the gas at its material angle phi. */
+interface Eddy {
+  r: number;
+  phi: number;
+  sigma: number;
+  /** Total angle, in radians, that it turns the gas at its center over its life, and total push. */
+  turn: number;
+  push: number;
+  age: number;
+  life: number;
+}
+
+/**
+ * Makes a fresh disk that looks as if it had been spinning for a long time: random ripples, then
+ * DISK_SETTLE_ORBITS orbits of the inner edge of random stirring, shearing and cooling. To be quick,
+ * it runs several orbits at a time and stirs each batch with fewer, stronger pushes (the same total
+ * stirring, measured by its variance), with no heat, since heat from long ago has cooled. It ends
+ * with a full set of eddies at random points in their lives, whose heat builds up smoothly once the
+ * disk is shown. Returns the disk's clock at the end, so the shear carries on from there.
+ */
+function settleDisk(hole: Body, field: DiskField, eddies: Eddy[]): number {
+  field.clear();
+  field.roughen(DISK_ROUGHNESS, 16);
+  const orbit = (Math.PI * 2) / diskOmega(hole, DISK_INNER);
+  const batch = 4;
+  const pushes = 8;
+  const boost = Math.sqrt((DISK_STIR_RATE * batch) / pushes);
+  let clock = 0;
+  for (let n = 0; n + batch <= DISK_SETTLE_ORBITS; n += batch) {
+    ageDisk(hole, field, batch * orbit);
+    clock += batch * orbit;
+    const offsets = diskOffsets(hole, field, clock);
+    for (let k = 0; k < pushes; k++) {
+      const e = newEddy(hole);
+      field.splat(e.r, e.phi, offsets, e.sigma, 0, boost * e.push);
+    }
+  }
+  // As many eddies as are alive at once on average: the rate they start times their average life.
+  const candidates = Array.from({ length: 100 }, () => newEddy(hole));
+  const meanLife = candidates.reduce((sum, e) => sum + e.life, 0) / candidates.length;
+  eddies.length = 0;
+  for (const e of candidates.slice(0, Math.round((DISK_STIR_RATE * meanLife) / orbit))) {
+    e.age = Math.random() * e.life;
+    eddies.push(e);
+  }
+  return clock;
+}
+
+/** A new eddy at a random place in a black hole's disk, spread evenly over the disk's area, lasting
+ *  0.3 to 0.9 orbits of the gas where it is. */
+function newEddy(hole: Body): Eddy {
+  const r = Math.sqrt(DISK_INNER ** 2 + Math.random() * (DISK_OUTER ** 2 - DISK_INNER ** 2));
+  return {
+    r,
+    phi: Math.random() * Math.PI * 2,
+    sigma: 0.3 + Math.random() * 0.4,
+    turn: DISK_SWIRL_TURN * (Math.random() * 2 - 1),
+    push: DISK_STIR_PUSH * (Math.random() * 2 - 1),
+    age: 0,
+    life: ((0.3 + Math.random() * 0.6) * Math.PI * 2) / diskOmega(hole, r),
+  };
+}
+
+/**
+ * Stirs a black hole's disk for dt seconds, like the turbulence that churns real accretion disks:
+ * eddies at random places in the disk swirl the gas around, carrying its heat and density along, and
+ * push it a little, so the density keeps rippling and the heat wanders. The swirls only move heat;
+ * they don't add any or take any away. New eddies start at a steady average rate per orbit of the
+ * inner edge. Each eddy rides along with the gas, and its stirring swells and fades smoothly over its
+ * life (in proportion to sin² of the fraction of its life gone), so nothing changes suddenly. To save
+ * time, the eddies stir every DISK_STIR_STEP seconds on the disk's clock rather than every frame;
+ * each step moves the gas much less than a grid cell, so the steps don't show.
+ */
+function stirDisk(hole: Body, entry: { field: DiskField; eddies: Eddy[]; stirDt: number }, offsets: Float64Array, dt: number): void {
+  entry.stirDt += dt;
+  if (entry.stirDt < DISK_STIR_STEP) return;
+  dt = entry.stirDt;
+  entry.stirDt = 0;
+  const { field, eddies } = entry;
+  const expected = (DISK_STIR_RATE * dt * diskOmega(hole, DISK_INNER)) / (Math.PI * 2);
+  // Round the expected count up or down at random, so even short steps sometimes start an eddy.
+  const count = Math.min(60, Math.floor(expected + Math.random()));
+  for (let n = 0; n < count; n++) eddies.push(newEddy(hole));
+  let kept = 0;
+  for (const e of eddies) {
+    const a0 = e.age / e.life;
+    e.age += dt;
+    const a1 = Math.min(1, e.age / e.life);
+    // The fraction of the eddy's stirring done over this step: the integral of 2·sin²(π·u) from a0 to a1.
+    const share = a1 - a0 - (Math.sin(2 * Math.PI * a1) - Math.sin(2 * Math.PI * a0)) / (2 * Math.PI);
+    // The eddy's material angle, turned into a physical angle at its radius.
+    const a = e.phi - offsets[fieldRow(field, e.r)];
+    field.swirl(e.r, a, offsets, e.sigma, e.turn * share);
+    field.splat(e.r, a, offsets, e.sigma, 0, e.push * share);
+    if (e.age < e.life) eddies[kept++] = e;
+  }
+  eddies.length = kept;
+}
+
+/** A bit of a wake: heat and push laid down at radius r and material angle phi at time `born` on
+ *  the disk's clock, now spread over WAKE_SPREAD[stage] times the wake's starting width. */
+interface WakeBit {
+  r: number;
+  phi: number;
+  sigma: number;
+  heat: number;
+  push: number;
+  born: number;
+  stage: number;
+}
+
+/** How a wake widens: its width, as a multiple of its starting width, after each WAKE_STAGE_TIME
+ *  seconds on the disk's clock. */
+const WAKE_SPREAD = [1, 1.3, 1.6];
+const WAKE_STAGE_TIME = 0.12;
+
+/** The row of a disk field that radius r falls in. */
+function fieldRow(field: DiskField, r: number): number {
+  return Math.min(field.nr - 1, Math.max(0, Math.floor((r - field.rIn) / field.dr)));
+}
+
+/**
+ * Disturbs a black hole's disk along the straight path from (x0, y0) to (x1, y1) of something the
+ * size of the ship moving at (vx, vy). It heats the gas and pushes it aside, more the faster it moves
+ * relative to the gas, so something orbiting along with the gas barely disturbs it. The wake starts
+ * about as wide as the ship and widens a little behind it (see `spreadWake`).
+ */
+function disturbDisk(hole: Body, entry: { field: DiskField; clock: number; wake: WakeBit[] }, offsets: Float64Array,
+                     x0: number, y0: number, x1: number, y1: number, vx: number, vy: number): void {
+  const { field } = entry;
+  const rs = hole.r;
+  const fx = (x0 - hole.x) / rs;
+  const fy = (y0 - hole.y) / rs;
+  const hx = (x1 - hole.x) / rs;
+  const hy = (y1 - hole.y) / rs;
+  const r = Math.hypot(hx, hy);
+  const rFrom = Math.hypot(fx, fy);
+  // Nothing to disturb unless the path comes near the disk. The wake is never narrower than about two
+  // grid cells, so it stays smooth.
+  const sigma = Math.min(1, Math.max(0.1, (1.2 * SHIP_RADIUS) / rs));
+  const reach = 3 * sigma * WAKE_SPREAD[WAKE_SPREAD.length - 1];
+  if (Math.min(r, rFrom) > DISK_OUTER + reach || Math.max(r, rFrom) < DISK_INNER - reach) return;
+  const len = Math.hypot(hx - fx, hy - fy);
+  if (len === 0) return;
+  // Disturbance from the speed relative to the gas at the end of the path.
+  const a = Math.atan2(hy, hx);
+  const rc = Math.min(DISK_OUTER, Math.max(DISK_INNER + 0.01, r));
+  const beta = diskBeta(hole, rc);
+  const rel = Math.hypot(vx - beta * C * Math.sin(a), vy + beta * C * Math.cos(a)) / C;
+  const strength = Math.min(1.5, 2 * rel);
+  // Gaussians spaced ds apart along a line add up to √π·σ/ds times one Gaussian, so each splat is
+  // scaled by ds/(√π·σ) to make an even streak whose height doesn't depend on the spacing. Each bit
+  // keeps the same total as it widens, so the streak stays even.
+  const n = Math.max(1, Math.ceil(len / (sigma / 3)));
+  const ds = len / n;
+  const w = ds / (Math.sqrt(Math.PI) * sigma);
+  for (let k = 1; k <= n; k++) {
+    const px = fx + ((hx - fx) * k) / n;
+    const py = fy + ((hy - fy) * k) / n;
+    const pr = Math.hypot(px, py);
+    if (pr > DISK_OUTER + reach || pr < DISK_INNER - reach) continue;
+    const pa = Math.atan2(py, px);
+    const heat = strength * w;
+    const push = 1.2 * Math.min(1, strength) * w;
+    field.splat(pr, pa, offsets, sigma, heat, push);
+    entry.wake.push({ r: pr, phi: pa + offsets[fieldRow(field, pr)], sigma, heat, push, born: entry.clock, stage: 0 });
+  }
+}
+
+/**
+ * Widens the young parts of a disk's wakes: each bit of a wake that has reached the next stage of its
+ * life is taken out of the field at its old width (as much of it as hasn't cooled or spread back yet)
+ * and put back at its new width, with the same total heat and push. The bits ride along with the gas.
+ * A Gaussian's height falls as its width grows, so a widened bit also looks dimmer.
+ */
+function spreadWake(hole: Body, entry: { field: DiskField; clock: number; wake: WakeBit[] }, offsets: Float64Array): void {
+  const { field, wake } = entry;
+  let kept = 0;
+  for (const b of wake) {
+    const age = entry.clock - b.born;
+    while (b.stage < WAKE_SPREAD.length - 1 && age >= (b.stage + 1) * WAKE_STAGE_TIME) {
+      const rate = DISK_ALPHA * diskOmega(hole, Math.min(DISK_OUTER, Math.max(DISK_INNER, b.r)));
+      const heat = b.heat * Math.exp(-age * rate);
+      const push = b.push * Math.exp(-age * rate / DISK_VISCOUS_SLOWDOWN);
+      const a = b.phi - offsets[fieldRow(field, b.r)];
+      field.splat(b.r, a, offsets, b.sigma * WAKE_SPREAD[b.stage], -heat, -push);
+      b.stage++;
+      field.splat(b.r, a, offsets, b.sigma * WAKE_SPREAD[b.stage], heat, push);
+    }
+    if (b.stage < WAKE_SPREAD.length - 1) wake[kept++] = b;
+  }
+  wake.length = kept;
 }
 
 // ─── View transform ────────────────────────────────────────────────────────────────────────────────
@@ -1297,6 +1703,8 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
                 bests: Run[], view: View, opts: Options, width: number, height: number, dpr: number,
                 overlay: string | null): void {
   const ship = state.ship;
+  diskAreaLastFrame = Math.max(1, diskAreaThisFrame);
+  diskAreaThisFrame = 0;
   /** Pixels per world unit at zoom 1; icons (the ships) keep this size at every zoom. */
   const baseScale = Math.max(width, height) / VIEW_SPAN;
   const scale = baseScale * opts.zoom;
@@ -1482,7 +1890,8 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
     }
   }
 
-  // Gates. The next gate to pass is drawn across the track; the others show only their posts.
+  // Gates. The next gate to pass is drawn across the track; the others show only their posts. Gates are
+  // drawn in their rest colors at full brightness, without Doppler shifts, so they stay easy to see.
   const nextGate = state.phase === "finished" ? -1 : state.passed % track.gates.length;
   const pulse = 0.65 + 0.35 * Math.sin(performance.now() / 160);
   track.gates.forEach((gi, g) => {
@@ -1491,9 +1900,8 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
     const ends = [[track.lx[gi], track.ly[gi]], [track.rx[gi], track.ry[gi]]];
     if (!ends.some(([x, y]) => inRegion(x, y))) return;
     const pts = ends.map(([x, y]) => view.contract(x - ship.x, y - ship.y));
-    const midD = view.dopplerFactor(track.cx[gi] - ship.x, track.cy[gi] - ship.y);
     if (g === nextGate || isStart) {
-      ctx.strokeStyle = sourceColor(src, midD, g === nextGate ? pulse : 0.35);
+      ctx.strokeStyle = sourceColor(src, 1, g === nextGate ? pulse : 0.35);
       ctx.lineWidth = g === nextGate ? 3 : 2;
       ctx.setLineDash(isStart ? [10, 8] : []);
       ctx.beginPath();
@@ -1502,14 +1910,14 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
       ctx.stroke();
       ctx.setLineDash([]);
     }
-    ends.forEach(([x, y], e) => {
+    ends.forEach((_, e) => {
       ctx.save();
       ctx.translate(toX(pts[e].x), toY(pts[e].y));
       ctx.transform(ma, mb, mc, md, 0, 0);
       ctx.scale(scale, scale);
-      ctx.fillStyle = sourceColor(src, view.dopplerFactor(x - ship.x, y - ship.y), g === nextGate ? 1 : 0.7);
+      ctx.fillStyle = sourceColor(src, 1, g === nextGate ? 1 : 0.7);
       ctx.beginPath();
-      ctx.arc(0, 0, Math.min(POST_RADIUS, track.width * 0.04), 0, Math.PI * 2);
+      ctx.arc(0, 0, postRadius(track.width), 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     });
@@ -1553,25 +1961,99 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
    *  the photon sphere (1.5 r_s), where light can orbit, and the black event horizon (r_s). */
   const drawBlackHole = (b: Body) => {
     const rs = b.r;
-    const dotPx = Math.max(1.5, rs * 0.2 * scale);
-    for (let ring = 0; ring < 7; ring++) {
-      const rr = rs * (3 + ring * 0.75);
-      // Orbital speed of the gas, measured by an observer at rest there.
-      const beta = Math.min(0.7, Math.sqrt(b.GM / (rr - rs)) / C);
-      const steps = 90;
-      for (let k = 0; k < steps; k++) {
-        const a = ((k + (ring % 2) * 0.5) / steps) * Math.PI * 2;
-        const gx = b.x + rr * Math.cos(a);
-        const gy = b.y + rr * Math.sin(a);
-        const dx = gx - ship.x;
-        const dy = gy - ship.y;
-        const p = view.contract(dx, dy);
-        if (!onScreen(p.x, p.y, dotPx)) continue;
-        // The gas circles counterclockwise on screen.
-        const D = view.dopplerFactor(dx, dy, beta * C * Math.sin(a), -beta * C * Math.cos(a));
-        ctx.fillStyle = sourceColor(DISK_SRC, D, 0.55 * (1 - ring / 9));
-        ctx.fillRect(toX(p.x) - dotPx / 2, toY(p.y) - dotPx / 2, dotPx, dotPx);
+    // Ghosts disturb the gas only while they are shown.
+    const ghostPaths: { samples: GhostSample[]; t: number }[] = [];
+    if (opts.ghost && state.phase !== "ready") {
+      for (const run of bests) {
+        const loc = view.locateRun(run.samples);
+        if (loc) ghostPaths.push({ samples: run.samples, t: loc.sample.t });
       }
+    }
+    const { field: gas, offsets } = updateDiskField(b, ship, view, ghostPaths);
+    // The disk is drawn one cell at a time on a low-resolution offscreen canvas, then scaled up
+    // smoothly. Each cell takes the color of the gas it shows: its temperature, its Doppler shift
+    // (the gas orbits at up to 0.7c, so the side moving toward the ship is blueshifted and
+    // brighter), and its gravitational redshift.
+    const center = view.contract(b.x - ship.x, b.y - ship.y);
+    const diskR = DISK_OUTER * rs;
+    // The disk's outer edge is an ellipse in the ship's frame; this is its bounding box, on screen.
+    const ex = diskR * Math.hypot(ma, mc) * scale;
+    const ey = diskR * Math.hypot(mb, md) * scale;
+    const x0 = Math.max(0, Math.floor(toX(center.x) - ex));
+    const x1 = Math.min(width, Math.ceil(toX(center.x) + ex));
+    const y0 = Math.max(0, Math.floor(toY(center.y) - ey));
+    const y1 = Math.min(height, Math.ceil(toY(center.y) + ey));
+    if (x1 > x0 && y1 > y0) {
+      // As many cells as this disk's share of the drawing time allows (see DISK_DRAW_MS).
+      const area = (x1 - x0) * (y1 - y0);
+      diskAreaThisFrame += area;
+      const share = Math.min(1, area / diskAreaLastFrame);
+      const budget = Math.min(DISK_MAX_CELLS, Math.max(DISK_MIN_CELLS, (share * DISK_DRAW_MS) / diskMsPerCell));
+      // Cell sizes come in steps of a quarter of a power of 2, so the resolution doesn't shimmer as
+      // the budget wobbles from frame to frame.
+      const cell = Math.max(DISK_MIN_CELL, 2 ** (Math.floor(4 * Math.log2(Math.sqrt(area / budget))) / 4));
+      const drawStart = performance.now();
+      const nx = Math.ceil((x1 - x0) / cell);
+      const ny = Math.ceil((y1 - y0) / cell);
+      diskCanvas ??= document.createElement("canvas");
+      if (diskCanvas.width <= nx || diskCanvas.height <= ny) {
+        diskCanvas.width = Math.max(diskCanvas.width, nx + 1);
+        diskCanvas.height = Math.max(diskCanvas.height, ny + 1);
+      }
+      const dctx = diskCanvas.getContext("2d")!;
+      // Smoothing reads one pixel past the cells drawn, so that pixel must be clear.
+      dctx.clearRect(0, 0, nx + 1, ny + 1);
+      const img = dctx.createImageData(nx, ny);
+      const data = img.data;
+      // The inner edge fades over at least about two cells, so it shows no stair steps.
+      const edge = Math.max(0.25, (2 * cell) / (scale * rs));
+      for (let j = 0; j < ny; j++) {
+        for (let i = 0; i < nx; i++) {
+          const rest = view.expand((x0 + (i + 0.5) * cell - cx) / scale, (y0 + (j + 0.5) * cell - cy) / scale);
+          const gx = rest.x + ship.x - b.x;
+          const gy = rest.y + ship.y - b.y;
+          const r = Math.hypot(gx, gy) / rs;
+          const glow = diskGlow(r, edge);
+          if (glow === 0) continue;
+          const a = Math.atan2(gy, gx);
+          // Orbital speed of the gas, measured by an observer at rest there.
+          const beta = diskBeta(b, r);
+          // The gas's state here: heated gas is hotter and brighter, and thinner gas is dimmer.
+          gas.sample(r, a, offsets, gasState);
+          // Heat raises the temperature less and less as it piles up, so the hottest gas still
+          // shows a gradient instead of a flat patch of the hottest color.
+          const heat = 1 - Math.exp(-Math.max(0, gasState.heat));
+          const density = Math.max(0, 1 + gasState.dens);
+          // In a thin disk the temperature falls like r^(-3/4).
+          const f = Math.pow(r / DISK_INNER, -0.75);
+          diskSrc.T = 7500 * f * (1 + 1.6 * heat);
+          diskSrc.lambda = (560 + 80 * (1 - f)) / (1 + 0.5 * heat);
+          const D = view.dopplerFactor(rest.x, rest.y, beta * C * Math.sin(a), -beta * C * Math.cos(a));
+          smoothShiftedLight(diskSrc, D, diskLight);
+          const light = 0.8 * (glow * density + 1.8 * heat * Math.min(1, glow * 4)) * diskLight[3];
+          // Light too bright to show turns the color toward white, as in an overexposed photo,
+          // and the brightness bends smoothly toward its limit instead of clipping.
+          const white = Math.min(0.7, 0.5 * Math.max(0, light - 1));
+          const k = (j * nx + i) * 4;
+          data[k] = diskLight[0] + (255 - diskLight[0]) * white;
+          data[k + 1] = diskLight[1] + (255 - diskLight[1]) * white;
+          data[k + 2] = diskLight[2] + (255 - diskLight[2]) * white;
+          data[k + 3] = 255 * toneMap(light);
+        }
+      }
+      dctx.putImageData(img, 0, 0);
+      // Small disks are mostly fixed costs, so only disks with enough cells update the average.
+      if (nx * ny >= 2000) {
+        const msPerCell = (performance.now() - drawStart) / (nx * ny);
+        diskMsPerCell += 0.1 * (msPerCell - diskMsPerCell);
+      }
+      ctx.save();
+      // The gas glows, so its light adds to what is behind it.
+      ctx.globalCompositeOperation = "lighter";
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(diskCanvas, 0, 0, nx, ny, x0, y0, nx * cell, ny * cell);
+      ctx.restore();
     }
     const p = view.contract(b.x - ship.x, b.y - ship.y);
     ctx.save();
@@ -1606,8 +2088,7 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
     const dx = b.x - ship.x;
     const dy = b.y - ship.y;
     const p = view.contract(dx, dy);
-    // A black hole's accretion disk reaches about 8 r_s.
-    if (!onScreen(p.x, p.y, b.r * (b.kind === "blackhole" ? 8 : 1) + 40 / scale)) continue;
+    if (!onScreen(p.x, p.y, b.r * (b.kind === "blackhole" ? DISK_OUTER : 1) + 40 / scale)) continue;
     const rPx = b.r * scale;
     if (b.kind === "blackhole") {
       drawBlackHole(b);
@@ -1680,7 +2161,8 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
       }
       const q = loc.sample;
       const D = view.dopplerFactor(q.x - ship.x, q.y - ship.y, q.vx, q.vy);
-      const color = sourceColor(SOURCES.ghost, D, 0.85);
+      // The Doppler shift changes the ghost's color, but the ghost stays bright enough to see.
+      const color = sourceColor(SOURCES.ghost, D, 0.85, 0.75, 0.3);
       // The ghost is contracted along its velocity relative to the ship.
       const w = view.lorentz ? addVelocities(-view.vx, -view.vy, q.vx, q.vy) : { x: 0, y: 0 };
       const wMag = Math.hypot(w.x, w.y);
@@ -1704,6 +2186,10 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
       ctx.lineTo(-r * 0.55, 0);
       ctx.lineTo(-r * 0.9, r * 0.8);
       ctx.closePath();
+      ctx.fillStyle = SHIP_FILL;
+      ctx.globalAlpha = 0.8;
+      ctx.fill();
+      ctx.globalAlpha = 1;
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.restore();
@@ -1769,8 +2255,9 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
     ctx.closePath();
     ctx.fill();
   }
+  // A dark body inside a light outline stands out on bright gas as well as on dark space.
   ctx.strokeStyle = "#e8f1ff";
-  ctx.fillStyle = "rgba(232, 241, 255, 0.15)";
+  ctx.fillStyle = SHIP_FILL;
   ctx.lineWidth = 1.8;
   ctx.beginPath();
   ctx.moveTo(s * 1.3, 0);
@@ -2434,6 +2921,8 @@ function init(): void {
         }
       }
     }
+    // The disks spin while the ship waits at the start line, but not while the game is paused.
+    if ((running || !started) && state.phase === "ready" && !document.hidden) diskIdleTime += dt * gameSpeed;
     view.update(lorentzBox.checked);
     endBox.hidden = state.phase !== "finished";
     endSave.hidden = !state.awaitingSave;

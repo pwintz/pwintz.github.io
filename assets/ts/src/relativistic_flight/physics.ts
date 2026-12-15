@@ -121,6 +121,22 @@ export function segmentsCross(px: number, py: number, qx: number, qy: number,
   return d1 * d2 < 0 && d3 * d4 < 0;
 }
 
+/** Whether a move from P to Q passes forward through a gate centered at C, facing along the unit
+ *  vector (tx, ty), with half-width `halfWidth`: the move goes from behind the gate's line to ahead of
+ *  it (at any angle), crossing the line within `halfWidth + postRadius` of C, so the posts at the
+ *  gate's ends count as part of the gate. */
+export function crossesGate(px: number, py: number, qx: number, qy: number,
+                            cx: number, cy: number, tx: number, ty: number,
+                            halfWidth: number, postRadius: number): boolean {
+  const s0 = (px - cx) * tx + (py - cy) * ty;
+  const s1 = (qx - cx) * tx + (qy - cy) * ty;
+  if (!(s0 <= 0 && s1 > 0)) return false;
+  const f = s0 / (s0 - s1);
+  // Position along the gate's line, measured along the normal (-ty, tx).
+  const u = (px + f * (qx - px) - cx) * -ty + (py + f * (qy - py) - cy) * tx;
+  return Math.abs(u) <= halfWidth + postRadius;
+}
+
 /** Relativistic velocity addition: the rest-frame velocity of something moving at w in the frame of
  *  an observer who moves at v relative to the rest frame. Passing -v instead converts a rest-frame
  *  velocity w into the observer's frame. `c` is the speed of light. */
