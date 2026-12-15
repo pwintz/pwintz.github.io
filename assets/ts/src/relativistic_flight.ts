@@ -840,6 +840,9 @@ interface State {
   /** Where the ship crashed, and the snapshot it returns to. */
   crashFrom: { x: number; y: number; heading: number };
   restoreTo: Snapshot;
+  /** Wall-clock time (performance.now(), in ms) at which each gate was last passed, by gate index, for
+   *  the green flash that shows the gate was cleared. */
+  gateFlashAt: Map<number, number>;
 }
 
 /** The ship's state at one moment of flight. Returning to a snapshot restores its velocity too, so a
@@ -857,6 +860,12 @@ interface Snapshot {
 /** After a crash, the ship goes back to the last gate if it passed it at least this many seconds of
  *  flight earlier, and otherwise to where it was this many seconds before the crash. */
 const REWIND_TIME = 2;
+/** How long, in seconds of wall-clock time, a gate flashes green after the ship passes it. */
+const GATE_FLASH_TIME = 0.8;
+const GATE_FLASH_RGB = "70, 235, 130";
+/** Seconds of wall-clock time that a passed gate's posts stay hidden, and then take to fade back in. */
+const GATE_POSTS_HIDDEN_TIME = 6;
+const GATE_POSTS_FADE_IN_TIME = 3;
 const HISTORY_INTERVAL = 0.05;
 
 function snapshot(state: State): Snapshot {
@@ -902,6 +911,7 @@ function newState(track: Track): State {
     anchor: start,
     crashFrom: { x: 0, y: 0, heading: 0 },
     restoreTo: start,
+    gateFlashAt: new Map(),
   };
 }
 
@@ -1218,6 +1228,7 @@ function step(state: State, track: Track, bodies: Body[], controls: Controls, dt
     if (flying && crossesGate(x0, y0, ship.x, ship.y, track.cx[gi], track.cy[gi], track.tx[gi], track.ty[gi],
                               track.width / 2, postRadius(track.width))) {
       state.passed++;
+      state.gateFlashAt.set((state.passed - 1) % track.gates.length, performance.now());
       state.checkpoints.push(snapshot(state));
       state.anchor = state.checkpoints[state.checkpoints.length - 1];
       if (state.passed === track.laps * track.gates.length + 1) {
@@ -1258,10 +1269,11 @@ function diskOmega(hole: Body, r: number): number {
  * since the last update. The disk keeps its own clock, which runs with ship time and also while the
  * ship waits at the start line, so the disk spins before the race starts. Going back in ship time
  * (a restart or a rewind after a crash) starts the disk afresh, with new random ripples. Returns the
- * field and its row offsets for drawing.
+ * field and its row offsets for drawing. While shipDisturbs is false (the ship is flung back after a
+ * crash), the ship passes through the gas without disturbing it.
  */
 function updateDiskField(hole: Body, ship: Ship, view: { vx: number; vy: number },
-                         ghosts: { samples: GhostSample[]; t: number }[]):
+                         ghosts: { samples: GhostSample[]; t: number }[], shipDisturbs: boolean):
     { field: DiskField; offsets: Float64Array } {
   for (const key of diskFields.keys()) if (!currentBodies.includes(key)) diskFields.delete(key);
   let entry = diskFields.get(hole);
@@ -1297,7 +1309,7 @@ function updateDiskField(hole: Body, ship: Ship, view: { vx: number; vy: number 
   const here = { x: ship.x, y: ship.y, t };
   const from = entry.last && t - entry.last.t < 1 ? entry.last : here;
   entry.last = here;
-  disturbDisk(hole, entry, offsets, from.x, from.y, here.x, here.y, view.vx, view.vy);
+  if (shipDisturbs) disturbDisk(hole, entry, offsets, from.x, from.y, here.x, here.y, view.vx, view.vy);
   // Each ghost disturbs the gas along its path up to where it is drawn: the event on its worldline
   // that the ship considers simultaneous with now. With the Lorentz transformation on, that event
   // isn't at the ship's rest-frame time; a ghost ahead of a moving ship is drawn later in its run,
@@ -1900,6 +1912,11 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
     const ends = [[track.lx[gi], track.ly[gi]], [track.rx[gi], track.ry[gi]]];
     if (!ends.some(([x, y]) => inRegion(x, y))) return;
     const pts = ends.map(([x, y]) => view.contract(x - ship.x, y - ship.y));
+    // Seconds since the ship last passed this gate. A passed gate's posts vanish, then fade back in for
+    // the next lap; the next gate's posts are always shown, such as after a crash rewinds past a gate.
+    const flashAt = state.gateFlashAt.get(g);
+    const age = flashAt === undefined ? Infinity : (performance.now() - flashAt) / 1000;
+    const postsShown = g === nextGate ? 1 : Math.min(1, Math.max(0, (age - GATE_POSTS_HIDDEN_TIME) / GATE_POSTS_FADE_IN_TIME));
     if (g === nextGate || isStart) {
       ctx.strokeStyle = sourceColor(src, 1, g === nextGate ? pulse : 0.35);
       ctx.lineWidth = g === nextGate ? 3 : 2;
@@ -1910,17 +1927,38 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
       ctx.stroke();
       ctx.setLineDash([]);
     }
-    ends.forEach((_, e) => {
+    if (postsShown > 0) ends.forEach((_, e) => {
       ctx.save();
       ctx.translate(toX(pts[e].x), toY(pts[e].y));
       ctx.transform(ma, mb, mc, md, 0, 0);
       ctx.scale(scale, scale);
-      ctx.fillStyle = sourceColor(src, 1, g === nextGate ? 1 : 0.7);
+      ctx.fillStyle = sourceColor(src, 1, (g === nextGate ? 1 : 0.7) * postsShown);
       ctx.beginPath();
       ctx.arc(0, 0, postRadius(track.width), 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     });
+    // A green flash, fading out, across a gate that was just passed, while its posts shrink away.
+    const flash = g === nextGate ? 0 : 1 - age / GATE_FLASH_TIME;
+    if (flash > 0) {
+      ctx.strokeStyle = `rgba(${GATE_FLASH_RGB}, ${flash})`;
+      ctx.lineWidth = 3 + 5 * flash;
+      ctx.beginPath();
+      ctx.moveTo(toX(pts[0].x), toY(pts[0].y));
+      ctx.lineTo(toX(pts[1].x), toY(pts[1].y));
+      ctx.stroke();
+      ends.forEach((_, e) => {
+        ctx.save();
+        ctx.translate(toX(pts[e].x), toY(pts[e].y));
+        ctx.transform(ma, mb, mc, md, 0, 0);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = `rgba(${GATE_FLASH_RGB}, ${flash})`;
+        ctx.beginPath();
+        ctx.arc(0, 0, postRadius(track.width) * flash, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
   });
 
   // Orbits: circles at rest in the rest frame, so ellipses in the ship's frame. Only the part of each
@@ -1969,7 +2007,7 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
         if (loc) ghostPaths.push({ samples: run.samples, t: loc.sample.t });
       }
     }
-    const { field: gas, offsets } = updateDiskField(b, ship, view, ghostPaths);
+    const { field: gas, offsets } = updateDiskField(b, ship, view, ghostPaths, state.crashTimer === 0);
     // The disk is drawn one cell at a time on a low-resolution offscreen canvas, then scaled up
     // smoothly. Each cell takes the color of the gas it shows: its temperature, its Doppler shift
     // (the gas orbits at up to 0.7c, so the side moving toward the ship is blueshifted and
