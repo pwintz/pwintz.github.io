@@ -4,6 +4,10 @@ title: Integrator Windup
 term: integrator windup
 applies_to: controllers with integral action
 synonyms: [integral windup, reset windup]
+# TODO(review): background drafted by Claude; review, then uncomment.
+# background: |-
+#   A [PI controller](/dictionary/definitions/proportional-integral-control) adds up the past error so that it can remove [steady-state error](/dictionary/definitions/steady-state-error), but a real actuator, such as a valve that is already fully open, can deliver only a limited input.
+#   While the actuator is stuck at its limit, the added-up error keeps growing even though a larger command has no effect, and this growth is integrator windup.
 levels:
   undergraduate:
     text: |-

@@ -2,6 +2,13 @@
 title: Kalman Filter
 term: Kalman filter
 applies_to: state estimation
+background: |-
+  When a [controller](/dictionary/definitions/controller) steers a system, such as a car or a drone, it needs to know the system's [state](/dictionary/definitions/state-control-system): a list of variables, such as position and [velocity](/dictionary/definitions/velocity), that describe the system at the current moment.
+  For most systems, sensors cannot measure the whole state.
+  They measure only some values, which are the system's [output](/dictionary/definitions/output-control-system).
+  Furthermore, measurements are blurred by [measurement noise](/dictionary/definitions/measurement-noise).
+  An [estimator](/dictionary/definitions/estimator) guesses the state by combining these measurements with a model of how the system moves, and a [filter](/dictionary/definitions/filter-estimation) is an estimator that updates its guess as each new measurement arrives.
+  For a [linear system](/dictionary/definitions/linear-system) with noise that follows a [Gaussian distribution](/dictionary/definitions/normal-distribution), the Kalman filter is the filter that produces the most accurate estimation on average.
 levels:
   high-school:
     text: |-
@@ -10,24 +17,24 @@ levels:
   undergraduate:
     context: "discrete-time linear systems with Gaussian noise"
     text: |-
-      Consider a discrete-time [linear system](/dictionary/definitions/linear-system) with state $x_k$, input $u_k$, and measured output $y_k$, given by
+      Consider a discrete-time [linear system](/dictionary/definitions/linear-system) with state $\vect{x}_k$, input $\vect{u}_k$, and measured output $\vect{y}_k$, given by
 
-      $$x_{k+1} = A x_k + B u_k + w_k, \qquad y_k = C x_k + v_k,$$
+      $$\vect{x}_{k+1} = A \vect{x}_k + B \vect{u}_k + \vect{w}_k, \qquad \vect{y}_k = C \vect{x}_k + \vect{v}_k,$$
 
-      where the process noise $w_k$ and the [measurement noise](/dictionary/definitions/measurement-noise) $v_k$ are independent, zero-mean, Gaussian, and white, with [covariances](/dictionary/definitions/covariance) $Q$ and $R$, and the initial state $x_0$ has mean $\hat{x}_0$ and covariance $P_0$.
-      The _Kalman filter_ for this system is the [filter](/dictionary/definitions/filter-estimation) that computes a state estimate $\hat{x}_k$ and its error covariance $P_k$ by repeating two steps.
+      where the [process noise](/dictionary/definitions/disturbance) $\vect{w}_k$ and the [measurement noise](/dictionary/definitions/measurement-noise) $\vect{v}_k$ are [independent](/dictionary/definitions/statistical-independence), [zero-mean](/dictionary/definitions/expected-value), [Gaussian](/dictionary/definitions/normal-distribution), and [white](/dictionary/definitions/white-noise), with [covariances](/dictionary/definitions/covariance) $Q$ and $R$, and the initial state $\vect{x}_0$ has mean $\hat{\vect{x}}_0$ and covariance $P_0$.
+      The _Kalman filter_ for this system is the [filter](/dictionary/definitions/filter-estimation) that computes a state estimate $\hat{\vect{x}}_k$ and its error covariance $P_k$ by repeating two steps.
       First, it predicts
 
-      $$\hat{x}_k^- = A \hat{x}_{k-1} + B u_{k-1}, \qquad P_k^- = A P_{k-1} A\trans + Q.$$
+      $$\hat{\vect{x}}_k^- = A \hat{\vect{x}}_{k-1} + B \vect{u}_{k-1}, \qquad P_k^- = A P_{k-1} A\trans + Q.$$
 
-      Then, it corrects the prediction using the measurement $y_k$:
+      Then, it corrects the prediction using the measurement $\vect{y}_k$:
 
-      $$\hat{x}_k = \hat{x}_k^- + K_k (y_k - C \hat{x}_k^-), \qquad P_k = (I - K_k C) P_k^-,$$
+      $$\hat{\vect{x}}_k = \hat{\vect{x}}_k^- + K_k (\vect{y}_k - C \hat{\vect{x}}_k^-), \qquad P_k = (I - K_k C) P_k^-,$$
 
       where $K_k = P_k^- C\trans (C P_k^- C\trans + R)\invs$ is the _Kalman gain_.
 properties:
   - |-
-    For a linear system with Gaussian noise, the Kalman filter's estimate $\hat{x}_k$ is the conditional mean of $x_k$ given the measurements $y_1, \dots, y_k$, so it has the smallest mean-square error of every [estimator](/dictionary/definitions/estimator) of $x_k$ from those measurements.
+    For a linear system with Gaussian noise, the Kalman filter's estimate $\hat{\vect{x}}_k$ is the conditional mean of $\vect{x}_k$ given the measurements $\vect{y}_1, \dots, \vect{y}_k$, so it has the smallest mean-square error of every [estimator](/dictionary/definitions/estimator) of $\vect{x}_k$ from those measurements.
   - |-
     The Kalman filter is an [observer](/dictionary/definitions/observer) with the same structure as a [Luenberger observer](/dictionary/definitions/luenberger-observer), but with a time-varying gain $K_k$ chosen from the noise [covariances](/dictionary/definitions/covariance) $Q$ and $R$.
   - |-

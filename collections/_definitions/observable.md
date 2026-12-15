@@ -18,7 +18,7 @@ levels:
       The system is _observable_ if its initial state is uniquely determined by its input and output over some finite time interval.
 properties:
   - |-
-    For $\dot{x} = A x + B u$, $y = C x$ with $n$ states, observability holds exactly when
+    For $\dot{\vect{x}} = A \vect{x} + B \vect{u}$, $\vect{y} = C \vect{x}$ with $n$ states, observability holds exactly when
 
     $$\rank{\begin{bmatrix} C \\ C A \\ \vdots \\ C A^{n-1} \end{bmatrix}} = n.$$
   - |-

@@ -3,6 +3,10 @@ published: false
 title: Anti-Windup
 term: anti-windup
 applies_to: controllers with integral action
+# TODO(review): background drafted by Claude; review, then uncomment.
+# background: |-
+#   A [controller](/dictionary/definitions/controller) with integral action can suffer [integrator windup](/dictionary/definitions/integrator-windup): while its actuator is stuck at a limit, the integral keeps growing, which causes a large [overshoot](/dictionary/definitions/overshoot) once the error changes sign.
+#   Anti-windup changes the controller only while the actuator is at its limit, so the controller works as designed the rest of the time.
 levels:
   undergraduate:
     text: |-

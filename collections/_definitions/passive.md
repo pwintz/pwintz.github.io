@@ -39,16 +39,6 @@ properties:
     The parallel connection of two passive systems is passive.
   - |-
     If a passive system has a [positive definite](/dictionary/definitions/positive-definite-function) [storage function](/dictionary/definitions/storage-function), then the origin of the [unforced](/dictionary/definitions/unforced) system $\dot{\vect{x}} = f(\vect{x}, \vect{0})$ is [stable](/dictionary/definitions/lyapunov-stable).
-  - |-
-    If a system has a positive definite [storage function](/dictionary/definitions/storage-function) and is either [strictly passive](/dictionary/definitions/strictly-passive), or [output strictly passive](/dictionary/definitions/output-strictly-passive) and zero-state [observable](/dictionary/definitions/observable), then the origin of the [unforced](/dictionary/definitions/unforced) system $\dot{\vect{x}} = f(\vect{x}, \vect{0})$ is [asymptotically stable](/dictionary/definitions/asymptotically-stable).
-  - |-
-    If, in addition, the [storage function](/dictionary/definitions/storage-function) is radially unbounded, then the origin of the [unforced](/dictionary/definitions/unforced) system is [globally asymptotically stable](/dictionary/definitions/globally-asymptotically-stable).
-  - |-
-    If a system satisfies $\ip{\vect{u}}{\vect{y}} \geq \dot{V}(\vect{x}, \vect{u}) + \delta \ip{\vect{y}}{\vect{y}}$ for some $\delta > 0$, then the system has [finite $L_2$ gain](/dictionary/definitions/finite-l2-gain) of at most $1/\delta$.
-  - |-
-    A linear [time-invariant](/dictionary/definitions/time-invariant) system with a minimal realization and [transfer function](/dictionary/definitions/transfer-function) $G(s)$ is passive if and only if $G(s)$ is positive real.
-  - |-
-    A linear [time-invariant](/dictionary/definitions/time-invariant) system with a minimal realization and [transfer function](/dictionary/definitions/transfer-function) $G(s)$ is [strictly passive](/dictionary/definitions/strictly-passive) if and only if $G(s)$ is strictly positive real.
 ---
 ### The derivative of the storage function
 
@@ -72,6 +62,22 @@ For systems that are not physical, $\ip{\vect{u}}{\vect{y}}$ is called the suppl
 
 This product is defined only when $\vect{u}$ and $\vect{y}$ have the same dimension, so passivity is a property only of systems with as many outputs as inputs.
 The [storage function](/dictionary/definitions/storage-function) page defines the supply rate, the dissipativity inequality, and the [energy](/dictionary/definitions/energy) dissipated.
+
+### Asymptotic Stability
+
+If a system has a positive definite [storage function](/dictionary/definitions/storage-function) and is either [strictly passive](/dictionary/definitions/strictly-passive), or [output strictly passive](/dictionary/definitions/output-strictly-passive) and zero-state [observable](/dictionary/definitions/observable), then the origin of the [unforced](/dictionary/definitions/unforced) system $\dot{\vect{x}} = f(\vect{x}, \vect{0})$ is [asymptotically stable](/dictionary/definitions/asymptotically-stable).
+
+If, in addition, the [storage function](/dictionary/definitions/storage-function) is radially unbounded, then the origin of the [unforced](/dictionary/definitions/unforced) system is [globally asymptotically stable](/dictionary/definitions/globally-asymptotically-stable).
+
+### Finite $L_2$ Gain
+
+If a system satisfies $\ip{\vect{u}}{\vect{y}} \geq \dot{V}(\vect{x}, \vect{u}) + \delta \ip{\vect{y}}{\vect{y}}$ for some $\delta > 0$, then the system has [finite $L_2$ gain](/dictionary/definitions/finite-l2-gain) of at most $1/\delta$.
+
+### Linear Systems
+
+A linear [time-invariant](/dictionary/definitions/time-invariant) system with a minimal realization and [transfer function](/dictionary/definitions/transfer-function) $G(s)$ is passive if and only if $G(s)$ is positive real.
+
+A linear [time-invariant](/dictionary/definitions/time-invariant) system with a minimal realization and [transfer function](/dictionary/definitions/transfer-function) $G(s)$ is [strictly passive](/dictionary/definitions/strictly-passive) if and only if $G(s)$ is strictly positive real.
 
 ### Variants and related notions
 

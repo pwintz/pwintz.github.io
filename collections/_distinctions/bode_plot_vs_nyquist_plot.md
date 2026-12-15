@@ -41,9 +41,9 @@ see_also:
 | [Frequency](/dictionary/definitions/frequency-oscillation) $\omega$ | on the horizontal axes, on a logarithmic scale | a parameter along the curve |
 | Two systems in series | the plots add | the complex values multiply |
 | [Gain margin](/dictionary/definitions/gain-margin) | the magnitude where the phase is $-180^{\circ}$ | where the curve crosses the negative real axis |
-| [Phase margin](/dictionary/definitions/phase-margin) | the phase where the magnitude is $0$ dB | the angle where the curve crosses the unit circle |
+| [Phase margin](/dictionary/definitions/phase-margin) | the phase where the magnitude is $0$ dB | the angle where the curve crosses the unit [circle](/dictionary/definitions/circle) |
 | Stability of the [closed loop](/dictionary/definitions/closed-loop) | from the margins, if the [open loop](/dictionary/definitions/open-loop) is stable | from the encirclements of $-1$, for every open loop |
 
 - The two plots show the same information: the magnitude and the phase in the Bode plot are the polar coordinates of the points of the Nyquist plot.
-- Because the plots of systems in series add, a Bode plot can be sketched from straight-line pieces, one for each pole and zero, and a controller can be designed by adding its Bode plot to the plant's until the sum has the desired shape, which is called loop shaping.
+- Because the plots of systems in series add, a Bode plot can be sketched from straight-line pieces, one for each pole and zero, and a [controller](/dictionary/definitions/controller) can be designed by adding its Bode plot to the plant's until the sum has the desired shape, which is called loop shaping.
 - The distance from the Nyquist plot to $-1$ shows how close the closed loop is to instability at every frequency at once, but the margins on a Bode plot check only two frequencies.

@@ -3,8 +3,8 @@
 
 Following the "Link other terms" rule in collections/README.md, the first mention of another defined
 term in each unit of prose gets a link to the term's page, e.g., "[metric space](/dictionary/definitions/metric-space)".
-The units are each level's `text` and `caveat` and each property of a definition, the `summary` of a
-distinction, and the Markdown body of a definition or distinction.
+The units are the `background` of a definition, each level's `text` and `caveat`, each property of a definition,
+the `summary` of a distinction, and the Markdown body of a definition or distinction.
 
 The script does not link:
   - text inside math ($...$), code, existing links, italics, headings, or HTML comments,
@@ -200,13 +200,13 @@ def process(path, terms):
     lines = front.split("\n")
     out = []
     i = 0
-    # Block scalars to process: text, caveat, summary, and the items under properties (strings, or maps with text).
+    # Block scalars to process: background, text, caveat, summary, and the items under properties (strings, or maps with text).
     in_properties = False
     while i < len(lines):
         line = lines[i]
         if re.match(r"^\S", line):
             in_properties = line.startswith("properties:")
-        m = re.match(r"^(\s*(?:- )?)(?:(text|caveat|summary):|(- )) *[|>]-?\s*$", line)
+        m = re.match(r"^(\s*(?:- )?)(?:(background|text|caveat|summary):|(- )) *[|>]-?\s*$", line)
         if m and (m.group(2) or (m.group(3) and in_properties)):
             indent = len(m.group(1))
             out.append(line)

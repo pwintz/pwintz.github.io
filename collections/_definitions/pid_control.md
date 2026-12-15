@@ -7,7 +7,7 @@ synonyms: [PID controller, proportional–integral–derivative control, three-t
 levels:
   high-school:
     text: |-
-      Consider a controller that keeps a measured quantity at a [set point](/dictionary/definitions/set-point), and let the error be the set point minus the measured value.
+      Consider a [controller](/dictionary/definitions/controller) that keeps a measured quantity at a [set point](/dictionary/definitions/set-point), and let the error be the set point minus the measured value.
       In _PID control_ (proportional–integral–derivative control), the controller's action is the sum of three parts:
 
       1. a part proportional to the current error,
@@ -33,16 +33,10 @@ properties:
     $$C(s) = k_p + \frac{k_i}{s} + k_d s.$$
   - |-
     PID control is a [linear controller](/dictionary/definitions/linear-controller) and, when $k_i \neq 0$ or $k_d \neq 0$, [dynamic feedback](/dictionary/definitions/dynamic-feedback).
-  - |-
-    When the reference changes in a step, the derivative of $e = r - y$ is infinite at that instant, so many PID controllers apply the derivative term to $-y$ instead of to $e$, to avoid a spike in the input (_derivative kick_).
-  - |-
-    In practice, the derivative term is computed through a [low-pass filter](/dictionary/definitions/low-pass-filter), and the integral term needs anti-windup when the input saturates, as for [proportional–integral control](/dictionary/definitions/proportional-integral-control).
-  - |-
-    The Ziegler–Nichols rules (1942) choose the three gains from the proportional gain at which [proportional control](/dictionary/definitions/proportional-control) makes the [closed loop](/dictionary/definitions/closed-loop) oscillate and from the period of that oscillation.
 ---
 ### Terminology
 
-"PID controller" usually names the whole family of controllers given by the formula, including those with $k_i = 0$ or $k_d = 0$, but some authors use it only when all three gains are nonzero.
+"PID controller" usually names the whole family of [controllers](/dictionary/definitions/controller) given by the formula, including those with $k_i = 0$ or $k_d = 0$, but some authors use it only when all three gains are nonzero.
 PID control is the most common kind of [feedback control](/dictionary/definitions/feedback) in industry, and most PID controllers in use have $k_d = 0$.
 
 ### Standard Form
@@ -52,3 +46,13 @@ Many industrial controllers write the same law with one gain $K$, an _integral t
 $$u(t) = K \left( e(t) + \frac{1}{T_i} \int_0^t e(\tau) \diff{\tau} + T_d \dot{e}(t) \right),$$
 
 so that $k_p = K$, $k_i = K / T_i$, and $k_d = K T_d$.
+
+### In Practice
+
+When the reference changes in a step, the derivative of $e = r - y$ is infinite at that instant, so many PID controllers apply the derivative term to $-y$ instead of to $e$, to avoid a spike in the input (_derivative kick_).
+
+The derivative term is computed through a [low-pass filter](/dictionary/definitions/low-pass-filter), and the integral term needs [anti-windup](/dictionary/definitions/anti-windup) when the input saturates, as for [proportional–integral control](/dictionary/definitions/proportional-integral-control).
+
+### Tuning
+
+The [Ziegler–Nichols rules (1942)](https://doi.org/10.1115/1.4019264) choose the three gains from the proportional gain at which [proportional control](/dictionary/definitions/proportional-control) makes the [closed loop](/dictionary/definitions/closed-loop) oscillate and from the period of that oscillation.

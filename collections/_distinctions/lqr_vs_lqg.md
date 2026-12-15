@@ -5,8 +5,8 @@ kind: siblings
 areas: [control]
 summary: >
   The linear–quadratic regulator and linear–quadratic–Gaussian control are optimal feedback [controllers](/dictionary/definitions/controller) for linear systems with quadratic costs.
-  The [linear–quadratic regulator](/dictionary/definitions/linear-quadratic-regulator) (LQR) assumes that the whole state $x$ is measured exactly, and the LQR is the static [state feedback](/dictionary/definitions/state-feedback) $u = -K x$.
-  [Linear–quadratic–Gaussian control](/dictionary/definitions/linear-quadratic-gaussian) (LQG) assumes that the system is driven by Gaussian noise and that only a noisy output $y$ is measured, and LQG control is a [dynamic](/dictionary/definitions/dynamic-feedback) [output feedback](/dictionary/definitions/output-feedback): a [Kalman filter](/dictionary/definitions/kalman-filter) estimates the state, and the LQR gain is applied to the estimate, $u = -K \hat{x}$.
+  The [linear–quadratic regulator](/dictionary/definitions/linear-quadratic-regulator) (LQR) assumes that the whole state $\vect{x}$ is measured exactly, and the LQR is the static [state feedback](/dictionary/definitions/state-feedback) $\vect{u} = -K \vect{x}$.
+  [Linear–quadratic–Gaussian control](/dictionary/definitions/linear-quadratic-gaussian) (LQG) assumes that the system is driven by Gaussian noise and that only a noisy output $\vect{y}$ is measured, and LQG control is a [dynamic](/dictionary/definitions/dynamic-feedback) [output feedback](/dictionary/definitions/output-feedback): a [Kalman filter](/dictionary/definitions/kalman-filter) estimates the state, and the LQR gain is applied to the estimate, $\vect{u} = -K \hat{\vect{x}}$.
 terms:
   - linear_quadratic_regulator
   - linear_quadratic_gaussian
@@ -39,4 +39,4 @@ _Loop transfer recovery_ tunes the Kalman filter to recover the margins of the L
 ### The names
 
 "Gaussian" refers to the noise, which is assumed to be Gaussian white noise.
-"Regulator" refers to driving the state to $0$; to track a reference, the LQR is combined with a [feedforward](/dictionary/definitions/feedforward) term or with integral action.
+"Regulator" refers to driving the state to $\vect{0}$; to track a reference, the LQR is combined with a [feedforward](/dictionary/definitions/feedforward) term or with integral action.

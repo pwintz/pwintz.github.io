@@ -23,12 +23,12 @@ levels:
     text: |-
       Consider the initial value problem
 
-      $$x^{\prime}(t) = f(t, x(t)), \quad x(t_0) = x_0,$$
+      $$\vect{x}^{\prime}(t) = f(t, \vect{x}(t)), \quad \vect{x}(t_0) = \vect{x}_0,$$
 
-      where $x(t) \in \reals^n$, and a step size $h > 0$ with the times $t_k = t_0 + k h$.
-      The _forward Euler method_ approximates $x(t_k)$ by the sequence $x_0, x_1, x_2, \dots$ defined by
+      where $\vect{x}(t) \in \reals^n$, and a step size $h > 0$ with the times $t_k = t_0 + k h$.
+      The _forward Euler method_ approximates $\vect{x}(t_k)$ by the sequence $\vect{x}_0, \vect{x}_1, \vect{x}_2, \dots$ defined by
 
-      $$x_{k+1} = x_k + h f(t_k, x_k).$$
+      $$\vect{x}_{k+1} = \vect{x}_k + h f(t_k, \vect{x}_k).$$
     figure:
       widget: euler-method
       params:
@@ -36,10 +36,10 @@ levels:
         system: rotation
         h: 0.25
       caption: |-
-        The forward Euler method for $x^{\prime} = A x$ with $A = [0, -1; 1, 0]$ and $x(0) = (1, 0)$, and the exact solution $x(t) = (\cos t, \sin t)$.
+        The forward Euler method for $\vect{x}^{\prime} = A \vect{x}$ with $A = [0, -1; 1, 0]$ and $\vect{x}(0) = (1, 0)$, and the exact solution $\vect{x}(t) = (\cos t, \sin t)$.
 properties:
   - |-
-    The forward Euler method is _explicit_: each new value $x_{k+1}$ is given by a formula in the known value $x_k$, with no equation to solve.
+    The forward Euler method is _explicit_: each new value $\vect{x}_{k+1}$ is given by a formula in the known value $\vect{x}_k$, with no equation to solve.
   - |-
     The forward Euler method is first-order accurate: if $f$ is smooth, then the error at a fixed time is at most a constant times $h$.
   - |-

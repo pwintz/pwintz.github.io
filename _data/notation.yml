@@ -199,6 +199,18 @@
     - {id: bar, tex: '\mathrel{}\middle|\mathrel{}', used_by: most texts; this dictionary}
     - {id: colon, tex: '\mathrel{}:\mathrel{}', used_by: many analysis and logic texts}
 
+- id: family
+  name: Indexed families
+  group: Sets
+  macro: family
+  args: 1
+  sample: '@{x_i}_{i \in I}'
+  default: paren
+  help: An indexed family, a function from an index set I that gives an element x_i for each index i. Content writes \family{x_i}_{i \in I}.
+  options:
+    - {id: paren, tex: '(#1)', used_by: most set theory and analysis texts; this dictionary}
+    - {id: brace, tex: '\{#1\}', used_by: 'many texts, although braces usually denote sets'}
+
 - id: setdiff
   name: Set difference
   group: Sets

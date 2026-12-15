@@ -9,12 +9,12 @@ levels:
       The system is _reachable_ if you can steer it from the origin to every state you choose in a finite amount of time.
   undergraduate:
     text: |-
-      Consider a system with state $x$ and input $u$, starting from the origin.
+      Consider a system with state $\vect{x}$ and input $\vect{u}$, starting from the origin.
       The system is _reachable_ if every state can be reached in finite time by some input.
 properties:
   - |-
-    For $\dot{x} = A x + B u$, reachability and controllability are equivalent.
+    For $\dot{\vect{x}} = A \vect{x} + B \vect{u}$, reachability and controllability are equivalent.
   - |-
-    For $x_{k+1} = A x_k + B u_k$, reachability implies controllability.
+    For $\vect{x}_{k+1} = A \vect{x}_k + B \vect{u}_k$, reachability implies controllability.
     The converse holds when $A$ is [invertible](/dictionary/definitions/invertible-matrix), but fails in general: if $A = 0$ and $B = 0$, every state reaches the origin in one step, but no other state can be reached.
 ---

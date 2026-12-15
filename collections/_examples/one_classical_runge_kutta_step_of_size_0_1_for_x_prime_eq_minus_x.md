@@ -1,8 +1,9 @@
 ---
 published: false
-title: 'One classical Runge–Kutta step of size $h = 0.1$ for $x^{\prime} = -x$, starting from $x(0) = 1$'
+title: 'One classical Runge–Kutta step for $x^{\prime} = -x$'
 level: undergraduate
 description: >-
+  The step has size $h = 0.1$ and starts from $x(0) = 1$.
   The exact solution is $x(t) = e^{-t}$, so $x(0.1) = e^{-0.1} \approx 0.904837418$.
 values:
   runge_kutta_method: '$x_1 = 0.9048375$'

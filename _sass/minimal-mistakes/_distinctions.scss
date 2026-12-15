@@ -9,6 +9,11 @@ $figure-ink: #2f3542;
 @use "globals" as *;
 
 .distinctions {
+  // Headings that links jump to land below the pinned level switcher (.level-switcher).
+  h2[id], h3[id], [id].distinction__example {
+    scroll-margin-top: 4em;
+  }
+
   .distinction__meta {
     color: $muted-text-color;
     font-size: $type-size-6;
@@ -68,6 +73,14 @@ $figure-ink: #2f3542;
 
   .definition-level-selector[hidden] {
     display: none;
+  }
+
+  .definition-background {
+    margin-bottom: 1.5em;
+
+    h2 {
+      margin-top: 1em;
+    }
   }
 
   .definition-levels {
@@ -963,6 +976,8 @@ $figure-ink: #2f3542;
 
   /* Level switcher */
 
+  // Pinned to the top of the window while the reader scrolls through the page, so that the level can be changed from
+  // anywhere, such as at a note in the examples that an example is hidden above the selected level.
   .level-switcher {
     display: flex;
     flex-wrap: wrap;
@@ -970,6 +985,12 @@ $figure-ink: #2f3542;
     gap: 0.25em;
     margin-bottom: 1em;
     font-size: $type-size-6;
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    padding: 0.5em 0;
+    background: $background-color;
+    border-bottom: 1px solid $border-color;
 
     &[hidden] {
       display: none;

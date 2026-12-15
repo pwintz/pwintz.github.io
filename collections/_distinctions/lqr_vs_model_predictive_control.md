@@ -6,7 +6,7 @@ areas: [control]
 summary: >
   The linear–quadratic regulator and model predictive control both compute a feedback from an [optimal control](/dictionary/definitions/optimal-control) problem that uses a model of the system.
   The [linear–quadratic regulator](/dictionary/definitions/linear-quadratic-regulator) solves one problem, with a linear model, a quadratic cost over an infinite horizon, and no constraints, before the system runs, and the answer is a constant linear [state feedback](/dictionary/definitions/state-feedback) $u = -K x$.
-  [Model predictive control](/dictionary/definitions/model-predictive-control) solves a problem over a finite horizon again at each sampling time, from the current state, and it can include constraints, nonlinear models, and other costs.
+  [Model predictive control](/dictionary/definitions/model-predictive-control) solves a problem over a finite horizon again at each sampling time, from the current state, and it can include constraints, nonlinear [models](/dictionary/definitions/model-control-system), and other costs.
 terms:
   - linear_quadratic_regulator
   - model_predictive_control
@@ -24,8 +24,8 @@ see_also:
 ---
 ## Notes
 
-- The difference between solving before the system runs and solving while the system runs is a difference in the algorithm, and two controllers that differ in this way can have the same feedback law.
-  _Explicit_ MPC computes the piecewise affine feedback of a linear model predictive controller before the system runs and then evaluates the feedback as a lookup, like a gain schedule.
+- The difference between solving before the system runs and solving while the system runs is a difference in the algorithm, and two [controllers](/dictionary/definitions/controller) that differ in this way can have the same feedback law.
+  _Explicit_ MPC computes the piecewise affine feedback of a linear [model](/dictionary/definitions/model-control-system) predictive controller before the system runs and then evaluates the feedback as a lookup, like a gain schedule.
 - [Model predictive control](/dictionary/definitions/model-predictive-control) can be seen as a way to approximate an infinite-horizon [optimal control](/dictionary/definitions/optimal-control) problem with constraints, which usually has no closed-form solution, by solving finite-horizon problems while the system runs.
 - Both controllers need the state.
   When only an output is measured, the [linear–quadratic regulator](/dictionary/definitions/linear-quadratic-regulator) is usually combined with a [Kalman filter](/dictionary/definitions/kalman-filter), and model predictive control with a Kalman filter or a [moving horizon estimator](/dictionary/definitions/moving-horizon-estimator).

@@ -19,6 +19,18 @@ layout: single
     {% if page.antonyms %} · opposite of {% for slug in page.antonyms %}{% assign antonym_page = site.definitions | where: "slug", slug | first %}{% if antonym_page %}<a href="{{ antonym_page.url | relative_url }}">{{ antonym_page.term }}</a>{% else %}{{ slug }}{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}{% endif %}
   </p>
 
+  {% comment %}
+    "background" (optional): what the term is for and the related, usually simpler, terms it builds on,
+    shown above the levels whichever level is selected. See collections/README.md.
+  {% endcomment %}
+  {% if page.background %}
+    <section class="definition-background">
+      <h2 id="background">Background</h2>
+      {{ page.background | markdownify }}
+    </section>
+    <h2 id="definition">Definition</h2>
+  {% endif %}
+
   {% include definition-levels.html definition=page %}
 
   {% assign related = page.related_distinctions %}

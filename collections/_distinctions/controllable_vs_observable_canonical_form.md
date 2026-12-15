@@ -11,7 +11,7 @@ terms:
   - controllable_canonical_form
   - observable_canonical_form
 examples_note: >-
-  Each cell is the realization $\dot{x} = A x + B u$, $y = C x$ of the transfer function in that row.
+  Each cell is the realization $\dot{\vect{x}} = A \vect{x} + B u$, $y = C \vect{x}$ of the transfer function in that row.
 examples:
   - example: g_s_eq_s_plus_3_over_s_sq_plus_3s_plus_2
     why: >-
@@ -42,7 +42,7 @@ So if the numerator and the denominator have no common root, then both forms are
 
 ### Uses
 
-In the controllable canonical form, the [state feedback](/dictionary/definitions/state-feedback) $u = -K x$ changes only the first row of $A$, so the [closed-loop](/dictionary/definitions/closed-loop) [characteristic polynomial](/dictionary/definitions/characteristic-polynomial) has the coefficients $a_i + k_i$, which turns [pole placement](/dictionary/definitions/pole-placement) into matching coefficients.
+In the controllable canonical form, the [state feedback](/dictionary/definitions/state-feedback) $u = -K \vect{x}$ changes only the first row of $A$, so the [closed-loop](/dictionary/definitions/closed-loop) [characteristic polynomial](/dictionary/definitions/characteristic-polynomial) has the coefficients $a_i + k_i$, which turns [pole placement](/dictionary/definitions/pole-placement) into matching coefficients.
 In the observable canonical form, an [observer](/dictionary/definitions/observer) gain $L$ changes only the first column of $A$, which does the same for observer design.
 
 ### Conventions

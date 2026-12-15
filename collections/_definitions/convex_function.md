@@ -57,14 +57,16 @@ properties:
   - |-
     For a convex function, every local minimizer is a global [minimizer](/dictionary/definitions/minimizer).
   - |-
-    Every [sublevel set](/dictionary/definitions/sublevel-set) of a convex function is a [convex set](/dictionary/definitions/convex-set), so every convex function is [quasiconvex](/dictionary/definitions/quasiconvex-function).
-  - |-
-    Every [differentiable](/dictionary/definitions/differentiable) convex function $f$ on an open [convex set](/dictionary/definitions/convex-set) is [pseudoconvex](/dictionary/definitions/pseudoconvex-function), because if $\nabla f(\vect{x}) \cdot (\vect{y} - \vect{x}) \geq 0$, then
-
-    $$f(\vect{y}) \geq f(\vect{x}) + \nabla f(\vect{x}) \cdot (\vect{y} - \vect{x}) \geq f(\vect{x}).$$
-  - |-
     Every convex function on an open [convex set](/dictionary/definitions/convex-set) in $\reals^n$ is [locally Lipschitz continuous](/dictionary/definitions/locally-lipschitz-continuous), and so [continuous](/dictionary/definitions/continuous).
   - |-
     The sum of two convex functions is convex.
 ---
 Older texts and some economics texts say "concave up" for convex.
+
+### Quasiconvex and Pseudoconvex Functions
+
+Every [sublevel set](/dictionary/definitions/sublevel-set) of a convex function is a [convex set](/dictionary/definitions/convex-set), so every convex function is [quasiconvex](/dictionary/definitions/quasiconvex-function).
+
+Every [differentiable](/dictionary/definitions/differentiable) convex function $f$ on an open [convex set](/dictionary/definitions/convex-set) is [pseudoconvex](/dictionary/definitions/pseudoconvex-function), because if $\nabla f(\vect{x}) \cdot (\vect{y} - \vect{x}) \geq 0$, then
+
+$$f(\vect{y}) \geq f(\vect{x}) + \nabla f(\vect{x}) \cdot (\vect{y} - \vect{x}) \geq f(\vect{x}).$$

@@ -1,8 +1,9 @@
 ---
 published: false
-title: 'Model predictive control of $\vect{x}_{k+1} = A \vect{x}_k + B u_k$ with a quadratic cost and the input bound $\abs{u_k} \leq 1$'
+title: 'Linear model predictive control with input bound'
 level: undergraduate
 description: >-
+  Consider the linear system $\vect{x}_{k+1} = A \vect{x}_k + B u_k$ with a scalar input $u_k$ and the input bound $\abs{u_k} \leq 1$.
   At each time $k$, the controller minimizes $\vect{x}_{N \mid k}\trans P \vect{x}_{N \mid k} + \sum_{j=0}^{N-1} (\vect{x}_{j \mid k}\trans Q \vect{x}_{j \mid k} + R u_{j \mid k}^2)$ over the next $N$ inputs, subject to $\abs{u_{j \mid k}} \leq 1$, where $P$ is the solution of the discrete-time algebraic Riccati equation, and applies the first input.
 is: [model_predictive_control]
 is_not: [linear_controller, linear_quadratic_regulator]

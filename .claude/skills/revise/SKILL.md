@@ -10,6 +10,7 @@ The existing text informs the rewrite but will be replaced. The user writes the 
 
 ## Adding (a new level, property, note, verdict, or value)
 Insert the slots in the right places, like `/new-draft`: fill in metadata values (a level's `context`, a new `is` slug, a `values` key) and leave prose as `TODO` (`|-` blocks).
+A definition's `background` (see the README's "Background" rule) is a slot like any other; if the file has a commented-out `# TODO(review)` background drafted by Claude, show it to the user as a starting point.
 Reply with what you inserted, then stop.
 
 ## Revising (a line range, the IDE selection, or the whole item)

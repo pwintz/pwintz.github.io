@@ -33,13 +33,16 @@ properties:
     If the system is stable, then its [steady-state response](/dictionary/definitions/steady-state) to the input $\cos(\omega t)$ is
 
     $$y(t) = \abs{G(i \omega)} \cos\big(\omega t + \angle G(i \omega)\big).$$
-
-    For example, see [the filter with transfer function $H(s) = 1/(s + 1)$](/dictionary/examples/the-filter-h-s-eq-1-over-s-plus-1).
   - |-
-    If the coefficients of $G$ are real, then $G(-i \omega)$ is the [complex conjugate](/dictionary/definitions/complex-conjugate) of $G(i \omega)$, so the gain is an [even function](/dictionary/definitions/even-function) of $\omega$ and the phase is an [odd function](/dictionary/definitions/odd-function) of $\omega$.
+    If the coefficients of $G$ are real, then the gain is an [even function](/dictionary/definitions/even-function) of $\omega$ and the phase is an [odd function](/dictionary/definitions/odd-function) of $\omega$.
   - |-
     The frequency response of two systems in series is the product of their frequency responses, so their gains multiply and their phases add.
   - |-
     The frequency response is drawn as a [Bode plot](/dictionary/definitions/bode-plot), which shows the gain and the phase against $\omega$, or as a [Nyquist plot](/dictionary/definitions/nyquist-plot), which shows $G(i \omega)$ in the complex plane.
 ---
-The frequency response can be measured without a model of the system: apply sinusoids of several frequencies and record the gain and the phase shift of each output.
+The frequency response can be measured without a [model](/dictionary/definitions/model-control-system) of the system: apply sinusoids of several frequencies and record the gain and the phase shift of each output.
+
+For the [steady-state response](/dictionary/definitions/steady-state) of a stable system to a sinusoid, see [this example](/dictionary/examples/the-filter-h-s-eq-1-over-s-plus-1).
+
+If the coefficients of $G$ are real, then $G(-i \omega)$ is the [complex conjugate](/dictionary/definitions/complex-conjugate) of $G(i \omega)$.
+So the gain is an [even function](/dictionary/definitions/even-function) of $\omega$ and the phase is an [odd function](/dictionary/definitions/odd-function) of $\omega$.

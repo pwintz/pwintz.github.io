@@ -1,6 +1,6 @@
 ---
 published: false
-title: '$u = -\dot{y} - 2 \operatorname{sgn}(\dot{y} + y)$ for $\ddot{y} = u + d$ such that $\abs{d(t)} \leq 1$'
+title: '$u = -\dot{y} - 2 \operatorname{sgn}(\dot{y} + y)$ for $\ddot{y} = u + d$'
 level: undergraduate
 description: >-
   A controller that brings the position $y$ of a mass to $0$ despite an unknown force $d(t)$ whose magnitude is at most $1$.

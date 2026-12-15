@@ -169,6 +169,22 @@ Levels are optional, and each has a `text`, an optional `context` (e.g., "metric
 **Search results:** `_plugins/dictionary_seo.rb` gives each definition a page title that says what the page offers ("Disjoint Union: Definition, Examples, and Interactive Figure") and a meta description made from its lowest level's text, with the math in Unicode (search engines show it under the link).
 Set `seo_title:` or `description:` (plain text, about 155 characters at most) in the front matter only to replace them on a particular page.
 
+**Background:** A definition may have an optional page-wide `background: |-`, shown under a "Background" heading above the levels, whichever level is selected; the levels then get a "Definition" heading.
+The background says what problem the term is for and describes the related, usually simpler, terms that the definition relies on or extends.
+It does not define the page's own term.
+- Describe each related term in one plain sentence, link it to its page, and introduce the terms in the order the story needs them, from basic to advanced.
+  A variant's background describes its parent term and the limitation the variant addresses (the unscented Kalman filter's background describes the Kalman filter).
+- A good shape: a familiar situation, the related terms it brings in, the obstacle, and then the page's term, named as the answer.
+  Keep it to a paragraph, or two at most.
+- Write for the page's lowest level, without notation or new symbols; readers at every level see it.
+- Every claim must be true as stated: give its conditions in plain words ("for linear systems with Gaussian noise"), or leave the claim to a property.
+- Do not repeat the other parts of the page: the definition goes in the levels, facts in the properties, variants and history in the notes, and comparisons on a distinction page (link it).
+- The background is its own unit for linking: a term mentioned in both the background and a level is linked in each.
+- Add a background only when the purpose of the term, or the vocabulary around it, is not clear from the lowest level's text.
+
+Claude's drafts of backgrounds are commented out under `# TODO(review): background drafted by Claude; review, then uncomment.`
+After uncommenting, run `scripts/link_dictionary_terms.py` on the file.
+
 **Rule:** Levels of one definition must agree wherever they both apply.
 A higher level may be more rigorous or more general, but must not contradict a lower level.
 Rival definitions (e.g., whether the natural numbers include 0) go in separate files.
@@ -194,7 +210,7 @@ If the term names a new kind of object (matrix, set, sequence, group, polynomial
 Set up one object, not a class: write "Consider a function $f$ from $\reals$ to $\reals$ whose graph is a straight line," not "Consider functions from $\reals$ to $\reals$ whose graphs are straight lines."
 The setup should give only the object's basic, unsurprising features; the defining condition comes in the next sentence.
 
-**Link other terms:** In each level's `text`, `caveat`, each property, and the notes, link the first mention of another defined term to its page, e.g., `[metric space](/dictionary/definitions/metric-space)`.
+**Link other terms:** In the `background`, each level's `text` and `caveat`, each property, and the notes, link the first mention of another defined term to its page, e.g., `[metric space](/dictionary/definitions/metric-space)`.
 The URL is the file name, lowercased, with underscores replaced by hyphens.
 Do not link a term when it is used in an everyday sense (e.g., "a group of objects") or inside a longer term (e.g., "ball" inside "open ball").
 `python3 scripts/link_dictionary_terms.py` lists the first unlinked mentions of defined terms in definitions and distinctions, and `--write` links them.
@@ -204,10 +220,13 @@ Links to unpublished pages are red even in a local preview with `--unpublished`,
 
 **Definition vs. properties vs. examples:** A level's `text` contains only the definition, plus remarks that clarify how to read it (e.g., "the choice of $\delta$ may depend on $x$").
 Analogies that explain the idea ("like the slope of a hill in the direction you walk") and notation (as in $\dot{x} = f(x)$) are fine, but particular instances of the term ("For example, $\sqrt{2}$ is algebraic ...", "such as a bowling ball") belong in the `_examples` collection, with the level of the definition they illustrate.
-Facts about the term go in the `properties` list instead: theorems, consequences, and equivalent characterizations ("Equivalently, ...").
+Basic facts about the term go in the `properties` list instead, one fact per item: the main theorems, consequences, and equivalent characterizations ("Equivalently, ...").
+State each property briefly, without its explanation: reasons, setups, and worked consequences go in the notes.
+Other facts go in the notes: special cases and named variants (such as particular methods of a family), related terms (such as state feedback on the page for state), discrete-time or other versions, deeper or more specialized theorems, and applications and software.
 For example, "real symmetric matrices have real eigenvalues" is a property of symmetric matrices, not part of their definition.
-When a property, note, or `why` needs an instance, link to an example file instead of writing out the example's details: "For example, see [the function $f(x) = e^{-1/x}$ for $x > 0$, $f(x) = 0$ for $x \leq 0$](/dictionary/examples/f-x-eq-e-minus-1-x-for-x-gt-0-f-x-eq-0-for-x-leq-0), whose Taylor series at $0$ is $0$."
-Use the example's title as the link text, optionally followed by a short clause with the one fact the sentence needs; the reasoning goes in the example's `why`.
+Properties do not describe or link examples: an example whose `is` (or `is_not`) names the term is already listed on the term's page.
+When a note or `why` needs an instance, link to an example file instead of writing out the example's details: "See [this example](/dictionary/examples/f-x-eq-e-minus-1-x-for-x-gt-0-f-x-eq-0-for-x-leq-0), whose Taylor series at $0$ is $0$."
+Do not put the example's full title in the link text: write "See [this example](/dictionary/examples/…).", optionally followed by a short clause with the one fact the sentence needs; the reasoning goes in the example's `why`.
 If no example file exists yet, create one (with the term in its `is`, `values`, and `why`) and link to it.
 The Markdown body is for notes: terminology, conflicting usages, and conventions.
 The layout puts the body under a "Notes" heading (`h2`), so when the notes have several substantial sections, separate them with `###` subheadings, such as "### Adjoints of unbounded operators" and "### Other meanings of "adjoint"".
@@ -350,6 +369,9 @@ Choose the level from the example itself and its verdicts: $\mathbb{Q}$ is a hig
 **Large objects:** When the full object or statement is too large for the title, such as the entries of a matrix or the statement of a theorem, give the title a short name ("The $3 \times 4$ matrix of ones") and put the object in `detail`, in Markdown: a statement in words, or a matrix as a display equation (e.g., `detail: '$$\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}$$'`).
 It is shown below the title on the example's page and in the by-example layout of distinctions.
 
+**Short titles for complicated setups:** When an example needs a system, a cost, and constraints, the title names the kind of example in words, with no formulas, and the `description` gives the setup, starting with the system.
+For example, the title "Linear model predictive control with input bound" has the description "Consider the linear system $\vect{x}_{k+1} = A \vect{x}_k + B u_k$ with a scalar input $u_k$ and the input bound $\abs{u_k} \leq 1$. At each time $k$, the controller minimizes …", instead of the title "Model predictive control of $\vect{x}_{k+1} = A \vect{x}_k + B u_k$ with a quadratic cost and the input bound $\abs{u_k} \leq 1$".
+
 **Name the action:** When an example is an action, such as appending, prepending, or inserting, the title says what is done, e.g., "Prepending $4$ to $(1, 2, 3)$ produces $(4, 1, 2, 3)$," not "$(1, 2, 3)$ and $4$ give $(4, 1, 2, 3)$."
 Describe the action in plain words when its name would answer the question the example asks.
 
@@ -371,7 +393,7 @@ Titles and `values` may keep such matrices inline.
 
 **Lists of conditions:** When a definition has two or more conditions, list them as a numbered list, one condition per item, ending all but the last with a comma and the second-to-last with ", and".
 
-**Math macros:** Write sets as `\setdef{1, 2, 3}` (not `\{ \}`, which kramdown turns into plain braces, or `\lbrace \rbrace`), the natural numbers and the real numbers as `\nats` and `\reals`, norms as `\norm{x}`, absolute values as `\abs{x}`, inner products as `\ip{x}{y}`, differentials as `\dx`, `\dy`, `\dz`, `\dt`, or `\diff{u}` (for other variables, such as `\diff{\mu}`) with no `\,` before them, since the macro adds that space, complex conjugates as `\conj{z}` (or `\conjOf{z + w}` for a compound argument), closures as `\closure{A}` (or `\closureOf{[0, 1)}`), set differences as `A \setdiff B`, and the domain of an operator as `\dom D` (defined in `assets/js/mathjax_config.js`).
+**Math macros:** Write sets as `\setdef{1, 2, 3}` (not `\{ \}`, which kramdown turns into plain braces, or `\lbrace \rbrace`), the natural numbers and the real numbers as `\nats` and `\reals`, norms as `\norm{x}`, absolute values as `\abs{x}`, inner products as `\ip{x}{y}`, differentials as `\dx`, `\dy`, `\dz`, `\dt`, or `\diff{u}` (for other variables, such as `\diff{\mu}`) with no `\,` before them, since the macro adds that space, indexed families as `\family{A_i}_{i \in I}` (reader-selectable: $(A_i)_{i \in I}$ or $\{A_i\}_{i \in I}$), complex conjugates as `\conj{z}` (or `\conjOf{z + w}` for a compound argument), closures as `\closure{A}` (or `\closureOf{[0, 1)}`), set differences as `A \setdiff B`, and the domain of an operator as `\dom D` (defined in `assets/js/mathjax_config.js`).
 Use `\norm` for vectors, such as the state $x \in \reals^n$, and `\abs` only for numbers.
 Write unit vectors, such as the vectors of an orthonormal basis, as `\unitvect{e}_1`, which readers can show as $\hat{e}_1$ in the notation settings.
 In a YAML flow list, quote a value that contains braces, e.g., `synonyms: ['$\abs{A}$']`.

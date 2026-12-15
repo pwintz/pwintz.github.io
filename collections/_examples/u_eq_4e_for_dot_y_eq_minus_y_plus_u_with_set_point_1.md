@@ -1,6 +1,6 @@
 ---
 published: false
-title: '$u = 4 e$ for the system $\dot{y} = -y + u$ with the set point $r = 1$'
+title: '$u = 4 e$ for $\dot{y} = -y + u$'
 level: undergraduate
 figure:
   widget: regulation

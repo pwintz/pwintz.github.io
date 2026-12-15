@@ -1,7 +1,9 @@
 ---
 published: false
-title: 'A thermostat that turns a heater fully on when the room is below $19$ °C and off when the room is above $21$ °C'
+title: 'A thermostat that switches a heater fully on or off'
 level: elementary
+description: >-
+  The thermostat turns the heater fully on when the room is below $19$ °C and off when the room is above $21$ °C.
 is: [on_off_control]
 is_not: [
   proportional_control,

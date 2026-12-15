@@ -20,7 +20,7 @@ Fill in the **metadata values**, not just the keys:
 - Example: `title` (sentence case, self-contained), `level` (per `collections/LEVELS.md`), `is`/`is_not` with slugs of existing definitions (bracketed, one per line when 2+), `values` keys, `definition` if the example is itself a term, `detail` for a large object.
 - Distinction: `title`, `kind`, `areas`, `terms`, `examples` (existing example slugs that fit), `see_also`.
 
-Leave every piece of **prose** as a TODO: level `text`, `caveat`, properties, notes, `description`, `why` entries, `values` values that need explanation, `summary`, captions, alt text.
+Leave every piece of **prose** as a TODO: `background` (definitions only, when the README's "Background" rule says the term needs one; ask if unsure), level `text`, `caveat`, properties, notes, `description`, `why` entries, `values` values that need explanation, `summary`, captions, alt text.
 Use the code-style forms (`text: |-`, `- |-`):
 
 ```yaml

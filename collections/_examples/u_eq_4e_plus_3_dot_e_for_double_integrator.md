@@ -1,9 +1,9 @@
 ---
 published: false
-title: '$u = 4 e + 3 \dot{e}$ for the double integrator $\ddot{y} = u$, where $e = r - y$ and the reference $r$ is constant'
+title: '$u = 4 e + 3 \dot{e}$ for the double integrator $\ddot{y} = u$'
 level: undergraduate
 description: >-
-  A controller that pushes a mass at position $y$ toward the position $r$ with a force $u$ computed from the error $e = r - y$ and the rate of change of the error.
+  A controller that pushes a mass at position $y$ toward a constant reference position $r$ with a force $u$ computed from the error $e = r - y$ and the rate of change of the error.
 is: [
   proportional_derivative_control,
   pid_control,

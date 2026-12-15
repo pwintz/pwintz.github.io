@@ -12,10 +12,10 @@ levels:
   graduate:
     context: nonlinear control
     text: |-
-      Consider a system with input $u$, output $y$, state $x$, and a storage function $V$.
+      Consider a system with input $\vect{u}$, output $\vect{y}$, state $\vect{x}$, and a storage function $V$.
       The system is _strictly passive_ if
 
-      $$u\trans y \geq \dot{V} + \psi(x)$$
+      $$\vect{u}\trans \vect{y} \geq \dot{V} + \psi(\vect{x})$$
 
       for some [positive definite](/dictionary/definitions/positive-definite-function) function $\psi$ of the state.
 ---

@@ -19,7 +19,7 @@ Keep their voice, sentence order, and choices wherever they are not a problem.
 - If the file is tracked in git and the draft region differs from `HEAD`, read the `HEAD` version too (`git show HEAD:<path>`): this is a revision (see step 2, "Dropped").
 
 ## 2. Check
-Check every part of the draft: level text, context, caveat, properties, notes, captions, alt text, example titles, descriptions, verdicts, values, whys, distinction summaries.
+Check every part of the draft: background (against the README's "Background" rule), level text, context, caveat, properties, notes, captions, alt text, example titles, descriptions, verdicts, values, whys, distinction summaries.
 Give each problem one label:
 
 - **Incorrect**: false; a needed hypothesis is missing; a verdict or value is wrong; levels disagree.

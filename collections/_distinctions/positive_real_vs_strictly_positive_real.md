@@ -27,7 +27,7 @@ see_also:
 
 ### Passivity
 
-By the [Kalman–Yakubovich–Popov lemma](/dictionary/definitions/kyp-lemma), a minimal realization $\dot{x} = A x + B u$, $y = C x + D u$ of a [positive real](/dictionary/definitions/positive-real) [transfer function](/dictionary/definitions/transfer-function) has a [storage function](/dictionary/definitions/storage-function) $V(x) = \frac{1}{2} x\trans P x$, with $P \succ 0$, such that
+By the [Kalman–Yakubovich–Popov lemma](/dictionary/definitions/kyp-lemma), a minimal realization $\dot{\vect{x}} = A \vect{x} + B u$, $y = C \vect{x} + D u$ of a [positive real](/dictionary/definitions/positive-real) [transfer function](/dictionary/definitions/transfer-function) has a [storage function](/dictionary/definitions/storage-function) $V(\vect{x}) = \frac{1}{2} \vect{x}\trans P \vect{x}$, with $P \succ 0$, such that
 
 $$\dot{V} \leq u\trans y,$$
 

@@ -21,6 +21,6 @@ properties:
   - |-
     A locally Lipschitz continuous function is [(globally) Lipschitz continuous](/dictionary/definitions/lipschitz-continuous) on every [compact](/dictionary/definitions/compact) [subset](/dictionary/definitions/subset) of its domain.
   - |-
-    If $f$ is locally Lipschitz continuous, then the differential equation $\dot{x} = f(x)$ has a unique solution from each initial condition on some time interval, but the solution can blow up in finite time, as for $\dot{x} = x^2$.
+    If $f$ is locally Lipschitz continuous, then the differential equation $\dot{\vect{x}} = f(\vect{x})$ has a unique solution from each initial condition on some time interval, but the solution can blow up in finite time, as for $\dot{x} = x^2$.
     If $f$ is [Lipschitz continuous](/dictionary/definitions/lipschitz-continuous) on $\reals^n$, then each solution exists for all time.
 ---

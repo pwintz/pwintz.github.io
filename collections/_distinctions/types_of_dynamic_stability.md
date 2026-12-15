@@ -39,7 +39,7 @@ Each of these modifies the definitions above in a different direction.
 - **Uniform stability** (for time-varying systems): the constants $\delta$ (and the rate of convergence) do not depend on the initial time.
   "Uniformly [globally asymptotically stable](/dictionary/definitions/globally-asymptotically-stable)" (UGAS) combines this with global asymptotic stability.
 - **Stability of sets** (rather than points), such as a [limit cycle](/dictionary/definitions/limit-cycle) or an [attractor](/dictionary/definitions/attractor).
-- **Linear systems:** $\dot{x} = A x$ is [asymptotically stable](/dictionary/definitions/asymptotically-stable) exactly when $A$ is _Hurwitz_ (every [eigenvalue](/dictionary/definitions/eigenvalue) has negative real part), and $x_{k+1} = A x_k$ is asymptotically stable exactly when $A$ is _Schur_ (every eigenvalue has magnitude less than $1$).
+- **Linear systems:** $\dot{\vect{x}} = A \vect{x}$ is [asymptotically stable](/dictionary/definitions/asymptotically-stable) exactly when $A$ is _Hurwitz_ (every [eigenvalue](/dictionary/definitions/eigenvalue) has negative real part), and $\vect{x}_{k+1} = A \vect{x}_k$ is asymptotically stable exactly when $A$ is _Schur_ (every eigenvalue has magnitude less than $1$).
   It is _marginally stable_ if it is stable but not asymptotically stable.
 - **Systems with inputs:** input-to-state stability (ISS), bounded-input bounded-output (BIBO) stability, and finite-gain $L_p$ stability describe how the state or output responds to inputs.
   See also [passivity](/dictionary/distinctions/types-of-dynamic-passivity).

@@ -14,11 +14,11 @@ levels:
       The system is _controllable_ if, by choosing its input, you can drive it from every starting state to the origin in a finite amount of time.
   undergraduate:
     text: |-
-      Consider a system $\dot{x} = f(x, u)$ (or $x_{k+1} = f(x_k, u_k)$) with state $x$ and input $u$.
+      Consider a system $\dot{\vect{x}} = f(\vect{x}, \vect{u})$ (or $\vect{x}_{k+1} = f(\vect{x}_k, \vect{u}_k)$) with state $\vect{x}$ and input $\vect{u}$.
       The system is _controllable_ if, for every initial state, some input steers the state to the origin in finite time.
 properties:
   - |-
-    For $\dot{x} = A x + B u$ with $n$ states, controllability holds exactly when
+    For $\dot{\vect{x}} = A \vect{x} + B \vect{u}$ with $n$ states, controllability holds exactly when
 
     $$\rank{\begin{bmatrix} B & A B & \cdots & A^{n-1} B \end{bmatrix}} = n$$
 

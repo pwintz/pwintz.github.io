@@ -4,6 +4,11 @@ title: Linear–Quadratic–Gaussian Control
 term: linear–quadratic–Gaussian control
 applies_to: control laws
 synonyms: [LQG, LQG control, linear-quadratic-Gaussian control]
+# TODO(review): background drafted by Claude; review, then uncomment.
+# background: |-
+#   The [linear–quadratic regulator](/dictionary/definitions/linear-quadratic-regulator) chooses the best [state feedback](/dictionary/definitions/state-feedback) for a linear system, but for most systems, sensors cannot measure the whole [state](/dictionary/definitions/state-control-system).
+#   The [Kalman filter](/dictionary/definitions/kalman-filter) estimates the state from noisy measurements of the system's [output](/dictionary/definitions/output-control-system).
+#   Linear–quadratic–Gaussian control combines the two: it applies the regulator's gain to the Kalman filter's estimate.
 levels:
   undergraduate:
     context: optimal control of linear systems with noise

@@ -4,9 +4,9 @@ title: Types of PID Control
 kind: family
 areas: [control]
 summary: >
-  Proportional, PI, PD, and PID controllers compute the input to a system from the error $e = r - y$ between a reference $r$ and a measured output $y$, and the four kinds of control differ in which terms of the error they use.
+  Proportional, PI, PD, and PID controllers compute the input to a system from the error $e = r - y$ between a reference $r$ and a [measured output](/dictionary/definitions/output-control-system) $y$, and the four kinds of control differ in which terms of the error they use.
   [Proportional control](/dictionary/definitions/proportional-control) uses only the current error, through the term $k_p e$.
-  [Proportional–integral control](/dictionary/definitions/proportional-integral-control) adds a term $k_i \int_0^t e(\tau) \diff{\tau}$ proportional to the accumulated error, which removes the [steady-state](/dictionary/definitions/steady-state) error for constant references and [disturbances](/dictionary/definitions/disturbance).
+  [Proportional–integral control](/dictionary/definitions/proportional-integral-control) adds a term $k_i \int_0^t e(\tau) \diff{\tau}$ proportional to the accumulated error, which removes the [steady-state error](/dictionary/definitions/steady-state-error) for constant references and [disturbances](/dictionary/definitions/disturbance).
   [Proportional–derivative control](/dictionary/definitions/proportional-derivative-control) adds a term $k_d \dot{e}$ proportional to the rate of change of the error, which damps oscillations.
   [PID control](/dictionary/definitions/pid-control) uses all three terms, and the other three kinds of control are its special cases with $k_i = k_d = 0$, with $k_d = 0$, and with $k_i = 0$.
 relation: proportional, PI, PD ⊂ PID
@@ -33,7 +33,7 @@ see_also:
 ---
 ## Notes
 
-- "[PID control](/dictionary/definitions/pid-control)" usually names the whole family, including controllers with $k_i = 0$ or $k_d = 0$, but some authors use it only when all three gains are nonzero.
+- "[PID control](/dictionary/definitions/pid-control)" usually names the whole family, including [controllers](/dictionary/definitions/controller) with $k_i = 0$ or $k_d = 0$, but some authors use it only when all three gains are nonzero.
   On this page, "PI control" and "PD control" mean that the integral gain or the derivative gain is nonzero, so a proportional controller is not called a PI or [PD controller](/dictionary/definitions/proportional-derivative-control).
-- The integral term is what removes the [steady-state](/dictionary/definitions/steady-state) error: [proportional control](/dictionary/definitions/proportional-control) of a plant without an integrator leaves an error that a larger gain shrinks but does not remove.
+- The integral term is what removes the [steady-state error](/dictionary/definitions/steady-state-error): [proportional control](/dictionary/definitions/proportional-control) of a plant without an integrator leaves an error that a larger gain shrinks but does not remove.
 - [Lead compensators](/dictionary/definitions/lead-compensator) and [lag compensators](/dictionary/definitions/lag-compensator) are close to PD control and to PI control over a range of frequencies, but they are not PD or [PI controllers](/dictionary/definitions/proportional-integral-control).

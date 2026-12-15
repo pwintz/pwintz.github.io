@@ -2,6 +2,12 @@
 title: Unbiased Estimator
 term: unbiased estimator
 applies_to: estimators
+# TODO(review): background drafted by Claude; review, then uncomment.
+# background: |-
+#   An [estimator](/dictionary/definitions/estimator) guesses an unknown number, such as the average height of the people in a country, from a [random sample](/dictionary/definitions/random-sample), such as the heights of a few hundred of those people.
+#   Because the sample is random, the guess changes from sample to sample.
+#   Some estimators are systematically off: the average of their guesses over all possible samples, which is their [expected value](/dictionary/definitions/expected-value), is not the true value.
+#   Unbiased estimators are the estimators without this systematic error.
 levels:
   undergraduate:
     context: statistics

@@ -25,7 +25,7 @@ examples:
       A damped mass on a spring is not conservative, but the damped mass on a spring still has a Lagrangian and a Hamiltonian, which depend on time, so having a Lagrangian or a Hamiltonian does not make a system conservative.
   - example: a_charged_particle_in_a_magnetic_field
     why: >-
-      For a charged particle in a magnetic field, the conjugate momentum $m \dot{x} + e A$ differs from the ordinary momentum $m \dot{x}$, so the conjugate momentum depends on the Lagrangian, not only on the motion.
+      For a charged particle in a magnetic field, the conjugate momentum $m \dot{\vect{x}} + e A$ differs from the ordinary momentum $m \dot{\vect{x}}$, so the conjugate momentum depends on the Lagrangian, not only on the motion.
 see_also:
   - calculus_of_variations_vs_optimal_control
 ---

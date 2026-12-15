@@ -3,6 +3,12 @@ title: Small Gain Theorem
 term: small gain theorem
 applies_to: feedback interconnections
 synonyms: [small-gain theorem]
+# TODO(review): background drafted by Claude; review, then uncomment.
+# background: |-
+#   In a [feedback](/dictionary/definitions/feedback) loop, two systems are connected so that the output of each system is the input of the other.
+#   Even if each system is stable on its own, the loop can be unstable, because each system can amplify what the other system sends it, so the signals can grow each time they go around the loop.
+#   The [gain](/dictionary/definitions/finite-l2-gain) of a system measures how much the system can amplify its input.
+#   The small gain theorem uses the gains of the two systems to show that the loop is stable.
 levels:
   undergraduate:
     context: linear feedback systems

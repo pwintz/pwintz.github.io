@@ -5,6 +5,8 @@
 // Examples above the selected level are hidden.
 // Each definition also has level buttons in its header, which show that definition (and its examples) at another level.
 // The reader's choice is remembered across pages. A ?level= parameter in the URL selects the level when the page opens.
+// Changing the level keeps what the reader sees just below the (sticky) switcher in place, although the definitions
+// above it get longer or shorter.
 
 import { loadString, saveString } from "./common/storage";
 
@@ -139,13 +141,29 @@ function init(): void {
     window.history.replaceState(null, "", url);
   }
 
+  // Run `change` without moving what the reader sees just below the switcher: the first of the page's blocks (headings,
+  // paragraphs, rows, …) that starts below the switcher and still shows after the change stays where it was on the
+  // screen. (Not every browser anchors the scroll position, and the anchor it chooses can be above the change.)
+  const bar = switcher;
+  const content = bar.closest<HTMLElement>(".distinctions") ?? document.body;
+  function keepInPlace(change: () => void): void {
+    const line = bar.getBoundingClientRect().bottom;
+    const blocks = Array.from(content.querySelectorAll<HTMLElement>("h2, h3, h4, p, li, tr, figure, .distinction__example"))
+      .filter((el) => !bar.contains(el))
+      .map((el) => ({ el, top: el.getBoundingClientRect().top }))
+      .filter(({ el, top }) => top >= line && top < window.innerHeight && el.getClientRects().length > 0);
+    change();
+    const kept = blocks.find(({ el }) => el.getClientRects().length > 0);
+    if (kept) window.scrollBy(0, kept.el.getBoundingClientRect().top - kept.top);
+  }
+
   for (const button of buttons) {
     button.addEventListener("click", () => {
       const level = button.dataset.level;
       if (!level || button.disabled) return;
       storeLevel(level);
       setUrlLevel(level);
-      apply(level);
+      keepInPlace(() => apply(level));
     });
   }
 

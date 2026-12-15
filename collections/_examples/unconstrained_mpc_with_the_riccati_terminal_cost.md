@@ -1,8 +1,9 @@
 ---
 published: false
-title: 'Model predictive control of $\vect{x}_{k+1} = A \vect{x}_k + B \vect{u}_k$ with a quadratic cost, no constraints, and the Riccati terminal cost'
+title: 'Unconstrained linear model predictive control with the Riccati terminal cost'
 level: graduate
 description: >-
+  Consider the linear system $\vect{x}_{k+1} = A \vect{x}_k + B \vect{u}_k$ with no constraints on the state or the input.
   At each time $k$, the controller minimizes $\vect{x}_{N \mid k}\trans P \vect{x}_{N \mid k} + \sum_{j=0}^{N-1} (\vect{x}_{j \mid k}\trans Q \vect{x}_{j \mid k} + \vect{u}_{j \mid k}\trans R \vect{u}_{j \mid k})$ over the next $N$ inputs, with no constraints, where $P$ is the stabilizing solution of the discrete-time algebraic Riccati equation, and applies the first input.
 is: [linear_controller, linear_quadratic_regulator, model_predictive_control]
 why:

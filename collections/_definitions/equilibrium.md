@@ -14,16 +14,16 @@ levels:
       An _equilibrium_ is a state where the system stays as it is: if it starts there, it never moves.
   undergraduate:
     text: |-
-      An _equilibrium_ of continuous-time system $\dot{x} = f(x)$ is a state $x^{\ast}$ with
+      An _equilibrium_ of continuous-time system $\dot{\vect{x}} = f(\vect{x})$ is a state $\vect{x}^{\ast}$ with
 
-      $$f(x^{\ast}) = 0.$$
+      $$f(\vect{x}^{\ast}) = \vect{0}.$$
 
-      An _equilibrium_ of a discrete-time system $x_{k+1} = f(x_k)$ is a state $x^{\ast}$ such that 
+      An _equilibrium_ of a discrete-time system $\vect{x}_{k+1} = f(\vect{x}_k)$ is a state $\vect{x}^{\ast}$ such that 
       
-      $$f(x^{\ast}) = x^{\ast}.$$
+      $$f(\vect{x}^{\ast}) = \vect{x}^{\ast}.$$
 properties:
   - |-
-    An equilibrium of $x_{k+1} = f(x_k)$ is a [fixed point](/dictionary/definitions/fixed-point) of $f$, but an equilibrium of $\dot{x} = f(x)$ is a zero of $f$, not a fixed point of $f$.
+    An equilibrium of $\vect{x}_{k+1} = f(\vect{x}_k)$ is a [fixed point](/dictionary/definitions/fixed-point) of $f$, but an equilibrium of $\dot{\vect{x}} = f(\vect{x})$ is a zero of $f$, not a fixed point of $f$.
   - |-
-    An equilibrium of $\dot{x} = f(x)$ is a [fixed point](/dictionary/definitions/fixed-point) of every [flow map](/dictionary/definitions/flow) $x(0) \mapsto x(t)$.
+    An equilibrium of $\dot{\vect{x}} = f(\vect{x})$ is a [fixed point](/dictionary/definitions/fixed-point) of every [flow map](/dictionary/definitions/flow) $\vect{x}(0) \mapsto \vect{x}(t)$.
 ---

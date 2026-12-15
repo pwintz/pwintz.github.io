@@ -3,6 +3,10 @@ published: false
 title: Smith Predictor
 term: Smith predictor
 applies_to: control of plants with time delays
+# TODO(review): background drafted by Claude; review, then uncomment.
+# background: |-
+#   A [time delay](/dictionary/definitions/time-delay-system), such as the time that hot water takes to travel down a pipe, makes [feedback](/dictionary/definitions/feedback) hard: the controller reacts to out-of-date measurements, and a fast controller can make the [closed loop](/dictionary/definitions/closed-loop) unstable.
+#   A Smith predictor uses a model of the plant to predict the output without the delay, so the controller can be designed as if the delay were not there.
 levels:
   undergraduate:
     text: |-

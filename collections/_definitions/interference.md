@@ -1,11 +1,11 @@
 ---
-published: false
 title: Interference
 term: interference
 applies_to: waves
 levels:
   elementary:
     text: |-
+
       _Interference_ is the combining of two [waves](/dictionary/definitions/wave) that pass through the same place at the same time.
       Where the peaks of one wave line up with the peaks of the other wave, the waves add up to a bigger wave.
       Where the peaks of one wave line up with the troughs of the other wave, the waves cancel each other.
@@ -39,25 +39,37 @@ levels:
         Two waves whose phases differ by $\phi$, and their sum.
 properties:
   - |-
-    Two [waves](/dictionary/definitions/wave) have [constructive interference](/dictionary/definitions/constructive-interference) at a point where the waves are in [phase](/dictionary/definitions/phase-wave), so the amplitude of the sum is the sum of the [amplitudes](/dictionary/definitions/amplitude) $\abs{A_1} + \abs{A_2}$.
+    At a point where two [waves](/dictionary/definitions/wave) are in [phase](/dictionary/definitions/phase-wave), the [amplitude](/dictionary/definitions/amplitude) of the sum is $\abs{A_1} + \abs{A_2}$.
   - |-
-    Two [waves](/dictionary/definitions/wave) have [destructive interference](/dictionary/definitions/destructive-interference) at a point where the waves are half a cycle out of [phase](/dictionary/definitions/phase-wave), so the amplitude of the sum is the difference $\abs{\abs{A_1} - \abs{A_2}}$ of the [amplitudes](/dictionary/definitions/amplitude).
-    Two waves with equal amplitudes cancel at points of destructive interference.
-  - |-
-    Consider two sources that emit [waves](/dictionary/definitions/wave) with [wavelength](/dictionary/definitions/wavelength) $\lambda$ in [phase](/dictionary/definitions/phase-wave).
-    At a point where the distances to the two sources differ by $\Delta$, the waves interfere constructively if $\Delta$ is an [integer](/dictionary/definitions/integer) multiple of $\lambda$, and destructively if $\Delta$ is an odd multiple of $\lambda / 2$.
+    At a point where two [waves](/dictionary/definitions/wave) are half a cycle out of [phase](/dictionary/definitions/phase-wave), the [amplitude](/dictionary/definitions/amplitude) of the sum is $\abs{\abs{A_1} - \abs{A_2}}$.
   - |-
     Interference does not create or destroy [energy](/dictionary/definitions/energy).
-    Interference moves energy from the points of [destructive interference](/dictionary/definitions/destructive-interference) to the points of [constructive interference](/dictionary/definitions/constructive-interference).
-  - |-
-    If the [phase](/dictionary/definitions/phase-wave) difference $\phi_1 - \phi_2$ varies randomly over time, then the interference term averages to zero, so the intensities add.
-    [Waves](/dictionary/definitions/wave) with a fixed phase difference are called [coherent](/dictionary/definitions/coherent).
-  - |-
-    Two [waves](/dictionary/definitions/wave) with slightly different frequencies $f_1$ and $f_2$ alternate between constructive and [destructive interference](/dictionary/definitions/destructive-interference), so the loudness of the sum rises and falls at the [frequency](/dictionary/definitions/frequency-oscillation) $\abs{f_1 - f_2}$.
-    This rise and fall of the loudness is called [beats](/dictionary/definitions/beats).
-  - |-
-    A [wave](/dictionary/definitions/wave) and a delayed copy of itself, such as a sound and its [reflection](/dictionary/definitions/reflection-wave) from a wall, interfere constructively at some frequencies and destructively at others, which makes a [comb filter](/dictionary/definitions/comb-filter).
 ---
+### Constructive and Destructive Interference
+
+Two [waves](/dictionary/definitions/wave) have [constructive interference](/dictionary/definitions/constructive-interference) at a point where the waves are in [phase](/dictionary/definitions/phase-wave), so the amplitude of the sum is the sum of the [amplitudes](/dictionary/definitions/amplitude) $\abs{A_1} + \abs{A_2}$.
+Two waves have [destructive interference](/dictionary/definitions/destructive-interference) at a point where the waves are half a cycle out of phase, so the amplitude of the sum is the difference $\abs{\abs{A_1} - \abs{A_2}}$ of the amplitudes.
+Two waves with equal amplitudes cancel at points of destructive interference.
+
+Consider two sources that emit waves with [wavelength](/dictionary/definitions/wavelength) $\lambda$ in phase.
+At a point where the distances to the two sources differ by $\Delta$, the waves interfere constructively if $\Delta$ is an [integer](/dictionary/definitions/integer) multiple of $\lambda$, and destructively if $\Delta$ is an odd multiple of $\lambda / 2$.
+
+Interference moves [energy](/dictionary/definitions/energy) from the points of destructive interference to the points of constructive interference.
+
+### Coherence
+
+If the [phase](/dictionary/definitions/phase-wave) difference $\phi_1 - \phi_2$ varies randomly over time, then the interference term averages to zero, so the intensities add.
+[Waves](/dictionary/definitions/wave) with a fixed phase difference are called [coherent](/dictionary/definitions/coherent).
+
+### Beats
+
+Two [waves](/dictionary/definitions/wave) with slightly different frequencies $f_1$ and $f_2$ alternate between constructive and [destructive interference](/dictionary/definitions/destructive-interference), so the loudness of the sum rises and falls at the [frequency](/dictionary/definitions/frequency-oscillation) $\abs{f_1 - f_2}$.
+This rise and fall of the loudness is called [beats](/dictionary/definitions/beats).
+
+### Comb Filters
+
+A [wave](/dictionary/definitions/wave) and a delayed copy of itself, such as a sound and its [reflection](/dictionary/definitions/reflection-wave) from a wall, interfere constructively at some frequencies and destructively at others, which makes a [comb filter](/dictionary/definitions/comb-filter).
+
 ### Other meanings of "interference"
 
 In communications and signal processing, _interference_ means an unwanted signal that corrupts the desired signal, such as a radio station that drowns out another station on a nearby [frequency](/dictionary/definitions/frequency-oscillation).

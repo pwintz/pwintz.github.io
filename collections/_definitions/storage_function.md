@@ -19,39 +19,39 @@ levels:
   graduate:
     context: nonlinear control
     text: |-
-      Consider a system $\dot{x} = f(x, u)$ with output $y = h(x, u)$ such that $u$ and $y$ have the same dimension.
-      A _storage function_ for the system is a [continuously differentiable](/dictionary/definitions/continuously-differentiable) function $V$ such that $V(x) \geq 0$ for all $x$ and
+      Consider a system $\dot{\vect{x}} = f(\vect{x}, \vect{u})$ with output $\vect{y} = h(\vect{x}, \vect{u})$ such that $\vect{u}$ and $\vect{y}$ have the same dimension.
+      A _storage function_ for the system is a [continuously differentiable](/dictionary/definitions/continuously-differentiable) function $V$ such that $V(\vect{x}) \geq 0$ for all $\vect{x}$ and
 
-      $$\nabla V(x) \cdot f(x, u) \leq u\trans h(x, u)$$
+      $$\nabla V(\vect{x}) \cdot f(\vect{x}, \vect{u}) \leq \vect{u}\trans h(\vect{x}, \vect{u})$$
 
-      for all $x$ and $u$.
-      Along solutions, this inequality is written $\dot{V} \leq u\trans y$.
+      for all $\vect{x}$ and $\vect{u}$.
+      Along solutions, this inequality is written $\dot{V} \leq \vect{u}\trans \vect{y}$.
 properties:
   - |-
     A system is [passive](/dictionary/definitions/passive) if and only if it has a storage function.
   - |-
-    If a storage function $V$ is [positive definite](/dictionary/definitions/positive-definite-function), then $V$ is a [Lyapunov function](/dictionary/definitions/lyapunov-function) for the [unforced](/dictionary/definitions/unforced) system $\dot{x} = f(x, 0)$, because $u = 0$ gives $\dot{V} \leq 0$.
+    If a storage function $V$ is [positive definite](/dictionary/definitions/positive-definite-function), then $V$ is a [Lyapunov function](/dictionary/definitions/lyapunov-function) for the [unforced](/dictionary/definitions/unforced) system $\dot{\vect{x}} = f(\vect{x}, \vect{0})$, because $\vect{u} = \vect{0}$ gives $\dot{V} \leq 0$.
   - |-
     A system can have many storage functions: if $V$ is a storage function, then $V + c$ is a storage function for every constant $c \geq 0$.
 ---
 ### Supply rate and dissipation
 
-The quantity $u\trans y$ is the _supply rate_, which is the instantaneous power supplied through the input in a physical system, such as voltage times current in a circuit or force times velocity in a mechanical system.
+The quantity $\vect{u}\trans \vect{y}$ is the _supply rate_, which is the instantaneous power supplied through the input in a physical system, such as voltage times current in a circuit or force times velocity in a mechanical system.
 The derivative $\dot{V}$ is the _storage rate_.
-Integrating the inequality $u\trans y \geq \dot{V}$ from $0$ to $t$ gives the _dissipativity inequality_
+Integrating the inequality $\vect{u}\trans \vect{y} \geq \dot{V}$ from $0$ to $t$ gives the _dissipativity inequality_
 
-$$\int_0^t u(\tau)\trans y(\tau) \, d\tau \geq V(x(t)) - V(x(0)).$$
+$$\int_0^t \vect{u}(\tau)\trans \vect{y}(\tau) \diff{\tau} \geq V(\vect{x}(t)) - V(\vect{x}(0)).$$
 
 The [energy](/dictionary/definitions/energy) supplied up to time $t$ is at least the increase in stored energy.
 The difference between the two sides is the energy dissipated up to time $t$.
 Writing this energy as $D(t) \geq 0$ gives the _dissipation equality_
 
-$$\int_0^t u(\tau)\trans y(\tau) \, d\tau = V(x(t)) - V(x(0)) + D(t).$$
+$$\int_0^t \vect{u}(\tau)\trans \vect{y}(\tau) \diff{\tau} = V(\vect{x}(t)) - V(\vect{x}(0)) + D(t).$$
 
 ### Other supply rates
 
-A storage function can be defined for a supply rate $w(u, y)$ other than $u\trans y$ by requiring $\dot{V} \leq w(u, y)$.
+A storage function can be defined for a supply rate $w(\vect{u}, \vect{y})$ other than $\vect{u}\trans \vect{y}$ by requiring $\dot{V} \leq w(\vect{u}, \vect{y})$.
 This more general notion is called _dissipativity_.
-The supply rate $w(u, y) = \gamma^2 \norm{u}^2 - \norm{y}^2$ gives a [finite $L_2$ gain](/dictionary/definitions/finite-l2-gain) of at most $\gamma$.
-The supply rate $w(x, d) = \sigma(\norm{d}) - \alpha_3(\norm{x})$ gives an [ISS-Lyapunov function](/dictionary/definitions/iss-lyapunov-function).
+The supply rate $w(\vect{u}, \vect{y}) = \gamma^2 \norm{\vect{u}}^2 - \norm{\vect{y}}^2$ gives a [finite $L_2$ gain](/dictionary/definitions/finite-l2-gain) of at most $\gamma$.
+The supply rate $w(\vect{x}, \vect{d}) = \sigma(\norm{\vect{d}}) - \alpha_3(\norm{\vect{x}})$ gives an [ISS-Lyapunov function](/dictionary/definitions/iss-lyapunov-function).
 See [Storage Function vs. ISS-Lyapunov Function](/dictionary/distinctions/storage-function-vs-iss-lyapunov-function).

@@ -3,6 +3,12 @@ title: Observer
 term: observer
 applies_to: state estimation
 synonyms: [state observer]
+# TODO(review): background drafted by Claude; review, then uncomment.
+# background: |-
+#   Many control designs, such as [state feedback](/dictionary/definitions/state-feedback), assume that the whole [state](/dictionary/definitions/state-control-system) of the system is known: the numbers, such as position and [velocity](/dictionary/definitions/velocity), that describe the system at the current moment.
+#   In practice, sensors measure only part of the state, called the system's [output](/dictionary/definitions/output-control-system).
+#   For example, a sensor on a pendulum might measure its angle but not how fast it swings.
+#   An observer supplies the missing parts of the state, so that a controller designed for the whole state can use the observer's estimate instead.
 levels:
   high-school:
     text: |-

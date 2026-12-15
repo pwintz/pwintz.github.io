@@ -5,7 +5,7 @@ level: graduate
 description: >-
   A ball that falls under the gravitational acceleration $\gamma > 0$ and bounces on the ground with the coefficient of restitution $\lambda \in (0, 1)$.
 detail: |-
-  $$\begin{aligned} \dot{x} &= \begin{bmatrix} x_2 \\ -\gamma \end{bmatrix}, & x \in C &= \setdef{x \in \reals^2 \suchthat x_1 \geq 0}, \\ x^{+} &= \begin{bmatrix} 0 \\ -\lambda x_2 \end{bmatrix}, & x \in D &= \setdef{x \in \reals^2 \suchthat x_1 = 0, \ x_2 \leq 0}. \end{aligned}$$
+  $$\begin{aligned} \dot{\vect{x}} &= \begin{bmatrix} x_2 \\ -\gamma \end{bmatrix}, & \vect{x} \in C &= \setdef{\vect{x} \in \reals^2 \suchthat x_1 \geq 0}, \\ \vect{x}^{+} &= \begin{bmatrix} 0 \\ -\lambda x_2 \end{bmatrix}, & \vect{x} \in D &= \setdef{\vect{x} \in \reals^2 \suchthat x_1 = 0, \ x_2 \leq 0}. \end{aligned}$$
 is: [
   hybrid_basic_conditions,
   nominally_well_posed,

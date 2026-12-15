@@ -4,9 +4,9 @@ title: Lead Compensator vs. Lag Compensator
 kind: siblings
 areas: [control]
 summary: >
-  Lead and lag compensators are controllers with a [transfer function](/dictionary/definitions/transfer-function) $C(s) = k (s + z)/(s + p)$, with one zero and one pole on the negative real axis, used in frequency-domain control design.
+  Lead and lag compensators are [controllers](/dictionary/definitions/controller) with a [transfer function](/dictionary/definitions/transfer-function) $C(s) = k (s + z)/(s + p)$, with one zero and one pole on the negative real axis, used in frequency-domain control design.
   In a [lead compensator](/dictionary/definitions/lead-compensator), the zero is closer to the origin ($0 < z < p$), so the compensator adds positive phase and raises the gain at high frequencies; it increases the [phase margin](/dictionary/definitions/phase-margin), and it is close to [PD control](/dictionary/definitions/proportional-derivative-control) at low frequencies.
-  In a [lag compensator](/dictionary/definitions/lag-compensator), the pole is closer to the origin ($0 < p < z$), so the compensator adds negative phase and raises the gain at low frequencies; it reduces the [steady-state](/dictionary/definitions/steady-state) error, and it is close to [PI control](/dictionary/definitions/proportional-integral-control) at high frequencies.
+  In a [lag compensator](/dictionary/definitions/lag-compensator), the pole is closer to the origin ($0 < p < z$), so the compensator adds negative phase and raises the gain at low frequencies; it reduces the [steady-state error](/dictionary/definitions/steady-state-error), and it is close to [PI control](/dictionary/definitions/proportional-integral-control) at high frequencies.
 terms:
   - lead_compensator
   - lag_compensator
@@ -23,5 +23,5 @@ see_also:
 ---
 ## Notes
 
-- The names come from the phase of the [frequency](/dictionary/definitions/frequency-oscillation) response: for a sinusoidal error, the input computed by a [lead compensator](/dictionary/definitions/lead-compensator) reaches its peaks earlier than the error does, and the input computed by a [lag compensator](/dictionary/definitions/lag-compensator) reaches its peaks later.
-- A _lead–lag compensator_ is the product of a lead compensator and a lag compensator, which adds phase lead near the crossover frequency and raises the gain at low frequencies.
+- The names come from the phase of the [frequency response](/dictionary/definitions/frequency-response): for a sinusoidal error, the input computed by a [lead compensator](/dictionary/definitions/lead-compensator) reaches its peaks earlier than the error does, and the input computed by a [lag compensator](/dictionary/definitions/lag-compensator) reaches its peaks later.
+- A _lead–lag compensator_ is the product of a lead compensator and a lag compensator, which adds phase lead near the crossover [frequency](/dictionary/definitions/frequency-oscillation) and raises the gain at low frequencies.

@@ -10,7 +10,7 @@ levels:
   undergraduate:
     context: control systems
     text: |-
-      In a control system, a _control input_ is an input $u$ chosen by the controller at each time to change the behavior of the system.
+      In a control system, a _control input_ is an input $\vect{u}$ chosen by the controller at each time to change the behavior of the system.
 ---
 A control input is in contrast to a parameter, which is constant with respect to time. 
 

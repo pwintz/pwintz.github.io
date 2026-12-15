@@ -23,12 +23,12 @@ levels:
     text: |-
       Consider the initial value problem
 
-      $$x^{\prime}(t) = f(t, x(t)), \quad x(t_0) = x_0,$$
+      $$\vect{x}^{\prime}(t) = f(t, \vect{x}(t)), \quad \vect{x}(t_0) = \vect{x}_0,$$
 
-      where $x(t) \in \reals^n$, and a step size $h > 0$ with the times $t_k = t_0 + k h$.
-      The _backward Euler method_ approximates $x(t_k)$ by the sequence $x_0, x_1, x_2, \dots$ such that, for each $k$,
+      where $\vect{x}(t) \in \reals^n$, and a step size $h > 0$ with the times $t_k = t_0 + k h$.
+      The _backward Euler method_ approximates $\vect{x}(t_k)$ by the sequence $\vect{x}_0, \vect{x}_1, \vect{x}_2, \dots$ such that, for each $k$,
 
-      $$x_{k+1} = x_k + h f(t_{k+1}, x_{k+1}).$$
+      $$\vect{x}_{k+1} = \vect{x}_k + h f(t_{k+1}, \vect{x}_{k+1}).$$
     figure:
       widget: euler-method
       params:
@@ -36,10 +36,10 @@ levels:
         system: rotation
         h: 0.25
       caption: |-
-        The backward Euler method for $x^{\prime} = A x$ with $A = [0, -1; 1, 0]$ and $x(0) = (1, 0)$, and the exact solution $x(t) = (\cos t, \sin t)$.
+        The backward Euler method for $\vect{x}^{\prime} = A \vect{x}$ with $A = [0, -1; 1, 0]$ and $\vect{x}(0) = (1, 0)$, and the exact solution $\vect{x}(t) = (\cos t, \sin t)$.
 properties:
   - |-
-    The backward Euler method is _implicit_: the new value $x_{k+1}$ appears on both sides of its equation, so each step solves an equation for $x_{k+1}$, which is often done by Newton's method.
+    The backward Euler method is _implicit_: the new value $\vect{x}_{k+1}$ appears on both sides of its equation, so each step solves an equation for $\vect{x}_{k+1}$, which is often done by Newton's method.
   - |-
     The backward Euler method is first-order accurate: if $f$ is smooth, then the error at a fixed time is at most a constant times $h$.
   - |-

@@ -2,6 +2,12 @@
 title: Output Feedback
 term: output feedback
 applies_to: control laws
+# TODO(review): background drafted by Claude; review, then uncomment.
+# background: |-
+#   A [controller](/dictionary/definitions/controller) chooses a system's [input](/dictionary/definitions/input-control-system), such as a car's steering and throttle, based on information about the system, which is called [feedback](/dictionary/definitions/feedback).
+#   The system's [state](/dictionary/definitions/state-control-system) is the set of numbers, such as position and [velocity](/dictionary/definitions/velocity), that describe the system at the current moment.
+#   Sensors usually measure only part of the state, called the system's [output](/dictionary/definitions/output-control-system).
+#   A control law that uses the whole state is called [state feedback](/dictionary/definitions/state-feedback), and a control law that uses only the measured output is called output feedback.
 levels:
   # high-school:
   #   text: |-

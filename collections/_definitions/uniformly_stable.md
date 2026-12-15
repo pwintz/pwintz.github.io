@@ -2,6 +2,11 @@
 title: Uniformly Stable Equilibrium
 term: uniformly stable
 applies_to: equilibria of time-varying systems
+background: |-
+  An [equilibrium](/dictionary/definitions/equilibrium) is [Lyapunov stable](/dictionary/definitions/lyapunov-stable) if solutions that start close enough to it stay close to it.
+  In a time-varying system, the equations change with time, so how close a solution must start can depend on when it starts.
+  If that required closeness shrinks toward zero for later and later starting times, then no single closeness works for every starting time.
+  Uniform stability asks for one closeness that works for every starting time.
 levels:
   graduate:
     context: time-varying systems

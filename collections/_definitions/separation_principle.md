@@ -4,6 +4,10 @@ title: Separation Principle
 term: separation principle
 applies_to: observer-based controllers
 synonyms: [separation theorem]
+# TODO(review): background drafted by Claude; review, then uncomment.
+# background: |-
+#   When sensors cannot measure the whole [state](/dictionary/definitions/state-control-system), a [controller](/dictionary/definitions/controller) can apply [state feedback](/dictionary/definitions/state-feedback) to an estimate of the state from an [observer](/dictionary/definitions/observer).
+#   For linear systems, the separation principle says that the feedback gain and the observer can be designed separately, each as if the other did not exist.
 levels:
   undergraduate:
     context: linear observer-based controllers

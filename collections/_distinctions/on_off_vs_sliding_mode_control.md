@@ -24,5 +24,5 @@ see_also:
 ## Notes
 
 - Ideal [on–off control](/dictionary/definitions/on-off-control) and [sliding mode control](/dictionary/definitions/sliding-mode-control) both switch infinitely fast in theory, and both chatter in practice.
-  On–off controllers use hysteresis to switch less often, and sliding mode controllers use a boundary layer.
+  On–off [controllers](/dictionary/definitions/controller) use hysteresis to switch less often, and sliding mode controllers use a boundary layer.
 - A sliding mode controller can be built from an on–off actuator, such as a relay or a switching power converter, by switching it on the sign of a well-chosen sliding variable instead of the sign of the error.

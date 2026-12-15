@@ -11,8 +11,8 @@ levels:
   undergraduate:
     context: control theory
     text: |-
-      Consider a vehicle with position $p(t) \in \reals^n$, and a field $J : \reals^n \to \reals$, such as the concentration of a chemical, with its maximum at a point $p^{\ast}$, called the source.
-      _Source seeking_ is the control problem of driving $p(t)$ to $p^{\ast}$ when the controller measures only the value $J(p(t))$ of the field at the vehicle's current position, and knows neither $p^{\ast}$ nor the [gradient](/dictionary/definitions/gradient) of $J$.
+      Consider a vehicle with position $\vect{p}(t) \in \reals^n$, and a field $J : \reals^n \to \reals$, such as the concentration of a chemical, with its maximum at a point $\vect{p}^{\ast}$, called the source.
+      _Source seeking_ is the control problem of driving $\vect{p}(t)$ to $\vect{p}^{\ast}$ when the controller measures only the value $J(\vect{p}(t))$ of the field at the vehicle's current position, and knows neither $\vect{p}^{\ast}$ nor the [gradient](/dictionary/definitions/gradient) of $J$.
     figure:
       widget: plane
       aspect: 4 / 3
@@ -29,7 +29,7 @@ levels:
           - { point: [-2.6, -1.8], label: "p(0)" }
           - { point: [1.5, 1], color: 1, label: "p^{\\ast}" }
       caption: |-
-        Level curves of a field $J$ (gray), the source $p^{\ast}$ (orange), where $J$ is largest, and the path of a vehicle that seeks the source (blue).
+        Level curves of a field $J$ (gray), the source $\vect{p}^{\ast}$ (orange), where $J$ is largest, and the path of a vehicle that seeks the source (blue).
       alt: "Level curves of a field, which are circles around the source, and the winding path of a vehicle from a starting point p(0) to the source p*."
 properties:
   - |-

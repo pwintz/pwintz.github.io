@@ -10,9 +10,9 @@ levels:
       The system is _stabilizable_ if some such controller can make it settle at an [equilibrium](/dictionary/definitions/equilibrium).
   undergraduate:
     text: |-
-      Consider a system $\dot{x} = f(x, u)$ and [feedback](/dictionary/definitions/feedback) laws $u = k(x)$.
-      The system is _stabilizable_ (at the origin) if some such feedback law makes the origin of $\dot{x} = f(x, k(x))$ [asymptotically stable](/dictionary/definitions/asymptotically-stable).
-      For $\dot{x} = A x + B u$, this means there is a [matrix](/dictionary/definitions/matrix) $K$ such that $A + B K$ is Hurwitz.
+      Consider a system $\dot{\vect{x}} = f(\vect{x}, \vect{u})$ and [feedback](/dictionary/definitions/feedback) laws $\vect{u} = k(\vect{x})$.
+      The system is _stabilizable_ (at the origin) if some such feedback law makes the origin of $\dot{\vect{x}} = f(\vect{x}, k(\vect{x}))$ [asymptotically stable](/dictionary/definitions/asymptotically-stable).
+      For $\dot{\vect{x}} = A \vect{x} + B \vect{u}$, this means there is a [matrix](/dictionary/definitions/matrix) $K$ such that $A + B K$ is Hurwitz.
 properties:
   - |-
     A linear system is stabilizable if and only if every uncontrollable mode is [asymptotically stable](/dictionary/definitions/asymptotically-stable):

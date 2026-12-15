@@ -93,7 +93,9 @@ excerpt: "The differences between mathematical terms that are easily confused."
   const LIMIT = 10;
   // The searchable form of a title or synonym, without LaTeX markup, so that, e.g., "1" does not match
   // "$\operatorname{arg\hspace{1mu}min}$" (searched as "argmin") and "setdef" does not match "$\setdef{3, 5, 8}$".
-  const plain = text => text
+  // Removes accents, so that "poincare" matches "Poincaré".
+  const unaccent = text => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const plain = text => unaccent(text)
     .replace(/\\(?:[hv]space|[mk]?kern|mspace|mskip)\*?\s*(?:\{[^}]*\}|[-\d.]+\s*[a-z]{2})/g, "")
     .replace(/\\[a-zA-Z]+\*?/g, " ")
     .replace(/[${}^_\\]/g, "")
@@ -115,7 +117,7 @@ excerpt: "The differences between mathematical terms that are easily confused."
   const expanded = new Set();
 
   function update() {
-    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const words = unaccent(input.value).toLowerCase().split(/\s+/).filter(Boolean);
     let total = 0;
     const shown = [];
     for (const group of groups) {

@@ -48,49 +48,13 @@ levels:
       alt: "The values of the forward Euler method, the midpoint method, and the classical Runge–Kutta method for x′ = x cos t with x(0) = 1 from t = 0 to 2π, compared with the solution e^(sin t), and the largest error of each method. The step size h can be changed."
 properties:
   - |-
-    A Runge–Kutta method is _explicit_ if $a_{ij} = 0$ for every $j \geq i$, so that each slope $k_i$ is computed directly from $k_1, \dots, k_{i-1}$.
-    Otherwise, the method is _implicit_, and each step solves a system of equations for the slopes $k_1, \dots, k_s$.
-  - |-
-    The [forward Euler method](/dictionary/definitions/forward-euler-method) is the explicit Runge–Kutta method with one stage, $c_1 = 0$, $a_{11} = 0$, and $b_1 = 1$.
-  - |-
-    The [backward Euler method](/dictionary/definitions/backward-euler-method) is the implicit Runge–Kutta method with one stage and $a_{11} = b_1 = c_1 = 1$.
-  - |-
-    The _classical Runge–Kutta method_ (RK4) is the explicit method with four stages
-
-    $$\begin{aligned}
-    k_1 &= f(t_n, x_n), \\
-    k_2 &= f\big(t_n + \tfrac{h}{2},\ x_n + \tfrac{h}{2} k_1\big), \\
-    k_3 &= f\big(t_n + \tfrac{h}{2},\ x_n + \tfrac{h}{2} k_2\big), \\
-    k_4 &= f(t_n + h,\ x_n + h k_3),
-    \end{aligned}$$
-
-    and the update
-
-    $$x_{n+1} = x_n + \frac{h}{6} (k_1 + 2 k_2 + 2 k_3 + k_4).$$
-
-    For example, see [one classical Runge–Kutta step of size $h = 0.1$ for $x^{\prime} = -x$, starting from $x(0) = 1$](/dictionary/examples/one-classical-runge-kutta-step-of-size-0-1-for-x-prime-eq-minus-x).
+    A Runge–Kutta method is _explicit_ if $a_{ij} = 0$ for every $j \geq i$, and _implicit_ otherwise.
   - |-
     A Runge–Kutta method has _order_ $p$ if, for every smooth $f$, the error $\abs{x_n - x(t_n)}$ at a fixed time $t_n$ is at most a constant times $h^p$.
-    The [forward Euler method](/dictionary/definitions/forward-euler-method) has order $1$, the midpoint method, which moves along the slope $k_2$ at the trial point $x_n + (h/2) k_1$ at the time $t_n + h/2$, has order $2$, and the classical Runge–Kutta method has order $4$.
   - |-
     If $f$ is [Lipschitz continuous](/dictionary/definitions/lipschitz-continuous), then a Runge–Kutta method is [convergent](/dictionary/definitions/convergent-scheme) if and only if
 
     $$\sum_{i=1}^{s} b_i = 1.$$
-  - |-
-    An explicit Runge–Kutta method of order $p$ has at least $p$ stages.
-    If $p \geq 5$, then an explicit Runge–Kutta method of order $p$ has at least $p + 1$ stages.
-  - |-
-    For the test equation $x^{\prime} = \lambda x$, each step of a Runge–Kutta method multiplies $x_n$ by a factor $R(h \lambda)$, where $R$ is called the _stability function_ of the method.
-    For the classical Runge–Kutta method,
-
-    $$R(z) = 1 + z + \frac{z^2}{2} + \frac{z^3}{6} + \frac{z^4}{24}.$$
-  - |-
-    The stability function of an explicit Runge–Kutta method is a [polynomial](/dictionary/definitions/polynomial), so $\abs{R(z)} > 1$ for large $\abs{z}$.
-    So no explicit Runge–Kutta method is A-stable, and explicit methods need small steps for stiff equations.
-  - |-
-    An _embedded pair_ is two Runge–Kutta methods of different orders that share their slopes $k_1, \dots, k_s$.
-    The difference between their values $x_{n+1}$ estimates the error of the step, which an adaptive solver uses to choose each step size.
-    For example, MATLAB's `ode45` and SciPy's `solve_ivp` use the Dormand–Prince pair, of orders $4$ and $5$.
 figures:
   order:
     widget: runge-kutta
@@ -103,7 +67,38 @@ figures:
       Set $h$.
     alt: "The error at t = 2 of the forward Euler method, the midpoint method, and the classical Runge–Kutta method for x′ = x cos t with x(0) = 1, against the step size h from 0.01 to 1, on logarithmic axes. The errors lie on lines of slopes 1, 2, and 4. For the chosen h, the error of each method and the factor by which halving h divides it are given."
 ---
+### Explicit and Implicit Methods
+
+In an explicit method, each slope $k_i$ is computed directly from $k_1, \dots, k_{i-1}$.
+In an implicit method, each step solves a system of equations for the slopes $k_1, \dots, k_s$.
+
+### Common Runge–Kutta Methods
+
+The [forward Euler method](/dictionary/definitions/forward-euler-method) is the explicit Runge–Kutta method with one stage, $c_1 = 0$, $a_{11} = 0$, and $b_1 = 1$.
+
+The [backward Euler method](/dictionary/definitions/backward-euler-method) is the implicit Runge–Kutta method with one stage and $a_{11} = b_1 = c_1 = 1$.
+
+The _classical Runge–Kutta method_ (RK4) is the explicit method with four stages
+
+$$\begin{aligned}
+k_1 &= f(t_n, x_n), \\
+k_2 &= f\big(t_n + \tfrac{h}{2},\ x_n + \tfrac{h}{2} k_1\big), \\
+k_3 &= f\big(t_n + \tfrac{h}{2},\ x_n + \tfrac{h}{2} k_2\big), \\
+k_4 &= f(t_n + h,\ x_n + h k_3),
+\end{aligned}$$
+
+and the update
+
+$$x_{n+1} = x_n + \frac{h}{6} (k_1 + 2 k_2 + 2 k_3 + k_4).$$
+
+See [this example](/dictionary/examples/one-classical-runge-kutta-step-of-size-0-1-for-x-prime-eq-minus-x).
+
 ### Order of Accuracy
+
+The [forward Euler method](/dictionary/definitions/forward-euler-method) has order $1$, the midpoint method, which moves along the slope $k_2$ at the trial point $x_n + (h/2) k_1$ at the time $t_n + h/2$, has order $2$, and the classical Runge–Kutta method has order $4$.
+
+An explicit Runge–Kutta method of order $p$ has at least $p$ stages.
+If $p \geq 5$, then an explicit Runge–Kutta method of order $p$ has at least $p + 1$ stages.
 
 The figure below shows the error of three Runge–Kutta methods at $t = 2$ against the step size $h$, on logarithmic axes.
 The error of a method of order $p$ is about $C h^p$ for a constant $C$, so its graph on logarithmic axes is close to a [line](/dictionary/definitions/line) of slope $p$.
@@ -114,6 +109,22 @@ Halving $h$ divides the error by about $2^p$: by about $2$ for the [forward Eule
 Each step of an explicit $s$-stage method evaluates $f$ a total of $s$ times, so a step of the classical method costs about as much as four forward Euler steps.
 The higher order more than pays for the extra evaluations.
 With $80$ evaluations of $f$ for the equation in the figure, the forward Euler method ($80$ steps) has error $0.019$ at $t = 2$, the midpoint method ($40$ steps) has error $1.8 \times 10^{-4}$, and the classical method ($20$ steps) has error $1.1 \times 10^{-6}$.
+
+### Stability
+
+For the test equation $x^{\prime} = \lambda x$, each step of a Runge–Kutta method multiplies $x_n$ by a factor $R(h \lambda)$, where $R$ is called the _stability function_ of the method.
+For the classical Runge–Kutta method,
+
+$$R(z) = 1 + z + \frac{z^2}{2} + \frac{z^3}{6} + \frac{z^4}{24}.$$
+
+The stability function of an explicit Runge–Kutta method is a [polynomial](/dictionary/definitions/polynomial), so $\abs{R(z)} > 1$ for large $\abs{z}$.
+So no explicit Runge–Kutta method is A-stable, and explicit methods need small steps for stiff equations.
+
+### Embedded Pairs
+
+An _embedded pair_ is two Runge–Kutta methods of different orders that share their slopes $k_1, \dots, k_s$.
+The difference between their values $x_{n+1}$ estimates the error of the step, which an adaptive solver uses to choose each step size.
+For example, MATLAB's `ode45` and SciPy's `solve_ivp` use the Dormand–Prince pair, of orders $4$ and $5$.
 
 ### Butcher Tableau
 

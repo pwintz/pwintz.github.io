@@ -1,6 +1,6 @@
 ---
 published: false
-title: '$u = 4 e + 2 \int_0^t e(\tau) \diff{\tau}$ for the system $\dot{y} = -y + u$ with the set point $r = 1$'
+title: '$u = 4 e + 2 \int_0^t e(\tau) \diff{\tau}$ for $\dot{y} = -y + u$'
 level: undergraduate
 figure:
   widget: regulation

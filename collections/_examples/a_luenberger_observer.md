@@ -9,7 +9,7 @@ is: [
 is_not: [predictor]
 why:
   observer: >-
-    A Luenberger observer $\dot{\hat{x}} = A \hat{x} + B u + L (y - C \hat{x})$, for $\dot{x} = A x + B u$ and $y = C x$, is an observer when $A - L C$ is Hurwitz, because then its estimation error converges to zero.
+    A Luenberger observer $\dot{\hat{\vect{x}}} = A \hat{\vect{x}} + B \vect{u} + L (\vect{y} - C \hat{\vect{x}})$, for $\dot{\vect{x}} = A \vect{x} + B \vect{u}$ and $\vect{y} = C \vect{x}$, is an observer when $A - L C$ is Hurwitz, because then its estimation error converges to zero.
   predictor: >-
     A Luenberger observer is not a predictor, because it estimates the present, not the future.
   estimator: >-
