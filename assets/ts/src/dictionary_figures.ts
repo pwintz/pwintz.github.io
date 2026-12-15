@@ -20,6 +20,7 @@ import { angle } from "./figures/angle";
 import { arensFort } from "./figures/arens_fort";
 import { binomialCoefficientWidget } from "./figures/binomial_coefficient";
 import { connected } from "./figures/connected";
+import { disjointUnionFigure } from "./figures/disjoint_union";
 import { correlationCloud } from "./figures/correlation_cloud";
 import { dataSummary } from "./figures/data_summary";
 import { geometricScaling } from "./figures/geometric_scaling";
@@ -81,6 +82,7 @@ const WIDGETS: Record<string, Widget> = {
   "arens-fort": arensFort,
   "binomial-coefficient": binomialCoefficientWidget,
   "connected": connected,
+  "disjoint-union": disjointUnionFigure,
   "correlation-cloud": correlationCloud,
   "data-summary": dataSummary,
   "mean-points": meanPoints,

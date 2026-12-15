@@ -213,6 +213,8 @@ export class Scene {
   htmlLayer: HTMLElement | null = null;
   private htmlLabels: HTMLElement[] = [];
   private htmlUsed = 0;
+  // The elements that showed labels in the last frame.
+  private htmlShownLast = new Set<HTMLElement>();
   // What has been drawn this frame that a label shouldn't cover: arrow shafts (as screen
   // segments) and the boxes of earlier labels.
   private shafts: [number, number, number, number][] = [];
@@ -228,6 +230,7 @@ export class Scene {
   begin(canvas: HTMLCanvasElement, o: FrameOptions): void {
     this.ctx = canvas.getContext('2d')!;
     // The HTML labels of the last frame, hidden until this frame uses them again.
+    this.htmlShownLast = new Set(this.htmlLabels.slice(0, this.htmlUsed));
     this.htmlLabels.forEach(el => { el.hidden = true; });
     this.htmlUsed = 0;
     Object.assign(this, { dim: o.dim, yaw: o.yaw, pitch: o.pitch, perspective: o.perspective, center: o.center, extent: o.extent });
@@ -366,60 +369,71 @@ export class Scene {
    * The text is kept inside the canvas.
    * A `background` label (such as a faint note) still keeps clear of what is there, but labels placed after it don't
    * avoid it, and a math label in `htmlLayer` goes under the other labels.
+   * `opacity` (0 to 1) fades the label, for one that is coming or going.
+   * Returns the index of the anchor used (−1 if the label isn't drawn yet), for a caller that keeps a moving label on
+   * the same side, by listing that anchor first next time.
    */
-  labelAway(label: PlotLabel, anchors: [number, number, number, number][], color: string, font: string, gap: number, background = false): void {
+  labelAway(label: PlotLabel, anchors: [number, number, number, number][], color: string, font: string, gap: number, background = false, opacity = 1): number {
     const ctx = this.ctx;
     const text = typeof label === 'string' ? label : label.text;
     const size = parseFloat(font.match(/(\d+(?:\.\d+)?)px/)?.[1] ?? '14');
     if (this.htmlLayer && typeof label !== 'string') {
-      this.htmlLabel(label.tex, anchors, color, size, gap, background);
-      return;
+      return this.htmlLabel(label.tex, anchors, color, size, gap, background, opacity);
     }
     // TeX is drawn a little larger than the text, so its letters look the same size.
     const state = typeof label === 'string' ? "failed" : mathImage(label.tex, color, Math.round(size * 1.15));
     // Until MathJax draws a math label, it waits unseen: plain text in another style would show first and then
     // change, and TeX with commands (such as "f \\circ g") would show as code.
-    if (state === "pending") return;
+    if (state === "pending") return -1;
     const math = state === "failed" ? null : state;
     ctx.font = this.font(font);
     const hw = math ? math.w / 2 : ctx.measureText(text).width / 2;
     const hh = math ? math.h / 2 : size * 0.4;
     const spot = this.placeLabel(anchors, hw, hh, gap, background);
+    ctx.save();
+    ctx.globalAlpha *= opacity;
     if (math) {
       this.haloImage(math, spot.lx, spot.ly);
-      return;
+    } else {
+      ctx.textBaseline = 'middle';
+      this.haloText(text, spot.lx, spot.ly, color, font);
     }
-    ctx.textBaseline = 'middle';
-    this.haloText(text, spot.lx, spot.ly, color, font);
-    ctx.textBaseline = 'alphabetic';
+    ctx.restore();
+    return spot.index;
   }
 
   /**
    * A math label as HTML in `htmlLayer`, placed like `labelAway` places text: typeset by MathJax (once it is ready;
    * until then, nothing shows), in the page's font size `size`, so that it matches the math around the plot.
    */
-  private htmlLabel(tex: string, anchors: [number, number, number, number][], color: string, size: number, gap: number, background: boolean): void {
+  private htmlLabel(tex: string, anchors: [number, number, number, number][], color: string, size: number, gap: number, background: boolean, opacity = 1): number {
     if (!mathHTMLReady()) {
       // Typesets nothing yet, but redraws the plots once MathJax is ready.
       mathHTML(tex, requestRedraws);
-      return;
+      return -1;
     }
     // Reuse the element that showed this TeX last time, if it is still free, so that when a label comes or goes (such
-    // as θ), the labels after it keep their elements instead of each taking the one before it.
-    const same = this.htmlLabels.findIndex((e, i) => i >= this.htmlUsed && e.dataset.tex === tex);
-    if (same > this.htmlUsed) {
-      [this.htmlLabels[this.htmlUsed], this.htmlLabels[same]] = [this.htmlLabels[same], this.htmlLabels[this.htmlUsed]];
+    // as θ), the labels after it keep their elements instead of each taking the one before it. Otherwise, take an
+    // element that showed nothing last frame (or a new one), never one that showed another label, so that a label never
+    // starts from another label's place (with any transition on the element, the new label would show there for a
+    // moment; the figures' CSS turns transitions off, and scripts/check_figure_labels.mjs checks for this).
+    let pick = this.htmlLabels.findIndex((e, i) => i >= this.htmlUsed && e.dataset.tex === tex);
+    if (pick < 0) pick = this.htmlLabels.findIndex((e, i) => i >= this.htmlUsed && !this.htmlShownLast.has(e));
+    if (pick > this.htmlUsed) {
+      [this.htmlLabels[this.htmlUsed], this.htmlLabels[pick]] = [this.htmlLabels[pick], this.htmlLabels[this.htmlUsed]];
     }
-    let el = this.htmlLabels[this.htmlUsed];
+    let el = pick < 0 ? undefined : this.htmlLabels[this.htmlUsed];
     if (!el) {
       el = document.createElement('span');
       el.className = 'scene-math-label';
       this.htmlLayer!.append(el);
-      this.htmlLabels.push(el);
+      // In the next free place, moving the element there to the end.
+      this.htmlLabels.splice(this.htmlUsed, 0, el);
     }
     this.htmlUsed++;
     el.hidden = false;
     el.style.color = color;
+    el.style.opacity = opacity < 1 ? String(opacity) : "";
     el.style.fontSize = `${size}px`;
     // A background label goes first in the layer, so that the other labels are drawn over it (and an element that
     // showed one goes back to the end when it shows another label).
@@ -434,10 +448,11 @@ export class Scene {
     const spot = this.placeLabel(anchors, hw, hh, gap, background);
     el.style.left = `${spot.lx - hw}px`;
     el.style.top = `${spot.ly - hh}px`;
+    return spot.index;
   }
 
   /** The spot for a label box of half-size (hw, hh) near one of `anchors` (see `labelAway`), recorded as taken. */
-  private placeLabel(anchors: [number, number, number, number][], hw: number, hh: number, gap: number, background: boolean): { lx: number; ly: number } {
+  private placeLabel(anchors: [number, number, number, number][], hw: number, hh: number, gap: number, background: boolean): { lx: number; ly: number; index: number } {
     const place = ([x, y, ux, uy]: [number, number, number, number]) => {
       const [cx, cy] = labelCenter(x, y, ux, uy, hw, hh, gap * this.textScale);
       const lx = Math.max(hw + 2, Math.min(this.width - hw - 2, cx));
@@ -447,7 +462,7 @@ export class Scene {
     const cost = (b: { x0: number; y0: number; x1: number; y1: number }) =>
       this.shafts.filter(s => segmentHitsBox(s, b)).length
       + 10 * this.labelBoxes.filter(o => o.x0 < b.x1 && b.x0 < o.x1 && o.y0 < b.y1 && b.y0 < o.y1).length;
-    const spot = anchors.map(place).map(c => ({ ...c, cost: cost(c.box) }))
+    const spot = anchors.map(place).map((c, index) => ({ ...c, index, cost: cost(c.box) }))
       .reduce((best, c) => (c.cost < best.cost ? c : best));
     if (!background) this.labelBoxes.push(spot.box);
     return spot;

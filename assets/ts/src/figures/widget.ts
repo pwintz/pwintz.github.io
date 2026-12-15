@@ -288,6 +288,7 @@ export function showReadout(env: FigureEnv, html: string, corner: Corner = "bott
   // A verdict (the point of the figure, such as "v is an eigenvector") stands out: larger text in a white box outlined in the
   // color of the part of the drawing it is about, and a short pop each time it appears.
   box.classList.toggle("dict-figure__readout--verdict", opts.accent !== undefined);
+  box.classList.toggle("dict-figure__readout--instruction", opts.instruction === true && html !== "");
   if (opts.accent !== undefined) box.style.setProperty("--readout-accent", opts.accent);
   else box.style.removeProperty("--readout-accent");
   if (opts.accent !== undefined && wasHidden && !box.hidden) {
@@ -307,6 +308,17 @@ const readoutShown = new WeakMap<HTMLElement, string>();
 export interface ReadoutOptions {
   /** Marks the readout as the figure's verdict, in a prominent white box outlined in this color (see showReadout). */
   accent?: string;
+  /** Marks the readout as an instruction to the reader (see showInstruction). */
+  instruction?: boolean;
+}
+
+/**
+ * Shows an instruction to the reader, such as "Drag a, b, c, and d", in a box over a corner of the canvas, marked as an
+ * instruction by a tinted background and a light bulb. An empty `html` hides the box. Figures have no
+ * captions; what the reader can do goes here instead.
+ */
+export function showInstruction(env: FigureEnv, html: string, corner: Corner = "top-left"): void {
+  showReadout(env, html, corner, { instruction: true });
 }
 
 /**

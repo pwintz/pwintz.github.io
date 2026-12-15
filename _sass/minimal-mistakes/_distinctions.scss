@@ -321,6 +321,13 @@ $figure-ink: #2f3542;
 
   // A math label of a figure, typeset by MathJax over the canvas (Scene.htmlLayer in assets/ts/src/common/scene3d.ts),
   // with a light halo (shadows in the background color) so that it stays readable over the grid and the shading.
+  // The theme gives every span a short transition of all its properties (_base.scss). Over a figure, that made a label
+  // slide from its old place to its new one, and when a label changed, its new math showed for a moment where another
+  // label had been (a flash across the figure while dragging). Labels and the text in a figure's boxes change at once.
+  .dict-figure span {
+    transition: none;
+  }
+
   .scene-math-label {
     position: absolute;
     line-height: 1;
@@ -913,6 +920,30 @@ $figure-ink: #2f3542;
     border-left-width: 6px;
     background: $background-color;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  }
+
+  // An instruction to the reader, such as "Drag a, b, c, and d" (showInstruction): tinted in the blue of the points that
+  // can be dragged, after a light bulb, so that it reads as a tip, not a result. (A hand looked like the box could be
+  // dragged.)
+  .dict-figure__box.dict-figure__readout--instruction {
+    $instruction-blue: #0072b2;
+    // The size of the figure's labels, which is that of the page's text (Scene.pageText).
+    font-size: inherit;
+    font-weight: bold;
+    background: mix($instruction-blue, $background-color, 9%);
+    border-color: mix($instruction-blue, $background-color, 40%);
+
+    &::before {
+      content: "";
+      display: inline-block;
+      width: 1.05em;
+      height: 1.05em;
+      margin-right: 0.4em;
+      vertical-align: -0.18em;
+      background: $instruction-blue;
+      // A light bulb (Material Icons "lightbulb", Apache License 2.0).
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
   }
 
   .dict-figure__readout--pop { animation: dict-readout-pop 0.35s ease-out; }

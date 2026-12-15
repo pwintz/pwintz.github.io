@@ -78,6 +78,7 @@ If an example can be made general enough to cover several cases, give it options
 - The cursor changes to a hand over it ("grab", and "grabbing" while dragging).
 - Dragging sideways moves the point, and swiping up and down on a touch screen still scrolls the page (`touch-action: pan-y`), unless the figure needs both directions.
 - A hint such as "Drag to move $x$" goes in the control panel or over the canvas, not below the figure.
+  Over the canvas, show it with `showInstruction`, which marks it as an instruction: a box tinted in the blue of the drag targets, with bold text after a light bulb.
 - Points that work only by dragging are skipped by the Tab key.
 
 ### Help buttons
