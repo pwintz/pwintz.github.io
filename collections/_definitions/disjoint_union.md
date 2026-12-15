@@ -19,15 +19,17 @@ levels:
       alt: "At the top, overlapping sets A and B, with elements that the reader can drag in and out of them; at the start, A = {a, b}, B = {b, c}, and d is in neither. Below them, the disjoint union of A and B as two separate sets, {1} × A and {2} × B, containing the pairs (1, x) for the elements x of A and (2, x) for the elements x of B, so an element in both A and B appears twice, with different tags. The labels of A and B list their elements, and their union and their disjoint union are written out below the sets."
   undergraduate:
     text: |-
-      Consider two sets $A$ and $B$, which may overlap.
-      The _disjoint union_ of $A$ and $B$ is a set that combines $A$ and $B$ while keeping the elements of $A$ apart from the elements of $B$:
+      Consider an [indexed family](/dictionary/definitions/indexed-family) of sets $\family{A_i}_{i \in I}$.
+      The _disjoint union_ of $\family{A_i}_{i \in I}$ is 
 
-      $$A \sqcup B = (\setdef{1} \times A) \cup (\setdef{2} \times B),$$
+      $$\bigsqcup_{i \in I} A_i = \bigcup_{i \in I} \bigl(\setdef{i} \times A_i\bigr).$$
 
-      so each element is tagged with the set it came from.
+      Each index $i$ acts as a tag for the elements of $A_i$. 
+      As a result, if there are two sets $A_i$ and $A_j$ ($i \neq j$) that both contain the same element $x$, then $\bigsqcup_{i \in I} A_i$ contains two distinct copies of $x$, tagged as $(i, x)$ and $(j, x)$.  
   # graduate:
   #   context: category theory
   #   text: |-
   #     Consider two sets $A$ and $B$ in the category of sets.
   #     Their _disjoint union_ is the coproduct: a set $A \sqcup B$ with injections $A \to A \sqcup B$ and $B \to A \sqcup B$ such that every pair of functions $A \to C$ and $B \to C$ factors uniquely through it.
 ---
+For two sets $A$ and $B$, the index set $I = \setdef{1, 2}$ gives the disjoint union $A \sqcup B = (\setdef{1} \times A) \cup (\setdef{2} \times B)$.
