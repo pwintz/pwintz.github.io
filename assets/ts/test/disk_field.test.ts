@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { assertClose } from "./helpers";
-import { DiskField, toneMap } from "../src/relativistic_flight/disk_field";
+import { DiskField, diskCellSize, stirStepScale, toneMap } from "../src/relativistic_flight/disk_field";
 
 const out = { heat: 0, dens: 0 };
 const zeros = (n: number) => new Float64Array(n);
@@ -128,4 +128,32 @@ test("swirl by no angle changes nothing", () => {
   const heat = Float32Array.from(f.heat);
   f.swirl(5, 0, off, 0.5, 0);
   assert.deepEqual(f.heat, heat);
+});
+
+test("diskCellSize fits the budget in quarter steps of a power of 2", () => {
+  // 40000 pixels in 10000 cells: cells 2 pixels across.
+  assert.equal(diskCellSize(40000, 10000, 0), 2);
+  // A slightly smaller budget rounds down to the same size, so the cells stay put.
+  assert.equal(diskCellSize(40000, 9000, 0), 2);
+  const c = diskCellSize(40000, 4000, 0);
+  assert.ok(c <= Math.sqrt(10) && c > Math.sqrt(10) / 2 ** 0.25, `cell ${c}`);
+  assertClose(Math.log2(c) * 4, Math.round(Math.log2(c) * 4), 1e-9);
+});
+
+test("diskCellSize is never below a pixel or the finest detail", () => {
+  assert.equal(diskCellSize(100, 1e6, 0), 1);
+  assert.equal(diskCellSize(100, 1e6, 0.3), 1);
+  // Detail 4 pixels across caps the resolution even with cells to spare.
+  assert.equal(diskCellSize(1e6, 1e6, 4), 4);
+  // Detail between quarter steps rounds down, so it never loses detail.
+  const c = diskCellSize(1e6, 1e6, 5);
+  assert.ok(c <= 5 && c > 5 / 2 ** 0.25, `cell ${c}`);
+});
+
+test("stirStepScale stirs small disks less often, within limits", () => {
+  assert.equal(stirStepScale(600, 300, 8), 1);
+  assert.equal(stirStepScale(300, 300, 8), 1);
+  assert.equal(stirStepScale(100, 300, 8), 3);
+  assert.equal(stirStepScale(10, 300, 8), 8);
+  assert.equal(stirStepScale(0, 300, 8), 8);
 });

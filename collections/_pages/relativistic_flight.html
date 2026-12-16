@@ -199,7 +199,7 @@ full_width: true
         <output id="rf-c-out" for="rf-c">2.998 × 10⁸ m/s (real)</output>
       </label>
       <label><span data-help="The ship's acceleration, measured on board, in multiples of the speed of light per second. At 1 c/s you pass 90% of the speed of light after about 1.5 seconds of thrust. A real rocket accelerating at 1 g would take about a year to get that close to the speed of light.">Engine power</span>
-        <input type="range" id="rf-thrust" min="0.05" max="4" step="0.05" value="1">
+        <input type="range" id="rf-thrust" min="0.01" max="4" step="0.01" value="1">
         <output id="rf-thrust-out" for="rf-thrust">1.00 c/s</output>
       </label>
       <label><span data-help="How fast the game runs compared with real time: at 10×, ten seconds of your ship's clock pass for each real second, and at 0.5×, half a second does. Use it to cross the solar system in a reasonable time; at 99.99% of the speed of light, reaching Neptune takes about 3.5 minutes on your clock, or 21 seconds at 10×. Slow it down below 1× to thread between obstacles or watch the effects more closely. Steering, the crash animation, and the trail stay in real time, so the ship remains controllable. The standard game speed is 1×.">Game speed</span>
@@ -230,7 +230,7 @@ full_width: true
         <span data-help="A lattice of clocks at rest, synchronized in the rest frame. Each shows the time it reads at the moment you consider to be now, so they disagree when you move or when they are deep in a gravity well.">Clocks</span></label>
       <label><input type="checkbox" id="rf-grid" checked> Rest-frame grid</label>
       <label><input type="checkbox" id="rf-orbits" checked> Orbits</label>
-      <label><span data-help="Zoom out to about 1/1000× to see the inner planets on the solar-system maps, and to about 1/10,000× to see the outer planets. You can also zoom with + and − or by scrolling over the game.">Zoom</span>
+      <label><span data-help="Zoom out to about 1/1000× to see the inner planets on the Earth and Moon map and the solar system tour, and to about 1/10,000× to see the outer planets. You can also zoom with + and − or by scrolling over the game.">Zoom</span>
         <input type="range" id="rf-zoom" min="-4.5" max="1.7" step="0.05" value="0">
         <output id="rf-zoom-out" for="rf-zoom">1.0×</output>
       </label>
@@ -298,7 +298,7 @@ full_width: true
     Distances on every map are fixed: one unit is about 999&nbsp;km, so light crosses 300 units each second.
     The "Speed of light" slider changes only how fast light travels, and shows it in orange when it isn't the real value.
     A slower speed of light makes the same motion more relativistic, and because the masses stay the same, it also makes every planet more compact and every black hole larger.
-    If you change the speed of light while flying, the ship keeps its speed, unless that is now faster than 99.99% of the new speed of light.
+    If you change the speed of light while flying, the ship keeps its speed, unless that is now faster than the top speed for the new speed of light.
   </p>
   <p>
     The "Game speed" slider runs the game from 10 times slower to 100 times faster than real time; the fast settings make the solar system practical to explore.
@@ -307,7 +307,7 @@ full_width: true
   <p>
     "Engine power" sets the ship's acceleration, measured in the ship's own frame, in multiples of the speed of light per second.
     At 1&nbsp;c/s you pass 90% of the speed of light after about one and a half seconds of thrust.
-    The engines cut out at 99.99% of the speed of light, where \(\gamma \approx 70.7\).
+    The engines cut out at 99.99% of the speed of light, where \(\gamma \approx 70.7\) (99.99999% on the solar system tour).
   </p>
   <p>
     There is no friction in space, so you can't take a corner at speed by steering alone: turn around and brake before the corner.
@@ -324,13 +324,25 @@ full_width: true
       The gravity of the real Earth and Moon is far too weak to notice at these speeds.
     </li>
     <li>
-      <strong>Grand loop (solar system).</strong>
-      A long course with the Earth and Moon on its first straight and the rest of the solar system to scale around it.
-      The Sun is 500 light-seconds (8.3 light-minutes) from the Earth, and Neptune is about 4 light-hours from the Sun.
-      Zoom out to about 1/1000× to see the inner planets, and to about 1/10,000× to see the outer ones.
-      Flying to the Sun at 99.99% of the speed of light takes 8.3 minutes of rest-frame time, but only about 7 seconds on your own clock.
-      The planets are placed where they are today in their orbits, which are drawn as circles (the real orbits are slightly elliptical and tilted).
-      Their orbital speeds are around 0.01% of the speed of light, so they are treated as at rest.
+      <strong>Solar system tour.</strong>
+      A one-lap race through the solar system, to scale, starting halfway between the Earth and the Moon, at standard engine power 2&nbsp;c/s.
+      Instead of gates, each stop is a circle around a planet or the Sun, with a radius of 40,000 units (about 133 light-seconds), which counts when you reach it from any direction.
+      You start inside the Earth's circle, and reach the others in order: Mars, Jupiter, Uranus (about 2.7 light-hours from the Sun), Saturn, the Sun, and the Earth again to finish.
+      The course drawn is only a suggested route, a sweeping loop about 7.4 million units (6.8 light-hours) long that starts where you start and passes 5000 units from each of the other stops.
+      On this map, the engines cut out at 99.99999% of the speed of light, where \(\gamma \approx 2236\), so the loop takes at least about 15 seconds on your clock.
+      At that speed, the tightest circle you can turn has a radius of about 1.5 billion units, hundreds of times as wide as the whole loop, so slow down before each stop.
+      The Lorentz transformation starts out turned off on this map, because near top speed it squeezes the whole solar system into a thin sliver; turn it on under View to see that.
+      The planets are placed where they were on January 1, 2027, so the course stays the same and best times stay comparable.
+      Mercury and Venus, close to the Sun, and Neptune, far beyond Uranus, are left out.
+    </li>
+    <li>
+      <strong>Nebula circuit.</strong>
+      A long course through a nebula, a cloud of glowing gas.
+      Clouds of gas and dust glow gold and orange where a cluster of stars at the middle of the nebula lights them, and the cavities between the clouds glow in shades of cyan and green.
+      The Doppler shift changes all of these colors as you fly.
+      As you fly through the gas, you light it up and leave a wake of eddies that swirl it around, and so do your ghosts.
+      The gas swirls and settles on the time of the clocks at rest in the nebula, so at top speed, where those clocks run about 70 times as fast as yours, the wake swirls and fades about 70 times as fast.
+      There are no planets, stars, or black holes on this map, so gravity doesn't bend your path.
     </li>
     <li>
       <strong>Planet run (fantasy).</strong>
@@ -356,6 +368,20 @@ full_width: true
       A course that weaves between five dense giant planets, at standard engine power 0.5&nbsp;c/s.
       Each giant's Schwarzschild radius is 30% of its radius, so its gravity pulls you toward it, and clocks at its surface run at 84% of the rate of distant clocks.
     </li>
+    <!-- The drag race is disabled while it is unfinished (MapDef.disabled).
+    <li>
+      <strong>Black hole drag race (fantasy).</strong>
+      A one-way race to Beacon, a star 16,000 units (about 53 light-seconds) straight ahead, at standard engine power 0.02&nbsp;c/s.
+      At that power, your engines alone take about 90 seconds to get you there.
+      A black hole, Runaway, streaks past toward Beacon at 60% of the speed of light, along the dashed line 1200 units to the side of the start, and passes the start 12 seconds after the race begins.
+      Its event horizon has a radius of 400 units.
+      Swing around behind it and its gravity flings you toward Beacon at over 90% of the speed of light, long before your engines could get you that fast.
+      Fly straight for Beacon instead, and Runaway pulls you in as it passes.
+      This is the gravity assist that space probes use, where a planet's motion speeds a probe up: in Runaway's own frame you only change direction, but turning around in a frame that moves at 60% of the speed of light leaves you moving much faster in the frame of the stars.
+      No real black hole moves anywhere near this fast: the fastest known ones move at well under 1% of the speed of light.
+      Runaway left its gas behind, so it has no accretion disk, and its gravity is worked out in its own frame, where it is at rest.
+    </li>
+    -->
   </ul>
   <p>
     The masses of the fantasy bodies are set so that their Schwarzschild radii take the values given here at the real speed of light.
@@ -505,6 +531,11 @@ full_width: true
       hotter only up to a pale sky blue, so a strong blueshift mostly looks white.
       This is closer to what you would really see, because real light sources emit a broad range of
       wavelengths.
+      The nebula is the exception: like a real nebula, its gas glows in emission lines from the
+      ultraviolet to the infrared, and its dust scatters starlight and glows in the far infrared.
+      The Doppler shift moves this whole spectrum, so infrared light comes into view ahead of you,
+      ultraviolet light comes into view behind you, and the nebula's colors change as each line
+      passes through the visible range.
     </li>
   </ul>
   <p>

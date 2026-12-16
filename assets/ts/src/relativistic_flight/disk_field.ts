@@ -223,3 +223,26 @@ export function toneMap(x: number, knee = 0.6): number {
   const room = 1 - knee;
   return knee + room * (1 - Math.exp(-(x - knee) / room));
 }
+
+/**
+ * Side, in pixels, of the square cells a disk is drawn with: big enough that `area` pixels hold at
+ * most about `budget` cells, and no smaller than `detailPx`, the size on screen of the finest detail
+ * the disk has (finer cells would only show the same smooth picture at more cost), and at least one
+ * pixel. Sizes come in steps of a quarter of a power of 2, so the resolution doesn't shimmer as the
+ * budget wobbles from frame to frame or the view zooms.
+ */
+export function diskCellSize(area: number, budget: number, detailPx: number): number {
+  const want = Math.max(1, Math.sqrt(area / budget), detailPx);
+  return Math.max(1, 2 ** (Math.floor(4 * Math.log2(want)) / 4));
+}
+
+/**
+ * How many times longer than usual a disk `radiusPx` pixels across on screen waits between stirrings
+ * by its eddies. Each stirring moves the gas by about the same fraction of the disk's size, so on a
+ * small disk it moves the gas by fewer pixels and fewer, bigger stirrings look the same. At
+ * `fullDetailPx` and above, the disk is stirred as often as usual; smaller disks wait longer, up to
+ * `maxScale` times as long.
+ */
+export function stirStepScale(radiusPx: number, fullDetailPx: number, maxScale: number): number {
+  return Math.min(maxScale, Math.max(1, fullDetailPx / Math.max(1e-9, radiusPx)));
+}

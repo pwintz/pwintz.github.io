@@ -8,9 +8,15 @@
 /** The engines cut out at this fraction of the speed of light. */
 export const MAX_BETA = 0.9999;
 
-/** The largest proper speed γv, which corresponds to MAX_BETA. */
-export function maxProperSpeed(c: number): number {
-  return c * MAX_BETA / Math.sqrt(1 - MAX_BETA * MAX_BETA);
+/** The largest proper speed γv, which corresponds to the fraction maxBeta of the speed of light. */
+export function maxProperSpeed(c: number, maxBeta = MAX_BETA): number {
+  return c * maxBeta / Math.sqrt(1 - maxBeta * maxBeta);
+}
+
+/** How many decimals the speed v/c needs for the top speed `maxBeta` to show as itself rather than
+ *  rounding up to 1: at least 4, and 7 for 0.9999999. */
+export function speedDigits(maxBeta: number): number {
+  return Math.max(4, Math.ceil(-Math.log10(1 - maxBeta) - 1e-6));
 }
 
 /** A mass that curves spacetime: its position, radius (for a black hole, its Schwarzschild radius),
@@ -82,6 +88,64 @@ export function kinematics(ship: ShipMotion, masses: Mass[], c: number): Kinemat
   }
   const g = Math.sqrt(1 + (lx * lx + ly * ly) / C2);
   return { f, tdot: g / Math.sqrt(f), g, vx: lx / g, vy: ly / g };
+}
+
+/**
+ * The gravitational acceleration du/dτ of a ship from a black hole that moves at constant velocity
+ * (vx, vy), in the rest frame. The ship is at offset (dx, dy) from the hole at the same rest-frame
+ * time, with proper velocity (ux, uy). The acceleration is worked out in the hole's own frame, where
+ * it is the acceleration toward a mass at rest, (GM/r²)(1 + 3L²/(c²r²)), and then boosted back to
+ * the rest frame. Writes it into `out` and returns the distance from the hole in its own frame.
+ *
+ * With n the hole's direction of motion, β = V/c, and Γ = 1/√(1 − β²), the boost into the hole's
+ * frame stretches the offset along n by Γ (the hole's frame sees the rest frame's lengths along n
+ * contracted) and takes u to u′ = u + (Γ − 1)(u·n)n − ΓV dt/dτ. The acceleration a′ there has the
+ * time part A′₀ = u′·a′/(cγ′), since the four-acceleration is orthogonal to the four-velocity, and
+ * boosting back gives A = a′ + (Γ − 1)(a′·n)n + Γβ A′₀ n. The flat-space dt/dτ = √(1 + u²/c²) is
+ * used, so this is the weak-field approximation away from the hole.
+ */
+export function movingMassAcceleration(
+  c: number, GM: number, dx: number, dy: number, ux: number, uy: number, vx: number, vy: number,
+  out: [number, number],
+): number {
+  const C2 = c * c;
+  const V = Math.hypot(vx, vy);
+  const nx = V > 0 ? vx / V : 0;
+  const ny = V > 0 ? vy / V : 0;
+  const beta = V / c;
+  const G = 1 / Math.sqrt(1 - beta * beta);
+  const tdot = Math.sqrt(1 + (ux * ux + uy * uy) / C2);
+  const dPar = dx * nx + dy * ny;
+  const px = dx + (G - 1) * dPar * nx;
+  const py = dy + (G - 1) * dPar * ny;
+  const uPar = ux * nx + uy * ny;
+  const qx = ux + (G - 1) * uPar * nx - G * vx * tdot;
+  const qy = uy + (G - 1) * uPar * ny - G * vy * tdot;
+  const r2 = px * px + py * py;
+  const r = Math.sqrt(r2);
+  const L = px * qy - py * qx;
+  const a = (GM / r2) * (1 + (3 * L * L) / (C2 * r2));
+  const ax = (-a * px) / r;
+  const ay = (-a * py) / r;
+  const A0 = (qx * ax + qy * ay) / (c * Math.sqrt(1 + (qx * qx + qy * qy) / C2));
+  const aPar = ax * nx + ay * ny;
+  out[0] = ax + ((G - 1) * aPar + G * beta * A0) * nx;
+  out[1] = ay + ((G - 1) * aPar + G * beta * A0) * ny;
+  return r;
+}
+
+/**
+ * The rest-frame time of the event on the straight worldline X(t) = (x0, y0) + (Vx, Vy)t that an
+ * observer at (px, py) at rest-frame time t0, moving with velocity (vx, vy), considers simultaneous
+ * with now. Events simultaneous for the observer have t − v·X/c² = t0 − v·P/c², so
+ * t = (t0 + v·(X(0) − P)/c²) / (1 − v·V/c²).
+ */
+export function simultaneousTime(
+  c: number, t0: number, px: number, py: number, vx: number, vy: number,
+  x0: number, y0: number, Vx: number, Vy: number,
+): number {
+  const C2 = c * c;
+  return (t0 + (vx * (x0 - px) + vy * (y0 - py)) / C2) / (1 - (vx * Vx + vy * Vy) / C2);
 }
 
 // ⋘──────── Geometry and velocities ────────⋙
@@ -204,12 +268,17 @@ export function formatScientific(x: number, digits = 4): string {
 
 // ⋘──────── Text ────────⋙
 
-/** A time as minutes and seconds, to the hundredth: "1:05.50". */
+/** A time to the hundredth, as minutes and seconds ("1:05.50"), with hours from one hour on
+ *  ("2:01:05.50"), and days from one day on ("3d 02:01:05.50"). */
 export function formatTime(t: number): string {
   // Round first, so that 59.999 s is "1:00.00", not "0:60.00".
   const hundredths = Math.round(Math.abs(t) * 100);
   const sign = t < 0 && hundredths > 0 ? "−" : "";
-  const m = Math.floor(hundredths / 6000);
-  const s = (hundredths - 6000 * m) / 100;
-  return `${sign}${m}:${s.toFixed(2).padStart(5, "0")}`;
+  const days = Math.floor(hundredths / 8640000);
+  const hours = Math.floor((hundredths % 8640000) / 360000);
+  const minutes = Math.floor((hundredths % 360000) / 6000);
+  const seconds = ((hundredths % 6000) / 100).toFixed(2).padStart(5, "0");
+  if (days > 0) return `${sign}${days}d ${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${seconds}`;
+  if (hours > 0) return `${sign}${hours}:${String(minutes).padStart(2, "0")}:${seconds}`;
+  return `${sign}${minutes}:${seconds}`;
 }

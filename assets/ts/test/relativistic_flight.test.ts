@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { assertArrayClose, assertClose } from "./helpers";
 import {
   MAX_BETA, Mass, addVelocities, blackbodyRGB, formatScientific, formatTime, kinematics, maxProperSpeed,
-  metricFactor, seededRandom, segmentHitsCircle, segmentsCross, crossesGate, timeRateColor, wavelengthRGB,
+  metricFactor, movingMassAcceleration, seededRandom, simultaneousTime, segmentHitsCircle, segmentsCross, crossesGate, speedDigits, timeRateColor, wavelengthRGB,
 } from "../src/relativistic_flight/physics";
 import { GhostSample, Run, decodeGhost, encodeGhost, ghostKey, insertRun, sampleRunAt } from "../src/relativistic_flight/runs";
 
@@ -52,6 +52,20 @@ test("maxProperSpeed corresponds to MAX_BETA", () => {
   assertClose(maxProperSpeed(2 * c), 2 * u);
 });
 
+test("maxProperSpeed takes another top speed", () => {
+  const u = maxProperSpeed(c, 0.9999999);
+  assertClose(u / Math.sqrt(1 + (u / c) ** 2), 0.9999999 * c, 1e-12);
+  assert.ok(u > maxProperSpeed(c), "faster than the usual top speed");
+});
+
+test("speedDigits shows the top speed without rounding it to 1", () => {
+  assert.equal(speedDigits(0.99), 4);
+  assert.equal(speedDigits(0.9999), 4);
+  assert.equal(speedDigits(0.99999), 5);
+  assert.equal(speedDigits(0.9999999), 7);
+  assert.equal((0.9999999).toFixed(speedDigits(0.9999999)), "0.9999999");
+});
+
 const SUN: Mass = { x: 0, y: 0, r: 10, GM: 300 * c * c };   // Schwarzschild radius 600
 
 test("metricFactor", () => {
@@ -87,6 +101,41 @@ test("kinematics near a mass: clocks at rest run slow, radial motion is stretche
   assert.ok(radial.g > tangential.g);
   // At the mass's center, there is no direction to stretch along.
   assert.equal(kinematics({ x: 0, y: 0, ux: 30, uy: 0 }, [SUN], c).vx * kinematics({ x: 0, y: 0, ux: 30, uy: 0 }, [SUN], c).g, 30);
+});
+
+test("movingMassAcceleration: a hole at rest pulls like a static mass", () => {
+  const out: [number, number] = [0, 0];
+  const u = 0.5 * c, L = 6000 * u;
+  const r = movingMassAcceleration(c, SUN.GM, 6000, 0, 0, u, 0, 0, out);
+  assertClose(r, 6000);
+  assertArrayClose(out, [-(SUN.GM / 6000 ** 2) * (1 + (3 * L * L) / (c * c * 6000 ** 2)), 0], 1e-12);
+});
+
+test("movingMassAcceleration: a ship moving with the hole", () => {
+  // The hole moves at 0.6c, so Γ = 1.25 and a ship at rest relative to it has u = ΓV.
+  const out: [number, number] = [0, 0];
+  const V = 0.6 * c, G = 1.25;
+  // Beside the hole, the pull is the same as at rest.
+  assertClose(movingMassAcceleration(c, SUN.GM, 0, 6000, G * V, 0, V, 0, out), 6000);
+  assertArrayClose(out, [0, -SUN.GM / 6000 ** 2], 1e-12);
+  // Ahead of it, the hole's own frame sees the distance stretched by Γ, and the boost back
+  // multiplies the pull along the motion by Γ: GM/(Γ²d²) · Γ.
+  assertClose(movingMassAcceleration(c, SUN.GM, 6000, 0, G * V, 0, V, 0, out), G * 6000);
+  assertArrayClose(out, [-SUN.GM / (G * 6000 ** 2), 0], 1e-12);
+});
+
+test("simultaneousTime", () => {
+  assert.equal(simultaneousTime(c, 7, 100, 50, 0, 0, -500, 20, 0.6 * c, 0), 7);
+  const rand = seededRandom(3);
+  for (let i = 0; i < 50; i++) {
+    const [px, py, x0, y0] = [0, 0, 0, 0].map(() => 4000 * (rand() - 0.5));
+    const [vx, vy, Vx, Vy] = [0, 0, 0, 0].map(() => 0.69 * c * (rand() - 0.5) * 2);
+    const t0 = 10 * rand();
+    const t = simultaneousTime(c, t0, px, py, vx, vy, x0, y0, Vx, Vy);
+    // The event at t on the worldline and the observer's now have the same time in its frame.
+    const X = [x0 + Vx * t, y0 + Vy * t];
+    assertClose(t - (vx * X[0] + vy * X[1]) / c ** 2, t0 - (vx * px + vy * py) / c ** 2, 1e-9);
+  }
 });
 
 test("crossesGate", () => {
@@ -169,7 +218,17 @@ test("formatTime", () => {
   assert.equal(formatTime(0), "0:00.00");
   assert.equal(formatTime(65.5), "1:05.50");
   assert.equal(formatTime(-3.25), "−0:03.25");
-  assert.equal(formatTime(3600), "60:00.00");
+  assert.equal(formatTime(3599.99), "59:59.99");
+});
+
+test("formatTime shows hours from one hour on, and days from one day on", () => {
+  assert.equal(formatTime(3600), "1:00:00.00");
+  assert.equal(formatTime(3600 + 65.5), "1:01:05.50");
+  assert.equal(formatTime(10 * 3600 + 7), "10:00:07.00");
+  assert.equal(formatTime(86400), "1d 00:00:00.00");
+  assert.equal(formatTime(3 * 86400 + 2 * 3600 + 61.25), "3d 02:01:01.25");
+  assert.equal(formatTime(-(3600 + 1)), "−1:00:01.00");
+  assert.equal(formatTime(86399.999), "1d 00:00:00.00");
 });
 
 test("formatTime rounds up into the next minute", () => {

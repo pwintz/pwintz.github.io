@@ -17,9 +17,13 @@ import { setupHelp } from "./common/help";
 import * as R from "./relativistic_flight/physics";
 import {
   MAX_BETA, blackbodyRGB, formatScientific, formatTime, seededRandom, segmentHitsCircle, crossesGate,
-  timeRateColor, wavelengthRGB,
+  speedDigits, timeRateColor, wavelengthRGB,
 } from "./relativistic_flight/physics";
-import { DiskField, toneMap } from "./relativistic_flight/disk_field";
+import { DiskField, diskCellSize, stirStepScale, toneMap } from "./relativistic_flight/disk_field";
+import { AmbientFlow, Bounds, CloudSample, NebulaCloud, NebulaWake } from "./relativistic_flight/nebula";
+import { NebulaRenderer } from "./relativistic_flight/nebula_gl";
+import { Continuum, Line, Spectrum, SpectrumTable } from "./relativistic_flight/spectra";
+import { smoothLoop } from "./relativistic_flight/course";
 import {
   GhostSample, MAX_BEST_RUNS, Run, StoredGhost, decodeGhost, encodeGhost, GHOST_SEPARATOR, ghostKey,
   insertRun, sampleRunAt,
@@ -43,9 +47,14 @@ let gameSpeed = 1;
 const GAME_SPEEDS = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100];
 /** World units spanned by the longest side of the canvas when the ship is at rest. */
 const VIEW_SPAN = 1500;
-/** The largest proper speed γv, where the engines cut out (see MAX_BETA). */
+/** The fraction of the speed of light at which the engines cut out on the current map. */
+function maxBeta(): number {
+  return currentMap.maxBeta ?? MAX_BETA;
+}
+
+/** The largest proper speed γv, where the engines cut out. */
 function maxU(): number {
-  return R.maxProperSpeed(C);
+  return R.maxProperSpeed(C, maxBeta());
 }
 /** Default proper acceleration of the engines, in units of c per second. */
 const DEFAULT_THRUST = 1;
@@ -151,8 +160,6 @@ const PLANETS: BodyData[] = [
 ];
 const SUN = { name: "Sun", radiusKm: 695700, src: { T: SUNLIGHT, lambda: 565 } as Source };
 const MOON = { name: "Moon", radiusKm: 1737.4, orbitKm: 384400, src: { T: SUNLIGHT, lambda: 560, tint: [0.75, 0.75, 0.75] } as Source };
-/** The Earth sits beside the course at this centerline sample, on the first straight. */
-const EARTH_SAMPLE = 50;
 
 /** A body placed in world coordinates, with the orbit it is drawn on. */
 interface Body {
@@ -171,12 +178,23 @@ interface Body {
   glow?: boolean;
   /** Whether to draw the body's name (default true). */
   label?: boolean;
+  /** For a body that moves, its straight path at constant speed: where it is at rest-frame time 0,
+   *  and its velocity. Its x and y are then where it is drawn, which changes every frame (see
+   *  placeMovingBodies). A moving body's gravity is worked out in its own frame (see
+   *  R.movingMassAcceleration) and doesn't slow clocks. */
+  motion?: { x0: number; y0: number; vx: number; vy: number };
+}
+
+/** Where a body is at rest-frame time t. */
+function bodyAt(b: Body, t: number): { x: number; y: number } {
+  return b.motion ? { x: b.motion.x0 + b.motion.vx * t, y: b.motion.y0 + b.motion.vy * t } : b;
 }
 
 /** Whether gravity (general relativity) is on. */
 let gravityOn = true;
-/** The bodies for the current settings, updated once per frame. */
+/** The bodies for the current settings, updated once per frame, and those of them that don't move. */
 let currentBodies: Body[] = [];
+let currentMasses: Body[] = [];
 
 /** Gravitational parameters GM of the real bodies, in km³/s². */
 const GM_KM3: Record<string, number> = {
@@ -217,8 +235,12 @@ const DISK_ROUGHNESS = 0.07;
 const DISK_STIR_RATE = 20;
 const DISK_SWIRL_TURN = 1.5;
 const DISK_STIR_PUSH = 0.03;
-/** Seconds on a disk's clock between stirrings by its eddies. */
-const DISK_STIR_STEP = 0.05;
+/** Stirrings by each eddy per orbit of the disk's inner edge, on a disk drawn at least
+ *  DISK_STIR_FULL_DETAIL_PX in radius. A smaller disk on screen is stirred less often, down to
+ *  1/DISK_STIR_MAX_SCALE as often (see stirStepScale). */
+const DISK_STIR_STEPS_PER_ORBIT = 40;
+const DISK_STIR_FULL_DETAIL_PX = 300;
+const DISK_STIR_MAX_SCALE = 8;
 /** Orbits of its inner edge that a fresh disk is spun for before it is shown. */
 const DISK_SETTLE_ORBITS = 40;
 /** Each black hole's disk: its gas, the ship time and idle time it was last brought up to, the
@@ -229,8 +251,6 @@ const diskFields = new Map<Body, {
   ghostT: Map<GhostSample[], number>;
   /** The turbulent eddies now stirring the gas. */
   eddies: Eddy[];
-  /** Seconds on the disk's clock since its eddies last stirred it. */
-  stirDt: number;
   /** The young parts of wakes, which are still widening. */
   wake: WakeBit[];
 }>();
@@ -277,14 +297,16 @@ let diskCanvas: HTMLCanvasElement | null = null;
  * The disks' resolution adapts to how fast this device draws them. Drawing a disk takes time in
  * proportion to its number of cells, so the time per cell, averaged over recent frames, sets how many
  * cells fit in DISK_DRAW_MS each frame. The disks on screen share them in proportion to their areas
- * on screen. Every disk gets at least DISK_MIN_CELLS, so the resolution is never lower than the
- * fixed resolution the disks used to have; on a fast device it is higher.
+ * on screen, so every disk on screen is drawn with cells of the same size. Together they get at least
+ * DISK_MIN_CELLS, so the resolution is never lower than the fixed resolution the disks used to have;
+ * on a fast device it is higher. No cell is smaller than DISK_CELL_DETAIL Schwarzschild radii on
+ * screen, about the spacing of the grid that holds the gas's state (see DiskField), since finer cells
+ * would show no more detail.
  */
 const DISK_DRAW_MS = 6;
 const DISK_MIN_CELLS = 20000;
 const DISK_MAX_CELLS = 400000;
-/** Smallest cell, in pixels. */
-const DISK_MIN_CELL = 1;
+const DISK_CELL_DETAIL = 0.025;
 /** Average milliseconds to draw one cell; starts at a cautious guess. */
 let diskMsPerCell = 2.5e-4;
 /** Total screen area, in pixels, of the disks drawn in the last frame and so far in this one. */
@@ -362,28 +384,25 @@ function placePlanetRunBodies(track: Track): Body[] {
 
 /** Days since the J2000 epoch, for placing the planets where they are today. */
 const DAYS_SINCE_J2000 = (Date.now() - Date.UTC(2000, 0, 1, 12)) / 86400000;
+/** The solar system tour places the planets where they were at the start of 2027, so its course
+ *  stays the same and its best times stay comparable. */
+const TOUR_DAYS = (Date.UTC(2027, 0, 1) - Date.UTC(2000, 0, 1, 12)) / 86400000;
+/** World units per kilometer. */
+const UNITS_PER_KM = REAL_C / KM_PER_LIGHT_SECOND;
 
-/** The real solar system beside the grand loop. The Earth sits just left of the centerline of the
- *  first straight, and the Moon (at the default speed of light) on the right side of the course,
- *  farther along it. */
-function placeGrandLoopBodies(track: Track): Body[] {
-  const i = EARTH_SAMPLE;
-  const leftX = track.ty[i];
-  const leftY = -track.tx[i];
-  const ex = track.cx[i] + leftX * 60;
-  const ey = track.cy[i] + leftY * 60;
-  const moonAngle = Math.asin(180 / 384);
-  const dirX = Math.cos(moonAngle) * track.tx[i] - Math.sin(moonAngle) * leftX;
-  const dirY = Math.cos(moonAngle) * track.ty[i] - Math.sin(moonAngle) * leftY;
-  return placeSolarSystem(ex, ey, dirX, dirY);
+/** A planet's position relative to the Sun, `days` days after the J2000 epoch, on a circular orbit. */
+function planetPosition(b: BodyData, days: number): { x: number; y: number } {
+  const L = ((b.L0 + (b.rate * days) / 36525) * Math.PI) / 180;
+  return { x: b.orbitKm * UNITS_PER_KM * Math.cos(L), y: -b.orbitKm * UNITS_PER_KM * Math.sin(L) };
 }
 
-/** Places the Sun, planets, and Moon to scale, with the Earth at
- *  (ex, ey) and the Moon in the direction (dirX, dirY) from it. Planets are at rest in the rest
- *  frame: their orbital speeds are around 0.01% of the speed of light. */
-function placeSolarSystem(ex: number, ey: number, dirX: number, dirY: number): Body[] {
-  const k = REAL_C / KM_PER_LIGHT_SECOND; // world units per kilometer
-  const lon = (b: BodyData) => ((b.L0 + (b.rate * DAYS_SINCE_J2000) / 36525) * Math.PI) / 180;
+/** Places the Sun, planets, and Moon to scale, where they are `days` days after the J2000 epoch
+ *  (by default, today), with the Earth at (ex, ey) and the Moon in the direction (dirX, dirY) from
+ *  it. Planets are at rest in the rest frame: their orbital speeds are around 0.01% of the speed of
+ *  light. */
+function placeSolarSystem(ex: number, ey: number, dirX: number, dirY: number, days = DAYS_SINCE_J2000): Body[] {
+  const k = UNITS_PER_KM;
+  const lon = (b: BodyData) => ((b.L0 + (b.rate * days) / 36525) * Math.PI) / 180;
   const earth = PLANETS[2];
   const le = lon(earth);
   const sunX = ex - earth.orbitKm * k * Math.cos(le);
@@ -444,10 +463,38 @@ interface MapDef {
   zoom: number;
   bodies: (track: Track) => Body[];
   standard: Standard;
+  /** Whether a nebula fills the space around the course. */
+  nebula?: boolean;
+  /** Checkpoints to reach in order instead of gates: circles around bodies, which count when the
+   *  ship comes within them from any direction. The first is the start and finish. The course is
+   *  then only a suggested route. */
+  zones?: Zone[];
+  /** The fraction of the speed of light at which the engines cut out (default MAX_BETA). */
+  maxBeta?: number;
+  /** Where the ship starts, if not just behind the start of the course. */
+  start?: { x: number; y: number };
+  /** Whether the Lorentz contraction is turned on when the map is chosen (on unless this says no). */
+  lorentz?: boolean;
+  /** Whether the course runs one way, from its first control point to its last, instead of around a
+   *  loop. The race then ends at the last checkpoint instead of back at the start. Only for a map
+   *  with zones. */
+  open?: boolean;
+  /** The region the map of the course shows, if not just the course. */
+  mapBounds?: Bounds;
+  /** Whether the map is left out of the list of maps, while it is unfinished. */
+  disabled?: boolean;
 }
 
-/** The grand loop, used by two maps. */
-const GRAND_LOOP: [number, number][] = [
+/** A checkpoint: a circle of radius r around the body named `name`, centered at (x, y). */
+interface Zone {
+  name: string;
+  x: number;
+  y: number;
+  r: number;
+}
+
+/** The course of the nebula circuit. */
+const NEBULA_CIRCUIT: [number, number][] = [
   [0, 0], [9000, 0], [11000, 1200], [11000, 3000], [9500, 4000], [6000, 3600], [4500, 5200],
   [6000, 7000], [10000, 7600], [11500, 9000], [10000, 10500], [2000, 10500], [-1000, 9000],
   [-1500, 5000], [-1000, 1500],
@@ -537,7 +584,92 @@ function lemniscatePoints(): [number, number][] {
   return points;
 }
 
-const MAPS: MapDef[] = [
+/** The solar system tour's stops, in order: out from the Earth past Mars and Jupiter to Uranus, and
+ *  back past Saturn and the Sun. Mercury and Venus, near the Sun, and Neptune, far out beyond
+ *  Uranus, are left out. */
+const TOUR_STOPS = ["Earth", "Mars", "Jupiter", "Uranus", "Saturn", "Sun"];
+/** The tour's checkpoints are circles of this radius around its stops. Its suggested route passes
+ *  TOUR_PASS units from each stop, on the outside of the turn there, so it doesn't run into it. */
+const TOUR_ZONE_RADIUS = 40000;
+const TOUR_PASS = 5000;
+/** The engines cut out at this fraction of the speed of light on the tour, where γ ≈ 2236. */
+const TOUR_MAX_BETA = 0.9999999;
+
+/** Where the tour's stops are, with the Sun at (0, 0). */
+const TOUR_ZONES: Zone[] = TOUR_STOPS.map(name => {
+  const planet = PLANETS.find(b => b.name === name);
+  const { x, y } = planet ? planetPosition(planet, TOUR_DAYS) : { x: 0, y: 0 };
+  return { name, x, y, r: TOUR_ZONE_RADIUS };
+});
+
+/** The ship starts the tour halfway between the Earth and the Moon. */
+const TOUR_START = (() => {
+  const earth = planetPosition(PLANETS[2], TOUR_DAYS);
+  return { x: earth.x + (MOON.orbitKm * UNITS_PER_KM) / 2, y: earth.y };
+})();
+
+/** The tour's suggested route: a smooth loop with long, sweeping curves past each stop, starting
+ *  where the ship starts. */
+function solarTourRoute(): [number, number][] {
+  const n = TOUR_ZONES.length;
+  const waypoints = TOUR_ZONES.map((z, i) => {
+    if (z.name === "Earth") return [TOUR_START.x, TOUR_START.y] as [number, number];
+    // The inside of the turn at this stop is between the directions to the stops before and after.
+    const a = TOUR_ZONES[(i - 1 + n) % n];
+    const b = TOUR_ZONES[(i + 1) % n];
+    const ax = (a.x - z.x) / Math.hypot(a.x - z.x, a.y - z.y);
+    const ay = (a.y - z.y) / Math.hypot(a.x - z.x, a.y - z.y);
+    const bx = (b.x - z.x) / Math.hypot(b.x - z.x, b.y - z.y);
+    const by = (b.y - z.y) / Math.hypot(b.x - z.x, b.y - z.y);
+    const len = Math.hypot(ax + bx, ay + by);
+    return [z.x - ((ax + bx) / len) * TOUR_PASS, z.y - ((ay + by) / len) * TOUR_PASS] as [number, number];
+  });
+  return smoothLoop(waypoints, 20000);
+}
+
+/** The Sun, planets, and Moon for the solar system tour, with the Moon in the direction +x from the
+ *  Earth. */
+function placeTourBodies(): Body[] {
+  const earth = planetPosition(PLANETS[2], TOUR_DAYS);
+  return placeSolarSystem(earth.x, earth.y, 1, 0, TOUR_DAYS);
+}
+
+/** The black hole drag race: a star DRAG_DISTANCE units away, straight ahead, and a black hole,
+ *  Runaway, that streaks past at DRAG_HOLE_BETA of the speed of light, toward the star, along a path
+ *  DRAG_HOLE_OFFSET units to the side of the start. It passes closest to the start
+ *  DRAG_HOLE_ARRIVAL seconds of rest-frame time after the race starts. */
+const DRAG_DISTANCE = 16000;
+const DRAG_HOLE_BETA = 0.6;
+const DRAG_HOLE_OFFSET = 1200;
+const DRAG_HOLE_ARRIVAL = 12;
+/** Runaway's Schwarzschild radius at the real speed of light. */
+const DRAG_HOLE_RS = 400;
+const DRAG_STAR_RADIUS = 150;
+
+const DRAG_ZONES: Zone[] = [
+  { name: "Start", x: 0, y: 0, r: 300 },
+  { name: "Beacon", x: DRAG_DISTANCE, y: 0, r: 500 },
+];
+
+/** The drag race's star, Beacon, and Runaway. Runaway's speed is a fraction of the current speed of
+ *  light, so it can't outrun light when the speed of light is lowered. */
+function placeDragRaceBodies(): Body[] {
+  const vx = DRAG_HOLE_BETA * C;
+  const x0 = -vx * DRAG_HOLE_ARRIVAL;
+  return [
+    {
+      name: "Beacon", x: DRAG_DISTANCE, y: 0, r: DRAG_STAR_RADIUS, src: { T: 9500, lambda: 470 }, kind: "body",
+      glow: true, GM: (1e-5 * DRAG_STAR_RADIUS * REAL_C2) / 2, orbitX: 0, orbitY: 0, orbitR: 0,
+    },
+    {
+      name: "Runaway", x: x0, y: DRAG_HOLE_OFFSET, r: (DRAG_HOLE_RS * REAL_C2) / C2, src: { T: 0, lambda: 0 },
+      kind: "blackhole", GM: (DRAG_HOLE_RS * REAL_C2) / 2, orbitX: 0, orbitY: 0, orbitR: 0,
+      motion: { x0, y0: DRAG_HOLE_OFFSET, vx, vy: 0 },
+    },
+  ];
+}
+
+const MAPS: MapDef[] = ([
   {
     id: "earth-moon",
     name: "Earth and Moon",
@@ -552,17 +684,36 @@ const MAPS: MapDef[] = [
     standard: { c: 300, thrust: 0.2, gravity: true },
   },
   {
-    id: "grand-loop",
-    name: "Grand loop (solar system)",
-    points: GRAND_LOOP,
+    id: "nebula-circuit",
+    name: "Nebula circuit",
+    points: NEBULA_CIRCUIT,
     trackWidth: 420,
     sampleSpacing: 40,
     gateEvery: 30,
     startOffset: 1500,
     laps: 2,
     zoom: 0,
-    bodies: placeGrandLoopBodies,
+    bodies: () => [],
     standard: { c: 300, thrust: 1, gravity: true },
+    nebula: true,
+  },
+  {
+    id: "solar-tour",
+    name: "Solar system tour",
+    points: solarTourRoute(),
+    trackWidth: 4000,
+    sampleSpacing: 500,
+    gateEvery: 2000,
+    startOffset: 0,
+    laps: 1,
+    zoom: -0.6,
+    bodies: placeTourBodies,
+    standard: { c: 300, thrust: 2, gravity: true },
+    zones: TOUR_ZONES,
+    maxBeta: TOUR_MAX_BETA,
+    start: TOUR_START,
+    // At γ ≈ 2236, the contraction squeezes the whole solar system into a sliver.
+    lorentz: false,
   },
   {
     id: "planet-run",
@@ -606,7 +757,31 @@ const MAPS: MapDef[] = [
     bodies: placeSlalomBodies,
     standard: { c: 300, thrust: 0.5, gravity: true },
   },
-];
+  {
+    id: "drag-race",
+    name: "Black hole drag race (fantasy)",
+    // Unfinished, so left out of the list of maps for now.
+    disabled: true,
+    // A straight strip from the start to the star.
+    points: [[-500, 0], [DRAG_DISTANCE, 0]],
+    trackWidth: 1000,
+    sampleSpacing: 40,
+    gateEvery: 30,
+    startOffset: 0,
+    laps: 1,
+    zoom: -0.5,
+    bodies: placeDragRaceBodies,
+    standard: { c: 300, thrust: 0.02, gravity: true },
+    zones: DRAG_ZONES,
+    start: { x: 0, y: 0 },
+    open: true,
+    // The strip, and Runaway's path from where it is when the race starts.
+    mapBounds: {
+      minX: -DRAG_HOLE_BETA * REAL_C * DRAG_HOLE_ARRIVAL - 600, maxX: DRAG_DISTANCE + 600,
+      minY: -800, maxY: DRAG_HOLE_OFFSET + 600,
+    },
+  },
+] satisfies MapDef[]).filter(m => !m.disabled);
 
 let currentMap: MapDef = MAPS[0];
 /** Engine power, in c per second. */
@@ -638,28 +813,56 @@ interface Track {
   ly: number[];
   rx: number[];
   ry: number[];
-  /** Sample indices of the gates; gate 0 is the start/finish line. */
+  /** Sample indices of the gates; gate 0 is the start/finish line. Unused on a map with zones. */
   gates: number[];
+  /** The map's checkpoints, if it has them instead of gates (see MapDef.zones). */
+  zones: Zone[] | null;
+  /** Where the ship starts, if not just behind the start of the course. */
+  start: { x: number; y: number } | null;
   length: number;
   width: number;
   laps: number;
+  /** See MapDef.open. */
+  open: boolean;
+  /** The region the map of the course shows (see MapDef.mapBounds). */
   minX: number;
   maxX: number;
   minY: number;
   maxY: number;
 }
 
+/** The number of checkpoints per lap: gates, or zones on a map with zones. */
+function checkpointCount(track: Track): number {
+  return track.zones ? track.zones.length : track.gates.length;
+}
+
+/** The number of checkpoints passed when the race is over: every checkpoint of every lap, and the
+ *  start again; or, on a course that runs one way, every checkpoint once. */
+function finishCount(track: Track): number {
+  return track.open ? checkpointCount(track) : track.laps * checkpointCount(track) + 1;
+}
+
+/** Where checkpoint k is: the middle of a gate, or the center of a zone. */
+function checkpointAt(track: Track, k: number): { x: number; y: number } {
+  if (track.zones) return track.zones[k];
+  const gi = track.gates[k];
+  return { x: track.cx[gi], y: track.cy[gi] };
+}
+
 function buildTrack(map: MapDef): Track {
   const points = map.points;
   const width = map.trackWidth;
-  // Closed Catmull–Rom spline through the control points, densely sampled.
+  const open = map.open ?? false;
+  // Catmull–Rom spline through the control points, densely sampled: closed, or on an open course,
+  // from the first control point to the last, with the end points repeated to end the curve.
   const dense: [number, number][] = [];
   const n = points.length;
-  for (let i = 0; i < n; i++) {
-    const p0 = points[(i - 1 + n) % n];
-    const p1 = points[i];
-    const p2 = points[(i + 1) % n];
-    const p3 = points[(i + 2) % n];
+  const point = (i: number) => open ? points[Math.max(0, Math.min(n - 1, i))] : points[(i + n) % n];
+  for (let i = 0; i < (open ? n - 1 : n); i++) {
+    const p0 = point(i - 1);
+    const p1 = point(i);
+    const p2 = point(i + 1);
+    const p3 = point(i + 2);
     for (let k = 0; k < 200; k++) {
       const t = k / 200;
       const t2 = t * t;
@@ -669,24 +872,28 @@ function buildTrack(map: MapDef): Track {
       dense.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
     }
   }
+  if (open) dense.push(points[n - 1]);
   // Resample evenly by arclength.
   const cum = [0];
-  for (let i = 1; i <= dense.length; i++) {
+  for (let i = 1; i < dense.length + (open ? 0 : 1); i++) {
     const a = dense[i - 1];
     const b = dense[i % dense.length];
     cum.push(cum[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1]));
   }
   const length = cum[cum.length - 1];
-  const count = Math.round(length / map.sampleSpacing / map.gateEvery) * map.gateEvery;
-  const spacing = length / count;
-  const startOffset = map.startOffset;
+  // A loop has `count` samples, the last one spacing before the first; an open course has samples
+  // at both ends.
+  const count = open ? Math.max(2, Math.round(length / map.sampleSpacing) + 1)
+    : Math.round(length / map.sampleSpacing / map.gateEvery) * map.gateEvery;
+  const spacing = length / (open ? count - 1 : count);
+  const startOffset = open ? 0 : map.startOffset;
   const cx: number[] = [];
   const cy: number[] = [];
   let j = 0;
   for (let i = 0; i < count; i++) {
-    const s = (i * spacing + startOffset) % length;
+    const s = open ? Math.min(i * spacing, length) : (i * spacing + startOffset) % length;
     if (cum[j] > s) j = 0; // wrapped around past the end of the loop
-    while (cum[j + 1] < s) j++;
+    while (j + 2 < cum.length && cum[j + 1] < s) j++;
     const f = (s - cum[j]) / (cum[j + 1] - cum[j]);
     const a = dense[j];
     const b = dense[(j + 1) % dense.length];
@@ -695,8 +902,9 @@ function buildTrack(map: MapDef): Track {
   }
   const tx: number[] = [], ty: number[] = [], lx: number[] = [], ly: number[] = [], rx: number[] = [], ry: number[] = [];
   for (let i = 0; i < count; i++) {
-    const a = (i - 1 + count) % count;
-    const b = (i + 1) % count;
+    // One-sided at the ends of an open course.
+    const a = open ? Math.max(0, i - 1) : (i - 1 + count) % count;
+    const b = open ? Math.min(count - 1, i + 1) : (i + 1) % count;
     const dx = cx[b] - cx[a];
     const dy = cy[b] - cy[a];
     const len = Math.hypot(dx, dy);
@@ -711,9 +919,11 @@ function buildTrack(map: MapDef): Track {
   const gates: number[] = [];
   for (let i = 0; i < count; i += map.gateEvery) gates.push(i);
   return {
-    cx, cy, tx, ty, lx, ly, rx, ry, gates, length, width, laps: map.laps,
-    minX: Math.min(...lx, ...rx), maxX: Math.max(...lx, ...rx),
-    minY: Math.min(...ly, ...ry), maxY: Math.max(...ly, ...ry),
+    cx, cy, tx, ty, lx, ly, rx, ry, gates, zones: map.zones ?? null, start: map.start ?? null, length, width, laps: map.laps, open,
+    ...(map.mapBounds ?? {
+      minX: Math.min(...lx, ...rx), maxX: Math.max(...lx, ...rx),
+      minY: Math.min(...ly, ...ry), maxY: Math.max(...ly, ...ry),
+    }),
   };
 }
 
@@ -863,6 +1073,8 @@ const REWIND_TIME = 2;
 /** How long, in seconds of wall-clock time, a gate flashes green after the ship passes it. */
 const GATE_FLASH_TIME = 0.8;
 const GATE_FLASH_RGB = "70, 235, 130";
+/** The dashed line along the path of a moving body. */
+const MOVING_PATH_COLOR = "rgba(255, 207, 138, 0.4)";
 /** Seconds of wall-clock time that a passed gate's posts stay hidden, and then take to fade back in. */
 const GATE_POSTS_HIDDEN_TIME = 6;
 const GATE_POSTS_FADE_IN_TIME = 3;
@@ -877,15 +1089,15 @@ function snapshot(state: State): Snapshot {
 }
 
 function newState(track: Track): State {
-  const back = 3; // start a few samples behind the start line
-  const i = track.cx.length - back;
+  const back = 3; // start a few samples behind the start line, unless the map says where
+  const at = track.start ?? { x: track.cx[track.cx.length - back], y: track.cy[track.cx.length - back] };
   const start: Snapshot = {
-    flightTau: 0, x: track.cx[i], y: track.cy[i], ux: 0, uy: 0, heading: Math.atan2(track.ty[0], track.tx[0]),
+    flightTau: 0, x: at.x, y: at.y, ux: 0, uy: 0, heading: Math.atan2(track.ty[0], track.tx[0]),
     passed: 0,
   };
   return {
     ship: {
-      x: track.cx[i], y: track.cy[i], ux: 0, uy: 0,
+      x: at.x, y: at.y, ux: 0, uy: 0,
       heading: Math.atan2(track.ty[0], track.tx[0]),
       t: 0, tau: 0,
     },
@@ -915,9 +1127,10 @@ function newState(track: Track): State {
   };
 }
 
-/** The masses that curve spacetime: the current bodies, or none with gravity off. */
+/** The masses that curve spacetime: the current bodies, or none with gravity off. Moving bodies
+ *  pull on the ship (see step) but are left out here, so they don't slow clocks. */
 function activeMasses(): Body[] {
-  return gravityOn ? currentBodies : [];
+  return gravityOn ? currentMasses : [];
 }
 
 /** See R.metricFactor. */
@@ -995,6 +1208,72 @@ function saveBests(runs: Run[], key: string): void {
   }
 }
 
+/** Maps renamed since best times were first saved under them: old id → new id. The nebula circuit's
+ *  course was the grand loop's, which ran through the solar system. */
+const RENAMED_MAPS: Record<string, string> = { "grand-loop": "nebula-circuit" };
+
+/** The storage key that a key saved under a map's old id (a list of best runs or a ghost recording)
+ *  now has. Other keys are unchanged. */
+function renamedKey(key: string): string {
+  for (const [from, to] of Object.entries(RENAMED_MAPS)) {
+    const old = `${STORAGE_KEY}-${from}`;
+    if (key === old || key.startsWith(`${old}-`) || key.startsWith(`${old}${GHOST_SEPARATOR}`)) {
+      return `${STORAGE_KEY}-${to}${key.slice(old.length)}`;
+    }
+  }
+  return key;
+}
+
+/** Copies the best runs saved under renamed maps' old ids, with their ghosts, to the new ids, into
+ *  each list that is empty or missing. The old lists are kept, so a new list that is emptied (such
+ *  as one cleared before its runs were copied) gets the old runs again on the next visit. */
+function copyRenamedRuns(): void {
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i)!);
+    for (const key of keys) {
+      if (key.includes(GHOST_SEPARATOR)) continue;
+      const renamed = renamedKey(key);
+      if (renamed === key) continue;
+      const current = loadJSON<unknown[]>(renamed);
+      if (Array.isArray(current) && current.length > 0) continue;
+      localStorage.setItem(renamed, localStorage.getItem(key)!);
+      for (const k of keys) {
+        if (k.startsWith(`${key}${GHOST_SEPARATOR}`)) localStorage.setItem(renamedKey(k), localStorage.getItem(k)!);
+      }
+    }
+  } catch {
+    // Storage is unavailable or full.
+  }
+}
+
+/** Best runs saved by the first version of the game, which had only the nebula circuit's course
+ *  (then with the solar system beside it), by the id of the map they now belong to. Each key holds
+ *  one run or a list of runs, with their ghost recordings. The lists for the "fantasy" solar system,
+ *  which put planets on the course, are left out. */
+const LEGACY_RUNS: Record<string, string[]> = {
+  "nebula-circuit": ["relativistic-flight-best-v1-c300", "relativistic-flight-best-v1"],
+};
+
+/** Fills each map's empty list of best runs (for its standard settings) with its runs from the first
+ *  version of the game, which are kept, so an emptied list gets them again on the next visit. */
+function copyLegacyRuns(): void {
+  for (const [id, keys] of Object.entries(LEGACY_RUNS)) {
+    const key = `${STORAGE_KEY}-${id}`;
+    if (loadBests(key).length > 0) continue;
+    const runs: Run[] = [];
+    for (const k of keys) {
+      const saved = loadJSON<unknown>(k);
+      for (const r of (Array.isArray(saved) ? saved : saved ? [saved] : []) as Partial<Run>[]) {
+        if (typeof r?.t !== "number" || typeof r?.tau !== "number" || !Array.isArray(r.samples)) continue;
+        if (runs.some(x => x.t === r.t && x.tau === r.tau)) continue;
+        insertRun(runs, { t: r.t, tau: r.tau, samples: r.samples });
+      }
+    }
+    if (runs.length > 0) saveBests(runs, key);
+  }
+}
+
 /** Removes a list of best runs and its ghost recordings. */
 function clearBests(key: string): void {
   saveBests([], key);
@@ -1031,8 +1310,10 @@ function importLists(text: string): number {
     throw new Error("This file doesn't contain best times from this game.");
   }
   let added = 0;
-  for (const [key, value] of Object.entries(data.lists)) {
-    if (!key.startsWith(`${STORAGE_KEY}-`) || key.includes(GHOST_SEPARATOR) || !Array.isArray(value)) continue;
+  for (const [listKey, value] of Object.entries(data.lists)) {
+    if (!listKey.startsWith(`${STORAGE_KEY}-`) || listKey.includes(GHOST_SEPARATOR) || !Array.isArray(value)) continue;
+    // A file shared before a map was renamed has its runs under the map's old id.
+    const key = renamedKey(listKey);
     const runs = loadBests(key);
     for (const run of value as Run[]) {
       const valid = typeof run?.t === "number" && typeof run?.tau === "number" && Array.isArray(run.samples);
@@ -1081,6 +1362,20 @@ function animateCrash(state: State): void {
     state.trail = [];
   }
 }
+
+/** Moves each moving body to where it is drawn: at the event on its path that the ship considers
+ *  simultaneous with now. */
+function placeMovingBodies(bodies: Body[], view: View): void {
+  for (const b of bodies) {
+    if (!b.motion) continue;
+    const at = view.locateMoving(b.motion);
+    b.x = at.x;
+    b.y = at.y;
+  }
+}
+
+/** Scratch space for the pull of a moving body. */
+const movingPull: [number, number] = [0, 0];
 
 /** Advances the ship by dτ seconds of ship time. Returns true when the race has just finished. */
 function step(state: State, track: Track, bodies: Body[], controls: Controls, dtau: number, thrust: number): boolean {
@@ -1144,6 +1439,15 @@ function step(state: State, track: Track, bodies: Body[], controls: Controls, dt
   // added together.
   if (gravityOn && state.phase !== "ready" && state.crashTimer === 0) {
     for (const b of bodies) {
+      if (b.motion) {
+        const at = bodyAt(b, ship.t);
+        const r = R.movingMassAcceleration(C, b.GM, ship.x - at.x, ship.y - at.y, ship.ux, ship.uy,
+                                           b.motion.vx, b.motion.vy, movingPull);
+        if (r < b.r) continue;
+        ship.ux += movingPull[0] * dtau;
+        ship.uy += movingPull[1] * dtau;
+        continue;
+      }
       const dx = ship.x - b.x;
       const dy = ship.y - b.y;
       const r2 = dx * dx + dy * dy;
@@ -1173,7 +1477,8 @@ function step(state: State, track: Track, bodies: Body[], controls: Controls, dt
   // Crashing into the Sun, a planet, or the Moon, or falling into the black hole.
   if (state.crashTimer === 0 && (ship.x !== x0 || ship.y !== y0)) {
     for (const b of bodies) {
-      if (!segmentHitsCircle(x0, y0, ship.x, ship.y, b.x, b.y, b.r)) continue;
+      const at = bodyAt(b, ship.t);
+      if (!segmentHitsCircle(x0, y0, ship.x, ship.y, at.x, at.y, b.r)) continue;
       state.crashTimer = CRASH_TIME;
       state.crashedInto = b.kind === "blackhole" ? "Fell through the event horizon!"
         : `Crashed into ${b.name === "Sun" || b.name === "Moon" ? "the " : ""}${b.name}!`;
@@ -1222,16 +1527,26 @@ function step(state: State, track: Track, bodies: Body[], controls: Controls, dt
   let finished = false;
   if (state.phase === "racing") {
     // Gates count only when crossed in order and forward (at any angle), and not while the ship
-    // returns to its checkpoint after a crash. Flying through a post counts.
-    const gi = track.gates[state.passed % track.gates.length];
+    // returns to its checkpoint after a crash. Flying through a post counts. Zones count when the
+    // ship comes within them in order, from any direction.
+    const count = checkpointCount(track);
+    const k = state.passed % count;
     const flying = !crashing && state.crashTimer === 0;
-    if (flying && crossesGate(x0, y0, ship.x, ship.y, track.cx[gi], track.cy[gi], track.tx[gi], track.ty[gi],
-                              track.width / 2, postRadius(track.width))) {
+    let reached = false;
+    if (track.zones) {
+      const z = track.zones[k];
+      reached = segmentHitsCircle(x0, y0, ship.x, ship.y, z.x, z.y, z.r);
+    } else {
+      const gi = track.gates[k];
+      reached = crossesGate(x0, y0, ship.x, ship.y, track.cx[gi], track.cy[gi], track.tx[gi], track.ty[gi],
+                            track.width / 2, postRadius(track.width));
+    }
+    if (flying && reached) {
       state.passed++;
-      state.gateFlashAt.set((state.passed - 1) % track.gates.length, performance.now());
+      state.gateFlashAt.set((state.passed - 1) % count, performance.now());
       state.checkpoints.push(snapshot(state));
       state.anchor = state.checkpoints[state.checkpoints.length - 1];
-      if (state.passed === track.laps * track.gates.length + 1) {
+      if (state.passed === finishCount(track)) {
         state.phase = "finished";
         finished = true;
       }
@@ -1270,16 +1585,17 @@ function diskOmega(hole: Body, r: number): number {
  * ship waits at the start line, so the disk spins before the race starts. Going back in ship time
  * (a restart or a rewind after a crash) starts the disk afresh, with new random ripples. Returns the
  * field and its row offsets for drawing. While shipDisturbs is false (the ship is flung back after a
- * crash), the ship passes through the gas without disturbing it.
+ * crash), the ship passes through the gas without disturbing it. The disk is radiusPx pixels in
+ * radius on screen; a smaller disk is stirred less often (see stirDisk).
  */
 function updateDiskField(hole: Body, ship: Ship, view: { vx: number; vy: number },
-                         ghosts: { samples: GhostSample[]; t: number }[], shipDisturbs: boolean):
+                         ghosts: { samples: GhostSample[]; t: number }[], shipDisturbs: boolean, radiusPx: number):
     { field: DiskField; offsets: Float64Array } {
   for (const key of diskFields.keys()) if (!currentBodies.includes(key)) diskFields.delete(key);
   let entry = diskFields.get(hole);
   if (!entry) {
     entry = { field: new DiskField(DISK_INNER, DISK_OUTER, 100, 720), t: ship.t, idle: diskIdleTime, clock: 0, last: null,
-              ghostT: new Map(), eddies: [], stirDt: 0, wake: [] };
+              ghostT: new Map(), eddies: [], wake: [] };
     entry.clock = settleDisk(hole, entry.field, entry.eddies);
     diskFields.set(hole, entry);
   }
@@ -1303,7 +1619,7 @@ function updateDiskField(hole: Body, ship: Ship, view: { vx: number; vy: number 
   }
   entry.t = t;
   const offsets = diskOffsets(hole, field, entry.clock);
-  if (dt > 0) stirDisk(hole, entry, offsets, dt);
+  if (dt > 0) stirDisk(hole, entry, offsets, dt, stirStepScale(radiusPx, DISK_STIR_FULL_DETAIL_PX, DISK_STIR_MAX_SCALE));
   spreadWake(hole, entry, offsets);
 
   const here = { x: ship.x, y: ship.y, t };
@@ -1352,6 +1668,11 @@ interface Eddy {
   push: number;
   age: number;
   life: number;
+  /** Seconds on the disk's clock since it last stirred the gas. */
+  wait: number;
+  /** Stirring steps until it next stirs the gas: 1, except that it starts at a random fraction, so
+   *  the eddies of a disk take turns instead of all stirring in the same frame. */
+  due: number;
 }
 
 /**
@@ -1402,6 +1723,8 @@ function newEddy(hole: Body): Eddy {
     push: DISK_STIR_PUSH * (Math.random() * 2 - 1),
     age: 0,
     life: ((0.3 + Math.random() * 0.6) * Math.PI * 2) / diskOmega(hole, r),
+    wait: 0,
+    due: Math.random(),
   };
 }
 
@@ -1412,30 +1735,36 @@ function newEddy(hole: Body): Eddy {
  * they don't add any or take any away. New eddies start at a steady average rate per orbit of the
  * inner edge. Each eddy rides along with the gas, and its stirring swells and fades smoothly over its
  * life (in proportion to sin² of the fraction of its life gone), so nothing changes suddenly. To save
- * time, the eddies stir every DISK_STIR_STEP seconds on the disk's clock rather than every frame;
- * each step moves the gas much less than a grid cell, so the steps don't show.
+ * time, each eddy stirs once a step rather than every frame, with a step of 1/DISK_STIR_STEPS_PER_ORBIT
+ * of an orbit of the inner edge, times stepScale (see stirStepScale); each step moves the gas much
+ * less than a grid cell, or, on a disk small on screen, much less than a pixel, so the steps don't
+ * show. The eddies take turns, so the work is spread over the frames.
  */
-function stirDisk(hole: Body, entry: { field: DiskField; eddies: Eddy[]; stirDt: number }, offsets: Float64Array, dt: number): void {
-  entry.stirDt += dt;
-  if (entry.stirDt < DISK_STIR_STEP) return;
-  dt = entry.stirDt;
-  entry.stirDt = 0;
+function stirDisk(hole: Body, entry: { field: DiskField; eddies: Eddy[] }, offsets: Float64Array, dt: number,
+                  stepScale: number): void {
   const { field, eddies } = entry;
-  const expected = (DISK_STIR_RATE * dt * diskOmega(hole, DISK_INNER)) / (Math.PI * 2);
-  // Round the expected count up or down at random, so even short steps sometimes start an eddy.
-  const count = Math.min(60, Math.floor(expected + Math.random()));
+  const orbit = (Math.PI * 2) / diskOmega(hole, DISK_INNER);
+  const step = (orbit / DISK_STIR_STEPS_PER_ORBIT) * stepScale;
+  // Round the expected count up or down at random, so even short frames sometimes start an eddy.
+  const count = Math.min(60, Math.floor((DISK_STIR_RATE * dt) / orbit + Math.random()));
   for (let n = 0; n < count; n++) eddies.push(newEddy(hole));
   let kept = 0;
   for (const e of eddies) {
-    const a0 = e.age / e.life;
-    e.age += dt;
-    const a1 = Math.min(1, e.age / e.life);
-    // The fraction of the eddy's stirring done over this step: the integral of 2·sin²(π·u) from a0 to a1.
-    const share = a1 - a0 - (Math.sin(2 * Math.PI * a1) - Math.sin(2 * Math.PI * a0)) / (2 * Math.PI);
-    // The eddy's material angle, turned into a physical angle at its radius.
-    const a = e.phi - offsets[fieldRow(field, e.r)];
-    field.swirl(e.r, a, offsets, e.sigma, e.turn * share);
-    field.splat(e.r, a, offsets, e.sigma, 0, e.push * share);
+    e.wait += dt;
+    // An eddy at the end of its life finishes its stirring now.
+    if (e.wait >= e.due * step || e.age + e.wait >= e.life) {
+      const a0 = e.age / e.life;
+      e.age += e.wait;
+      e.wait = 0;
+      e.due = 1;
+      const a1 = Math.min(1, e.age / e.life);
+      // The fraction of the eddy's stirring done over this step: the integral of 2·sin²(π·u) from a0 to a1.
+      const share = a1 - a0 - (Math.sin(2 * Math.PI * a1) - Math.sin(2 * Math.PI * a0)) / (2 * Math.PI);
+      // The eddy's material angle, turned into a physical angle at its radius.
+      const a = e.phi - offsets[fieldRow(field, e.r)];
+      field.swirl(e.r, a, offsets, e.sigma, e.turn * share);
+      field.splat(e.r, a, offsets, e.sigma, 0, e.push * share);
+    }
     if (e.age < e.life) eddies[kept++] = e;
   }
   eddies.length = kept;
@@ -1536,6 +1865,418 @@ function spreadWake(hole: Body, entry: { field: DiskField; clock: number; wake: 
   wake.length = kept;
 }
 
+// ─── Nebula ────────────────────────────────────────────────────────────────────────────────────────
+
+/** The nebula's still cloud has texels NEBULA_TEXEL units across. It is brightest over the course
+ *  and NEBULA_CORE_MARGIN around it, and fades out over NEBULA_FADE units beyond that. */
+const NEBULA_TEXEL = 16;
+const NEBULA_CORE_MARGIN = 600;
+const NEBULA_FADE = 3000;
+/** Gentle currents carry each bit of the gas around a loop about NEBULA_DRIFT units across, once every
+ *  NEBULA_DRIFT_PERIOD seconds, on a grid with cells NEBULA_DRIFT_CELL units across. */
+const NEBULA_DRIFT = 90;
+const NEBULA_DRIFT_PERIOD = 45;
+const NEBULA_DRIFT_CELL = 100;
+/** Cells of the grid that holds the ship's wake, in units, and the seconds its glow takes to fade to 1/e. */
+const NEBULA_WAKE_CELL = 16;
+const NEBULA_GLOW_LIFE = 2.5;
+/** The eddies the ship leaves behind: their width and their life, in seconds. An eddy is left every
+ *  WAKE_SPACING units along the ship's path, on alternate sides of it, WAKE_OFFSET·σ from it, far
+ *  enough apart to swirl separately. When it is left,
+ *  each eddy turns the gas at its center at WAKE_SPIN·v/σ radians per second, with v the ship's
+ *  speed and σ the eddy's width, so the gas in the eddies moves at a fraction of the ship's speed. */
+const WAKE_SIGMA = 55;
+const WAKE_LIFE = 6;
+const WAKE_SPACING = 100;
+const WAKE_OFFSET = 0.5;
+const WAKE_SPIN = 0.8;
+/** Width and brightness of the glowing streak the ship leaves in the gas. */
+const WAKE_GLOW_SIGMA = 18;
+const WAKE_GLOW = 1.5;
+/** How brightly a ghost lights the gas, as a fraction of how brightly the ship does. */
+const GHOST_WAKE_GLOW = 0.4;
+/** The nebula's colors, from its two kinds of gas (see NebulaCloud): the warm dusty clouds range from
+ *  gold to orange-red, and the cool glow in the cavities between them from cyan to green. Each is a
+ *  range of wavelengths, the gas's brightest emission line. */
+const NEBULA_WARM_LAMBDA = [590, 635];
+const NEBULA_COOL_LAMBDA = [486, 522];
+/**
+ * In the Realistic color mode, the gas's whole spectrum is shifted, from the ultraviolet to the far
+ * infrared, so light from beyond the visible range shifts into view: infrared ahead of the ship and
+ * ultraviolet behind it. Besides its brightest line, the glowing gas has the other lines of
+ * hydrogen, oxygen, helium, and sulfur, the glow of hot ionized gas, and the faint X-ray glow of very
+ * hot gas; the dust in the clouds scatters starlight and glows in the infrared, both warm (150 K)
+ * and cold (35 K), with the infrared bands of carbon-rich molecules (PAHs).
+ */
+const NEBULA_GAS_LINES: Line[] = [
+  { lambda: 102.6, strength: 0.4 }, // Lyman β
+  { lambda: 121.6, strength: 3 }, // Lyman α
+  { lambda: 372.7, strength: 0.5 }, // [O II]
+  { lambda: 410.2, strength: 0.03 }, // Hδ
+  { lambda: 434.0, strength: 0.05 }, // Hγ
+  { lambda: 656.3, strength: 0.1 }, // Hα
+  { lambda: 671.6, strength: 0.04 }, // [S II]
+  { lambda: 1083, strength: 0.3 }, // He I
+  { lambda: 1282, strength: 0.15 }, // Paschen β
+  { lambda: 1875, strength: 0.35 }, // Paschen α
+  { lambda: 4051, strength: 0.1 }, // Brackett α
+];
+const NEBULA_GAS_GLOWS: Continuum[] = [{ T: 10000, strength: 0.3 }, { T: 1e6, strength: 0.05 }, { T: 60, strength: 3 }];
+const NEBULA_DUST_LINES: Line[] = [
+  { lambda: 121.6, strength: 0.8 }, // Lyman α
+  { lambda: 372.7, strength: 0.1 }, // [O II]
+  { lambda: 656.3, strength: 0.05 }, // Hα
+  { lambda: 3300, strength: 0.3 }, // PAH bands
+  { lambda: 6200, strength: 0.6 },
+  { lambda: 7700, strength: 1 },
+  { lambda: 11300, strength: 0.5 },
+];
+const NEBULA_DUST_GLOWS: Continuum[] = [
+  { T: 5000, strength: 0.15 }, { T: 150, strength: 1 }, { T: 35, strength: 8 }, { T: 1e6, strength: 0.02 },
+];
+/** The brightest lines of the warm clouds and the cool glow in the Realistic color mode, which shows
+ *  the colors of single wavelengths differently from the Vivid mode: these give similar colors. */
+const NEBULA_WARM_LINE = [578, 605];
+const NEBULA_COOL_LINE = [490, 530];
+/** The number of tones of each kind of gas that the spectra are worked out for (see nebulaSpectra). */
+const NEBULA_TONE_ROWS = 9;
+let nebulaSpectraTable: SpectrumTable | null = null;
+
+/**
+ * The colors of the nebula's gas in the Realistic color mode, worked out the first time they are
+ * needed: NEBULA_TONE_ROWS rows of the warm clouds' tones, the same of the cool glow's, and one row
+ * of the glow of gas lit up by passing ships, each for Doppler factors from 10^−2.5 to 10^2.5.
+ */
+function nebulaSpectra(): SpectrumTable {
+  if (!nebulaSpectraTable) {
+    const tones = (range: number[]) => Array.from({ length: NEBULA_TONE_ROWS }, (_, k) =>
+      range[0] + ((range[1] - range[0]) * k) / (NEBULA_TONE_ROWS - 1));
+    const rows: Spectrum[] = [
+      ...tones(NEBULA_WARM_LINE).map(lambda => ({ lines: [{ lambda, strength: 1 }, ...NEBULA_DUST_LINES], continua: NEBULA_DUST_GLOWS })),
+      ...tones(NEBULA_COOL_LINE).map(lambda => ({ lines: [{ lambda, strength: 1 }, ...NEBULA_GAS_LINES], continua: NEBULA_GAS_GLOWS })),
+      { lines: [{ lambda: NEBULA_GLOW.lambda, strength: 1 }, ...NEBULA_GAS_LINES], continua: NEBULA_GAS_GLOWS },
+    ];
+    nebulaSpectraTable = new SpectrumTable(rows, -2.5, 2.5, 400, 1.5);
+  }
+  return nebulaSpectraTable;
+}
+/** The light of gas lit up by the ship: blue-violet, so that it still shows, shifted toward red,
+ *  behind the moving ship. WAKE_GLOW_LIGHT is its brightness for each unit of glow. */
+const NEBULA_GLOW: Source = { T: 25000, lambda: 440 };
+const WAKE_GLOW_LIGHT = 0.3;
+/** How bright the nebula is drawn, and the most it covers what is behind it. */
+const NEBULA_BRIGHTNESS = 2.6;
+/** How far the nebula's colors are softened toward gray, from 0 to 1. */
+const NEBULA_SOFTEN = 0.1;
+/** How strongly the warm clouds show, compared with the cool glow, so that the gold and orange
+ *  don't overpower the rest. */
+const NEBULA_WARM_WEIGHT = 0.6;
+/** The nebula's brightness is its gas's light raised to this power, which darkens thin gas more than
+ *  thick gas, so the clouds stand out from the dark gaps between them. */
+const NEBULA_CONTRAST = 1.6;
+const NEBULA_MAX_ALPHA = 0.8;
+/**
+ * The nebula's resolution adapts to how fast this device draws it, as the accretion disks' does: the
+ * time per cell, averaged over recent frames, sets how many cells fit in NEBULA_DRAW_MS each frame,
+ * between NEBULA_MIN_CELLS and NEBULA_MAX_CELLS. No cell is smaller than NEBULA_CELL_DETAIL units on
+ * screen, about the size of the finest detail in the gas.
+ */
+const NEBULA_DRAW_MS = 5;
+const NEBULA_MIN_CELLS = 6000;
+const NEBULA_MAX_CELLS = 150000;
+const NEBULA_CELL_DETAIL = 6;
+let nebulaMsPerCell = 3e-4;
+let nebulaCanvas: HTMLCanvasElement | null = null;
+/** Draws the nebula on the GPU; false where WebGL 2 isn't available or stopped working. */
+let nebulaRenderer: NebulaRenderer | null | false = null;
+
+/**
+ * A map's nebula: its still cloud, its gentle currents, and the wake the ship stirs up. The gas keeps
+ * its own clock, which runs with rest-frame time at the ship, like the clocks on the course, and also
+ * while the ship waits at the start line. So at top speed, where clocks at rest run about 70 times as
+ * fast as the ship's clock, the wake swirls and fades about 70 times as fast as it does at low speed.
+ */
+interface Nebula {
+  map: MapDef;
+  cloud: NebulaCloud;
+  flow: AmbientFlow;
+  wake: NebulaWake;
+  /** The rest-frame time at the ship and the idle time that the gas was last brought up to, and the
+   *  gas's clock. */
+  t: number;
+  idle: number;
+  clock: number;
+  /** The ship's wake: where it was in the gas at the last update. */
+  last: { x: number; y: number } | null;
+  ship: WakeTrail;
+  /** The wakes of the ghosts, by their recordings: the rest-frame time each was last brought up to. */
+  ghosts: Map<GhostSample[], WakeTrail & { t: number }>;
+}
+
+/** How a wake goes on: how much farther its maker must go to leave the next eddy, and the side of the
+ *  path that eddy goes on (+1 or −1). */
+interface WakeTrail {
+  toNext: number;
+  side: number;
+}
+
+let nebula: Nebula | null = null;
+
+/** The current map's nebula, made the first time it is needed. */
+function nebulaFor(track: Track): Nebula | null {
+  if (!currentMap.nebula) return null;
+  if (nebula?.map !== currentMap) {
+    const m = NEBULA_CORE_MARGIN;
+    const core: Bounds = { minX: track.minX - m, minY: track.minY - m, maxX: track.maxX + m, maxY: track.maxY + m };
+    const f = NEBULA_FADE;
+    const bounds: Bounds = { minX: core.minX - f, minY: core.minY - f, maxX: core.maxX + f, maxY: core.maxY + f };
+    nebula = {
+      map: currentMap,
+      cloud: new NebulaCloud(bounds, NEBULA_TEXEL, core, NEBULA_FADE),
+      flow: new AmbientFlow(bounds, NEBULA_DRIFT_CELL, NEBULA_DRIFT, NEBULA_DRIFT_PERIOD),
+      wake: new NebulaWake(bounds, NEBULA_WAKE_CELL, NEBULA_GLOW_LIFE),
+      t: 0, idle: diskIdleTime, clock: 0, last: null, ship: { toNext: 0, side: 1 }, ghosts: new Map(),
+    };
+  }
+  return nebula;
+}
+
+/**
+ * Brings the nebula up to date: the gas's clock moves on, the eddies turn the gas and fade, and the
+ * ship, unless shipDisturbs is false (while it is flung back after a crash), lights up the gas along
+ * its path since the last update and leaves eddies behind it. The ghosts shown leave eddies too, and
+ * light the gas more faintly, along their paths up to where they are drawn (see updateDiskField). The
+ * eddies spin harder the faster the ship or ghost moves through the gas. Going back in time (a
+ * restart) calms the gas.
+ */
+function updateNebula(neb: Nebula, ship: Ship, view: View, ghosts: { samples: GhostSample[]; t: number }[],
+                      shipDisturbs: boolean): void {
+  let dt = diskIdleTime - neb.idle;
+  neb.idle = diskIdleTime;
+  if (ship.t < neb.t) {
+    neb.wake.clear();
+    neb.last = null;
+    neb.ship.toNext = 0;
+    neb.ghosts.clear();
+  } else {
+    dt += ship.t - neb.t;
+  }
+  neb.t = ship.t;
+  neb.clock += dt;
+  neb.wake.advance(dt);
+  // Where a point is in the gas: the wakes move with the gentle currents (see nebula.ts).
+  const drift = { x: 0, y: 0 };
+  const inGas = (x: number, y: number) => {
+    neb.flow.drift(x, y, neb.clock, drift);
+    return { x: x - drift.x, y: y - drift.y };
+  };
+  if (shipDisturbs) {
+    const here = inGas(ship.x, ship.y);
+    disturbNebula(neb, neb.last ?? here, here, Math.hypot(view.vx, view.vy), 1, neb.ship);
+    neb.last = here;
+  } else {
+    neb.last = null;
+  }
+  for (const { samples, t: tg } of ghosts) {
+    if (samples.length === 0) continue;
+    const trail = neb.ghosts.get(samples);
+    if (!trail || tg - trail.t >= 1) {
+      neb.ghosts.set(samples, { t: tg, toNext: 0, side: 1 });
+    } else if (tg > trail.t) {
+      const a = sampleRunAt(samples, trail.t);
+      const b = sampleRunAt(samples, tg);
+      disturbNebula(neb, inGas(a.x, a.y), inGas(b.x, b.y), Math.hypot(b.vx, b.vy), GHOST_WAKE_GLOW, trail);
+      trail.t = tg;
+    }
+  }
+}
+
+/**
+ * Disturbs the nebula's gas along a path from `from` to `to` (points in the gas) taken at `speed`:
+ * lights up the gas along it, `glow` times as brightly as the ship does, and leaves eddies on
+ * alternating sides every WAKE_SPACING units, going on from where `trail` left off.
+ */
+function disturbNebula(neb: Nebula, from: { x: number; y: number }, to: { x: number; y: number },
+                       speed: number, glow: number, trail: WakeTrail): void {
+  const len = Math.hypot(to.x - from.x, to.y - from.y);
+  if (len === 0) return;
+  const strength = Math.min(1, (2 * speed) / C);
+  neb.wake.light(from.x, from.y, to.x, to.y, WAKE_GLOW_SIGMA, WAKE_GLOW * glow * strength);
+  const nx = (to.x - from.x) / len;
+  const ny = (to.y - from.y) / len;
+  let s = trail.toNext;
+  for (; s <= len; s += WAKE_SPACING) {
+    if (strength < 0.05) continue;
+    // A little randomness in each eddy keeps the wake from looking like a row of copies.
+    const sigma = WAKE_SIGMA * (0.8 + 0.4 * Math.random());
+    const life = WAKE_LIFE * (0.8 + 0.4 * Math.random());
+    // The spin at birth is 3·turn/life (see vortexSpin).
+    const turn = (WAKE_SPIN * speed * life) / (3 * sigma) * (0.7 + 0.6 * Math.random());
+    neb.wake.shed(from.x + nx * s, from.y + ny * s, nx, ny, trail.side, WAKE_OFFSET * sigma, sigma, turn, life);
+    trail.side = -trail.side;
+  }
+  trail.toNext = s - len;
+}
+
+/**
+ * Adds a polyline through the screen points pointAt(0), …, pointAt(n) to the current path, leaving out
+ * the segments that are surely off a width × height screen. Near the speed of light, a circle at
+ * rest can stretch to millions of pixels across, and dashing all of it would take far too long.
+ */
+function traceOnScreen(ctx: CanvasRenderingContext2D, n: number, width: number, height: number,
+                       pointAt: (k: number) => [number, number]): void {
+  const margin = 20;
+  let [px, py] = pointAt(0);
+  let penAt = false;
+  for (let k = 1; k <= n; k++) {
+    const [x, y] = pointAt(k);
+    const visible = Math.max(px, x) > -margin && Math.min(px, x) < width + margin &&
+      Math.max(py, y) > -margin && Math.min(py, y) < height + margin;
+    if (visible) {
+      if (!penAt) ctx.moveTo(px, py);
+      ctx.lineTo(x, y);
+    }
+    penAt = visible;
+    px = x;
+    py = y;
+  }
+}
+
+/** Reused for the light of the nebula's colors, and for the gas's state at each point. */
+const nebulaWarmSrc: Source = { T: 0, lambda: 0 };
+const nebulaCoolSrc: Source = { T: 0, lambda: 0 };
+const nebulaWarm = [0, 0, 0, 0];
+const nebulaCool = [0, 0, 0, 0];
+const nebulaGlow = [0, 0, 0, 0];
+const nebulaGas: CloudSample = { warm: 0, cool: 0, warmTone: 0, coolTone: 0 };
+const nebulaStir = { dx: 0, dy: 0, glow: 0 };
+const nebulaDrift = { x: 0, y: 0 };
+
+/**
+ * Draws the nebula, which glows behind everything else. Like an accretion disk, it is drawn one cell
+ * at a time on a low-resolution offscreen canvas, then scaled up smoothly. Each cell shows the gas at
+ * the rest-frame point it covers (so the nebula is length contracted along the ship's velocity), in
+ * its own colors, Doppler shifted by the ship's motion.
+ */
+function drawNebula(ctx: CanvasRenderingContext2D, neb: Nebula, ship: Ship, view: View, scale: number,
+                    width: number, height: number, dpr: number): void {
+  // On the GPU, where WebGL 2 is available, every pixel is worked out. The GPU's drawing leaves out
+  // the gravitational part of the Doppler shift, so it is used only where nothing has gravity.
+  if (nebulaRenderer !== false && activeMasses().length === 0) {
+    nebulaRenderer ??= NebulaRenderer.create(WL_TABLE) ?? false;
+    const phase = (2 * Math.PI * neb.clock) / NEBULA_DRIFT_PERIOD;
+    if (nebulaRenderer && nebulaRenderer.draw(neb.cloud, neb.flow, neb.wake, {
+      width, height, dpr, scale, shipX: ship.x, shipY: ship.y, dirX: view.nx, dirY: view.ny, k: view.k,
+      ca: NEBULA_DRIFT * Math.cos(phase), sb: NEBULA_DRIFT * Math.sin(phase), glowFactor: neb.wake.glowFactor,
+      doppler: view.doppler, gamma: view.g, betaX: view.vx / C, betaY: view.vy / C,
+      warmLambda: NEBULA_WARM_LAMBDA, coolLambda: NEBULA_COOL_LAMBDA, glowLambda: NEBULA_GLOW.lambda,
+      wakeGlowLight: WAKE_GLOW_LIGHT, brightness: NEBULA_BRIGHTNESS, contrast: NEBULA_CONTRAST,
+      soften: NEBULA_SOFTEN, warmWeight: NEBULA_WARM_WEIGHT, maxAlpha: NEBULA_MAX_ALPHA,
+      spectra: colorMode === "blackbody" ? nebulaSpectra() : null, toneRows: NEBULA_TONE_ROWS,
+    })) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.drawImage(nebulaRenderer.canvas, 0, 0, width, height);
+      ctx.restore();
+      return;
+    }
+  }
+  const area = width * height;
+  const budget = Math.min(NEBULA_MAX_CELLS, Math.max(NEBULA_MIN_CELLS, NEBULA_DRAW_MS / nebulaMsPerCell));
+  // The finest detail shrinks along the ship's velocity with the Lorentz contraction.
+  const k = view.k;
+  const cell = diskCellSize(area, budget, NEBULA_CELL_DETAIL * scale * k);
+  const drawStart = performance.now();
+  const nx = Math.ceil(width / cell);
+  const ny = Math.ceil(height / cell);
+  nebulaCanvas ??= document.createElement("canvas");
+  if (nebulaCanvas.width <= nx || nebulaCanvas.height <= ny) {
+    nebulaCanvas.width = Math.max(nebulaCanvas.width, nx + 1);
+    nebulaCanvas.height = Math.max(nebulaCanvas.height, ny + 1);
+  }
+  const nctx = nebulaCanvas.getContext("2d")!;
+  nctx.clearRect(0, 0, nx + 1, ny + 1);
+  const img = nctx.createImageData(nx, ny);
+  const data = img.data;
+  // A cell covers cell/scale units across the ship's velocity and γ times that along it. The gas is
+  // smoothed over a size in between, so it neither flickers nor blurs much as the ship speeds up.
+  const footprint = cell / (scale * Math.pow(k, 0.7));
+  const stretch = 1 / k - 1;
+  const { nx: ux, ny: uy } = view;
+  const phase = (2 * Math.PI * neb.clock) / NEBULA_DRIFT_PERIOD;
+  const ca = NEBULA_DRIFT * Math.cos(phase);
+  const sb = NEBULA_DRIFT * Math.sin(phase);
+  const glowFactor = neb.wake.glowFactor;
+  const spectra = colorMode === "blackbody" ? nebulaSpectra() : null;
+  const cx = width / 2;
+  const cy = height / 2;
+  for (let j = 0; j < ny; j++) {
+    const sy = (j * cell + cell / 2 - cy) / scale;
+    for (let i = 0; i < nx; i++) {
+      const sx = (i * cell + cell / 2 - cx) / scale;
+      // The rest-frame offset from the ship (see View.expand).
+      const par = (sx * ux + sy * uy) * stretch;
+      const rx = sx + par * ux;
+      const ry = sy + par * uy;
+      const wx = ship.x + rx;
+      const wy = ship.y + ry;
+      neb.flow.driftAt(wx, wy, ca, sb, nebulaDrift);
+      const qx = wx - nebulaDrift.x;
+      const qy = wy - nebulaDrift.y;
+      neb.wake.sample(qx, qy, nebulaStir);
+      neb.cloud.sample(qx - nebulaStir.dx, qy - nebulaStir.dy, footprint, nebulaGas);
+      const glow = Math.max(0, nebulaStir.glow * glowFactor);
+      if (nebulaGas.warm + nebulaGas.cool + glow < 0.004) continue;
+      const D = view.dopplerFactor(rx, ry);
+      const tw = nebulaGas.warmTone;
+      const tc = nebulaGas.coolTone;
+      if (spectra) {
+        spectra.light(tw * (NEBULA_TONE_ROWS - 1), D, nebulaWarm);
+        spectra.light(NEBULA_TONE_ROWS + tc * (NEBULA_TONE_ROWS - 1), D, nebulaCool);
+      } else {
+        nebulaWarmSrc.lambda = NEBULA_WARM_LAMBDA[0] + (NEBULA_WARM_LAMBDA[1] - NEBULA_WARM_LAMBDA[0]) * tw;
+        nebulaCoolSrc.lambda = NEBULA_COOL_LAMBDA[0] + (NEBULA_COOL_LAMBDA[1] - NEBULA_COOL_LAMBDA[0]) * tc;
+        smoothShiftedLight(nebulaWarmSrc, D, nebulaWarm);
+        smoothShiftedLight(nebulaCoolSrc, D, nebulaCool);
+      }
+      // The light of each color, and of the glow of gas lit up by the ship, which also makes the gas
+      // there glow brighter in its own colors.
+      const stir = 1 + 1.5 * glow;
+      const ww = NEBULA_WARM_WEIGHT * nebulaGas.warm * stir * nebulaWarm[3];
+      const wc = nebulaGas.cool * stir * nebulaCool[3];
+      let wg = 0;
+      if (glow > 0.001) {
+        if (spectra) spectra.light(2 * NEBULA_TONE_ROWS, D, nebulaGlow);
+        else smoothShiftedLight(NEBULA_GLOW, D, nebulaGlow);
+        wg = WAKE_GLOW_LIGHT * glow * nebulaGlow[3];
+      }
+      const total = ww + wc + wg;
+      if (total <= 0) continue;
+      const light = NEBULA_BRIGHTNESS * Math.pow(total, NEBULA_CONTRAST);
+      const p = (j * nx + i) * 4;
+      const r = (ww * nebulaWarm[0] + wc * nebulaCool[0] + wg * nebulaGlow[0]) / total;
+      const g = (ww * nebulaWarm[1] + wc * nebulaCool[1] + wg * nebulaGlow[1]) / total;
+      const b = (ww * nebulaWarm[2] + wc * nebulaCool[2] + wg * nebulaGlow[2]) / total;
+      // Softened a little toward gray, like the gas in photographs of nebulae.
+      const gray = NEBULA_SOFTEN * (r + g + b) / 3;
+      data[p] = r * (1 - NEBULA_SOFTEN) + gray;
+      data[p + 1] = g * (1 - NEBULA_SOFTEN) + gray;
+      data[p + 2] = b * (1 - NEBULA_SOFTEN) + gray;
+      data[p + 3] = 255 * NEBULA_MAX_ALPHA * toneMap(light);
+    }
+  }
+  nctx.putImageData(img, 0, 0);
+  const msPerCell = (performance.now() - drawStart) / (nx * ny);
+  nebulaMsPerCell += 0.1 * (msPerCell - nebulaMsPerCell);
+  ctx.save();
+  // The gas glows, so its light adds to what is behind it.
+  ctx.globalCompositeOperation = "lighter";
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(nebulaCanvas, 0, 0, nx, ny, 0, 0, nx * cell, ny * cell);
+  ctx.restore();
+}
+
 // ─── View transform ────────────────────────────────────────────────────────────────────────────────
 
 /** Maps rest-frame events to positions in the ship's frame. */
@@ -1610,10 +2351,19 @@ class View {
     if (d === 0) return 1;
     const nx = dx / d;
     const ny = dy / d;
-    const gs = 1 / Math.sqrt(1 - Math.min(0.9999, (sx * sx + sy * sy) / C2));
+    const gs = 1 / Math.sqrt(1 - Math.min(1 - 1e-12, (sx * sx + sy * sy) / C2));
     const kinematic = (this.g * (1 + (this.vx * nx + this.vy * ny) / C)) / (gs * (1 + (sx * nx + sy * ny) / C));
     const gravitational = gravityOn ? Math.sqrt(metricFactor(this.ship.x + dx, this.ship.y + dy) / this.fShip) : 1;
     return kinematic * gravitational;
+  }
+
+  /** Where a moving body is at the event on its path that the ship considers simultaneous with now,
+   *  in the rest frame. */
+  locateMoving(m: NonNullable<Body["motion"]>): { x: number; y: number } {
+    const t = this.lorentz
+      ? R.simultaneousTime(C, this.ship.t, this.ship.x, this.ship.y, this.vx, this.vy, m.x0, m.y0, m.vx, m.vy)
+      : this.ship.t;
+    return { x: m.x0 + m.vx * t, y: m.y0 + m.vy * t };
   }
 
   /** Finds the event on a recorded worldline that the ship considers simultaneous with now. */
@@ -1686,8 +2436,10 @@ function makeStars(): Stars {
 const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 const HUD = "#dfe8ff";
 
-/** Distance from the ship to the surface of the nearest body, in light-travel time. */
-function nearestBodyLine(ship: Ship, bodies: Body[]): string {
+/** Distance from the ship to the surface of the nearest body, in light-travel time, or null if the
+ *  map has no bodies. */
+function nearestBodyLine(ship: Ship, bodies: Body[]): string | null {
+  if (bodies.length === 0) return null;
   let best = bodies[0];
   let bestD = Infinity;
   for (const b of bodies) {
@@ -1731,6 +2483,26 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = "#04060d";
   ctx.fillRect(0, 0, width, height);
+
+  // Where each ghost is drawn on its recording. Ghosts disturb the gas of a nebula or an accretion
+  // disk only while they are shown.
+  const shownGhostPaths = (): { samples: GhostSample[]; t: number }[] => {
+    const paths: { samples: GhostSample[]; t: number }[] = [];
+    if (opts.ghost && state.phase !== "ready") {
+      for (const run of bests) {
+        const loc = view.locateRun(run.samples);
+        if (loc) paths.push({ samples: run.samples, t: loc.sample.t });
+      }
+    }
+    return paths;
+  };
+
+  // The nebula, behind everything else.
+  const neb = nebulaFor(track);
+  if (neb) {
+    updateNebula(neb, ship, view, shownGhostPaths(), state.crashTimer === 0);
+    drawNebula(ctx, neb, ship, view, scale, width, height, dpr);
+  }
 
   const onScreen = (sx: number, sy: number, margin: number) =>
     Math.abs(sx) < halfW + margin && Math.abs(sy) < halfH + margin;
@@ -1865,7 +2637,7 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
   for (const [ex, ey] of [[track.lx, track.ly], [track.rx, track.ry]]) {
     let currentColor = "";
     let open = false;
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < (track.open ? n - 1 : n); i++) {
       const j = (i + 1) % n;
       if (!inRegion(ex[i], ey[i]) && !inRegion(ex[j], ey[j])) {
         if (open) ctx.stroke();
@@ -1904,9 +2676,9 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
 
   // Gates. The next gate to pass is drawn across the track; the others show only their posts. Gates are
   // drawn in their rest colors at full brightness, without Doppler shifts, so they stay easy to see.
-  const nextGate = state.phase === "finished" ? -1 : state.passed % track.gates.length;
+  const nextGate = state.phase === "finished" ? -1 : state.passed % checkpointCount(track);
   const pulse = 0.65 + 0.35 * Math.sin(performance.now() / 160);
-  track.gates.forEach((gi, g) => {
+  (track.zones ? [] : track.gates).forEach((gi, g) => {
     const isStart = g === 0;
     const src = isStart ? SOURCES.start : SOURCES.gate;
     const ends = [[track.lx[gi], track.ly[gi]], [track.rx[gi], track.ry[gi]]];
@@ -1961,6 +2733,35 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
     }
   });
 
+  // Zones: circles at rest, so ellipses in the ship's frame, drawn like the gates in their rest colors.
+  // The next zone to reach pulses, the start and finish is dashed, and a zone just reached flashes green.
+  track.zones?.forEach((z, g) => {
+    const dx = z.x - ship.x;
+    const dy = z.y - ship.y;
+    if (dx + z.r < minX || dx - z.r > maxX || dy + z.r < minY || dy - z.r > maxY) return;
+    const flashAt = state.gateFlashAt.get(g);
+    const age = flashAt === undefined ? Infinity : (performance.now() - flashAt) / 1000;
+    const flash = g === nextGate ? 0 : Math.max(0, 1 - age / GATE_FLASH_TIME);
+    const src = g === 0 ? SOURCES.start : SOURCES.gate;
+    ctx.beginPath();
+    const segs = 512;
+    traceOnScreen(ctx, segs, width, height, k => {
+      const a = (2 * Math.PI * k) / segs;
+      const p = view.contract(dx + z.r * Math.cos(a), dy + z.r * Math.sin(a));
+      return [toX(p.x), toY(p.y)];
+    });
+    ctx.strokeStyle = sourceColor(src, 1, g === nextGate ? pulse : 0.35);
+    ctx.lineWidth = g === nextGate ? 3 : 2;
+    ctx.setLineDash(g === 0 ? [10, 8] : []);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    if (flash > 0) {
+      ctx.strokeStyle = `rgba(${GATE_FLASH_RGB}, ${flash})`;
+      ctx.lineWidth = 3 + 5 * flash;
+      ctx.stroke();
+    }
+  });
+
   // Orbits: circles at rest in the rest frame, so ellipses in the ship's frame. Only the part of each
   // orbit near the view is drawn, since the outer orbits are millions of units across.
   const reach = Math.hypot(Math.max(-minX, maxX), Math.max(-minY, maxY));
@@ -1984,36 +2785,50 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
       }
       ctx.beginPath();
       const segs = 240;
-      for (let k = 0; k <= segs; k++) {
+      traceOnScreen(ctx, segs, width, height, k => {
         const a = a0 + ((a1 - a0) * k) / segs;
         const p = view.contract(b.orbitX + b.orbitR * Math.cos(a) - ship.x, b.orbitY + b.orbitR * Math.sin(a) - ship.y);
-        if (k === 0) ctx.moveTo(toX(p.x), toY(p.y));
-        else ctx.lineTo(toX(p.x), toY(p.y));
-      }
+        return [toX(p.x), toY(p.y)];
+      });
       ctx.stroke();
     }
     ctx.setLineDash([]);
   }
 
-  /** A black hole: an accretion disk of gas orbiting from the innermost stable orbit (3 r_s) outward,
-   *  the photon sphere (1.5 r_s), where light can orbit, and the black event horizon (r_s). */
-  const drawBlackHole = (b: Body) => {
+  // The paths of moving bodies: straight lines at rest, so straight lines in the ship's frame too.
+  // Each is drawn across the whole view.
+  ctx.strokeStyle = MOVING_PATH_COLOR;
+  ctx.lineWidth = 1.2;
+  ctx.setLineDash([3, 7]);
+  for (const b of bodies) {
+    if (!b.motion) continue;
+    const V = Math.hypot(b.motion.vx, b.motion.vy);
+    if (V === 0) continue;
+    const nx = b.motion.vx / V;
+    const ny = b.motion.vy / V;
+    // From the point on the path nearest the ship, far enough each way to leave the view.
+    const along = (ship.x - b.x) * nx + (ship.y - b.y) * ny;
+    const span = (2 * reach) / view.k;
+    const a = view.contract(b.x + (along - span) * nx - ship.x, b.y + (along - span) * ny - ship.y);
+    const e = view.contract(b.x + (along + span) * nx - ship.x, b.y + (along + span) * ny - ship.y);
+    ctx.beginPath();
+    ctx.moveTo(toX(a.x), toY(a.y));
+    ctx.lineTo(toX(e.x), toY(e.y));
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  /** A black hole's accretion disk. */
+  const drawDisk = (b: Body) => {
     const rs = b.r;
-    // Ghosts disturb the gas only while they are shown.
-    const ghostPaths: { samples: GhostSample[]; t: number }[] = [];
-    if (opts.ghost && state.phase !== "ready") {
-      for (const run of bests) {
-        const loc = view.locateRun(run.samples);
-        if (loc) ghostPaths.push({ samples: run.samples, t: loc.sample.t });
-      }
-    }
-    const { field: gas, offsets } = updateDiskField(b, ship, view, ghostPaths, state.crashTimer === 0);
+    const ghostPaths = shownGhostPaths();
+    const diskR = DISK_OUTER * rs;
+    const { field: gas, offsets } = updateDiskField(b, ship, view, ghostPaths, state.crashTimer === 0, diskR * scale);
     // The disk is drawn one cell at a time on a low-resolution offscreen canvas, then scaled up
     // smoothly. Each cell takes the color of the gas it shows: its temperature, its Doppler shift
     // (the gas orbits at up to 0.7c, so the side moving toward the ship is blueshifted and
     // brighter), and its gravitational redshift.
     const center = view.contract(b.x - ship.x, b.y - ship.y);
-    const diskR = DISK_OUTER * rs;
     // The disk's outer edge is an ellipse in the ship's frame; this is its bounding box, on screen.
     const ex = diskR * Math.hypot(ma, mc) * scale;
     const ey = diskR * Math.hypot(mb, md) * scale;
@@ -2026,10 +2841,9 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
       const area = (x1 - x0) * (y1 - y0);
       diskAreaThisFrame += area;
       const share = Math.min(1, area / diskAreaLastFrame);
-      const budget = Math.min(DISK_MAX_CELLS, Math.max(DISK_MIN_CELLS, (share * DISK_DRAW_MS) / diskMsPerCell));
-      // Cell sizes come in steps of a quarter of a power of 2, so the resolution doesn't shimmer as
-      // the budget wobbles from frame to frame.
-      const cell = Math.max(DISK_MIN_CELL, 2 ** (Math.floor(4 * Math.log2(Math.sqrt(area / budget))) / 4));
+      const budget = Math.min(DISK_MAX_CELLS, share * Math.max(DISK_MIN_CELLS, DISK_DRAW_MS / diskMsPerCell));
+      // The finest detail shrinks along the ship's velocity with the Lorentz contraction.
+      const cell = diskCellSize(area, budget, DISK_CELL_DETAIL * rs * scale * view.k);
       const drawStart = performance.now();
       const nx = Math.ceil((x1 - x0) / cell);
       const ny = Math.ceil((y1 - y0) / cell);
@@ -2093,11 +2907,28 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
       ctx.drawImage(diskCanvas, 0, 0, nx, ny, x0, y0, nx * cell, ny * cell);
       ctx.restore();
     }
+  };
+
+  /** A black hole: an accretion disk of gas orbiting from the innermost stable orbit (3 r_s) outward,
+   *  the photon sphere (1.5 r_s), where light can orbit, and the black event horizon (r_s). */
+  const drawBlackHole = (b: Body) => {
+    const rs = b.r;
+    // A moving black hole has left its gas behind, so it has no disk.
+    if (!b.motion) drawDisk(b);
     const p = view.contract(b.x - ship.x, b.y - ship.y);
     ctx.save();
     ctx.translate(toX(p.x), toY(p.y));
     ctx.transform(ma, mb, mc, md, 0, 0);
     ctx.scale(scale, scale);
+    const V = b.motion ? Math.hypot(b.motion.vx, b.motion.vy) : 0;
+    if (V > 0 && view.lorentz) {
+      // A moving black hole is round in its own frame, so in the rest frame it is contracted along
+      // its motion by 1/Γ.
+      const nx = b.motion!.vx / V;
+      const ny = b.motion!.vy / V;
+      const f = 1 - Math.sqrt(1 - (V * V) / C2);
+      ctx.transform(1 - f * nx * nx, -f * nx * ny, -f * nx * ny, 1 - f * ny * ny, 0, 0);
+    }
     ctx.lineWidth = 1.2 / scale;
     ctx.setLineDash([4 / scale, 4 / scale]);
     ctx.strokeStyle = "rgba(255, 230, 180, 0.5)";
@@ -2239,10 +3070,10 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
     });
   }
 
-  // Arrow toward the next gate when it is off screen.
+  // Arrow toward the next gate (or the center of the next zone) when it is off screen.
   if (nextGate >= 0) {
-    const gi = track.gates[nextGate];
-    const p = view.contract(track.cx[gi] - ship.x, track.cy[gi] - ship.y);
+    const next = checkpointAt(track, nextGate);
+    const p = view.contract(next.x - ship.x, next.y - ship.y);
     if (!onScreen(p.x, p.y, -30 / scale)) {
       const ang = Math.atan2(p.y, p.x);
       const e = edgePoint(ang, 30);
@@ -2310,15 +3141,20 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
 
   // Heads-up display.
   const g = gammaOf(ship);
-  const gatesPerLap = track.gates.length;
+  const gatesPerLap = checkpointCount(track);
   const lap = Math.min(track.laps, Math.max(1, Math.floor((state.passed - 1) / gatesPerLap) + 1));
   const gateInLap = state.passed === 0 ? 0 : ((state.passed - 1) % gatesPerLap) + 1;
+  const progress = track.zones
+    ? `reached ${gateInLap}/${gatesPerLap}   next: ${track.zones[state.passed % gatesPerLap].name}`
+    : `lap ${lap}/${track.laps}   gate ${gateInLap}/${gatesPerLap}`;
   const lines = [
-    `v = ${beta.toFixed(4)} c   γ = ${g.toFixed(3)}`,
-    state.phase === "finished" ? "finished" : `lap ${lap}/${track.laps}   gate ${gateInLap}/${gatesPerLap}`,
+    // Enough digits to show the top speed: 4 for 0.9999, 7 for 0.9999999.
+    `v = ${beta.toFixed(speedDigits(maxBeta()))} c   γ = ${g.toFixed(3)}`,
+    state.phase === "finished" ? "finished" : progress,
     `c = ${speedOfLightText().text}`,
-    nearestBodyLine(ship, bodies),
   ];
+  const nearest = nearestBodyLine(ship, bodies);
+  if (nearest) lines.push(nearest);
   if (gravityOn) lines.splice(1, 0, `clock rate dτ/dt = ${(1 / kinematics(ship).tdot).toFixed(4)}`);
   if (gameSpeed !== 1) lines.push(`game speed ${gameSpeed}× real time`);
   if (state.rulesChanged && state.phase !== "ready") lines.push("settings changed: run can't be saved");
@@ -2349,9 +3185,19 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
     const raceTau = done ? state.result!.tau : ship.tau;
     const big = width < 560 ? 18 : width < 900 ? 22 : 28;
     const small = 12;
-    const panelW = Math.min(width - 24, big * 11.5);
-    const listLines = Math.max(1, bests.length) + 1;
+    // The best times are listed in two columns, each as wide as its longest time. The panel widens
+    // to fit times of an hour or more.
+    ctx.font = `${small}px ${MONO}`;
+    const colW = (times: number[]) => Math.max(ctx.measureText("your clock").width, ...times.map(t => ctx.measureText(formatTime(t)).width));
+    const tauColW = colW(bests.map(run => run.tau));
+    const tColW = colW(bests.map(run => run.t));
+    ctx.font = `bold ${big}px ${MONO}`;
+    const raceW = ctx.measureText(formatTime(raceT)).width + 90;
     const listTitle = isStandard() ? "Best times" : "Best (custom)";
+    ctx.font = `bold ${small}px system-ui, sans-serif`;
+    const listW = ctx.measureText(listTitle).width + tColW + tauColW + 56;
+    const panelW = Math.min(width - 24, Math.max(big * 11.5, raceW, listW));
+    const listLines = Math.max(1, bests.length) + 1;
     const mid = Math.round(big * 0.6);
     const panelH = small * 1.5 * listLines + 10 + big * 1.6 + mid * 1.5 + 16;
     const px0 = width - panelW - 12;
@@ -2365,7 +3211,10 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
     ctx.fillStyle = "rgba(223, 232, 255, 0.7)";
     ctx.fillText(listTitle, px0 + 10, y);
     ctx.textAlign = "right";
-    ctx.fillText("rest frame    your clock", px0 + panelW - 10, y);
+    const tauRight = px0 + panelW - 10;
+    const tRight = tauRight - tauColW - 16;
+    ctx.fillText("your clock", tauRight, y);
+    ctx.fillText("rest frame", tRight, y);
     y += small * 1.5;
     ctx.font = `${small}px ${MONO}`;
     if (bests.length === 0) {
@@ -2378,7 +3227,8 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
       ctx.textAlign = "left";
       ctx.fillText(`${i + 1}.`, px0 + 10, y);
       ctx.textAlign = "right";
-      ctx.fillText(`${formatTime(run.t)}     ${formatTime(run.tau)}`, px0 + panelW - 10, y);
+      ctx.fillText(formatTime(run.t), tRight, y);
+      ctx.fillText(formatTime(run.tau), tauRight, y);
       y += small * 1.5;
     });
     y += 6;
@@ -2428,22 +3278,41 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
   ctx.lineWidth = Math.max(2, track.width * mapScale);
   ctx.lineJoin = "round";
   ctx.beginPath();
-  for (let i = 0; i <= n; i++) {
+  for (let i = 0; i < (track.open ? n : n + 1); i++) {
     const k = i % n;
     if (i === 0) ctx.moveTo(mapX(track.cx[k]), mapY(track.cy[k]));
     else ctx.lineTo(mapX(track.cx[k]), mapY(track.cy[k]));
   }
   ctx.stroke();
   if (nextGate >= 0) {
-    const gi = track.gates[nextGate];
+    const next = checkpointAt(track, nextGate);
     ctx.fillStyle = "#ffc478";
     ctx.beginPath();
-    ctx.arc(mapX(track.cx[gi]), mapY(track.cy[gi]), 3, 0, Math.PI * 2);
+    ctx.arc(mapX(next.x), mapY(next.y), 3, 0, Math.PI * 2);
     ctx.fill();
   }
   for (const b of bodies) {
-    const bx = mapX(b.x);
-    const by = mapY(b.y);
+    // The map shows the rest frame at the ship's rest-frame time.
+    const at = bodyAt(b, ship.t);
+    const bx = mapX(at.x);
+    const by = mapY(at.y);
+    if (b.motion) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(mx0 - 6, my0 - 6, mapW + 12, mapH + 12);
+      ctx.clip();
+      const far = 2 * (track.maxX - track.minX + track.maxY - track.minY);
+      const V = Math.hypot(b.motion.vx, b.motion.vy) || 1;
+      ctx.beginPath();
+      ctx.moveTo(mapX(at.x - (far * b.motion.vx) / V), mapY(at.y - (far * b.motion.vy) / V));
+      ctx.lineTo(mapX(at.x + (far * b.motion.vx) / V), mapY(at.y + (far * b.motion.vy) / V));
+      ctx.strokeStyle = MOVING_PATH_COLOR;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
     if (bx < mx0 - 6 || bx > mx0 + mapW + 6 || by < my0 - 6 || by > my0 + mapH + 6) continue;
     const r = Math.max(1.8, b.r * mapScale);
     ctx.beginPath();
@@ -2556,6 +3425,8 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
 // ─── Setup ─────────────────────────────────────────────────────────────────────────────────────────
 
 function init(): void {
+  copyRenamedRuns();
+  copyLegacyRuns();
   const root = document.getElementById("rf-game");
   const canvas = document.getElementById("rf-canvas") as HTMLCanvasElement | null;
   if (!root || !canvas) return;
@@ -2643,7 +3514,7 @@ function init(): void {
     cOut.textContent = text;
     cOut.classList.toggle("rf-unreal", !real);
     const speed = Math.hypot(vx, vy);
-    const capped = Math.min(speed, MAX_BETA * C);
+    const capped = Math.min(speed, maxBeta() * C);
     const g = 1 / Math.sqrt(1 - (capped * capped) / C2);
     ship.ux = speed > 0 ? (vx / speed) * capped * g : 0;
     ship.uy = speed > 0 ? (vy / speed) * capped * g : 0;
@@ -2740,6 +3611,7 @@ function init(): void {
   } satisfies SavedSettings);
   mapSelect.addEventListener("change", () => {
     currentMap = MAPS.find(m => m.id === mapSelect.value) ?? MAPS[0];
+    lorentzBox.checked = currentMap.lorentz ?? true;
     applyStandard();
     setZoom(currentMap.zoom);
     restart();
@@ -2749,7 +3621,8 @@ function init(): void {
   // Restore the settings from the last visit, if any; otherwise start with the first map's standard
   // settings.
   const saved = loadJSON<Partial<SavedSettings>>(SETTINGS_KEY);
-  currentMap = MAPS.find(m => m.id === saved?.map) ?? MAPS[0];
+  const savedMap = typeof saved?.map === "string" ? RENAMED_MAPS[saved.map] ?? saved.map : undefined;
+  currentMap = MAPS.find(m => m.id === savedMap) ?? MAPS[0];
   mapSelect.value = currentMap.id;
   applyStandard();
   setZoom(currentMap.zoom);
@@ -2759,7 +3632,7 @@ function init(): void {
     if (inRange(cSlider, saved.c)) setC(saved.c!);
     if (inRange(thrustSlider, saved.thrust)) setThrust(saved.thrust!);
     if (typeof saved.gravity === "boolean") setGravity(saved.gravity);
-    if (typeof saved.lorentz === "boolean") lorentzBox.checked = saved.lorentz;
+    lorentzBox.checked = typeof saved.lorentz === "boolean" ? saved.lorentz : currentMap.lorentz ?? true;
     if (typeof saved.ghosts === "boolean") ghostBox.checked = saved.ghosts;
     if (typeof saved.clocks === "boolean") clocksBox.checked = saved.clocks;
     if (typeof saved.grid === "boolean") gridBox.checked = saved.grid;
@@ -2941,6 +3814,7 @@ function init(): void {
     last = now;
     const running = started && !paused && (hasFocus() || TOUCH_ONLY) && !document.hidden;
     currentBodies = placeBodies(track);
+    currentMasses = currentBodies.filter(b => !b.motion);
     if (running) {
       // Small steps of ship time keep gate crossings and orbits accurate at every game speed.
       const shipDt = dt * gameSpeed;
@@ -2962,6 +3836,7 @@ function init(): void {
     // The disks spin while the ship waits at the start line, but not while the game is paused.
     if ((running || !started) && state.phase === "ready" && !document.hidden) diskIdleTime += dt * gameSpeed;
     view.update(lorentzBox.checked);
+    placeMovingBodies(currentBodies, view);
     endBox.hidden = state.phase !== "finished";
     endSave.hidden = !state.awaitingSave;
 
