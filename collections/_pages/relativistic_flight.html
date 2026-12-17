@@ -217,10 +217,9 @@ full_width: true
       <span class="rf-row-title">View</span>
       <label><input type="checkbox" id="rf-lorentz" checked>
         <span data-help="Draws the world in your ship's frame: lengths along your motion shrink by the Lorentz factor γ, and clocks ahead of you read later than clocks behind you. Unchecked, the game draws the rest frame at a single rest-frame time.">Lorentz transformation</span></label>
-      <label><span data-help="Vivid: each light emits a single wavelength, which the Doppler shift moves through the rainbow (blue ahead of you, red behind). Realistic: each light glows like a hot object, which looks blue-white ahead and dim red behind. Off: no color shifts.">Doppler colors</span>
+      <label><span data-help="Realistic: each light glows like a hot object, which looks blue-white ahead and dim red behind. Off: no color shifts.">Doppler colors</span>
         <select id="rf-doppler">
-          <option value="vivid" selected>Vivid (single wavelength)</option>
-          <option value="blackbody">Realistic (glowing hot)</option>
+          <option value="blackbody" selected>Realistic</option>
           <option value="off">Off</option>
         </select>
       </label>
@@ -259,7 +258,7 @@ full_width: true
     <tr><td><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd></td><td>Turn</td></tr>
     <tr><td><kbd>R</kbd></td><td>Restart the race</td></tr>
     <tr><td><kbd>L</kbd></td><td>Toggle the Lorentz transformation</td></tr>
-    <tr><td><kbd>C</kbd></td><td>Switch between Doppler color modes</td></tr>
+    <tr><td><kbd>C</kbd></td><td>Turn Doppler colors on and off</td></tr>
     <tr><td><kbd>+</kbd> <kbd>−</kbd> or scroll</td><td>Zoom in and out</td></tr>
     <tr><td><kbd>F</kbd></td><td>Toggle full screen</td></tr>
     <tr><td><kbd>P</kbd></td><td>Pause</td></tr>
@@ -508,36 +507,21 @@ full_width: true
     direction to the source.
     Even objects directly beside you, at \(\theta = 90^\circ\), are blueshifted by a factor of
     \(\gamma\): this is the <em>transverse Doppler effect</em>.
-    There are two ways to color the light.
   </p>
-  <ul>
-    <li>
-      <strong>Vivid.</strong>
-      Every light source emits a single wavelength \(\lambda\): amber track lamps, orange gates,
-      cyan clocks, and so on.
-      You receive the wavelength \(\lambda / D\), so as you speed up, the lamps ahead of you change
-      from yellow through green and blue to violet, and the lamps behind you turn red.
-      Light shifted beyond the visible range, into the ultraviolet or infrared, is drawn as a
-      dimmer blue-violet or deep red, so you can still see the course at high speed.
-    </li>
-    <li>
-      <strong>Realistic.</strong>
-      Every light source glows like a hot object (a blackbody) at some temperature \(T\), and the
-      planets reflect sunlight.
-      The Doppler shift turns the spectrum of a blackbody at temperature \(T\) into the spectrum of
-      a blackbody at temperature \(D\,T\).
-      Things behind you turn red and then fade to black.
-      Things ahead turn blue-white, but no more blue than that: a blackbody gets bluer as it gets
-      hotter only up to a pale sky blue, so a strong blueshift mostly looks white.
-      This is closer to what you would really see, because real light sources emit a broad range of
-      wavelengths.
-      The nebula is the exception: like a real nebula, its gas glows in emission lines from the
-      ultraviolet to the infrared, and its dust scatters starlight and glows in the far infrared.
-      The Doppler shift moves this whole spectrum, so infrared light comes into view ahead of you,
-      ultraviolet light comes into view behind you, and the nebula's colors change as each line
-      passes through the visible range.
-    </li>
-  </ul>
+  <p>
+    Every light source glows like a hot object (a blackbody) at some temperature \(T\), and the
+    planets reflect sunlight.
+    The Doppler shift turns the spectrum of a blackbody at temperature \(T\) into the spectrum of
+    a blackbody at temperature \(D\,T\).
+    Things behind you turn red and then fade to black.
+    Things ahead turn blue-white, but no more blue than that: a blackbody gets bluer as it gets
+    hotter only up to a pale sky blue, so a strong blueshift mostly looks white.
+    The nebula is the exception: like a real nebula, its gas glows in emission lines from the
+    ultraviolet to the infrared, and its dust scatters starlight and glows in the far infrared.
+    The Doppler shift moves this whole spectrum, so infrared light comes into view ahead of you,
+    ultraviolet light comes into view behind you, and the nebula's colors change as each line
+    passes through the visible range.
+  </p>
   <p>
     The colors match the light that reaches you, but the positions don't match what you would see.
     The positions show where things <em>are</em> in your frame "now".

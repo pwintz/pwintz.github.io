@@ -117,6 +117,42 @@ function halve(grid: Float32Array, w: number, h: number, weights?: Float32Array)
   return out;
 }
 
+/**
+ * Blurs a w × h grid with a box of 2·radius + 1 cells, three times over, which is close to a
+ * Gaussian blur with a standard deviation of about `radius` cells. Near the edges, each box averages
+ * only the cells inside the grid.
+ */
+export function blur(grid: Float32Array, w: number, h: number, radius: number): Float32Array {
+  const r = Math.max(0, Math.round(radius));
+  let a = Float32Array.from(grid);
+  if (r === 0) return a;
+  let b = new Float32Array(w * h);
+  // One pass of the box along a line of `count` cells, from `start`, `stride` cells apart.
+  const pass = (src: Float32Array, dst: Float32Array, start: number, stride: number, count: number) => {
+    let sum = 0;
+    let lo = 0;
+    let hi = Math.min(count - 1, r);
+    for (let k = lo; k <= hi; k++) sum += src[start + k * stride];
+    for (let k = 0; k < count; k++) {
+      dst[start + k * stride] = sum / (hi - lo + 1);
+      if (k + r + 1 < count) sum += src[start + (k + r + 1) * stride], hi++;
+      if (k - r >= 0) sum -= src[start + (k - r) * stride], lo++;
+    }
+  };
+  for (let round = 0; round < 3; round++) {
+    for (let j = 0; j < h; j++) pass(a, b, j * w, 1, w);
+    [a, b] = [b, a];
+    for (let i = 0; i < w; i++) pass(a, b, i, w, h);
+    [a, b] = [b, a];
+  }
+  return a;
+}
+
+/** How far the colors of a NebulaCloud's gas blend into each other, in world units: the mix of warm
+ *  clouds and cool glow, and the tone of each, change smoothly over about this distance, so the gas
+ *  shades from one color into the next instead of breaking into patches of single colors. */
+const COLOR_BLEND = 250;
+
 /** How far a NebulaCloud looks toward its central star cluster to decide whether a point on a cloud
  *  faces the cluster (lit) or faces away (in shadow). */
 const LIGHT_REACH = 220;
@@ -257,6 +293,30 @@ export class NebulaCloud {
         // The glow turns green toward the edges of its cavities.
         coolTone[n] = Math.min(1, 0.6 * smoothstep(0.3, 0.7, coolHue[n]) + 0.9 * c);
       }
+    }
+    // Blend the colors over COLOR_BLEND, leaving the gas's brightness where it was: the mix of warm
+    // clouds and cool glow is averaged, weighted by brightness, and so is the tone of each.
+    const radius = cells(COLOR_BLEND);
+    const total = new Float32Array(w * h);
+    const warmToned = new Float32Array(w * h);
+    const coolToned = new Float32Array(w * h);
+    for (let n = 0; n < w * h; n++) {
+      total[n] = warm[n] + cool[n];
+      warmToned[n] = warm[n] * warmTone[n];
+      coolToned[n] = cool[n] * coolTone[n];
+    }
+    const [totalB, warmB, coolB, warmTonedB, coolTonedB] =
+      [total, warm, cool, warmToned, coolToned].map(grid => blur(grid, w, h, radius));
+    // Averages over nearly empty gas are left out: they are mostly rounding error.
+    const tiny = 1e-5;
+    const ratio = (part: number, whole: number) => Math.min(1, Math.max(0, part / whole));
+    for (let n = 0; n < w * h; n++) {
+      if (total[n] === 0) continue;
+      const coolShare = totalB[n] > tiny ? ratio(coolB[n], totalB[n]) : cool[n] / total[n];
+      if (warmB[n] > tiny) warmTone[n] = ratio(warmTonedB[n], warmB[n]);
+      if (coolB[n] > tiny) coolTone[n] = ratio(coolTonedB[n], coolB[n]);
+      cool[n] = total[n] * coolShare;
+      warm[n] = total[n] - cool[n];
     }
     this.levels.push({ w, h, texel, warm, cool, warmTone, coolTone });
     // Each coarser level averages 2 × 2 blocks of the one before. Each color is weighted by how

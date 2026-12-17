@@ -3,13 +3,45 @@
 // so light from outside the visible range (ultraviolet or infrared) can be shifted into it. The
 // specific intensity I_ν / ν³ is the same for every observer, so the spectrum per unit wavelength
 // that the observer sees is I′_λ(λ) = D⁵ I_λ(Dλ), and a narrow emission line of total intensity F
-// at λ₀ is seen at λ₀/D with total intensity D⁴F.
+// at λ₀ is seen at λ₀/D with total intensity D⁴F. A band of width w at λ₀ is seen at λ₀/D with width
+// w/D: its shape, against log λ, is the same for every observer.
 
-/** A narrow emission line at `lambda` nm, with total intensity `strength`. */
+/** An emission line at `lambda` nm, with total intensity `strength`. Without `width` it is narrow; with
+ *  it, it is a band with that full width at half maximum (nm) and a Drude profile, the shape that
+ *  fits the infrared bands of PAHs (Smith et al. 2007, "The Mid-Infrared Spectrum of Star-forming
+ *  Galaxies", https://ui.adsabs.harvard.edu/abs/2007ApJ...656..770S). */
 export interface Line {
   lambda: number;
   strength: number;
+  width?: number;
 }
+
+/** A band is summed over this many points per width, out to BAND_REACH widths on each side. */
+const BAND_POINTS_PER_WIDTH = 10;
+const BAND_REACH = 10;
+
+/** Points spread across a band, for summing its light: x = ln(λ/λ₀) and the fraction of the band's
+ *  intensity near x, as [x, fraction] pairs, with the fractions summing to 1. */
+export function bandPoints(width: number, lambda: number): [number, number][] {
+  // The Drude profile per unit frequency is γ² / ((λ/λ₀ − λ₀/λ)² + γ²), with γ the width over λ₀;
+  // with λ = λ₀eˣ, λ/λ₀ − λ₀/λ = 2 sinh x. The intensity per unit ln λ is that times ν, ∝ e⁻ˣ.
+  const gamma = width / lambda;
+  const h = gamma / BAND_POINTS_PER_WIDTH;
+  const n = BAND_POINTS_PER_WIDTH * BAND_REACH;
+  const points: [number, number][] = [];
+  let total = 0;
+  for (let k = -n; k <= n; k++) {
+    const x = k * h;
+    const s = Math.sinh(x);
+    const f = Math.exp(-x) * gamma * gamma / (4 * s * s + gamma * gamma);
+    points.push([x, f]);
+    total += f;
+  }
+  for (const p of points) p[1] /= total;
+  return points;
+}
+
+const bandCache = new WeakMap<Line, [number, number][]>();
 
 /** The continuous glow of a blackbody at temperature T (K), with total intensity `strength`. */
 export interface Continuum {
@@ -63,9 +95,26 @@ export function observedXYZ(spectrum: Spectrum, D: number): [number, number, num
   const d4 = D ** 4;
   for (const line of spectrum.lines) {
     const l = line.lambda / D;
-    if (l < VISIBLE_MIN || l > VISIBLE_MAX) continue;
-    const cmf = cieXYZ(l);
-    for (let c = 0; c < 3; c++) xyz[c] += d4 * line.strength * cmf[c];
+    if (!line.width) {
+      if (l < VISIBLE_MIN || l > VISIBLE_MAX) continue;
+      const cmf = cieXYZ(l);
+      for (let c = 0; c < 3; c++) xyz[c] += d4 * line.strength * cmf[c];
+      continue;
+    }
+    let points = bandCache.get(line);
+    if (!points) {
+      points = bandPoints(line.width, line.lambda);
+      bandCache.set(line, points);
+    }
+    // Skip the band when none of it is visible.
+    const reach = points[points.length - 1][0];
+    if (l * Math.exp(-reach) > VISIBLE_MAX || l * Math.exp(reach) < VISIBLE_MIN) continue;
+    for (const [x, f] of points) {
+      const lx = l * Math.exp(x);
+      if (lx < VISIBLE_MIN || lx > VISIBLE_MAX) continue;
+      const cmf = cieXYZ(lx);
+      for (let c = 0; c < 3; c++) xyz[c] += d4 * line.strength * f * cmf[c];
+    }
   }
   const d5 = D ** 5;
   for (const cont of spectrum.continua) {
@@ -99,27 +148,50 @@ export function xyzToRGB([X, Y, Z]: [number, number, number]): [number, number, 
   return [encode(r), encode(g), encode(b)];
 }
 
+/** x, unchanged up to 1, and above 1 rising more and more slowly toward `limit` (which is above 1). */
+export function softLimit(x: number, limit: number): number {
+  if (x <= 1) return x;
+  const room = limit - 1;
+  return 1 + room * (1 - Math.exp(-(x - 1) / room));
+}
+
+/**
+ * The brightness drawn for light that is `total` times as bright as at rest, of which its continuous
+ * glow alone is `glow` times. Ahead of a fast ship the light is thousands of times as bright as at
+ * rest, too bright to draw as it is, so the glow's brightness, once above 1, is softly limited to
+ * `glowLimit`. The lines on top of the glow keep their brightness compared with it, so they still
+ * stand out from it, up to `maxBrightness` in all.
+ */
+export function drawnBrightness(total: number, glow: number, glowLimit: number, maxBrightness: number): number {
+  const base = Math.max(glow, 1);
+  return Math.min(maxBrightness, (softLimit(base, glowLimit) * total) / base);
+}
+
 /**
  * Colors and brightnesses of several spectra (its rows) over a range of Doppler factors, worked out
  * beforehand so they can be looked up quickly. Each row holds, for `size` values of D spaced evenly
- * in log₁₀ D from `logMin` to `logMax`, the color (0–255 per channel) and the brightness relative to
- * the spectrum's brightness at rest (D = 1), at most `maxBrightness`.
+ * in log₁₀ D from `logMin` to `logMax`, the color (0–255 per channel) and the brightness compared with
+ * the spectrum's brightness at rest (D = 1), as drawnBrightness gives it with `glowLimit` and
+ * `maxBrightness`.
  */
 export class SpectrumTable {
   /** Row by row, r, g, b, brightness for each D. */
   readonly data: Float32Array;
 
   constructor(readonly rows: Spectrum[], readonly logMin: number, readonly logMax: number, readonly size: number,
-              readonly maxBrightness: number) {
+              readonly glowLimit: number, readonly maxBrightness: number) {
     this.data = new Float32Array(rows.length * size * 4);
     rows.forEach((spectrum, row) => {
       const rest = observedXYZ(spectrum, 1)[1];
+      const glowOnly = { lines: [], continua: spectrum.continua };
       for (let i = 0; i < size; i++) {
         const D = 10 ** (logMin + ((logMax - logMin) * i) / (size - 1));
         const xyz = observedXYZ(spectrum, D);
         const o = (row * size + i) * 4;
         this.data.set(xyzToRGB(xyz), o);
-        this.data[o + 3] = rest > 0 ? Math.min(maxBrightness, xyz[1] / rest) : 0;
+        this.data[o + 3] = rest > 0
+          ? drawnBrightness(xyz[1] / rest, observedXYZ(glowOnly, D)[1] / rest, glowLimit, maxBrightness)
+          : 0;
       }
     });
   }

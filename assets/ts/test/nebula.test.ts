@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { assertClose } from "./helpers";
-import { AmbientFlow, NebulaCloud, NebulaWake, fractalNoise, vortexSpin, Vortex } from "../src/relativistic_flight/nebula";
+import { AmbientFlow, NebulaCloud, NebulaWake, blur, fractalNoise, vortexSpin, Vortex } from "../src/relativistic_flight/nebula";
 import { seededRandom } from "../src/relativistic_flight/physics";
 
 const bounds = { minX: -2000, minY: -2000, maxX: 2000, maxY: 2000 };
@@ -64,6 +64,42 @@ test("NebulaCloud has warm clouds and a cool glow, each in a range of colors", (
   // Gold and orange clouds; cyan and green glow.
   assert.ok(Math.min(...warmTones) < 0.2 && Math.max(...warmTones) > 0.6, "warm tones vary");
   assert.ok(Math.min(...coolTones) < 0.2 && Math.max(...coolTones) > 0.6, "cool tones vary");
+});
+
+test("blur keeps flat grids flat and smooths a step", () => {
+  const w = 40;
+  const h = 30;
+  const flat = new Float32Array(w * h).fill(0.7);
+  blur(flat, w, h, 5).forEach(v => assertClose(v, 0.7, 1e-6));
+  const step = new Float32Array(w * h);
+  for (let j = 0; j < h; j++) for (let i = w / 2; i < w; i++) step[j * w + i] = 1;
+  const soft = blur(step, w, h, 4);
+  // Across the step, the values rise gradually, from 0 to 1, by no more than about 1/8 per cell.
+  for (let i = 1; i < w; i++) {
+    const rise = soft[10 * w + i] - soft[10 * w + i - 1];
+    assert.ok(rise >= -1e-6 && rise < 0.15, `rise ${rise} at ${i}`);
+  }
+  assertClose(soft[10 * w], 0, 1e-6);
+  assertClose(soft[10 * w + w - 1], 1, 1e-6);
+  assert.deepEqual(blur(step, w, h, 0), step);
+});
+
+test("NebulaCloud shades smoothly between warm clouds and cool glow", () => {
+  const cloud = new NebulaCloud({ minX: -3500, minY: -3500, maxX: 3500, maxY: 3500 }, 16,
+    { minX: -2000, minY: -2000, maxX: 2000, maxY: 2000 }, 1500);
+  const a = emptySample();
+  const b = emptySample();
+  let worst = 0;
+  for (let x = -2000; x < 2000; x += 80) {
+    for (let y = -2000; y < 2000; y += 80) {
+      cloud.sample(x, y, 16, a);
+      cloud.sample(x + 32, y, 16, b);
+      if (a.warm + a.cool < 0.1 || b.warm + b.cool < 0.1) continue;
+      worst = Math.max(worst, Math.abs(a.cool / (a.warm + a.cool) - b.cool / (b.warm + b.cool)));
+    }
+  }
+  // 32 units apart, the share of cool glow changes by little.
+  assert.ok(worst < 0.1, `largest change ${worst}`);
 });
 
 test("NebulaCloud blends smoothly between levels of detail", () => {

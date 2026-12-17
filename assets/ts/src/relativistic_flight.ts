@@ -106,23 +106,30 @@ const CRASH_TIME = 1.5;
 const MIN_ZOOM_FOR_LAMPS = 0.3;
 const MIN_ZOOM_FOR_CLOCKS = 0.15;
 
-/** How light sources are colored. "vivid": each source emits a single wavelength, which the Doppler
- *  shift moves through the rainbow. "blackbody": each source glows like a hot object. "off": no
- *  Doppler shift. */
+/** How light sources are colored. "blackbody" (Realistic in the settings): each source glows like a
+ *  hot object. "off": no Doppler shift. "vivid": each source emits a single wavelength, which the
+ *  Doppler shift moves through the rainbow; it is disabled, so the settings don't offer it, and saved
+ *  settings with it switch to "blackbody". */
 type ColorMode = "vivid" | "blackbody" | "off";
-let colorMode: ColorMode = "vivid";
+let colorMode: ColorMode = "blackbody";
+/** Whether light sources are colored as blackbodies: in the Realistic mode, and also with Doppler
+ *  colors off, which shows the same colors without the shift. */
+const blackbodyColors = () => colorMode !== "vivid";
 
-/** A light source, with the temperature it has in blackbody mode and the wavelength (nm) it emits in
- *  vivid mode. In blackbody mode its color is multiplied by `tint` (for sunlight reflected off a
- *  colored surface). */
+/** A light source, with the temperature it has in blackbody mode (and with Doppler colors off) and
+ *  the wavelength (nm) it emits in vivid mode. In blackbody mode its color is multiplied by `tint`
+ *  (for sunlight reflected off a colored surface). */
 interface Source {
   T: number;
   lambda: number;
   tint?: [number, number, number];
+  /** The color (0–255 per channel) drawn when Doppler colors are off. Without it, its blackbody
+   *  color at rest is drawn. */
+  offColor?: [number, number, number];
 }
 
 const SOURCES = {
-  trackLamp: { T: 4200, lambda: 575 },
+  trackLamp: { T: 4200, lambda: 575, offColor: [255, 255, 255] },
   gate: { T: 2300, lambda: 615 },
   start: { T: 6500, lambda: 530 },
   clock: { T: 11000, lambda: 495 },
@@ -264,7 +271,7 @@ function smoothShiftedLight(src: Source, D: number, out: number[]): void {
   let lo: [number, number, number];
   let hi: [number, number, number];
   let w: number;
-  if (colorMode === "blackbody") {
+  if (blackbodyColors()) {
     const T = src.T * D;
     const x = Math.min(BB_STEPS, Math.max(0, ((Math.log(Math.max(T, 300)) - BB_MIN_LOG) / (BB_MAX_LOG - BB_MIN_LOG)) * BB_STEPS));
     const i = Math.min(BB_STEPS - 1, Math.floor(x));
@@ -717,7 +724,7 @@ const MAPS: MapDef[] = ([
   },
   {
     id: "planet-run",
-    name: "Planet run (fantasy)",
+    name: "Planet run",
     // A wide, irregular loop with gates far apart.
     points: [[0, 0], [7000, -1500], [12000, 1000], [11000, 6000], [6000, 7500], [1500, 5000],
              [-2000, 6500], [-4500, 3000]].map(([x, y]) => [x * 0.65, y * 0.65] as [number, number]),
@@ -732,7 +739,7 @@ const MAPS: MapDef[] = ([
   },
   {
     id: "slingshot",
-    name: "Black hole slingshot (fantasy)",
+    name: "Black hole slingshot",
     points: figureEightChain(),
     trackWidth: 300,
     sampleSpacing: 40,
@@ -949,7 +956,8 @@ const colorCache = new Map<string, string>();
 /** Color (0–255 per channel) and brightness (0–1) of a light source seen with Doppler factor D
  *  (observed / emitted frequency), and a key naming the color. */
 function shiftedLight(src: Source, D: number): { rgb: [number, number, number]; brightness: number; key: string } {
-  if (colorMode === "blackbody") {
+  if (colorMode === "off" && src.offColor) return { rgb: src.offColor, brightness: 1, key: `o${src.offColor.join()}` };
+  if (blackbodyColors()) {
     // A blackbody at temperature T looks like a blackbody at temperature D·T. Below 1000 K the color
     // stops changing, but the light keeps getting dimmer, since its brightness falls like D⁴.
     const T = src.T * D;
@@ -981,7 +989,7 @@ function sourceColor(src: Source, D: number, alpha = 1, minBrightness = 0, light
   let { rgb, brightness, key } = shiftedLight(src, D);
   if (lighten > 0) rgb = [rgb[0] + (255 - rgb[0]) * lighten, rgb[1] + (255 - rgb[1]) * lighten, rgb[2] + (255 - rgb[2]) * lighten];
   const a = Math.round(Math.min(1, alpha * Math.max(brightness, minBrightness)) * 40);
-  key += `|${a}|${src.tint && colorMode === "blackbody" ? src.tint.join() : ""}|${lighten}`;
+  key += `|${a}|${src.tint && blackbodyColors() ? src.tint.join() : ""}|${lighten}`;
   let str = colorCache.get(key);
   if (!str) {
     str = `rgba(${Math.round(rgb[0])}, ${Math.round(rgb[1])}, ${Math.round(rgb[2])}, ${a / 40})`;
@@ -1906,7 +1914,8 @@ const NEBULA_COOL_LAMBDA = [486, 522];
  * ultraviolet behind it. Besides its brightest line, the glowing gas has the other lines of
  * hydrogen, oxygen, helium, and sulfur, the glow of hot ionized gas, and the faint X-ray glow of very
  * hot gas; the dust in the clouds scatters starlight and glows in the infrared, both warm (150 K)
- * and cold (35 K), with the infrared bands of carbon-rich molecules (PAHs).
+ * and cold (35 K), with the infrared bands of carbon-rich molecules (PAHs). Hot dust, from 100 K to
+ * 800 K (NEBULA_HOT_DUST_GLOWS), is mixed into both.
  */
 const NEBULA_GAS_LINES: Line[] = [
   { lambda: 102.6, strength: 0.4 }, // Lyman β
@@ -1921,23 +1930,57 @@ const NEBULA_GAS_LINES: Line[] = [
   { lambda: 1875, strength: 0.35 }, // Paschen α
   { lambda: 4051, strength: 0.1 }, // Brackett α
 ];
-const NEBULA_GAS_GLOWS: Continuum[] = [{ T: 10000, strength: 0.3 }, { T: 1e6, strength: 0.05 }, { T: 60, strength: 3 }];
+/**
+ * The glow of hot dust: grains heated by nearby stars, at temperatures spread from 100 K to 800 K.
+ * At rest it is infrared and can't be seen, but ahead of the ship it shifts into view as an even
+ * glow under the emission lines. Without it, ahead of the ship the lines and bands shifting through the
+ * visible range one after another would show as bands of pure color.
+ * HOT_DUST_STRENGTH sets how strong it is: larger values make the colors there more even.
+ */
+const HOT_DUST_STRENGTH = 1;
+const NEBULA_HOT_DUST_GLOWS: Continuum[] = [100, 141, 200, 283, 400, 566, 800].map(T => ({ T, strength: HOT_DUST_STRENGTH }));
+const NEBULA_GAS_GLOWS: Continuum[] = [
+  { T: 10000, strength: 0.3 }, { T: 1e6, strength: 0.05 }, { T: 60, strength: 3 }, ...NEBULA_HOT_DUST_GLOWS,
+];
 const NEBULA_DUST_LINES: Line[] = [
   { lambda: 121.6, strength: 0.8 }, // Lyman α
   { lambda: 372.7, strength: 0.1 }, // [O II]
   { lambda: 656.3, strength: 0.05 }, // Hα
-  { lambda: 3300, strength: 0.3 }, // PAH bands
-  { lambda: 6200, strength: 0.6 },
-  { lambda: 7700, strength: 1 },
-  { lambda: 11300, strength: 0.5 },
+  // PAH bands, with their widths: the 3.3 µm band's as observed, the others' from the fits of Smith
+  // et al. (2007, see Line). The 7.7 µm and 11.3 µm bands are each a blend of bands.
+  { lambda: 3290, strength: 0.3, width: 40 },
+  { lambda: 6220, strength: 0.6, width: 187 },
+  { lambda: 7420, strength: 0.2, width: 935 },
+  { lambda: 7600, strength: 0.45, width: 334 },
+  { lambda: 7850, strength: 0.35, width: 416 },
+  { lambda: 11230, strength: 0.2, width: 135 },
+  { lambda: 11330, strength: 0.3, width: 363 },
 ];
 const NEBULA_DUST_GLOWS: Continuum[] = [
   { T: 5000, strength: 0.15 }, { T: 150, strength: 1 }, { T: 35, strength: 8 }, { T: 1e6, strength: 0.02 },
+  ...NEBULA_HOT_DUST_GLOWS,
 ];
 /** The brightest lines of the warm clouds and the cool glow in the Realistic color mode, which shows
  *  the colors of single wavelengths differently from the Vivid mode: these give similar colors. */
 const NEBULA_WARM_LINE = [578, 605];
 const NEBULA_COOL_LINE = [490, 530];
+/**
+ * The infrared lines and bands (beyond 760 nm) are drawn this many times as strong as listed above.
+ * They are seen only ahead of the ship, shifted into the visible range one after another, and at
+ * their full strengths their colors are too saturated. Smaller values give paler colors there.
+ */
+const NEBULA_INFRARED_LINE_SCALE = 0.3;
+/** The lines, with the infrared ones scaled by NEBULA_INFRARED_LINE_SCALE. */
+function toneDownInfrared(lines: Line[]): Line[] {
+  return lines.map(line => line.lambda > 760 ? { ...line, strength: line.strength * NEBULA_INFRARED_LINE_SCALE } : line);
+}
+/**
+ * In the Realistic color mode, ahead of the ship, the gas's continuous glow is drawn at most about
+ * NEBULA_GLOW_LIMIT times as bright as at rest, and the lines and bands on top of it as much brighter
+ * than that as they are than the glow, up to NEBULA_MAX_LIGHT (see drawnBrightness in spectra.ts).
+ */
+const NEBULA_GLOW_LIMIT = 1.5;
+const NEBULA_MAX_LIGHT = 2.5;
 /** The number of tones of each kind of gas that the spectra are worked out for (see nebulaSpectra). */
 const NEBULA_TONE_ROWS = 9;
 let nebulaSpectraTable: SpectrumTable | null = null;
@@ -1951,12 +1994,14 @@ function nebulaSpectra(): SpectrumTable {
   if (!nebulaSpectraTable) {
     const tones = (range: number[]) => Array.from({ length: NEBULA_TONE_ROWS }, (_, k) =>
       range[0] + ((range[1] - range[0]) * k) / (NEBULA_TONE_ROWS - 1));
+    const dustLines = toneDownInfrared(NEBULA_DUST_LINES);
+    const gasLines = toneDownInfrared(NEBULA_GAS_LINES);
     const rows: Spectrum[] = [
-      ...tones(NEBULA_WARM_LINE).map(lambda => ({ lines: [{ lambda, strength: 1 }, ...NEBULA_DUST_LINES], continua: NEBULA_DUST_GLOWS })),
-      ...tones(NEBULA_COOL_LINE).map(lambda => ({ lines: [{ lambda, strength: 1 }, ...NEBULA_GAS_LINES], continua: NEBULA_GAS_GLOWS })),
-      { lines: [{ lambda: NEBULA_GLOW.lambda, strength: 1 }, ...NEBULA_GAS_LINES], continua: NEBULA_GAS_GLOWS },
+      ...tones(NEBULA_WARM_LINE).map(lambda => ({ lines: [{ lambda, strength: 1 }, ...dustLines], continua: NEBULA_DUST_GLOWS })),
+      ...tones(NEBULA_COOL_LINE).map(lambda => ({ lines: [{ lambda, strength: 1 }, ...gasLines], continua: NEBULA_GAS_GLOWS })),
+      { lines: [{ lambda: NEBULA_GLOW.lambda, strength: 1 }, ...gasLines], continua: NEBULA_GAS_GLOWS },
     ];
-    nebulaSpectraTable = new SpectrumTable(rows, -2.5, 2.5, 400, 1.5);
+    nebulaSpectraTable = new SpectrumTable(rows, -2.5, 2.5, 400, NEBULA_GLOW_LIMIT, NEBULA_MAX_LIGHT);
   }
   return nebulaSpectraTable;
 }
@@ -2172,7 +2217,7 @@ function drawNebula(ctx: CanvasRenderingContext2D, neb: Nebula, ship: Ship, view
       warmLambda: NEBULA_WARM_LAMBDA, coolLambda: NEBULA_COOL_LAMBDA, glowLambda: NEBULA_GLOW.lambda,
       wakeGlowLight: WAKE_GLOW_LIGHT, brightness: NEBULA_BRIGHTNESS, contrast: NEBULA_CONTRAST,
       soften: NEBULA_SOFTEN, warmWeight: NEBULA_WARM_WEIGHT, maxAlpha: NEBULA_MAX_ALPHA,
-      spectra: colorMode === "blackbody" ? nebulaSpectra() : null, toneRows: NEBULA_TONE_ROWS,
+      spectra: blackbodyColors() ? nebulaSpectra() : null, toneRows: NEBULA_TONE_ROWS,
     })) {
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
@@ -2207,7 +2252,7 @@ function drawNebula(ctx: CanvasRenderingContext2D, neb: Nebula, ship: Ship, view
   const ca = NEBULA_DRIFT * Math.cos(phase);
   const sb = NEBULA_DRIFT * Math.sin(phase);
   const glowFactor = neb.wake.glowFactor;
-  const spectra = colorMode === "blackbody" ? nebulaSpectra() : null;
+  const spectra = blackbodyColors() ? nebulaSpectra() : null;
   const cx = width / 2;
   const cy = height / 2;
   for (let j = 0; j < ny; j++) {
@@ -3638,7 +3683,7 @@ function init(): void {
     if (typeof saved.grid === "boolean") gridBox.checked = saved.grid;
     if (typeof saved.orbits === "boolean") orbitsBox.checked = saved.orbits;
     if (saved.doppler === "vivid" || saved.doppler === "blackbody" || saved.doppler === "off") {
-      colorMode = saved.doppler;
+      colorMode = saved.doppler === "vivid" ? "blackbody" : saved.doppler;
       dopplerSelect.value = colorMode;
     }
     if (inRange(zoomSlider, saved.zoom)) setZoom(saved.zoom!);
@@ -3685,7 +3730,7 @@ function init(): void {
       lorentzBox.checked = !lorentzBox.checked;
       saveSettings();
     } else if (e.code === "KeyC") {
-      const modes: ColorMode[] = ["vivid", "blackbody", "off"];
+      const modes: ColorMode[] = ["blackbody", "off"];
       colorMode = modes[(modes.indexOf(colorMode) + 1) % modes.length];
       dopplerSelect.value = colorMode;
       saveSettings();
