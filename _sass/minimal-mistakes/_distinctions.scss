@@ -703,6 +703,12 @@ $figure-ink: #2f3542;
     padding-top: 0.4em;
     border-top: 1px solid $light-rule-color;
   }
+  // A later section of a worked box with boxes of its own to type in, below a rule (form_calculator.ts: "Evaluate").
+  .dict-figure__worked-section {
+    margin-top: 0.4em;
+    padding-top: 0.4em;
+    border-top: 1px solid $light-rule-color;
+  }
   // A box to type in, tinted in the color of what it holds (--number-color), like the boxes inside formulas.
   .dict-figure__field {
     padding: 0.2rem 0.4rem;

@@ -19,6 +19,7 @@ examples:
   #     It could be the coordinates of a vector or of a covector.
   - example: euclidean_norm_on_R2
 see_also:
+  - covector_vs_one_form_vs_linear_functional
   - vector_vs_vector_coordinate
   - types_of_scalar_derivatives
 ---

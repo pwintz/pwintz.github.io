@@ -48,6 +48,10 @@ import { kSelection } from "./figures/k_selection";
 import { listConvolution } from "./figures/list_convolution";
 import { matchedFilter } from "./figures/matched_filter";
 import { lyapunov } from "./figures/lyapunov";
+import { lieDerivativeFigure } from "./figures/lie_derivative";
+import { lieBracketLoop } from "./figures/lie_bracket_loop";
+import { oneFormWalk } from "./figures/one_form_walk";
+import { formCalculator } from "./figures/form_calculator";
 import { neighborhood } from "./figures/neighborhood";
 import { neighborhoodBasis } from "./figures/neighborhood_basis";
 import { operationTable } from "./figures/operation_table";
@@ -110,6 +114,10 @@ const WIDGETS: Record<string, Widget> = {
   "list-convolution": listConvolution,
   "matched-filter": matchedFilter,
   "lyapunov": lyapunov,
+  "lie-derivative": lieDerivativeFigure,
+  "lie-bracket-loop": lieBracketLoop,
+  "one-form-walk": oneFormWalk,
+  "form-calculator": formCalculator,
   "neighborhood": neighborhood,
   "neighborhood-basis": neighborhoodBasis,
   "operation-table": operationTable,

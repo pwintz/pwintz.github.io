@@ -2,7 +2,7 @@
 title: Covector
 term: covector
 applies_to: vector spaces
-synonyms: [linear functional, dual vector, one-form]
+synonyms: [linear functional, dual vector]
 levels:
   high-school:
     text: |-
@@ -18,5 +18,5 @@ levels:
     text: |-
       Consider a [manifold](/dictionary/definitions/manifold) $M$ and a point $x$ of $M$, with its cotangent space $T_x^{\ast} M$.
       A _covector_ at $x$ is an element of $T_x^{\ast} M$.
-      The [differential](/dictionary/definitions/differential) $\diff{f}$ of a function is a covector field (a one-form).
+      The [differential](/dictionary/definitions/differential) $\diff{f}$ of a function is a covector field (a [one-form](/dictionary/definitions/one-form)).
 ---

@@ -31,4 +31,4 @@ Zotero
 arcseconds
 arcminutes
 gradians
-gradians
+Schwarzschild
