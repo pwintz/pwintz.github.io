@@ -950,8 +950,8 @@ $figure-ink: #2f3542;
     // The size of the figure's labels, which is that of the page's text (Scene.pageText).
     font-size: inherit;
     font-weight: bold;
-    background: mix($instruction-blue, $background-color, 9%);
-    border-color: mix($instruction-blue, $background-color, 40%);
+    background: color.mix($instruction-blue, $background-color, 9%);
+    border-color: color.mix($instruction-blue, $background-color, 40%);
 
     &::before {
       content: "";
