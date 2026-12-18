@@ -15,6 +15,7 @@ figure:
 is: [fourier_transform]
 values:
   fourier_transform: '$\hat{f}(\omega) = 2 / (1 + \omega^2)$'
+  fourier_series: 'Undefined'
 why:
   fourier_transform: |-
     $f(t) = e^{-\abs{t}}$ has a Fourier transform because it is integrable on $\reals$.
@@ -28,4 +29,6 @@ why:
     $$
 
     The Fourier transform $\hat{f}$ is real and even because $f$ is real and even.
+  fourier_series: >-
+    $f(t) = e^{-\abs{t}}$ has no Fourier series, because $f$ is not periodic: its values decrease toward $0$ as $\abs{t}$ grows, without repeating.
 ---

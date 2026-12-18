@@ -6,8 +6,14 @@ description: >-
   A wheel that rolls on the plane, with the position $(x, y)$ of its contact point, the heading angle $\theta$, the forward speed $v$, and the turning rate $\omega$ as inputs.
 detail: |-
   $$\dot{x} = v \cos\theta, \qquad \dot{y} = v \sin\theta, \qquad \dot{\theta} = \omega.$$
-is: [nonholonomic_constraint]
-is_not: [brocketts_condition]
+is: [
+  nonholonomic_constraint,
+  pfaffian_constraint
+]
+is_not: [
+  brocketts_condition,
+  linear_constraint
+]
 why:
   nonholonomic_constraint: |-
     A unicycle rolling without slipping is held by a nonholonomic constraint: the wheel cannot slide sideways, so its velocity is along its heading,
@@ -23,4 +29,10 @@ why:
     $$(-\varepsilon \sin\theta_0, \ \varepsilon \cos\theta_0, \ 0)$$
 
     is not attained, however small $\varepsilon$ is.
+  pfaffian_constraint: |-
+    A unicycle rolling without slipping is held by a Pfaffian constraint, because its no-sideways-sliding constraint is linear in the velocity $\dot{\vect{q}} = (\dot{x}, \dot{y}, \dot{\theta})$:
+
+    $$\begin{bmatrix} \sin\theta & -\cos\theta & 0 \end{bmatrix} \dot{\vect{q}} = 0.$$
+  linear_constraint: >-
+    The constraint $\dot{x} \sin\theta - \dot{y} \cos\theta = 0$ on a unicycle rolling without slipping is not a linear constraint, because its coefficients $\sin\theta$ and $-\cos\theta$ depend on the heading $\theta$, so the constraint is not linear in $(x, y, \theta, \dot{x}, \dot{y}, \dot{\theta})$.
 ---

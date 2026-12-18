@@ -79,6 +79,12 @@ import { zetaWidget } from "./figures/zeta";
 import { interpolation } from "./figures/interpolation";
 import { localExtremum } from "./figures/local_extremum";
 import { trackingRendezvous } from "./figures/tracking_rendezvous";
+import { fractionQuotient } from "./figures/fraction_quotient";
+import { fourierSpectrum } from "./figures/fourier_spectrum";
+import { gammaFunction } from "./figures/gamma_function";
+import { laurentFourier } from "./figures/laurent_fourier";
+import { pfaffianConstraint } from "./figures/pfaffian_constraint";
+import { transferProperness } from "./figures/transfer_properness";
 import { FigureEnv, Widget } from "./figures/widget";
 
 const WIDGETS: Record<string, Widget> = {
@@ -145,6 +151,12 @@ const WIDGETS: Record<string, Widget> = {
   "interpolation": interpolation,
   "local-extremum": localExtremum,
   "tracking-rendezvous": trackingRendezvous,
+  "fraction-quotient": fractionQuotient,
+  "fourier-spectrum": fourierSpectrum,
+  "gamma-function": gammaFunction,
+  "laurent-fourier": laurentFourier,
+  "pfaffian-constraint": pfaffianConstraint,
+  "transfer-properness": transferProperness,
 };
 
 /** Fills the math labels of a figure's controls (mathLabel in ./figures/widget.ts) once MathJax can typeset them. */

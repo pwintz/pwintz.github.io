@@ -13,6 +13,7 @@ figure:
     The Bode plot (left) and the Nyquist plot (right: $\omega > 0$ solid, $\omega < 0$ dashed) of $L(s) = 2/(s - 1)$ (blue), the point $-1$, and the frequency $\omega$ and the value $L(i \omega)$ (orange).
     Set $\omega$.
   alt: "The Bode plot of 2/(s - 1), whose phase rises from -180 degrees to -90 degrees, and its Nyquist plot, the circle of radius 1 about -1, which encircles -1 once counterclockwise, so the closed loop is stable. The frequency can be changed, and its point is marked on both plots."
+is_not: [positive_real]
 values:
   sensitivity_function: '$S(s) = (s - 1)/(s + 1)$'
   complementary_sensitivity_function: '$T(s) = 2/(s + 1)$'
@@ -20,6 +21,7 @@ values:
     The magnitude $20 \log_{10} 2 - 10 \log_{10}(1 + \omega^2)$ decibels, the same as for $2/(s + 1)$, and the phase $-180^{\circ} + \arctan(\omega)$, rising from $-180^{\circ}$ to $-90^{\circ}$
   nyquist_plot: |-
     The circle of radius $1$ about $-1$, traced once counterclockwise around $-1$ as $\omega$ goes from $-\infty$ to $\infty$
+is: [proper_transfer_function]
 why:
   sensitivity_function: >-
     The sensitivity function of the loop $L(s) = 2/(s - 1)$ is $S = 1/(1 + L) = (s - 1)/(s + 1)$, whose magnitude $\abs{S(i \omega)} = 1$ at every frequency: the feedback stabilizes the loop but does not reduce the effect of disturbances at any frequency.
@@ -31,4 +33,9 @@ why:
   nyquist_plot: >-
     The Nyquist plot of $L(s) = 2/(s - 1)$ encircles $-1$ once counterclockwise, so $N = -1$, and $L$ has one pole in the right half-plane, so $P = 1$.
     By the Nyquist criterion, the closed loop has $Z = N + P = 0$ poles in the right half-plane, which agrees with its only pole, $s = -1$.
+  proper_transfer_function: >-
+    The transfer function $L(s) = 2/(s - 1)$ is proper, because its numerator has degree $0$, which is at most the degree $1$ of its denominator.
+  positive_real: |-
+    The transfer function $L(s) = 2/(s - 1)$ is not positive real, because its pole $1$ is in the right half-plane.
+    Its real part $\operatorname{Re}\bigl(L(i \omega)\bigr) = -2/(1 + \omega^2)$ is also negative at every frequency.
 ---

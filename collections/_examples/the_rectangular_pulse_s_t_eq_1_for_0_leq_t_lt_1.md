@@ -15,9 +15,20 @@ figure:
 values:
   autocorrelation: '$R_s(\tau) = 1 - \abs{\tau}$ for $\abs{\tau} \leq 1$, and $R_s(\tau) = 0$ otherwise'
   matched_filter: '$h(t) = 1$ for $0 < t \leq 1$, and $h(t) = 0$ otherwise'
+  fourier_series: 'Undefined'
+  fourier_transform: '$\hat{s}(\omega) = 2 e^{-i \omega / 2} \sin(\omega / 2) / \omega$'
 why:
   autocorrelation: >-
     The autocorrelation of the rectangular pulse of width $1$ is $R_s(\tau) = 1 - \abs{\tau}$ for $\abs{\tau} \leq 1$, because $s(t) \, s(t + \tau)$ is $1$ where the pulse and its shifted copy overlap, on an interval of length $1 - \abs{\tau}$, and $0$ elsewhere.
   matched_filter: >-
     The matched filter for the rectangular pulse of width $1$ has the impulse response $h(t) = s(1 - t)$, which is $1$ for $0 < t \leq 1$: the pulse reversed in time is the same pulse, apart from its endpoints.
+  fourier_series: |-
+    The rectangular pulse $s(t)$ has no Fourier series, because it is not periodic: it is $1$ on $[0, 1)$ and $0$ everywhere else.
+    Repeating the pulse with a period $T > 1$ gives a periodic signal, whose Fourier series exists.
+  fourier_transform: |-
+    The Fourier transform of the rectangular pulse $s(t)$ is defined, because $\int_{-\infty}^{\infty} \abs{s(t)} \dt = 1$ is finite:
+
+    $$\hat{s}(\omega) = \int_0^1 e^{-i \omega t} \dt = \frac{1 - e^{-i \omega}}{i \omega} = e^{-i \omega / 2} \, \frac{2 \sin(\omega / 2)}{\omega}$$
+
+    for $\omega \neq 0$, and $\hat{s}(0) = 1$.
 ---

@@ -5,15 +5,20 @@ level: undergraduate
 is: [
   passive,
   lossless,
-  positive_real
+  positive_real,
+  proper_transfer_function,
+  strictly_proper_transfer_function
 ]
 is_not: [
   strictly_positive_real,
   input_strictly_passive,
   output_strictly_passive,
   strictly_passive,
-  input_to_state_stable
+  input_to_state_stable,
+  biproper_transfer_function
 ]
+values:
+  relative_degree: '$1$'
 why:
   positive_real: >-
     The integrator $\dot{x} = u$, $y = x$, with the transfer function $1/s$, is positive real: its only pole, $s = 0$, is simple with the residue $1 > 0$, and $\operatorname{Re}\bigl(1/(i \omega)\bigr) = 0$ for every $\omega \neq 0$.
@@ -31,4 +36,13 @@ why:
     The integrator is not input strictly passive, because $\dot{V} = u y$ exactly, with $V = \frac{1}{2} x^2$, leaving no margin $\varepsilon u^2$.
   output_strictly_passive: >-
     The integrator is not output strictly passive, because $\dot{V} = u y$ exactly, with $V = \frac{1}{2} x^2$, leaving no margin $\varepsilon y^2$.
+  proper_transfer_function: >-
+    The integrator $\dot{x} = u$, $y = x$ has the proper transfer function $G(s) = 1/s$, because its numerator has degree $0$, which is at most the degree $1$ of its denominator.
+  strictly_proper_transfer_function: |-
+    The integrator $\dot{x} = u$, $y = x$ has the strictly proper transfer function $G(s) = 1/s$, because its numerator has degree $0$, which is less than the degree $1$ of its denominator.
+    In its state-space form, $D = 0$: the input $u$ does not appear in the output $y = x$.
+  biproper_transfer_function: >-
+    The integrator $\dot{x} = u$, $y = x$ does not have a biproper transfer function, because the numerator of $G(s) = 1/s$ has degree $0$ and its denominator has degree $1$.
+  relative_degree: >-
+    The integrator $\dot{x} = u$, $y = x$ has relative degree $1$, because the input appears after differentiating the output once: $\dot{y} = u$.
 ---

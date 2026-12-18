@@ -19,10 +19,19 @@ figure:
   caption: |-
     The gain $\abs{H(i \omega)}$ of the filter $H(s) = 1/(s + 1)$ against the angular frequency $\omega$, and the level $1/\sqrt{2}$ (dashed).
   alt: "The gain of the filter H(s) = 1/(s + 1), which is 1 at ω = 0 and falls toward 0 as ω grows, passing the level 1/√2 at the cutoff ω = 1."
-is: [low_pass_filter]
-is_not: [high_pass_filter]
+is: [
+  low_pass_filter,
+  proper_transfer_function,
+  strictly_proper_transfer_function,
+  positive_real
+]
+is_not: [
+  high_pass_filter,
+  biproper_transfer_function
+]
 values:
   bandwidth_system: '$\omega_B = 1$ rad/s, or $f_B = 1/(2 \pi) \approx 0.16$ Hz'
+  relative_degree: '$1$'
 why:
   low_pass_filter: >-
     The filter with transfer function $H(s) = 1/(s + 1)$ is a low-pass filter, because its gain $\abs{H(i \omega)} = 1/\sqrt{1 + \omega^2}$ is close to $1$ for $\omega$ much smaller than $1$ and decreases toward $0$ as $\omega$ increases.
@@ -30,4 +39,15 @@ why:
     The filter with transfer function $H(s) = 1/(s + 1)$ is not a high-pass filter, because its gain $1/\sqrt{1 + \omega^2}$ is largest at the frequency $0$.
   bandwidth_system: >-
     The bandwidth of the filter with transfer function $H(s) = 1/(s + 1)$ is $\omega_B = 1$ rad/s, because its gain $1/\sqrt{1 + \omega^2}$ is largest at $\omega = 0$, where it is $1$, and equals $1/\sqrt{2}$ at $\omega = 1$.
+  proper_transfer_function: >-
+    The filter with transfer function $H(s) = 1/(s + 1)$ is proper, because its numerator has degree $0$, which is at most the degree $1$ of its denominator.
+  strictly_proper_transfer_function: |-
+    The filter with transfer function $H(s) = 1/(s + 1)$ is strictly proper, because its numerator has degree $0$, which is less than the degree $1$ of its denominator.
+    Its gain $\abs{H(i \omega)} = 1/\sqrt{1 + \omega^2}$ tends to $0$ as $\omega \to \infty$.
+  biproper_transfer_function: >-
+    The filter with transfer function $H(s) = 1/(s + 1)$ is not biproper, because its numerator has degree $0$ and its denominator has degree $1$, so $H(s) \to 0$ as $\abs{s} \to \infty$.
+  positive_real: >-
+    The filter with transfer function $H(s) = 1/(s + 1)$ is positive real, because its only pole, $-1$, is in the left half-plane, and $\operatorname{Re}\bigl(H(i \omega)\bigr) = 1/(1 + \omega^2) > 0$ for every $\omega$.
+  relative_degree: >-
+    The filter with transfer function $H(s) = 1/(s + 1)$ has relative degree $1$, because its denominator has degree $1$ and its numerator has degree $0$.
 ---

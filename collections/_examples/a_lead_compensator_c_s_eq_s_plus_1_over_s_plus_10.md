@@ -7,13 +7,16 @@ description: >-
 is: [
   dynamic_feedback,
   linear_controller,
-  lead_compensator
+  lead_compensator,
+  proper_transfer_function,
+  biproper_transfer_function
 ]
 is_not: [
   static_feedback,
   proportional_derivative_control,
   lag_compensator,
-  pid_control
+  pid_control,
+  strictly_proper_transfer_function
 ]
 why:
   dynamic_feedback: >-
@@ -33,4 +36,11 @@ why:
     The controller $C(s) = (s + 1)/(s + 10)$ is not a lag compensator, because its pole at $s = -10$ is farther from the origin than its zero at $s = -1$, but a lag compensator has its pole closer to the origin than its zero.
   pid_control: >-
     The lead compensator $C(s) = (s + 1)/(s + 10)$ is not PID control, because $C(s)$ has a pole at $s = -10$, but the transfer function $k_p + k_i/s + k_d s$ of a PID controller has no pole other than $s = 0$.
+  proper_transfer_function: >-
+    The controller $C(s) = (s + 1)/(s + 10)$ is proper, because its numerator and its denominator both have degree $1$.
+  biproper_transfer_function: |-
+    The controller $C(s) = (s + 1)/(s + 10)$ is biproper, because its numerator and its denominator both have degree $1$.
+    Its gain tends to $1$ at high frequencies, and its inverse $(s + 10)/(s + 1)$ is proper too.
+  strictly_proper_transfer_function: >-
+    The controller $C(s) = (s + 1)/(s + 10)$ is not strictly proper, because its numerator has the same degree as its denominator, so $C(s) \to 1$, not $0$, as $\abs{s} \to \infty$.
 ---
