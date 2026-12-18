@@ -1,6 +1,19 @@
 ---
 title: '$f \mapsto f(0)$'
 level: undergraduate
+figure:
+  widget: function-plot
+  aspect: 16 / 9
+  params:
+    x: [-3, 3]
+    y: [-2.2, 2.2]
+    curves:
+      - { f: "cos(x) + 0.5", label: f, label_at: -1.6 }
+      - { f: "x/2 - 1", label: g }
+    points:
+      - { at: [0, 1.5], color: 0, label: 'f(0)', label_side: nw }
+      - { at: [0, -1], color: 1, label: 'g(0)', label_side: se }
+  alt: "The graphs of two functions f and g, with the numbers f(0) = 1.5 and g(0) = -1 marked where the graphs cross the y-axis."
 is: [
   function,
   functional,

@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'The set of points $(t, 2t)$ in the plane such that $t \geq 0$'
 level: high-school
 is: [ray]

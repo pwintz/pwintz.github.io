@@ -6,7 +6,7 @@ import { assertClose } from "./helpers";
 import { chebyshevLegLabels, colorNameAndValue, distance, distanceLine, distanceLines, distanceName, unitBall } from "../src/figures/distances";
 import { dot, dotLines, productRectangles, projectionFoot, rectangleKeyTex, boxFits, tipLabel } from "../src/figures/dot_product";
 import { cubicStep, cubicStepLines, cubicValues, eulerValues, rotationStepLines, rotationStepMatrix, rotationValues, stepFactor, stepLines, stepSlopes } from "../src/figures/euler_method";
-import { complexTex, evalPoly, numericRoots, parseCoefficients, polyTex, rootLines } from "../src/figures/polynomial_roots";
+import { cfTex, complexTex, evalPoly, exactRootNear, numericRoots, parseCoefficients, planeRanges, polyTex, rootChecks, sumLines } from "../src/figures/polynomial_roots";
 import { fraction } from "../src/matrix/fraction";
 import { snapDecimals } from "../src/figures/widget";
 
@@ -124,27 +124,41 @@ test("the roots of polynomials", () => {
   assert.equal(polyTex(F(-1, 0, 0, 1)), "-x^{3} + 1");
   assert.equal(polyTex([fraction(1, 3), fraction(0), fraction(-1)]), "(1/3)x^{2} - 1");
   assert.equal(polyTex([fraction(1, 2), fraction(0), fraction(-1)]), "0.5x^{2} - 1");
-  assert.deepEqual(rootLines(F(1, -3, 2)).lines, [
-    "= \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}",
-    "= \\frac{3 \\pm \\sqrt{(-3)^2 - 4(1)(2)}}{2(1)}",
-    "= \\frac{3 \\pm \\sqrt{1}}{2}",
-    "= \\frac{3 \\pm 1}{2}",
-    "= 2 \\text{ or } 1",
+  assert.equal(polyTex(F(1, -3, 2), "(2)"), "(2)^{2} - 3(2) + 2");
+  const lines = (...c: number[]) => rootChecks(F(...c)).checks.map(({ block: b }) => [b.left, ...b.lines]);
+  assert.deepEqual(lines(1, -3, 2), [
+    ["p(1)", "= (1)^{2} - 3(1) + 2", "= 1 - 3 + 2", "= 0"],
+    ["p(2)", "= (2)^{2} - 3(2) + 2", "= 4 - 6 + 2", "= 0"],
   ]);
-  assert.deepEqual(rootLines(F(1, -2, 5)).lines.slice(-2), ["= \\frac{2 \\pm 4 i}{2}", "= 1 \\pm 2i"]);
-  assert.deepEqual(rootLines(F(1, 0, 1)).lines.slice(-1), ["= \\pm i"]);
-  assert.deepEqual(rootLines(F(1, -2, 1)).lines.slice(-1), ["= 1 \\quad \\text{(a double root)}"]);
-  assert.deepEqual(rootLines(F(1, -3, 1)).lines.slice(-1), ["\\approx 2.62 \\text{ or } 0.38"]);
-  assert.deepEqual(rootLines(F(2, -1)).lines, ["= -\\frac{b}{a} = -\\frac{-1}{2} = 0.5"]);
+  assert.deepEqual(lines(1, -2, 5), [
+    ["p(1 + 2i)", "= (1 + 2i)^{2} - 2(1 + 2i) + 5", "= (-3 + 4i) + (-2 - 4i) + 5", "= 0"],
+    ["p(1 - 2i)", "= (1 - 2i)^{2} - 2(1 - 2i) + 5", "= (-3 - 4i) + (-2 + 4i) + 5", "= 0"],
+  ]);
+  assert.deepEqual(lines(1, -2, 1), [["p(1)", "= (1)^{2} - 2(1) + 1", "= 1 - 2 + 1", "= 0"]], "a double root, once");
+  assert.deepEqual(rootChecks(F(1, -2, 1)).roots, [[1, 0], [1, 0]]);
+  assert.deepEqual(lines(2, -1), [["p(0.5)", "= 2(0.5) - 1", "= 1 - 1", "= 0"]]);
+  assert.equal(cfTex(exactRootNear(F(1, 0, 1), [0, 1])!), "i");
+  const golden = rootChecks(F(1, -3, 1)).checks;
+  assert.ok(golden.every(c => c.rounded));
+  assert.deepEqual(golden[0].block.lines.slice(-1), ["\\approx 0"]);
+  assert.equal(golden[0].block.left, "p(0.38)");
+  assert.ok(rootChecks(F(1, -3, 2)).checks.every(c => !c.rounded));
+  assert.deepEqual(rootChecks(F(1, -2, 1)).checks.map(c => c.multiplicity), [2]);
+  assert.deepEqual(rootChecks(F(1, -1), (t, k) => `[${t}]${k}`).checks[0].block, { left: "p([1]0)", lines: ["= ([1]0) - 1", "= 1 - 1", "= 0"] });
+  assert.deepEqual(sumLines("=", ["(1.5 + 2i)", "-(3 + 4i)", "5"], 14), ["= (1.5 + 2i)", "\\phantom{=} - (3 + 4i) + 5"]);
   // x³ − 1: the root 1, and −1/2 ± (√3/2)i.
   const cube = numericRoots([1, 0, 0, -1]);
   assert.equal(cube.length, 3);
   for (const r of cube) assertClose(Math.hypot(...evalPoly([1, 0, 0, -1], r)), 0, 1e-9);
   assert.deepEqual(cube.map(r => complexTex(r)), ["-0.50 - 0.87i", "-0.50 + 0.87i", "1.00"]);
-  assert.deepEqual(rootLines(F(1, 0, 0, -1)).lines, ["\\approx -0.50 \\pm 0.87i, \\quad 1.00"]);
+  assert.deepEqual(rootChecks(F(1, 0, 0, -1)).checks.map(c => c.block.left), ["p(-0.50 + 0.87i)", "p(-0.50 - 0.87i)", "p(1)"]);
   // (x − 1)(x − 2)(x + 3)(x + 1) = x⁴ + x³ − 7x² − x + 6
   assert.deepEqual(numericRoots([1, 1, -7, -1, 6]).map(r => Number(r[0].toFixed(6))), [-3, -1, 1, 2]);
   assert.deepEqual(parseCoefficients(["0", "1"]), { bad: 0 });
+  // Around the roots and 0, with a margin: not centered on 0.
+  assert.deepEqual(planeRanges([[-3, 0], [1, 1], [1, -1]]), [[-3.8, 1.8], [-2, 2]]);
+  assert.deepEqual(planeRanges([[10, 0]]), [[-2, 12], [-2, 2]]);
+  assert.deepEqual(rootChecks(F(1, 0, 1), undefined, true).checks, [], "x² + 1 has no real roots");
   assert.deepEqual(parseCoefficients(["1", "x"]), { bad: 1 });
 });
 

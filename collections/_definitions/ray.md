@@ -1,5 +1,4 @@
 ---
-published: false
 title: Ray
 term: ray
 applies_to: geometric figures
@@ -20,9 +19,9 @@ levels:
         y: [-1, 3]
         grid: false
         shapes:
-          - { segment: [[0, 0.5], [40, 15.5]] }
-          - { point: [0, 0.5], label: A }
-          - { point: [2, 1.25], label: B }
+          - { ray: [A, B] }
+          - { point: [0, 0.5], name: A, label: A }
+          - { point: [2, 1.25], name: B, label: B, drag: true, away_from: A }
       caption: |-
         The ray $\overrightarrow{AB}$, which continues past the edge of the picture.
       alt: "A ray that starts at a point A, passes through a point B, and extends without end."

@@ -2,9 +2,27 @@
 published: false
 title: Vector Bundle
 term: vector bundle
-applies_to: manifolds and topological spaces
+applies_to: manifolds
 synonyms: []
 levels:
+  undergraduate:
+    context: smooth curves in $\reals^n$
+    text: |-
+      Consider a curve $C$ in $\reals^n$ and natural numbers $m$ and $d$.
+      Consider continuous functions
+
+      $$\vect{v}_1, \vect{v}_2, \dots, \vect{v}_d : C \to \reals^m$$
+
+      such that the vectors $\vect{v}_1(p), \vect{v}_2(p), \dots, \vect{v}_d(p)$ are linearly independent for each $p \in C$.
+      For each $p \in C$, let $V_p \subset \reals^m$ be the vector space spanned by $\vect{v}_1(p), \vect{v}_2(p), \dots, \vect{v}_d(p)$.
+      Then, the set
+
+      $$\setdef{(p, \vect{v}) \suchthat p \in C,~\vect{v} \in V_p}$$
+
+      is called a _vector bundle_ over $C$.
+      
+    caveat: >-
+      In general, a vector bundle attaches a vector space of the same dimension to each point of a space, and the attached spaces need not be tangent spaces.
   graduate:
     context: differential geometry
     text: |-

@@ -1,13 +1,12 @@
 ---
-published: false
 title: Polynomial vs. Polynomial Function vs. Polynomial Equation
 kind: siblings
 areas: [numbers, language]
 summary: >
   "[Polynomial](/dictionary/definitions/polynomial)" is used for three related objects that are easy to conflate.
   A polynomial is an expression, such as $x^2 - 1$.
-  A [polynomial function](/dictionary/definitions/polynomial-function) assigns an output to each input using a polynomial.
-  A [polynomial equation](/dictionary/definitions/polynomial-equation), such as $x^2 - 1 = 0$, is a statement to be solved.
+  A [polynomial function](/dictionary/definitions/polynomial-function) assigns each input (in a given [domain](/dictionary/definitions/domain)) to an output using a polynomial.
+  A [polynomial equation](/dictionary/definitions/polynomial-equation), such as $x^2 - 1 = 0$, is a statement that may be solved by particular values of $x$.
 terms:
   - polynomial
   - polynomial_function

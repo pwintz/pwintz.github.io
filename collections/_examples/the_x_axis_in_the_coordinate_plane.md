@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'The $x$-axis in the coordinate plane'
 level: high-school
 is: [line]

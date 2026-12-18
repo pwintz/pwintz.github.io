@@ -1,13 +1,25 @@
 ---
-published: false
 title: Root of a Polynomial
 term: root (of a polynomial)
 applies_to: polynomials
 levels:
   high-school:
     text: |-
-      Consider a [polynomial](/dictionary/definitions/polynomial) $p$.
-      A _root_ of $p$ is a number $a$, real or complex, such that
+      Consider a [polynomial](/dictionary/definitions/polynomial) $p$ with real [coefficients](/dictionary/definitions/coefficient).
+      A _root_ of $p$ is a [real number](/dictionary/definitions/real-number) $a$ such that
+
+      $$p(a) = 0.$$
+    figure:
+      widget: polynomial-roots
+      params:
+        coefficients: [1, -1, -2]
+        complex: false
+      caption: |-
+        The real roots of a polynomial $p$, on its graph.
+  undergraduate:
+    text: |-
+      Consider a [polynomial](/dictionary/definitions/polynomial) $p$ with real or [complex](/dictionary/definitions/complex-number) [coefficients](/dictionary/definitions/coefficient).
+      A _root_ of $p$ is a complex number $a$ such that
 
       $$p(a) = 0.$$
     figure:
@@ -16,19 +28,13 @@ levels:
         coefficients: [1, -2, 5]
       caption: |-
         The roots of a polynomial $p$, on its graph and in the complex plane.
-  undergraduate:
+  graduate:
     context: algebra
     text: |-
       Consider a [polynomial](/dictionary/definitions/polynomial) $p$ with [coefficients](/dictionary/definitions/coefficient) in a [field](/dictionary/definitions/field) $F$, and a field $E$ that contains $F$.
       A _root_ of $p$ in $E$ is an element $a \in E$ such that
 
       $$p(a) = 0.$$
-    figure:
-      widget: polynomial-roots
-      params:
-        coefficients: [1, 0, 0, -1]
-      caption: |-
-        The roots of a polynomial $p$, on its graph and in the complex plane.
 properties:
   - |-
     A polynomial can have no roots in the field $F$ of its coefficients but have roots in a larger field $E$.

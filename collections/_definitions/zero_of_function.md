@@ -1,5 +1,4 @@
 ---
-published: false
 title: Zero of a Function
 term: zero (of a function)
 applies_to: functions and equations
@@ -13,7 +12,7 @@ levels:
       $$f(x) = 0.$$
   undergraduate:
     text: |-
-      Consider a function $f : X \to Y$, where $Y$ contains a zero element, such as $\reals$, $\complexes$, or a [vector space](/dictionary/definitions/vector-space).
+      Consider a function $f : X \to Y$, where $Y$ contains a [zero element](/dictionary/definitions/identity-element), such as $\reals$, $\complexes$, or a [vector space](/dictionary/definitions/vector-space).
       A _zero_ of $f$ is a point $x \in X$ such that
 
       $$f(x) = 0.$$

@@ -1,7 +1,6 @@
 ---
-published: false
 title: '$i$, for the polynomial $x^2 + 1$ with real coefficients'
-level: high-school
+level: undergraduate
 description: >-
   The imaginary unit $i$ is the complex number such that $i^2 = -1$.
 is: [root_of_polynomial]

@@ -12,6 +12,7 @@
 //   name:        the function's name (TeX, default "f"); `domain_name` and `codomain_name` name the sets
 //                (default "X" and "Y").
 //   edit:        menus in the panel beside the figure that set each output f(x) (default false).
+//   edit_sets:   boxes in the panel to type the domain and the codomain in, such as "1, 2, 3" (default false).
 //   codomains:   a list of codomains to choose from in a menu, such as [["4", "5"], ["4", "5", "6", "7"]].
 //                When a smaller codomain leaves out an output, that output moves to the nearest element of
 //                the new codomain, and the readout says so.
@@ -108,6 +109,36 @@ export function listWords(items: string[], last = "and"): string {
   if (items.length <= 1) return items.join("");
   if (items.length === 2) return `${items[0]} ${last} ${items[1]}`;
   return `${items.slice(0, -1).join(", ")}, ${last} ${items[items.length - 1]}`;
+}
+
+/** The most elements a typed set can have, so that its dots fit in the figure. */
+export const MAX_SET_SIZE = 7;
+
+/**
+ * The elements of a set typed as "1, 2, 3" (each 1 to 3 letters or digits, separated by commas or spaces), or what is
+ * wrong with the text.
+ */
+export function parseSetText(text: string): string[] | string {
+  const items = text.split(/[,\s]+/).filter(t => t !== "");
+  if (items.length === 0) return "Type at least one element, such as 1, 2, 3.";
+  const bad = items.find(t => !/^[A-Za-z0-9]{1,3}$/.test(t));
+  if (bad !== undefined) return "Each element is 1 to 3 letters or digits, separated by commas.";
+  if (new Set(items).size < items.length) return "A set lists each element once.";
+  if (items.length > MAX_SET_SIZE) return `The figure shows sets of at most ${MAX_SET_SIZE} elements.`;
+  return items;
+}
+
+/** The outputs for a new domain: each input that was in the old domain keeps its output; each new one maps to an element of the codomain, in turn. */
+export function mapForDomain(old: Map<string, string>, domain: string[], codomain: string[]): string[] {
+  return domain.map((x, i) => {
+    const y = old.get(x);
+    return y !== undefined && codomain.includes(y) ? y : codomain[i % codomain.length];
+  });
+}
+
+/** The outputs in a new codomain: each output that isn't in it moves to the element in the same place (or the last). */
+export function fitByPosition(map: string[], oldCodomain: string[], codomain: string[]): string[] {
+  return map.map(y => (codomain.includes(y) ? y : codomain[Math.min(Math.max(0, oldCodomain.indexOf(y)), codomain.length - 1)]));
 }
 
 /** TeX for a finite set, such as \setdef{1, 2}, or \varnothing. */
@@ -234,14 +265,76 @@ export const setMap: Widget = env => {
       });
     codomainMenu.setAttribute("aria-label", `Codomain ${codomainName}`);
   }
-  if (p.edit === true) {
-    heading("Definition of", name);
-    domain.forEach((x, i) => {
+  // Boxes to type the domain and the codomain in, such as "1, 2, 3".
+  if (p.edit_sets === true) {
+    heading("Sets");
+    const setBox = (setName: string, get: () => string[], set: (items: string[]) => void) => {
+      const label = document.createElement("label");
+      label.className = "dict-figure__select";
+      label.innerHTML = '<span><span class="dict-figure__math-label"></span></span>';
+      mathLabels.push({ el: label.querySelector<HTMLElement>(".dict-figure__math-label")!, tex: `${setName} =` });
+      const input = document.createElement("input");
+      Object.assign(input, { type: "text", autocomplete: "off", spellcheck: false, value: get().join(", ") });
+      input.className = "dict-figure__field dict-figure__set-field";
+      input.setAttribute("aria-label", `The elements of ${setName}, separated by commas`);
+      input.addEventListener("input", () => {
+        const parsed = parseSetText(input.value);
+        input.setAttribute("aria-invalid", String(typeof parsed === "string"));
+        if (typeof parsed === "string") { note = parsed; env.redraw(); return; }
+        note = "";
+        set(parsed);
+        panelFixed = false;
+        env.redraw();
+      });
+      label.append(input);
+      options.append(label);
+    };
+    setBox(domainName, () => domain, items => {
+      domain = items;
+      map = mapForDomain(oldDomainMap(), domain, codomain);
+      for (const x of [...chosenA]) if (!domain.includes(x)) chosenA.delete(x);
+      buildOutputMenus();
+    });
+    setBox(codomainName, () => codomain, items => {
+      const old = codomain;
+      codomain = items;
+      const fit = fitByPosition(map, old, codomain);
+      note = domain.filter((_, i) => fit[i] !== map[i])
+        .map(x => {
+          const i = domain.indexOf(x);
+          return `${tex(`${name}(${x})`)} was ${tex(map[i])}, which is not in the new codomain, so it is now ${tex(fit[i])}.`;
+        }).join(" ");
+      map = fit;
+      for (const y of [...chosenB]) if (!codomain.includes(y)) chosenB.delete(y);
+      buildOutputMenus();
+    });
+  }
+  /** The output of each input, by name, before a change to the domain. */
+  const oldDomainMap = () => new Map(outputDomain.map((x, i) => [x, map[i]]));
+  // The domain that the output menus were made for.
+  let outputDomain = domain;
+  let outputLabels: HTMLElement[] = [];
+  /** The menus that set each output f(x), one per input, remade when the domain or the codomain changes. */
+  function buildOutputMenus() {
+    if (p.edit !== true) return;
+    for (const l of outputLabels) {
+      const i = mathLabels.findIndex(m => l.contains(m.el));
+      if (i >= 0) mathLabels.splice(i, 1);
+      l.remove();
+    }
+    outputMenus.length = 0;
+    outputDomain = domain;
+    outputLabels = domain.map((x, i) => {
       const m = menu("", `${name}(${x}) =`, codomain.map((y): [string, string] => [y, y]), map[i], v => { map[i] = v; note = ""; });
       m.setAttribute("aria-label", `${name}(${x})`);
       outputMenus.push(m);
+      return m.parentElement!;
     });
+    // The note stays last, below the menus.
+    if (noteLine.parentElement === options) options.append(noteLine);
   }
+  if (p.edit === true) heading("Definition of", name);
+  buildOutputMenus();
   if (options.childElementCount) {
     options.append(noteLine);
     panel.append(options);

@@ -26,11 +26,15 @@
 //     curve: ["x(t)", "y(t)"]  a parametric curve, for t in `t: [a, b]` (numbers or formulas such as "2 pi");
 //                              `closed: true` joins its ends; `arrow: true` puts an arrowhead at its end,
 //                              such as on an arc that shows the direction of a rotation.
-//     segment: [[x, y], [x, y]]
+//     segment: [[x, y], [x, y]]   (an end can be the `name` of a point instead, such as "A")
+//     ray: [[x, y], [x, y]]    the ray from the first point through the second, past the edge of the view (each end
+//                              a point or the `name` of a point).
 //     line: [[x, y], [dx, dy]] the whole line through a point, in a direction.
 //     halfplane: [[x, y], [nx, ny]]  the points p such that (p − (x, y)) · (nx, ny) ≤ 0.
 //     vector: [x, y] (from the origin) or [[x0, y0], [x1, y1]]
-//     point: [x, y]            a dot; `open: true` for a hollow one.
+//     point: [x, y]            a dot; `open: true` for a hollow one. `name: B` lets other shapes use it in place of
+//                              coordinates, and `drag: true` lets the reader drag it (within the view, and, with
+//                              `away_from: A`, never onto the point named A), with an instruction until they do.
 //     interval: [a, b]         a thick segment on the x-axis (or at `height` above it), with `ends`
 //                              such as "[)" (filled or hollow dots; a space for none).
 //     trajectory: [x0, y0]     the solution of the `field` from (x0, y0), for the time `t: T` (negative
@@ -53,7 +57,8 @@ import { PLOT_COLORS } from "./function_plot";
 import { Pt, circlePoints } from "./geometry";
 import { addAnimation } from "./animation";
 import { AXIS_COLOR } from "./plot2d";
-import { pointGap, Widget, addButton, anchorsAround, labelFont, pointAnchors, showReadout, sideDirection } from "./widget";
+import { pointGap, Widget, addButton, anchorsAround, labelFont, pointAnchors, showInstruction, showReadout, sideDirection, texHTML } from "./widget";
+import { enableDrag } from "../common/drag_points";
 
 type Matrix = [[number, number], [number, number]];
 // The radius of a point's dot, in pixels.
@@ -64,11 +69,12 @@ export interface ShapeSpec {
   circle?: [number, number, number];
   polygon?: Pt[]; fill?: boolean; edges?: number[];
   curve?: [string, string]; t?: [number | string, number | string] | number; closed?: boolean; samples?: number; arrow?: boolean;
-  segment?: [Pt, Pt];
+  segment?: [Pt | string, Pt | string];
+  ray?: [Pt | string, Pt | string];
   line?: [Pt, Pt];
   halfplane?: [Pt, Pt];
   vector?: Pt | [Pt, Pt];
-  point?: Pt;
+  point?: Pt; name?: string; drag?: boolean; away_from?: string;
   interval?: [number, number]; ends?: string; height?: number;
   trajectory?: Pt;
   open?: boolean; color?: number; dash?: boolean; label?: string; label_at?: Pt; label_side?: string; map?: Matrix; words?: boolean;
@@ -201,6 +207,17 @@ export function integrate(f: (p: Pt) => Pt, x0: Pt, T: number, h = 0.01, bound =
 const v3 = ([x, y]: Pt): Vec3 => [x, y, 0];
 const DASH = [7, 5];
 
+/** Where a dragged point goes: the pointer's place, kept inside the view and at least 0.3 from `away` (if given). */
+export function dragTo(q: Pt, xRange: [number, number], yRange: [number, number], away: Pt | null): Pt {
+  const margin = 0.02 * Math.min(xRange[1] - xRange[0], yRange[1] - yRange[0]);
+  let r: Pt = [Math.min(xRange[1] - margin, Math.max(xRange[0] + margin, q[0])), Math.min(yRange[1] - margin, Math.max(yRange[0] + margin, q[1]))];
+  if (away) {
+    const d: Pt = [r[0] - away[0], r[1] - away[1]], len = Math.hypot(d[0], d[1]), min = 0.3;
+    if (len < min) r = len === 0 ? [away[0] + min, away[1]] : [away[0] + (d[0] * min) / len, away[1] + (d[1] * min) / len];
+  }
+  return r;
+}
+
 export const planeFigure: Widget = env => {
   const p = env.params;
   const numberLine = p.number_line === true;
@@ -290,6 +307,30 @@ export const planeFigure: Widget = env => {
       console.warn(`Plane figure: ${(e as Error).message}`);
     }
   }
+  // Named points, where they are now (dragged or not), for the shapes that use them in place of coordinates.
+  const named = new Map<string, Pt>();
+  for (const sh of shapes) if (sh.point && sh.name) named.set(sh.name, [...sh.point] as Pt);
+  const pointAt = (ref: Pt | string): Pt => (typeof ref === "string" ? named.get(ref) ?? [0, 0] : ref);
+  const draggable = shapes.filter(sh => sh.point && sh.name && sh.drag);
+  let dragged = false;
+  if (draggable.length) {
+    enableDrag<ShapeSpec>(env.canvas, {
+      pick: (x, y) => {
+        let best: ShapeSpec | null = null, bestD = 18;
+        for (const sh of draggable) {
+          const [px, py] = env.scene.project(v3(named.get(sh.name!)!));
+          const d = Math.hypot(px - x, py - y);
+          if (d < bestD) { best = sh; bestD = d; }
+        }
+        return best;
+      },
+      move: (sh, x, y) => {
+        named.set(sh.name!, dragTo(env.scene.unproject2D(x, y), xRange, yRange, sh.away_from ? named.get(sh.away_from) ?? null : null));
+        dragged = true;
+        env.redraw();
+      },
+    });
+  }
   // Curves and trajectories, computed once.
   const curvePoints = new Map<ShapeSpec, Pt[]>();
   for (const sh of shapes) {
@@ -377,8 +418,15 @@ export const planeFigure: Widget = env => {
           arrowhead(pts[k], pts[k + 1], color, 11);
         }
         if (!at && pts.length) at = pts[0];
+      } else if (sh.ray) {
+        const [a0, b0] = sh.ray.map(pointAt);
+        const d: Pt = [b0[0] - a0[0], b0[1] - a0[1]], len = Math.hypot(d[0], d[1]) || 1;
+        const a = map(a0), b = map([a0[0] + (far * d[0]) / len, a0[1] + (far * d[1]) / len]);
+        s.line(v3(a), v3(b), color, 2.5, dash);
+        const [ax, ay] = s.project(v3(a)), [bx, by] = s.project(v3(b));
+        s.avoidSegment(ax, ay, bx, by);
       } else if (sh.segment) {
-        const [a, b] = sh.segment.map(map);
+        const [a, b] = sh.segment.map(pointAt).map(map);
         s.line(v3(a), v3(b), color, 2.5, dash);
         if (label && !sh.label_at) { s.segmentLabel(v3(a), v3(b), label, color, false); continue; }
       } else if (sh.line) {
@@ -404,7 +452,7 @@ export const planeFigure: Widget = env => {
         s.arrow(v3(from), v3(to), color, 2.5, sh.label_at ? undefined : label ?? undefined);
         if (!sh.label_at) continue;
       } else if (sh.point) {
-        const q = map(sh.point);
+        const q = map(sh.name ? named.get(sh.name)! : sh.point);
         drawDot(q, color, sh.open === true);
         if (!at) {
           at = q;
@@ -439,7 +487,8 @@ export const planeFigure: Widget = env => {
       }
     }
     s.finish();
-    showReadout(env, "");
+    if (draggable.length && !dragged) showInstruction(env, `Drag ${draggable.map(sh => texHTML(env, sh.label ?? sh.name!)).join(" or ")}`, "bottom-left");
+    else showReadout(env, "");
 
     function trace(pts: Pt[]): void {
       const c = ctx();

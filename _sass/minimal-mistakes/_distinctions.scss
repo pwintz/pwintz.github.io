@@ -140,6 +140,9 @@ $figure-ink: #2f3542;
   }
 
   .dict-figure__stage { position: relative; }
+  // A part of a figure below its canvas, such as a second plot or a calculation (polynomial_roots.ts).
+  .dict-figure__part { margin-top: 0.6em; }
+  .dict-figure__part[hidden] { display: none; }
 
   // A row of buttons above a figure's canvas, for the choice the figure is about (addChoices in
   // assets/ts/src/figures/widget.ts). The pressed button is filled with its color.
@@ -153,6 +156,12 @@ $figure-ink: #2f3542;
   }
 
   .dict-figure__choices-label { font-weight: bold; }
+  // A row of choices as large as the figure's other text, when the choices are the figure's results (polynomial_roots.ts).
+  .dict-figure__choices--full-size {
+    font-size: 1em;
+    // The choices on a line of their own, below the label.
+    .dict-figure__choices-label { flex-basis: 100%; }
+  }
 
   .dict-figure__choice {
     --choice-color: #{$primary-color};
@@ -209,6 +218,9 @@ $figure-ink: #2f3542;
   // Menus in a box, one per line, in the size of the text around the figure, each menu right after its "=".
   // A grid with the labels right-aligned in one column and the menus in the next, so that the equals signs line up;
   // headings and the note span both columns.
+  // A box to type a set in, such as "1, 2, 3" (set_map.ts: edit_sets).
+  .dict-figure__set-field { width: 9em; font-family: inherit; }
+
   .dict-figure__options {
     display: grid;
     grid-template-columns: max-content minmax(0, max-content);
@@ -235,7 +247,7 @@ $figure-ink: #2f3542;
   // A heading over a group of menus in the options box, such as "Codomain" or "Definition of f".
   .dict-figure__options-heading {
     margin: 0.6em 0 -0.15em;
-    font-size: $type-size-6;
+    font-size: 1em;
     font-weight: 600;
     line-height: 1.3;
 
@@ -722,6 +734,8 @@ $figure-ink: #2f3542;
     border-radius: 6px;
   }
   select.dict-figure__field { width: auto; padding: 0.1rem 0.3rem; cursor: pointer; }
+  // A box whose value can't be used (polynomial_roots.ts: a leading coefficient of 0), in dark red.
+  .dict-figure__field[aria-invalid="true"] { --number-color: #B2182B; border-width: 2px; }
   // A box that shows a value the reader can't change (in an example about that value).
   .dict-figure__field[readonly] { cursor: default; }
   .dict-figure__worked-sentence { line-height: 2; }

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fitToCodomain, imageOf, listWords, missedOutputs, notIdentity, preimageOf, rangeOf, runs, setTex, sharedOutputs } from "../src/figures/set_map";
+import { fitByPosition, fitToCodomain, mapForDomain, parseSetText, imageOf, listWords, missedOutputs, notIdentity, preimageOf, rangeOf, runs, setTex, sharedOutputs } from "../src/figures/set_map";
 
 const domain = ["1", "2", "3"];
 const codomain = ["4", "5", "6", "7"];
@@ -43,4 +43,17 @@ test("a function is an identity function when its codomain is its domain and eac
   assert.deepEqual(notIdentity(domain, domain, domain), { extra: [], moved: [] });
   assert.deepEqual(notIdentity(domain, domain, ["1", "2", "3", "4"]), { extra: ["4"], moved: [] });
   assert.deepEqual(notIdentity(domain, ["1", "3", "3"], domain), { extra: [], moved: ["2"] });
+});
+
+test("typed sets, and the outputs when the sets change", () => {
+  assert.deepEqual(parseSetText("1, 2,3  a"), ["1", "2", "3", "a"]);
+  assert.equal(typeof parseSetText(""), "string");
+  assert.equal(typeof parseSetText("1, 1"), "string");
+  assert.equal(typeof parseSetText("1, x+y"), "string");
+  assert.equal(typeof parseSetText("1, 2, 3, 4, 5, 6, 7, 8"), "string");
+  // 1 and 2 keep their outputs; 9 is new, and maps to the codomain's elements in turn.
+  assert.deepEqual(mapForDomain(new Map([["1", "5"], ["2", "4"], ["3", "6"]]), ["1", "2", "9"], ["4", "5", "6"]), ["5", "4", "6"]);
+  // 7 is gone from the codomain, so the output 7 moves to the element in its place.
+  assert.deepEqual(fitByPosition(["4", "7"], ["4", "5", "6", "7"], ["4", "5", "8", "9"]), ["4", "9"]);
+  assert.deepEqual(fitByPosition(["7"], ["4", "5", "6", "7"], ["4", "5"]), ["5"]);
 });

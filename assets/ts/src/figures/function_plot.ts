@@ -15,7 +15,8 @@
 //       - { f: "1", from: 0, ends: "[ ", same: true }
 //     points:
 //       - { at: [0, 1] }          # a filled dot; `open: true` for a hollow one; `label` (TeX) names it, centered
-//                                 # on a side clear of the graphs, or on `label_side` ("n", "e", "s", "w", "ne", …)
+//                                 # on a side clear of the graphs, or on `label_side` ("n", "e", "s", "w", "ne", …);
+//                                 # `key` (TeX, or words in \text{}) names it in the key, once for points with the same key
 //     segments:
 //       - { from: [0, -1], to: [0, 1], color: 1 }   # a segment, such as a vertical one; `dash: true` dashes it
 //
@@ -82,7 +83,7 @@ interface CurveSpec {
   f: string; from?: number; to?: number; ends?: string; label?: string; label_at?: number;
   same?: boolean; color?: number; dash?: boolean; samples?: number; discrete?: boolean; key?: string;
 }
-interface PointSpec { at: [number, number]; open?: boolean; color?: number; label?: string; label_side?: string }
+interface PointSpec { at: [number, number]; open?: boolean; color?: number; label?: string; label_side?: string; key?: string }
 interface ChordSpec { curve?: number; at: [number, number]; names?: [string, string]; color?: number; lambda?: boolean }
 interface SegmentSpec { from: [number, number]; to: [number, number]; color?: number; dash?: boolean; key?: string }
 interface SampleSpec {
@@ -299,7 +300,11 @@ export const functionPlot: Widget = env => {
   const sampleKeys = sampleCurve && sampleColors && sample?.keys
     ? [{ symbol: "●", color: sampleColors[0], tex: sample.keys[0] }, { symbol: "◆", color: sampleColors[1], tex: sample.keys[1] }]
     : [];
-  const hasKey = parts.length > 0 || sampleKeys.length > 0;
+  // Points named in the key, once for each name (such as several zeros of a function under one name), in its color.
+  const pointKeys = [...new Map(points.filter(pt => pt.key).map(pt => [pt.key!, {
+    symbol: pt.open ? "○" : "●", color: PLOT_COLORS[(pt.color ?? 0) % PLOT_COLORS.length], tex: pt.key!,
+  }])).values()];
+  const hasKey = parts.length > 0 || sampleKeys.length > 0 || pointKeys.length > 0;
   const drawn = new Map<string, [number, number][][]>();
   let hovered: string | null = null;
   const hover = (id: string | null) => { if (id !== hovered) { hovered = id; env.redraw(); } };
@@ -520,6 +525,7 @@ export const functionPlot: Widget = env => {
       showKey(env, [
         ...parts.map(pt => ({ symbol: pt.dash ? "╍" : "━", color: pt.color, label: texHTML(env, pt.key), id: pt.id })),
         ...sampleKeys.map(k => ({ symbol: k.symbol, color: k.color, label: texHTML(env, k.tex) })),
+        ...pointKeys.map(k => ({ symbol: k.symbol, color: k.color, label: texHTML(env, k.tex) })),
       ]);
       markKey(env, hovered);
     }

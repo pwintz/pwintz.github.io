@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { assertClose } from "./helpers";
 import { parseFormulaIn } from "../src/figures/expression";
 import { integersIn } from "../src/figures/function_plot";
-import { Affine, IDENTITY, SPIN_TIMES, applyAffine, applyMap, clipHalfPlane, composeAffine, constantValue, distanceToLine, fitExtent, integrate, lerpAffine, reflectionAcross, rotationAbout, spinAngle, translucent } from "../src/figures/plane_figure";
+import { Affine, IDENTITY, SPIN_TIMES, applyAffine, applyMap, clipHalfPlane, composeAffine, constantValue, distanceToLine, dragTo, fitExtent, integrate, lerpAffine, reflectionAcross, rotationAbout, spinAngle, translucent } from "../src/figures/plane_figure";
 import { POINT_LABEL_GAP, pointAnchors, sideAnchors, sideDirection } from "../src/figures/widget";
 import { labelCenter } from "../src/common/scene3d";
 
@@ -167,4 +167,13 @@ test("labelCenter keeps every label the same gap from its point, centered on the
   const [x1, y1] = labelCenter(0, 0, 2, 0, hw, hh, gap);
   assert.deepEqual([x1, y1], [hw + gap, 0]);
   assert.deepEqual(labelCenter(5, 7, 0, 0, hw, hh, gap), [5, 7]);
+});
+
+test("a dragged point stays in the view and away from the point it must not reach", () => {
+  assert.deepEqual(dragTo([1, 1], [-1, 5], [-1, 3], null), [1, 1]);
+  const kept = dragTo([9, -9], [-1, 5], [-1, 3], null);
+  assert.ok(kept[0] < 5 && kept[0] > 4.8 && kept[1] > -1 && kept[1] < -0.8, String(kept));
+  // Onto A at (0, 0.5): pushed 0.3 away from A, along the way it came.
+  const near = dragTo([0.1, 0.5], [-1, 5], [-1, 3], [0, 0.5]);
+  assert.ok(Math.abs(near[0] - 0.3) < 1e-12 && Math.abs(near[1] - 0.5) < 1e-12, String(near));
 });

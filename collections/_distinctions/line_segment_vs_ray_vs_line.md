@@ -14,7 +14,7 @@ terms:
   - line
 examples:
   - example: a_side_of_a_triangle
-  - example: a_beam_of_light_from_a_flashlight
+  - example: a_laser_beam_pointed_at_the_night_sky
   - example: the_x_axis_in_the_coordinate_plane
   - example: the_set_of_points_t_2t_for_t_geq_0
 see_also:

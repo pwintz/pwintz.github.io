@@ -1,5 +1,4 @@
 ---
-published: false
 title: '$i$, for the function $f : \reals \to \reals$ given by $f(x) = x^2 + 1$'
 level: high-school
 description: >-

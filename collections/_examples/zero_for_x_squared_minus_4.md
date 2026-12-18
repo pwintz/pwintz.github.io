@@ -1,5 +1,4 @@
 ---
-published: false
 title: '$0$, for $f(x) = x^2 - 4$'
 level: high-school
 is_not: [zero_of_function]
