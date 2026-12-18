@@ -10,6 +10,7 @@ toc: true
 This page collects the rules for interactive elements on this website: the sliders, buttons, menus, and drag targets that a reader uses, and the boxes and readouts that show what changed.
 The rules apply to the figures in the Dictionary of Fine Distinctions (the widgets in `assets/ts/src/figures/`) and to the tool pages in `collections/_pages/`.
 For the colors of interactive elements, see the [Color Style Guide](/style-guide/color/).
+For the layout of practice tools and explainers, and what they show the student and when, see the [Teaching Tools Style Guide](/style-guide/teaching-tools/).
 
 ## Principles
 
