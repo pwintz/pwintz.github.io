@@ -23,6 +23,6 @@ examples:
   - example: naturals_with_addition
   - example: the_class_of_all_sets
 see_also:
-  - types_of_inside
+  - element_of_vs_subset
   - disjoint_unions
 ---

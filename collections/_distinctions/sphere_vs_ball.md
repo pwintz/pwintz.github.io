@@ -17,7 +17,7 @@ examples:
   - example: set_x_y_x_squared_plus_y_squared_eq_1
   - example: set_x_y_max_x_y_eq_1
 see_also:
-  - types_of_inside
+  - element_of_vs_subset
   - boundary_vs_edge
 ---
 ## Different norms give different "spheres"
