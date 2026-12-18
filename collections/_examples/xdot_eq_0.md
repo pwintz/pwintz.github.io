@@ -8,7 +8,8 @@ is_not: [
   asymptotically_stable,
   globally_asymptotically_stable,
   exponentially_stable,
-  finite_time_stable
+  finite_time_stable,
+  fixed_time_stable
 ]
 why:
   lyapunov_stable: >-
@@ -23,4 +24,6 @@ why:
     The origin of $\dot{x} = 0$ is not globally asymptotically stable, because it is not attractive: solutions that start away from $0$ stay where they start.
   exponentially_stable: >-
     The origin of $\dot{x} = 0$ is not exponentially stable, because it is not attractive: solutions that start away from $0$ stay where they start.
+  fixed_time_stable: >-
+    The origin of $\dot{x} = 0$ is not fixed-time stable, because it is not finite-time stable.
 ---

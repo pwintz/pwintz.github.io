@@ -66,6 +66,16 @@
 //     point_color: 4              # the color of their points on the graph, by number (default: black)
 //     keys: ["X", "(X, Y)"]       # (TeX, optional) the key's names for the values on the axis and their points
 //     seed: 1                     # the seed of the first sample (default 1), so that it is the same at every visit
+//
+// `choices` draws one of several versions of the figure, chosen with buttons above the plot, such as a function of each
+// kind that the page tells apart. Each choice has a `label` (HTML) for its button and its own params (such as `curves`),
+// which replace the figure's params of the same names. `choice_label` (HTML) goes before the buttons, and `choice`
+// (a number, from 0) is the one shown first (default 0):
+//
+//   choice_label: "<i>f</i> is"
+//   choices:
+//     - { label: "Nondecreasing", curves: [{ f: "x + 1", to: -1 }, { f: "0", from: -1, same: true }] }
+//     - { label: "Not monotonic", curves: [{ f: "x^2 - 1" }] }
 
 import { enableDrag } from "../common/drag_points";
 import { DARK_RED, OKABE_ITO } from "../common/scene3d";
@@ -75,7 +85,7 @@ import { distanceToPolyline } from "./geometry";
 import { seeded } from "./matched_filter";
 import { Plot2D, canvasRect, equalRanges, stepFor } from "./plot2d";
 import {
-  HoverTips, Widget, addButton, anchorsAround, fixed, hoverKey, markKey, showCalc, showKey, steadyFixedTex, texColor, texHTML,
+  FigureEnv, HoverTips, Widget, addButton, addChoices, anchorsAround, fixed, hoverKey, markKey, showCalc, showKey, steadyFixedTex, texColor, texHTML,
   texNumber, showReadout,
 } from "./widget";
 
@@ -207,7 +217,36 @@ export function integersIn(a: number, b: number): number[] {
   return out;
 }
 
+/** A version of a function plot, chosen with a button (see `choices` in the header). */
+export interface ChoiceSpec { label: string; [param: string]: unknown }
+
+/** The params of a choice: the figure's params, without the choices, and with the choice's own params in their place. */
+export function choiceParams(params: Record<string, unknown>, choice: ChoiceSpec): Record<string, unknown> {
+  const { choices: _c, choice_label: _l, choice: _i, ...base } = params;
+  const { label: _label, ...own } = choice;
+  return { ...base, ...own };
+}
+
+/** A function plot with `choices`: buttons above the plot, and the plot of the chosen version (each set up when first chosen). */
+function choosePlot(env: FigureEnv, choices: ChoiceSpec[]): () => void {
+  let chosen = Math.min(choices.length - 1, Math.max(0, Math.round(Number(env.params.choice ?? 0)) || 0));
+  const frames = new Map<number, () => void>();
+  addChoices(env, String(env.params.choice_label ?? ""), choices.map((c, i): [string, string] => [String(i), c.label]), String(chosen), v => { chosen = Number(v); });
+  return () => {
+    let frame = frames.get(chosen);
+    if (!frame) {
+      frame = functionPlot({ ...env, params: choiceParams(env.params, choices[chosen]) });
+      frames.set(chosen, frame);
+    }
+    // A key or a box of calculations left by another choice goes away, unless this one shows its own.
+    env.key.hidden = true;
+    env.calc.hidden = true;
+    frame();
+  };
+}
+
 export const functionPlot: Widget = env => {
+  if (Array.isArray(env.params.choices) && env.params.choices.length > 0) return choosePlot(env, env.params.choices as ChoiceSpec[]);
   const p = env.params;
   const v = String(p.var ?? "x");
   const vTex = String(p.var_tex ?? v);

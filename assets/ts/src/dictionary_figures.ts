@@ -71,6 +71,10 @@ import { venn } from "./figures/venn";
 import { truthTable } from "./figures/truth_table";
 import { weightedAverage } from "./figures/weighted_average";
 import { eigenDrag } from "./figures/eigen_drag";
+import { hyperbolicEquilibrium } from "./figures/hyperbolic_equilibrium";
+import { hyperplane } from "./figures/hyperplane";
+import { legendreTransform } from "./figures/legendre";
+import { matrixFunction } from "./figures/matrix_function";
 import { refraction } from "./figures/refraction";
 import { regression } from "./figures/regression";
 import { sequenceLimit } from "./figures/sequence_limit";
@@ -142,6 +146,10 @@ const WIDGETS: Record<string, Widget> = {
   "truth-table": truthTable,
   "venn": venn,
   "eigen-drag": eigenDrag,
+  "hyperbolic-equilibrium": hyperbolicEquilibrium,
+  "hyperplane": hyperplane,
+  "legendre-transform": legendreTransform,
+  "matrix-function": matrixFunction,
   "refraction": refraction,
   "regression": regression,
   "sequence-limit": sequenceLimit,

@@ -15,7 +15,9 @@ figure:
   alt: "A letter F and its image under the rotation by a quarter turn counterclockwise about the origin."
 is: [
   rotation,
-  linear_map
+  linear_map,
+  special_orthogonal_group,
+  special_euclidean_group
 ]
 is_not: [
   matrix,
@@ -30,4 +32,8 @@ why:
     The rotation of the plane by $90°$ is not a matrix, because the rotation is a map that moves points; the matrix $[0, -1; 1, 0]$ only represents the rotation in the standard basis.
   array: >-
     The rotation of the plane by $90°$ is not an array, because the rotation is a map, not a grid of numbers.
+  special_orthogonal_group: >-
+    The rotation of the plane by $90°$ is in the special orthogonal group $SO(2)$, because its matrix $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$ satisfies $R\trans R = I$ and $\det R = 1$.
+  special_euclidean_group: >-
+    The rotation of the plane by $90°$ is in the special Euclidean group $SE(2)$, because it is the map $\vect{x} \mapsto R \vect{x} + \vect{p}$ with the rotation matrix $R$ and $\vect{p} = \vect{0}$.
 ---

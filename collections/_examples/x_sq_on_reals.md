@@ -35,7 +35,8 @@ is_not: [
   class_K_infinity,
   graph_of_function,
   curve,
-  open_map
+  open_map,
+  monotonic_function
 ]
 values:
   domain: '$\reals$'
@@ -105,4 +106,6 @@ why:
     The function $f(x) = x^2$ on $\reals$ is a closed map, because $f$ maps closed sets to closed sets: if outputs $x_n^2$ converge, then the inputs $x_n$ are bounded, so a subsequence of the inputs converges to a point of the closed set, whose output is the limit.
   open_map: >-
     The function $f(x) = x^2$ on $\reals$ is not an open map, because the image of the open interval $(-1, 1)$ is $[0, 1)$, which is not open.
+  monotonic_function: >-
+    The function $f(x) = x^2$ on $\reals$ is not monotonic, because it decreases from $f(-1) = 1$ to $f(0) = 0$ and then increases to $f(1) = 1$.
 ---

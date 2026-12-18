@@ -9,7 +9,8 @@ is: [
 ]
 is_not: [
   exponentially_stable,
-  finite_time_stable
+  finite_time_stable,
+  fixed_time_stable
 ]
 why:
   finite_time_stable: >-
@@ -24,4 +25,6 @@ why:
     The origin of $\dot{x} = -x^3$ is attractive, because every solution converges to $0$.
   asymptotically_stable: >-
     The origin of $\dot{x} = -x^3$ is asymptotically stable, because it is Lyapunov stable and attractive.
+  fixed_time_stable: >-
+    The origin of $\dot{x} = -x^3$ is not fixed-time stable, because it is not finite-time stable: solutions from $x_0 \neq 0$ approach $0$ without reaching it.
 ---

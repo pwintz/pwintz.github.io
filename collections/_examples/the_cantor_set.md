@@ -24,7 +24,8 @@ is: [
 is_not: [
   open_set,
   countable,
-  finite_set
+  finite_set,
+  dense_set
 ]
 why:
   uncountable: >-
@@ -54,4 +55,6 @@ why:
     The Cantor set is meager, because it is nowhere dense, and every nowhere dense set is meager.
   borel_set: >-
     The Cantor set is a Borel set, because it is closed.
+  dense_set: >-
+    The Cantor set is not dense in $\reals$, because it is closed and contains no interval, so it misses the whole open interval $(1/3, 2/3)$.
 ---

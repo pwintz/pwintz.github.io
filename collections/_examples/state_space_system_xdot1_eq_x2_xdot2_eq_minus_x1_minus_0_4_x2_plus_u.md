@@ -31,6 +31,7 @@ values:
   frequency_response: '$G(i \omega) = 1/(1 - \omega^2 + 0.4 i \omega)$'
   bode_plot: |-
     The magnitude $-10 \log_{10}\big((1 - \omega^2)^2 + 0.16 \omega^2\big)$ decibels, which is about $0$ dB for $\omega$ much smaller than $1$, has a resonant peak of about $8.1$ dB at $\omega \approx 0.96$, and falls $40$ dB per decade for $\omega$ much larger than $1$; the phase falls from $0^{\circ}$ to $-180^{\circ}$, through $-90^{\circ}$ at $\omega = 1$
+  impulse_response: '$h(t) = e^{-0.2 t} \sin(\sqrt{0.96} \, t)/\sqrt{0.96}$ for $t \geq 0$'
 why:
   state_control_system: >-
     The state of the state-space system $\dot{x}_1 = x_2$, $\dot{x}_2 = -x_1 - 0.4 x_2 + u$, $y = x_1$ is $(x_1, x_2)$, because the position and the velocity of the mass at a time, together with the force $u$ after that time, determine the motion of the mass after that time.
@@ -42,4 +43,6 @@ why:
     The frequency response of the state-space system $\dot{x}_1 = x_2$, $\dot{x}_2 = -x_1 - 0.4 x_2 + u$, $y = x_1$ is its transfer function at $s = i \omega$, where $s^2 = -\omega^2$.
   bode_plot: >-
     The Bode plot of the state-space system $\dot{x}_1 = x_2$, $\dot{x}_2 = -x_1 - 0.4 x_2 + u$, $y = x_1$ has a resonant peak, because the damping ratio $\zeta = 0.2$ is small: the peak magnitude is $1/(2 \zeta \sqrt{1 - \zeta^2}) \approx 2.55$, at $\omega = \sqrt{1 - 2 \zeta^2} \approx 0.96$.
+  impulse_response: >-
+    The impulse response of $\dot{x}_1 = x_2$, $\dot{x}_2 = -x_1 - 0.4 x_2 + u$, $y = x_1$ is the inverse Laplace transform of $1/(s^2 + 0.4 s + 1) = 1/((s + 0.2)^2 + 0.96)$, a sinusoid that decays like $e^{-0.2 t}$.
 ---

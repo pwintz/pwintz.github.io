@@ -24,9 +24,12 @@ is_not: [
   uniform_in_parameter,
   uniform_convergence
 ]
+is: [pointwise_convergence]
 why:
   uniform_in_parameter: >-
     $x^n \to 0$ on $[0, 1)$, but not uniformly, because for each $n$, there are points near $1$ where $x^n$ is close to $1$.
   uniform_convergence: >-
     $x^n \to 0$ pointwise on $[0, 1)$, but not uniformly, because for every $n$, some $x$ near $1$ has $x^n > \frac{1}{2}$.
+  pointwise_convergence: >-
+    The functions $f_n(x) = x^n$ on $[0, 1)$ converge pointwise to $0$, because $x^n \to 0$ for each fixed $x$ with $0 \leq x < 1$.
 ---

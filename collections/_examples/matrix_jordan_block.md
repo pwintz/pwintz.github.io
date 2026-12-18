@@ -22,6 +22,7 @@ values:
   determinant: '$\det A = 1$'
   trace: '$\trace{A} = 2$'
   invertible_matrix: '$$A\invs = \begin{bmatrix} 1 & -1 \\ 0 & 1 \end{bmatrix}$$'
+  generalized_eigenvector: '$(0, 1)$, of rank $2$'
 is: [
   defective_matrix,
   row_echelon_form,
@@ -77,4 +78,8 @@ why:
     The trace of $A = [1, 1; 0, 1]$ is the sum $1 + 1 = 2$ of its diagonal entries.
   invertible_matrix: >-
     The shear $A = [1, 1; 0, 1]$ is invertible, because $\det A = 1 \neq 0$; the inverse $[1, -1; 0, 1]$ shears in the opposite direction.
+  generalized_eigenvector: >-
+    The vector $(0, 1)$ is a generalized eigenvector of $A = [1, 1; 0, 1]$ of rank $2$ for the eigenvalue $1$, because $(A - I)(0, 1) = (1, 0) \neq \vect{0}$ and $(A - I)^2 = 0$.
+    The vector $(1, 0)$ is an eigenvector, so it is a generalized eigenvector of rank $1$.
+    Together, $(1, 0)$ and $(0, 1)$ form a basis of generalized eigenvectors, although $A$ has no basis of eigenvectors.
 ---

@@ -29,6 +29,11 @@ values:
   cardinality: '$\mathfrak{c}$'
   lebesgue_measure: '$\pi$'
   hausdorff_dimension: '$2$'
+  relative_interior: '$\operatorname{ri} D = \setdef{(x, y) \suchthat x^2 + y^2 < 1}$'
+is_not: [
+  linear_subspace,
+  affine_set
+]
 why:
   convex_set: >-
     The closed unit disk is convex, because the segment between two points of the disk stays in the disk.
@@ -52,4 +57,10 @@ why:
     The closed unit disk is path-connected, and so connected, because the straight segment between two of its points stays in the disk.
   exterior: >-
     The boundary is the unit circle, which $D$ contains, and the exterior is everything outside the circle.
+  relative_interior: >-
+    The relative interior of the closed unit disk $D$ is the open disk, the same as its interior, because the affine hull of $D$ is the whole plane $\reals^2$.
+  linear_subspace: >-
+    The closed unit disk $D$ is not a linear subspace of $\reals^2$, because it contains $(1, 0)$ but not $2 (1, 0) = (2, 0)$.
+  affine_set: >-
+    The closed unit disk $D$ is not an affine set, because it contains $(1, 0)$ and $(-1, 0)$ but not the point $(3, 0)$ on the line through them.
 ---

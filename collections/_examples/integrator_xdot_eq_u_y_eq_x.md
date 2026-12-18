@@ -19,6 +19,9 @@ is_not: [
 ]
 values:
   relative_degree: '$1$'
+  impulse_response: '$h(t) = 1$ for $t \geq 0$'
+  transfer_function: '$G(s) = 1/s$'
+  frequency_response: '$G(i \omega) = 1/(i \omega)$ for $\omega \neq 0$'
 why:
   positive_real: >-
     The integrator $\dot{x} = u$, $y = x$, with the transfer function $1/s$, is positive real: its only pole, $s = 0$, is simple with the residue $1 > 0$, and $\operatorname{Re}\bigl(1/(i \omega)\bigr) = 0$ for every $\omega \neq 0$.
@@ -45,4 +48,10 @@ why:
     The integrator $\dot{x} = u$, $y = x$ does not have a biproper transfer function, because the numerator of $G(s) = 1/s$ has degree $0$ and its denominator has degree $1$.
   relative_degree: >-
     The integrator $\dot{x} = u$, $y = x$ has relative degree $1$, because the input appears after differentiating the output once: $\dot{y} = u$.
+  impulse_response: >-
+    The impulse response of the integrator $\dot{x} = u$, $y = x$ is the unit step, $h(t) = 1$ for $t \geq 0$, because the integral of the Dirac delta is $1$ after time $0$.
+  transfer_function: >-
+    The transfer function of the integrator $\dot{x} = u$, $y = x$ is $1/s$, because $s X(s) = U(s)$ when the state starts at $0$.
+  frequency_response: >-
+    The frequency response of the integrator $\dot{x} = u$, $y = x$ is $G(i \omega) = 1/(i \omega)$ for $\omega \neq 0$, so its gain $1/\abs{\omega}$ grows without bound as $\omega \to 0$.
 ---

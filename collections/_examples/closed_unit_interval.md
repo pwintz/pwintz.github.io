@@ -32,7 +32,10 @@ is_not: [
   open_set,
   finite_set,
   countably_infinite,
-  countable
+  countable,
+  dense_set,
+  nowhere_dense,
+  meager_set
 ]
 why:
   closure: >-
@@ -73,4 +76,10 @@ why:
     $[0, 1]$ is infinite, because it is uncountable.
   countably_infinite: >-
     $[0, 1]$ is not countably infinite, because it is uncountable.
+  dense_set: >-
+    The interval $[0, 1]$ is not dense in $\reals$, because it misses the open interval $(2, 3)$.
+  nowhere_dense: >-
+    The interval $[0, 1]$ is not nowhere dense in $\reals$, because its closure $[0, 1]$ has the nonempty interior $(0, 1)$.
+  meager_set: >-
+    The interval $[0, 1]$ is not meager in $\reals$, because it contains the open interval $(0, 1)$, every subset of a meager set is meager, and, by the Baire category theorem, no nonempty open subset of $\reals$ is meager.
 ---

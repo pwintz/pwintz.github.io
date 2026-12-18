@@ -3,6 +3,7 @@ published: false
 title: Feedback Linearizable System
 term: feedback linearizable
 applies_to: control systems
+synonyms: [full-state feedback linearizable, static feedback linearizable, input–state linearizable, exactly linearizable]
 levels:
   graduate:
     text: |-

@@ -12,7 +12,8 @@ is: [
 ]
 is_not: [
   brocketts_condition,
-  linear_constraint
+  linear_constraint,
+  holonomic_constraint
 ]
 why:
   nonholonomic_constraint: |-
@@ -35,4 +36,6 @@ why:
     $$\begin{bmatrix} \sin\theta & -\cos\theta & 0 \end{bmatrix} \dot{\vect{q}} = 0.$$
   linear_constraint: >-
     The constraint $\dot{x} \sin\theta - \dot{y} \cos\theta = 0$ on a unicycle rolling without slipping is not a linear constraint, because its coefficients $\sin\theta$ and $-\cos\theta$ depend on the heading $\theta$, so the constraint is not linear in $(x, y, \theta, \dot{x}, \dot{y}, \dot{\theta})$.
+  holonomic_constraint: >-
+    A unicycle rolling without slipping is not held by a holonomic constraint, because it can reach every position and heading, so no equation in the position and heading holds along all of its motions.
 ---

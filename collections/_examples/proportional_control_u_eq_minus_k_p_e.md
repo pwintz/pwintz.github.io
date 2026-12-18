@@ -8,11 +8,13 @@ is: [
   proportional_control,
   pid_control,
   static_feedback,
-  linear_controller
+  linear_controller,
+  controller
 ]
 is_not: [
   dynamic_feedback,
-  proportional_integral_control
+  proportional_integral_control,
+  control_input
 ]
 why:
   pid_control: >-
@@ -25,4 +27,8 @@ why:
     Proportional control $u = k_p e$ is a linear controller, because multiplying the error signal by the constant $k_p$ is linear.
   proportional_integral_control: >-
     Proportional control $u = k_p e$ is not PI control, because $u = k_p e$ has no integral term, so a constant disturbance can leave a constant error.
+  control_input: >-
+    Proportional control $u = k_p e$ is not a control input, because it is the rule that chooses the input $u$ from the error $e$, not the input itself.
+  controller: >-
+    Proportional control $u = k_p e$ is a controller, because it is a rule that chooses the control input $u$ at each time from the measured error $e$.
 ---

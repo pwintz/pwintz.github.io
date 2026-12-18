@@ -16,13 +16,32 @@
 //   spin:        an angle in degrees, such as 90: the shapes marked `spin: true` turn by it, over and over,
 //                counterclockwise about `spin_center` (default the origin): they rest where they start, turn,
 //                rest where they end, and start again. A button pauses the turning.
+//   drag_hint:   (optional) words for the instruction shown until the reader drags a point, such as "Drag the start of
+//                a solution". Without it, the instruction names the labels of the points to drag ("Drag x"), or
+//                says "Drag the point" or "Drag the points" when they have no labels.
+//   drag_within: (optional) the region that every dragged point stays in unless it has a `within` of its own (as for
+//                `within` on a point), such as a box that keeps the points clear of the key.
 //   shapes:      a list, drawn in order. Each has one of these keys:
-//     disk: [cx, cy, r]        a filled disk; `hole: r0` makes it an annulus.
-//     circle: [cx, cy, r]      a circle.
-//     polygon: [[x, y], ...]   a filled polygon; `fill: false` draws only its sides. `edges: [c, ...]` draws
+//     disk: [cx, cy, r]        a filled disk; `hole: r0` makes it an annulus. `center: A` puts its center at the point
+//                              named A (then cx and cy are ignored).
+//     circle: [cx, cy, r]      a circle (`center` as for a disk).
+//     polygon: [[x, y], ...]   a filled polygon (each corner a point or the `name` of a point); `fill: false` draws
+//                              only its sides. `edges: [c, ...]` draws
 //                              each side (from the first corner to the next, and so on) thick, in its own
 //                              color (numbers as for `color`), on a neutral fill, so that a symmetry that
 //                              moves the sides shows.
+//     hull: [A, B, ...]        a hull of the points (each the `name` of a point or a point [x, y]), redrawn as the
+//                              reader drags them: with `kind: convex` (the default), the convex hull (a polygon, a
+//                              segment, or a point); `kind: conic`, the conical hull (the origin, a ray, a wedge, a
+//                              line, a half-plane, or the plane); `kind: dual`, the dual cone of that conical hull, the
+//                              vectors that make an angle of at most 90° with each point; `kind: affine`, the affine
+//                              hull (a point, a line, or the plane); `kind: span`, the span (the origin, a line through
+//                              it, or the plane); `kind: polar`, the polar set, the points y such that x · y ≤ 1 for
+//                              each point x (cut off far beyond the view when it is unbounded).
+//     normal_cone: C           the normal cone of the convex polygon named C at its point `at` (a point or the `name` of
+//                              one), moved to that point: the point itself when it is inside C, the ray along the
+//                              outward normal of the side it is on, or, at a corner, the wedge between the outward
+//                              normals of the two sides that meet there.
 //     curve: ["x(t)", "y(t)"]  a parametric curve, for t in `t: [a, b]` (numbers or formulas such as "2 pi");
 //                              `closed: true` joins its ends; `arrow: true` puts an arrowhead at its end,
 //                              such as on an arc that shows the direction of a rotation.
@@ -31,13 +50,19 @@
 //                              a point or the `name` of a point).
 //     line: [[x, y], [dx, dy]] the whole line through a point, in a direction.
 //     halfplane: [[x, y], [nx, ny]]  the points p such that (p − (x, y)) · (nx, ny) ≤ 0.
-//     vector: [x, y] (from the origin) or [[x0, y0], [x1, y1]]
+//     vector: [x, y] (from the origin) or [[x0, y0], [x1, y1]] (each end a point or the `name` of a point)
 //     point: [x, y]            a dot; `open: true` for a hollow one. `name: B` lets other shapes use it in place of
-//                              coordinates, and `drag: true` lets the reader drag it (within the view, and, with
-//                              `away_from: A`, never onto the point named A), with an instruction until they do.
+//                              coordinates, and `drag: true` lets the reader drag it (within the view; with
+//                              `within: D`, only within the disk, annulus, or polygon named D, or within the polygon
+//                              `within: [[x, y], ...]`; and, with `away_from: A`, never onto the point named A), with
+//                              an instruction until they do. With `snap_to: C`, a dragged point that comes near a
+//                              corner or a side of the polygon named C lands exactly on it. `point: A` (a name) is a dot at the point named A, after
+//                              the shape's `map` and `shift`, such as the image of a dragged point under a map; with
+//                              its own `name`, later shapes can use it too.
 //     interval: [a, b]         a thick segment on the x-axis (or at `height` above it), with `ends`
 //                              such as "[)" (filled or hollow dots; a space for none).
-//     trajectory: [x0, y0]     the solution of the `field` from (x0, y0), for the time `t: T` (negative
+//     trajectory: [x0, y0]     the solution of the `field` from (x0, y0) (or from the point named A, for
+//                              `trajectory: A`, which follows it as it is dragged), for the time `t: T` (negative
 //                              for backward in time), with an arrowhead showing its direction.
 //   and, optionally:
 //     open:     for a disk, polygon, or half-plane, a dashed boundary (the set doesn't contain it).
@@ -48,16 +73,20 @@
 //     label_side: where the label goes from its point (the shape's, or `label_at`): "center" (on it), or a
 //               side: "n", "s", "e", "w", "ne", "nw", "se", or "sw" (above, below, right, left, …). Without
 //               it, the label takes the first side that is clear, trying up-right first.
+//     key:      TeX (or words in \text{}), naming the shape in a key in a corner of the figure, with its color: for a
+//               shape that moves as the reader drags points, where a label beside it could land on other shapes.
 //     map:      [[a, b], [c, d]], to draw the image of the shape under the linear map with this matrix.
+//     shift:    [dx, dy], or the name of a point, to move the shape by it (after its `map`), such as for the image
+//               of a shape under a rotation followed by a translation by a dragged point.
 //     spin:     true, to turn the shape (after its `map`) with the figure's `spin`.
 
 import { PlotLabel, SPAN_COLOR, SPAN_GRID, Vec3, gridStep, tickLabel, ticks } from "../common/scene3d";
 import { FnN, parseFormula, parseFormulaIn } from "./expression";
 import { PLOT_COLORS } from "./function_plot";
-import { Pt, circlePoints } from "./geometry";
+import { ConicHull, Pt, affineHull, circlePoints, conicHull, convexHull, dualCone, intoDisk, intoPolygon, linearSpan, normalCone, snapToPolygon } from "./geometry";
 import { addAnimation } from "./animation";
 import { AXIS_COLOR } from "./plot2d";
-import { pointGap, Widget, addButton, anchorsAround, labelFont, pointAnchors, showInstruction, showReadout, sideDirection, texHTML } from "./widget";
+import { pointGap, Widget, addButton, anchorsAround, labelFont, pointAnchors, showInstruction, showKey, showReadout, sideDirection, texHTML } from "./widget";
 import { enableDrag } from "../common/drag_points";
 
 type Matrix = [[number, number], [number, number]];
@@ -65,21 +94,27 @@ type Matrix = [[number, number], [number, number]];
 const DOT = 5;
 
 export interface ShapeSpec {
-  disk?: [number, number, number]; hole?: number;
+  disk?: [number, number, number]; hole?: number; center?: string;
   circle?: [number, number, number];
-  polygon?: Pt[]; fill?: boolean; edges?: number[];
+  polygon?: (Pt | string)[]; fill?: boolean; edges?: number[];
+  hull?: (Pt | string)[]; kind?: HullKind;
+  normal_cone?: string; at?: Pt | string;
   curve?: [string, string]; t?: [number | string, number | string] | number; closed?: boolean; samples?: number; arrow?: boolean;
   segment?: [Pt | string, Pt | string];
   ray?: [Pt | string, Pt | string];
   line?: [Pt, Pt];
   halfplane?: [Pt, Pt];
-  vector?: Pt | [Pt, Pt];
-  point?: Pt; name?: string; drag?: boolean; away_from?: string;
+  vector?: Pt | string | [Pt | string, Pt | string];
+  point?: Pt | string; name?: string; drag?: boolean; away_from?: string; within?: string | Pt[]; snap_to?: string;
   interval?: [number, number]; ends?: string; height?: number;
-  trajectory?: Pt;
+  trajectory?: Pt | string;
   open?: boolean; color?: number; dash?: boolean; label?: string; label_at?: Pt; label_side?: string; map?: Matrix; words?: boolean;
+  key?: string; shift?: Pt | string;
   spin?: boolean;
 }
+
+/** Which hull of its points a `hull` shape draws. */
+export type HullKind = "convex" | "conic" | "dual" | "affine" | "span" | "polar";
 
 /** The seconds that a spinning shape rests where it starts, turns, and rests where it ends, in one cycle. */
 export const SPIN_TIMES = { start: 0.6, turn: 1.6, end: 1.8 };
@@ -154,6 +189,36 @@ export function constantValue(v: number | string): number {
 }
 
 /**
+ * The polar set {y : x · y ≤ 1 for each of the points x} as a polygon: the square of half-width `far` about the origin,
+ * cut down to the half-plane x · y ≤ 1 of each point x (a point at the origin cuts nothing off).
+ */
+export function polarRegion(points: Pt[], far: number): Pt[] {
+  let region: Pt[] = [[-far, -far], [far, -far], [far, far], [-far, far]];
+  for (const q of points) {
+    const n2 = q[0] * q[0] + q[1] * q[1];
+    if (n2 < 1e-12) continue;
+    region = clipHalfPlane(region, [q[0] / n2, q[1] / n2], q);
+  }
+  return region;
+}
+
+/**
+ * Where to put a label in the direction `d` from the point `q`, inside the view from `lo` to `hi`: 0.3 of the view's
+ * smaller side from q, or, nearer the view's edge, a little over halfway to it. Null when there is no direction, or
+ * when q is too near the edge (or outside the view) in that direction.
+ */
+export function labelSpotAlong(q: Pt, d: Pt | null, lo: Pt, hi: Pt): Pt | null {
+  const len = d ? Math.hypot(d[0], d[1]) : 0;
+  if (!d || len < 1e-12) return null;
+  const u: Pt = [d[0] / len, d[1] / len];
+  const size = Math.min(hi[0] - lo[0], hi[1] - lo[1]);
+  // How far q is from the view's edge in the direction u.
+  const edge = Math.min(...[0, 1].map(k => (u[k] > 1e-12 ? (hi[k] - q[k]) / u[k] : u[k] < -1e-12 ? (lo[k] - q[k]) / u[k] : Infinity)));
+  const reach = Math.min(0.3 * size, 0.55 * edge);
+  return reach > 0.08 * size ? [q[0] + u[0] * reach, q[1] + u[1] * reach] : null;
+}
+
+/**
  * The part of the polygon `poly` where (p − a) · n ≤ 0 (Sutherland–Hodgman clipping by one edge).
  */
 export function clipHalfPlane(poly: Pt[], a: Pt, n: Pt): Pt[] {
@@ -207,15 +272,69 @@ export function integrate(f: (p: Pt) => Pt, x0: Pt, T: number, h = 0.01, bound =
 const v3 = ([x, y]: Pt): Vec3 => [x, y, 0];
 const DASH = [7, 5];
 
-/** Where a dragged point goes: the pointer's place, kept inside the view and at least 0.3 from `away` (if given). */
-export function dragTo(q: Pt, xRange: [number, number], yRange: [number, number], away: Pt | null): Pt {
+/**
+ * Where a dragged point goes: the pointer's place, kept inside the view, in the region that `within` gives the nearest
+ * point of (if given), and at least 0.3 from `away` (if given).
+ */
+export function dragTo(q: Pt, xRange: [number, number], yRange: [number, number], away: Pt | null, within?: (q: Pt) => Pt): Pt {
   const margin = 0.02 * Math.min(xRange[1] - xRange[0], yRange[1] - yRange[0]);
   let r: Pt = [Math.min(xRange[1] - margin, Math.max(xRange[0] + margin, q[0])), Math.min(yRange[1] - margin, Math.max(yRange[0] + margin, q[1]))];
+  if (within) r = within(r);
   if (away) {
     const d: Pt = [r[0] - away[0], r[1] - away[1]], len = Math.hypot(d[0], d[1]), min = 0.3;
     if (len < min) r = len === 0 ? [away[0] + min, away[1]] : [away[0] + (d[0] * min) / len, away[1] + (d[1] * min) / len];
+    // Pushed off the region (such as off a cone, from its apex), back to the region's nearest point.
+    if (within) r = within(r);
   }
   return r;
+}
+
+/**
+ * The map to the nearest point of the region that a dragged point stays in: the disk, annulus, or polygon `within`
+ * names among the shapes, or the polygon with the corners `within`. Null when there is no such region.
+ */
+export function regionOf(within: string | Pt[] | undefined, shapes: ShapeSpec[]): ((q: Pt) => Pt) | null {
+  if (Array.isArray(within)) return within.length >= 3 ? q => intoPolygon(q, within) : null;
+  const sh = within === undefined ? undefined : shapes.find(s => s.name === within && !s.point);
+  if (sh?.disk) {
+    const [cx, cy, r] = sh.disk;
+    return q => intoDisk(q, [cx, cy], r, sh.hole ?? 0);
+  }
+  if (sh?.polygon && sh.polygon.every(c => Array.isArray(c))) {
+    const poly = sh.polygon as Pt[];
+    return q => intoPolygon(q, poly);
+  }
+  return null;
+}
+
+/**
+ * The first stretch of the path that is in the box from `lo` to `hi`: the indices [i, j) of its points (with i = j = the
+ * path's length when no point is in the box), such as for putting an arrowhead where the reader can see it.
+ */
+export function firstStretchIn(pts: Pt[], lo: ArrayLike<number>, hi: ArrayLike<number>): [number, number] {
+  const inBox = (q: Pt) => q[0] >= lo[0] && q[0] <= hi[0] && q[1] >= lo[1] && q[1] <= hi[1];
+  let i = pts.findIndex(inBox);
+  if (i < 0) i = pts.length;
+  let j = i;
+  while (j < pts.length && inBox(pts[j])) j++;
+  return [i, j];
+}
+
+/** The symbol of a shape in the key: a dot for a point, a square for a region, and a line (dashed or not) for the rest. */
+export function keySymbol(sh: ShapeSpec): string {
+  if (sh.point !== undefined) return sh.open ? "○" : "●";
+  if (sh.disk || sh.halfplane || sh.hull || sh.normal_cone || (sh.polygon && sh.fill !== false)) return "■";
+  return sh.dash ? "╍" : "━";
+}
+
+/**
+ * The instruction shown until the reader drags a point: the figure's own words (`hint`), or "Drag" and the points'
+ * labels (as HTML, from `tex`), or, for points without labels, "Drag the point" or "Drag the points".
+ */
+export function dragInstruction(labels: (string | undefined)[], hint: string | undefined, tex: (s: string) => string): string {
+  if (hint) return hint.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  if (labels.length && labels.every(l => l)) return `Drag ${labels.map(l => tex(l!)).join(" or ")}`;
+  return labels.length === 1 ? "Drag the point" : "Drag the points";
 }
 
 export const planeFigure: Widget = env => {
@@ -308,12 +427,19 @@ export const planeFigure: Widget = env => {
     }
   }
   // Named points, where they are now (dragged or not), for the shapes that use them in place of coordinates.
+  // (A point given by a name, such as the image of a dragged point under a map, is placed in each frame; see `follow`.)
   const named = new Map<string, Pt>();
-  for (const sh of shapes) if (sh.point && sh.name) named.set(sh.name, [...sh.point] as Pt);
+  for (const sh of shapes) if (Array.isArray(sh.point) && sh.name) named.set(sh.name, [...sh.point] as Pt);
   const pointAt = (ref: Pt | string): Pt => (typeof ref === "string" ? named.get(ref) ?? [0, 0] : ref);
-  const draggable = shapes.filter(sh => sh.point && sh.name && sh.drag);
+  /** The corners of the polygon named `name` (as they are now, for corners that are named points), or null. */
+  const polygonNamed = (name: string): Pt[] | null => {
+    const sh = shapes.find(c => c.name === name && c.polygon);
+    return sh ? sh.polygon!.map(pointAt) : null;
+  };
+  const draggable = shapes.filter(sh => Array.isArray(sh.point) && sh.name && sh.drag);
   let dragged = false;
   if (draggable.length) {
+    const regions = new Map(draggable.map(sh => [sh, regionOf(sh.within ?? (p.drag_within as string | Pt[] | undefined), shapes) ?? undefined]));
     enableDrag<ShapeSpec>(env.canvas, {
       pick: (x, y) => {
         let best: ShapeSpec | null = null, bestD = 18;
@@ -325,19 +451,33 @@ export const planeFigure: Widget = env => {
         return best;
       },
       move: (sh, x, y) => {
-        named.set(sh.name!, dragTo(env.scene.unproject2D(x, y), xRange, yRange, sh.away_from ? named.get(sh.away_from) ?? null : null));
+        const away = sh.away_from ? named.get(sh.away_from) ?? null : null;
+        let q = dragTo(env.scene.unproject2D(x, y), xRange, yRange, away, regions.get(sh));
+        // Onto a corner or a side of a polygon, within a few pixels of it.
+        const onto = sh.snap_to ? polygonNamed(sh.snap_to) : null;
+        if (onto) q = snapToPolygon(q, onto, 12 / env.scene.pxPerUnit);
+        named.set(sh.name!, q);
         dragged = true;
         env.redraw();
       },
     });
   }
-  // Curves and trajectories, computed once.
+  // Trajectories, computed again only when their start moves.
+  const trajectories = new Map<ShapeSpec, { from: Pt; pts: Pt[] }>();
+  const trajectoryOf = (sh: ShapeSpec): Pt[] => {
+    if (!field || sh.trajectory === undefined) return [];
+    const from = pointAt(sh.trajectory), had = trajectories.get(sh);
+    if (had && had.from[0] === from[0] && had.from[1] === from[1]) return had.pts;
+    const bound = 20 * Math.max(...xRange.map(Math.abs), ...yRange.map(Math.abs));
+    const pts = integrate(field, from, typeof sh.t === "number" ? sh.t : 10, 0.01, bound);
+    trajectories.set(sh, { from: [...from] as Pt, pts });
+    return pts;
+  };
+  // The shapes named in the key.
+  const keyed = shapes.filter(sh => sh.key);
+  // Curves, computed once.
   const curvePoints = new Map<ShapeSpec, Pt[]>();
   for (const sh of shapes) {
-    if (sh.trajectory && field) {
-      const bound = 20 * Math.max(...xRange.map(Math.abs), ...yRange.map(Math.abs));
-      curvePoints.set(sh, integrate(field, sh.trajectory, typeof sh.t === "number" ? sh.t : 10, 0.01, bound));
-    }
     if (!sh.curve) continue;
     try {
       const fx = parseFormula(sh.curve[0], "t"), fy = parseFormula(sh.curve[1], "t");
@@ -365,20 +505,35 @@ export const planeFigure: Widget = env => {
     if (field) drawField(field);
 
     const placed = moving();
+    // The shape's own map and shift, then the reflections so far (the lines themselves stay put).
+    const shapeMap = (sh: ShapeSpec) => {
+      const spun = sh.spin && spinTotal ? rotationAbout(spinCenter, spinAngle(spinTime, spinTotal)) : IDENTITY;
+      const by = sh.shift === undefined ? null : pointAt(sh.shift);
+      const moved = (q: Pt): Pt => {
+        const r = applyMap(sh.map, q);
+        return by ? [r[0] + by[0], r[1] + by[1]] : r;
+      };
+      return (q: Pt) => (sh.line ? moved(q) : applyAffine(placed, applyAffine(spun, moved(q))));
+    };
+    // The points given by names (such as the image of a dragged point), in order, before the shapes that use them.
+    for (const sh of shapes) if (typeof sh.point === "string" && sh.name) named.set(sh.name, shapeMap(sh)(pointAt(sh.point)));
+    // In a figure whose points the reader drags, the labels go on after all the shapes, so that each keeps clear of
+    // every line and dot wherever the points are (a label placed first can't keep clear of what is drawn after it).
+    const labelsLater: (() => void)[] = [];
     for (const sh of shapes) {
       const color = PLOT_COLORS[(sh.color ?? 0) % PLOT_COLORS.length];
       const fill = translucent(color, 0.2);
-      const m = sh.map;
-      // The shape's own map, then the reflections so far (the lines themselves stay put).
-      const spun = sh.spin && spinTotal ? rotationAbout(spinCenter, spinAngle(spinTime, spinTotal)) : IDENTITY;
-      const map = (q: Pt) => (sh.line ? applyMap(m, q) : applyAffine(placed, applyAffine(spun, applyMap(m, q))));
+      const map = shapeMap(sh);
       const dash = sh.dash ? DASH : [];
       let at: Pt | null = sh.label_at ?? null;
       let anchors: [number, number, number, number][] | null = null;
+      // The label's distance from its point, where the shape sets it.
+      let gap: number | null = null;
       const label: PlotLabel | null = !sh.label ? null : sh.words ? sh.label : { text: sh.label, tex: sh.label };
 
       if (sh.disk || sh.circle) {
-        const [cx, cy, r] = (sh.disk ?? sh.circle)!;
+        const spec = (sh.disk ?? sh.circle)!, r = spec[2];
+        const [cx, cy] = sh.center ? pointAt(sh.center) : [spec[0], spec[1]];
         const outer = circlePoints([cx, cy], r, 180).map(map);
         if (sh.disk) {
           const c = ctx();
@@ -393,7 +548,7 @@ export const planeFigure: Widget = env => {
         } else s.path(outer.map(v3), color, 2.25, dash, true);
         if (!at) at = map([cx + r * Math.SQRT1_2, cy + r * Math.SQRT1_2]);
       } else if (sh.polygon) {
-        const pts = sh.polygon.map(map);
+        const pts = sh.polygon.map(pointAt).map(map);
         if (sh.edges) {
           s.polygon(pts.map(v3), SPAN_COLOR);
           pts.forEach((a, i) => {
@@ -403,19 +558,54 @@ export const planeFigure: Widget = env => {
         } else if (sh.fill === false) s.path(pts.map(v3), color, 2.25, dash, true);
         else s.region(pts.map(v3), fill, color, sh.open === true, 2);
         if (!at) at = pts.reduce((a, b) => (b[0] + b[1] > a[0] + a[1] ? b : a));
+      } else if (sh.hull) {
+        const pts = sh.hull.map(pointAt).map(map);
+        drawHull(pts, sh.kind ?? "convex", color, fill, sh.open === true);
+        if (!at && pts.length) {
+          // Above its highest point, which is clear of the hull of a bounded set.
+          at = pts.reduce((a, b) => (b[1] > a[1] ? b : a));
+          const [px, py] = s.project(v3(at));
+          anchors = [[px, py, 0, -1], ...anchorsAround(px, py)];
+        }
+      } else if (sh.normal_cone) {
+        const poly = polygonNamed(sh.normal_cone);
+        if (poly && sh.at !== undefined) {
+          const x = pointAt(sh.at);
+          const c = normalCone(poly, x, 1e-7);
+          drawCone(c, map(x), color, fill);
+          if (!at) {
+            // Inside a wedge, along its middle; beside a ray, partway along it; beside the point itself.
+            const d: Pt | null = c.kind === "wedge" ? [c.from[0] + c.to[0], c.from[1] + c.to[1]] : c.kind === "ray" ? c.dir : null;
+            const q = map(x);
+            const there = labelSpotAlong(q, d, [s.lo[0], s.lo[1]], [s.hi[0], s.hi[1]]);
+            at = there ?? q;
+            // Centered in a wedge; beside a ray; beside the point, clear of its dot (and of the ring around it).
+            if (!there) {
+              gap = pointGap(s, c.kind === "origin" ? DOT + 4 : DOT);
+              const [px, py] = s.project(v3(q));
+              anchors = pointAnchors(px, py);
+            } else if (c.kind === "wedge" && !sh.label_side) {
+              const [px, py] = s.project(v3(there));
+              anchors = [[px, py, 0, 0], ...anchorsAround(px, py)];
+            }
+          }
+        }
       } else if (sh.curve) {
         const pts = (curvePoints.get(sh) ?? []).map(map);
         if (pts.length > 1) s.path(pts.map(v3), color, 2.25, dash, sh.closed === true);
         if (sh.arrow && pts.length > 1) arrowhead(pts[pts.length - 2], pts[pts.length - 1], color, 11, true);
         if (!at && pts.length) at = pts[Math.floor(pts.length * 0.8)];
       } else if (sh.trajectory) {
-        const pts = (curvePoints.get(sh) ?? []).map(map);
+        const pts = trajectoryOf(sh).map(map);
         if (pts.length > 1) {
           s.path(pts.map(v3), color, 2.5, dash);
           drawDot(pts[0], color, false);
-          // An arrowhead partway along, in the direction of motion.
-          const k = Math.min(pts.length - 2, Math.floor(pts.length * 0.3));
-          arrowhead(pts[k], pts[k + 1], color, 11);
+          // An arrowhead partway along the first stretch in view, in the direction of motion.
+          const [i, j] = firstStretchIn(pts, s.lo, s.hi);
+          if (j - i >= 2) {
+            const k = Math.min(j - 2, i + Math.floor((j - i) * 0.3));
+            arrowhead(pts[k], pts[k + 1], color, 11);
+          }
         }
         if (!at && pts.length) at = pts[0];
       } else if (sh.ray) {
@@ -447,12 +637,17 @@ export const planeFigure: Widget = env => {
           s.line(v3([a[0] - far * d[0], a[1] - far * d[1]]), v3([a[0] + far * d[0], a[1] + far * d[1]]), color, 2, sh.open ? DASH : []);
         }
       } else if (sh.vector) {
-        const v = sh.vector as unknown[];
-        const [from, to] = (Array.isArray(v[0]) ? (v as [Pt, Pt]) : [[0, 0], v as Pt] as [Pt, Pt]).map(map);
+        const v = sh.vector;
+        // One end (from the origin), [x, y] or a name, or two ends.
+        const ends: [Pt | string, Pt | string] = typeof v === "string" || typeof v[0] === "number" ? [[0, 0], v as Pt | string] : (v as [Pt | string, Pt | string]);
+        const [from, to] = ends.map(pointAt).map(map);
         s.arrow(v3(from), v3(to), color, 2.5, sh.label_at ? undefined : label ?? undefined);
         if (!sh.label_at) continue;
       } else if (sh.point) {
-        const q = map(sh.name ? named.get(sh.name)! : sh.point);
+        // A point given by a name with a name of its own was placed above; one without is placed here.
+        const q = typeof sh.point === "string"
+          ? (sh.name ? named.get(sh.name)! : map(pointAt(sh.point)))
+          : map(sh.name ? named.get(sh.name)! : sh.point);
         drawDot(q, color, sh.open === true);
         if (!at) {
           at = q;
@@ -480,15 +675,103 @@ export const planeFigure: Widget = env => {
       if (label && at) {
         const [px, py] = s.project(v3(at));
         const dir = sh.label_side ? sideDirection(sh.label_side) : null;
-        if (dir) anchors = [[px, py, dir[0], dir[1]]];
+        // On its side; or centered on its spot, and beside the spot while a dragged point is there.
+        if (dir) anchors = dir[0] === 0 && dir[1] === 0 && draggable.length ? [[px, py, 0, 0], ...anchorsAround(px, py)] : [[px, py, dir[0], dir[1]]];
         // Clear of a point's dot (of radius DOT), not just of its center.
         const font = sh.words ? `${s.px(15)}px system-ui, sans-serif` : labelFont(s);
-        s.labelAway(label, anchors ?? anchorsAround(px, py), color, font, sh.point && !sh.label_at ? pointGap(s, DOT) : 6);
+        const where = anchors ?? anchorsAround(px, py), away = gap ?? ((sh.point || sh.hull) && !sh.label_at ? pointGap(s, DOT) : 6);
+        const place = () => s.labelAway(label, where, color, font, away);
+        if (draggable.length) labelsLater.push(place);
+        else place();
       }
     }
+    for (const place of labelsLater) place();
     s.finish();
-    if (draggable.length && !dragged) showInstruction(env, `Drag ${draggable.map(sh => texHTML(env, sh.label ?? sh.name!)).join(" or ")}`, "bottom-left");
-    else showReadout(env, "");
+    if (draggable.length && !dragged) {
+      showInstruction(env, dragInstruction(draggable.map(sh => sh.label), p.drag_hint as string | undefined, t => texHTML(env, t)), "bottom-left");
+    } else showReadout(env, "");
+    if (keyed.length) {
+      showKey(env, keyed.map(sh => ({ symbol: keySymbol(sh), color: PLOT_COLORS[(sh.color ?? 0) % PLOT_COLORS.length], label: texHTML(env, sh.key!) })));
+    }
+
+    /**
+     * The hull of the points (see `hull` in the header): a region, a line, a ray, or a point (as a ring around it,
+     * so that it shows around a dot drawn there), or, for the whole plane, the view filled.
+     */
+    function drawHull(pts: Pt[], kind: HullKind, color: string, fill: string, open: boolean): void {
+      const O: Pt = [0, 0];
+      const line = (a: Pt, b: Pt) => {
+        s.line(v3(a), v3(b), color, 2.5);
+        const [ax, ay] = s.project(v3(a)), [bx, by] = s.project(v3(b));
+        s.avoidSegment(ax, ay, bx, by);
+      };
+      const plane = () => s.polygon(box.map(v3), fill);
+      if (kind === "convex") {
+        const h = convexHull(pts);
+        if (h.length >= 3) s.region(h.map(v3), fill, color, open, 2);
+        else if (h.length === 2) line(h[0], h[1]);
+        else if (h.length === 1) ring(h[0], color, fill);
+        return;
+      }
+      if (kind === "conic" || kind === "dual") {
+        drawCone(kind === "dual" ? dualCone(conicHull(pts)) : conicHull(pts), O, color, fill);
+        return;
+      }
+      if (kind === "polar") {
+        const region = polarRegion(pts, far);
+        if (region.length > 2) s.region(region.map(v3), fill, color, open, 2);
+        return;
+      }
+      const flat = kind === "span" ? linearSpan(pts) : affineHull(pts);
+      if (flat.kind === "point") ring(flat.at, color, fill);
+      else if (flat.kind === "line") line([flat.at[0] - far * flat.dir[0], flat.at[1] - far * flat.dir[1]], [flat.at[0] + far * flat.dir[0], flat.at[1] + far * flat.dir[1]]);
+      else if (flat.kind === "plane") plane();
+    }
+
+    /**
+     * The cone `c` (see ConicHull) with its apex moved to `apex`: a ring around the apex for the cone of the origin
+     * alone, a ray, a line, a half-plane, a wedge, or the whole view.
+     */
+    function drawCone(c: ConicHull, apex: Pt, color: string, fill: string): void {
+      const at = (d: Pt, t: number): Pt => [apex[0] + d[0] * t, apex[1] + d[1] * t];
+      const line = (a: Pt, b: Pt) => {
+        s.line(v3(a), v3(b), color, 2.5);
+        const [ax, ay] = s.project(v3(a)), [bx, by] = s.project(v3(b));
+        s.avoidSegment(ax, ay, bx, by);
+      };
+      if (c.kind === "origin") ring(apex, color, fill);
+      else if (c.kind === "ray") line(apex, at(c.dir, far));
+      else if (c.kind === "line") line(at(c.dir, -far), at(c.dir, far));
+      else if (c.kind === "plane") s.polygon(box.map(v3), fill);
+      else if (c.kind === "halfplane") {
+        const region = clipHalfPlane(box, apex, [-c.normal[0], -c.normal[1]]);
+        if (region.length > 2) s.polygon(region.map(v3), fill);
+        const d: Pt = [-c.normal[1], c.normal[0]];
+        line(at(d, -far), at(d, far));
+      } else {
+        // The wedge, out to a distance far beyond the view, along an arc of many short sides.
+        const a0 = Math.atan2(c.from[1], c.from[0]);
+        let a1 = Math.atan2(c.to[1], c.to[0]);
+        if (a1 < a0) a1 += 2 * Math.PI;
+        const arc = Array.from({ length: 33 }, (_, i): Pt => at([Math.cos(a0 + ((a1 - a0) * i) / 32), Math.sin(a0 + ((a1 - a0) * i) / 32)], far));
+        s.polygon([apex, ...arc].map(v3), fill);
+        line(apex, arc[0]);
+        line(apex, arc[arc.length - 1]);
+      }
+    }
+
+    /** A ring around the point q, for a hull that is only that point. */
+    function ring(q: Pt, color: string, fill: string): void {
+      const c = ctx();
+      const [x, y] = s.project(v3(q));
+      c.beginPath();
+      c.arc(x, y, DOT + 4, 0, 2 * Math.PI);
+      c.fillStyle = fill;
+      c.fill();
+      c.strokeStyle = color;
+      c.lineWidth = 2;
+      c.stroke();
+    }
 
     function trace(pts: Pt[]): void {
       const c = ctx();
@@ -502,6 +785,11 @@ export const planeFigure: Widget = env => {
     function drawDot(q: Pt, color: string, hollow: boolean): void {
       const c = ctx();
       const [x, y] = s.project(v3(q));
+      // Where points move, the labels keep off every dot (see labelsLater).
+      if (draggable.length) {
+        s.avoidSegment(x - DOT, y, x + DOT, y);
+        s.avoidSegment(x, y - DOT, x, y + DOT);
+      }
       c.beginPath();
       c.arc(x, y, DOT, 0, 2 * Math.PI);
       c.fillStyle = hollow ? "#fff" : color;

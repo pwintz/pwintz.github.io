@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { assertClose } from "./helpers";
 import { parseFormulaIn } from "../src/figures/expression";
 import { integersIn } from "../src/figures/function_plot";
-import { Affine, IDENTITY, SPIN_TIMES, applyAffine, applyMap, clipHalfPlane, composeAffine, constantValue, distanceToLine, dragTo, fitExtent, integrate, lerpAffine, reflectionAcross, rotationAbout, spinAngle, translucent } from "../src/figures/plane_figure";
+import { Affine, IDENTITY, SPIN_TIMES, ShapeSpec, applyAffine, applyMap, clipHalfPlane, labelSpotAlong, polarRegion, composeAffine, constantValue, distanceToLine, dragInstruction, dragTo, firstStretchIn, fitExtent, integrate, keySymbol, lerpAffine, reflectionAcross, regionOf, rotationAbout, spinAngle, translucent } from "../src/figures/plane_figure";
 import { POINT_LABEL_GAP, pointAnchors, sideAnchors, sideDirection } from "../src/figures/widget";
 import { labelCenter } from "../src/common/scene3d";
 
@@ -176,4 +176,94 @@ test("a dragged point stays in the view and away from the point it must not reac
   // Onto A at (0, 0.5): pushed 0.3 away from A, along the way it came.
   const near = dragTo([0.1, 0.5], [-1, 5], [-1, 3], [0, 0.5]);
   assert.ok(Math.abs(near[0] - 0.3) < 1e-12 && Math.abs(near[1] - 0.5) < 1e-12, String(near));
+});
+
+test("a dragged point stays in its region, and off a point without leaving the region", () => {
+  const disk = (q: [number, number]): [number, number] => {
+    const d = Math.hypot(q[0], q[1]);
+    return d <= 1 ? q : [q[0] / d, q[1] / d];
+  };
+  const kept = dragTo([3, 0], [-5, 5], [-5, 5], null, disk);
+  assert.deepEqual(kept, [1, 0]);
+  // A cone between the rays at 0° and 90°: pushed off its apex at the origin, along the cone.
+  const quadrant = (q: [number, number]): [number, number] => [Math.max(0, q[0]), Math.max(0, q[1])];
+  const off = dragTo([-0.1, -0.1], [-5, 5], [-5, 5], [0, 0], quadrant);
+  assert.ok(off[0] >= 0 && off[1] >= 0 && Math.hypot(off[0], off[1]) > 0.25, String(off));
+});
+
+test("regionOf finds the disk, annulus, or polygon that a dragged point stays in", () => {
+  const shapes: ShapeSpec[] = [
+    { disk: [0, 0, 2], hole: 0.5, name: "D" },
+    { polygon: [[0, 0], [1, 0], [1, 1], [0, 1]], name: "Q" },
+    { point: [5, 5], name: "P" },
+  ];
+  const inD = regionOf("D", shapes)!;
+  assert.deepEqual(inD([4, 0]), [2, 0]);
+  assert.deepEqual(inD([0.1, 0]), [0.5, 0]);
+  assert.deepEqual(regionOf("Q", shapes)!([2, 0.5]), [1, 0.5]);
+  assert.deepEqual(regionOf([[0, 0], [1, 0], [0, 1]], shapes)!([0.2, 0.2]), [0.2, 0.2]);
+  assert.equal(regionOf("P", shapes), null);
+  assert.equal(regionOf("missing", shapes), null);
+  assert.equal(regionOf(undefined, shapes), null);
+});
+
+test("the instruction to drag names the points' labels, or says the point or the points", () => {
+  const tex = (s: string) => `<m>${s}</m>`;
+  assert.equal(dragInstruction(["B"], undefined, tex), "Drag <m>B</m>");
+  assert.equal(dragInstruction(["x", "y"], undefined, tex), "Drag <m>x</m> or <m>y</m>");
+  assert.equal(dragInstruction([undefined], undefined, tex), "Drag the point");
+  assert.equal(dragInstruction([undefined, "x"], undefined, tex), "Drag the points");
+  assert.equal(dragInstruction([undefined], "Drag the start of a solution <now>", tex), "Drag the start of a solution &lt;now&gt;");
+});
+
+test("the key's symbol for a shape", () => {
+  assert.equal(keySymbol({ point: [0, 0] }), "●");
+  assert.equal(keySymbol({ point: "A", open: true }), "○");
+  assert.equal(keySymbol({ hull: ["A", "B"], kind: "conic" }), "■");
+  assert.equal(keySymbol({ polygon: [[0, 0], [1, 0], [0, 1]] }), "■");
+  assert.equal(keySymbol({ polygon: [[0, 0], [1, 0], [0, 1]], fill: false }), "━");
+  assert.equal(keySymbol({ line: [[0, 0], [1, 0]], dash: true }), "╍");
+});
+
+test("the first stretch of a path in view, for its arrowhead", () => {
+  const path: [number, number][] = [[-3, 0], [-1, 0], [0, 0], [1, 0], [3, 0], [0.5, 0]];
+  assert.deepEqual(firstStretchIn(path, [-2, -2], [2, 2]), [1, 4]);
+  assert.deepEqual(firstStretchIn(path, [5, 5], [6, 6]), [6, 6]);
+  assert.deepEqual(firstStretchIn([[0, 0], [1, 1]], [-2, -2], [2, 2]), [0, 2]);
+});
+
+test("polarRegion cuts the polar set out of a large square: the diamond for the square's corners", () => {
+  const area = (poly: [number, number][]) => Math.abs(poly.reduce((a, p, i) => {
+    const q = poly[(i + 1) % poly.length];
+    return a + p[0] * q[1] - q[0] * p[1];
+  }, 0)) / 2;
+  const diamond = polarRegion([[1, 1], [-1, 1], [-1, -1], [1, -1]], 10);
+  assertClose(area(diamond), 2);
+  for (const [x, y] of diamond) assertClose(Math.abs(x) + Math.abs(y), 1);
+  // One point: the half-plane x ≤ 1/2 of the square.
+  const half = polarRegion([[2, 0]], 10);
+  assertClose(area(half), 20 * 10.5);
+  assert.ok(half.every(([x]) => x <= 0.5 + 1e-12));
+  // A point at the origin cuts nothing off.
+  assertClose(area(polarRegion([[0, 0]], 10)), 400);
+});
+
+test("labelSpotAlong puts a label partway along a direction, inside the view", () => {
+  const lo: [number, number] = [-1, -1], hi: [number, number] = [1, 1];
+  // Far from the edge: 0.3 of the view's smaller side; nearer it: a little over halfway to the edge.
+  const far = labelSpotAlong([0, -4], [0, 2], [-5, -5], [5, 5])!;
+  assertClose(far[0], 0);
+  assertClose(far[1], -1);
+  const near = labelSpotAlong([0, 0], [1, 0], lo, hi)!;
+  assertClose(near[0], 0.55);
+  assertClose(near[1], 0);
+  // Diagonally, the nearer edge counts.
+  const diagonal = labelSpotAlong([0, 0.5], [1, 1], lo, hi)!;
+  assertClose(diagonal[0], diagonal[1] - 0.5);
+  assert.ok(diagonal[1] < 1);
+  // Too near the edge, outside the view, or with no direction: no spot.
+  assert.equal(labelSpotAlong([0.9, 0], [1, 0], lo, hi), null);
+  assert.equal(labelSpotAlong([2, 0], [1, 0], lo, hi), null);
+  assert.equal(labelSpotAlong([0, 0], null, lo, hi), null);
+  assert.equal(labelSpotAlong([0, 0], [0, 0], lo, hi), null);
 });

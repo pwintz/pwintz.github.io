@@ -7,7 +7,7 @@ import { FUNCTIONS, areaCentroid, integrate, texAt, normalCdf, normalPdf, rieman
 import { accumulate, angleBetween, angleKind, direction, signedAngle, snapDirection, turnSpiral, wrap } from "../src/figures/angles";
 import { cantorIntervals, coverBalls, coverSum, kochCurve, sierpinskiTriangles, similarityDimension } from "../src/figures/fractals";
 import { ARENS_FORT_SETS } from "../src/figures/arens_fort_sets";
-import { clipToShape } from "../src/figures/diagram";
+import { clipToShape, diagramBounds } from "../src/figures/diagram";
 import { probabilityText, shadedCentroid } from "../src/figures/density";
 import { GpsFlight, GustSim, hash01, normalPair, seeded } from "../src/figures/quadcopter";
 import { degrees, fixed, nearestWithin, texColor, steady, steadyDegrees, steadyFixed, smallSciTex, steadyFixedTex, steadyTex, texNumber } from "../src/figures/widget";
@@ -149,6 +149,14 @@ test("the Arens–Fort sets agree with their stated openness", () => {
     const open = !set.has(0, 0) || flagged < 10;
     assert.equal(open, set.open, key);
   }
+});
+
+test("diagramBounds includes the bends of edges outside the nodes", () => {
+  const nodes = [{ x: 0, y: 0 }, { x: 3, y: 0 }];
+  assert.deepEqual(diagramBounds(nodes, []), [0, 3, 0, 0]);
+  // A return path below the nodes, as in a feedback loop, and one above them.
+  assert.deepEqual(diagramBounds(nodes, [{ via: [[3, 1], [0, 1]] }, { via: [[0, -1], [3, -1]] }, {}]), [0, 3, -1, 1]);
+  assert.deepEqual(diagramBounds(nodes, [{ via: [[5.4, 0.5]] }]), [0, 5.4, 0, 0.5]);
 });
 
 test("clipToShape stops an edge at a node's border", () => {

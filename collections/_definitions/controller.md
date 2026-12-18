@@ -2,7 +2,7 @@
 title: Controller
 term: controller
 applies_to: control systems
-synonyms: [control law, compensator]
+synonyms: [control law]
 levels:
   high-school:
     text: |-

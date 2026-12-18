@@ -32,6 +32,9 @@ is_not: [
 values:
   bandwidth_system: '$\omega_B = 1$ rad/s, or $f_B = 1/(2 \pi) \approx 0.16$ Hz'
   relative_degree: '$1$'
+  impulse_response: '$h(t) = e^{-t}$ for $t \geq 0$'
+  transfer_function: '$H(s) = 1/(s + 1)$'
+  frequency_response: '$H(i \omega) = 1/(1 + i \omega)$'
 why:
   low_pass_filter: >-
     The filter with transfer function $H(s) = 1/(s + 1)$ is a low-pass filter, because its gain $\abs{H(i \omega)} = 1/\sqrt{1 + \omega^2}$ is close to $1$ for $\omega$ much smaller than $1$ and decreases toward $0$ as $\omega$ increases.
@@ -50,4 +53,10 @@ why:
     The filter with transfer function $H(s) = 1/(s + 1)$ is positive real, because its only pole, $-1$, is in the left half-plane, and $\operatorname{Re}\bigl(H(i \omega)\bigr) = 1/(1 + \omega^2) > 0$ for every $\omega$.
   relative_degree: >-
     The filter with transfer function $H(s) = 1/(s + 1)$ has relative degree $1$, because its denominator has degree $1$ and its numerator has degree $0$.
+  impulse_response: >-
+    The impulse response of the filter with transfer function $H(s) = 1/(s + 1)$ is $h(t) = e^{-t}$ for $t \geq 0$, because the inverse Laplace transform of $1/(s + 1)$ is $e^{-t}$.
+  transfer_function: >-
+    The transfer function of the filter with transfer function $H(s) = 1/(s + 1)$ is $H(s)$ itself, the Laplace transform of its impulse response $e^{-t}$.
+  frequency_response: >-
+    The frequency response of the filter with transfer function $H(s) = 1/(s + 1)$ is $H(i \omega) = 1/(1 + i \omega)$, the transfer function on the imaginary axis $s = i \omega$.
 ---

@@ -14,7 +14,10 @@ is: [
   exponentially_stable,
   uniformly_stable
 ]
-is_not: [finite_time_stable]
+is_not: [
+  finite_time_stable,
+  fixed_time_stable
+]
 why:
   autonomous_time_invariant: >-
     The system $\dot{x} = -x$ is autonomous in the sense of being time-invariant, because its right-hand side does not depend explicitly on $t$.
@@ -36,4 +39,6 @@ why:
     The origin of $\dot{x} = -x$ is attractive, because every solution $x(t) = x(0) e^{-t}$ converges to $0$.
   globally_asymptotically_stable: >-
     The origin of $\dot{x} = -x$ is globally asymptotically stable, because it is Lyapunov stable and every solution, from every starting point, converges to $0$.
+  fixed_time_stable: >-
+    The origin of $\dot{x} = -x$ is not fixed-time stable, because it is not finite-time stable: the solutions $x_0 e^{-t}$ from $x_0 \neq 0$ never reach $0$.
 ---

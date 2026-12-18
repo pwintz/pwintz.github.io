@@ -28,6 +28,6 @@ properties:
   - |-
     If the kinetic [energy](/dictionary/definitions/energy) $T$ is quadratic in the velocities and the potential energy $V$ depends only on the positions, then $H = T + V$ is the total energy.
 ---
-The passage from $L(q, \dot{q}, t)$ to $H(q, p, t)$ is the Legendre [transform](/dictionary/definitions/transform) in the velocities.
+The passage from $L(q, \dot{q}, t)$ to $H(q, p, t)$ is the [Legendre transform](/dictionary/definitions/legendre-transform) in the velocities.
 
 In [optimal control](/dictionary/definitions/optimal-control), the _Hamiltonian_ $H(x, u, \lambda) = \ell(x, u) + \lambda\trans f(x, u)$ of Pontryagin's maximum principle generalizes the Hamiltonian of mechanics, with the costate $\lambda$ in place of the momenta.

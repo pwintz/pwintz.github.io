@@ -8,7 +8,8 @@ is_not: [
   asymptotically_stable,
   globally_asymptotically_stable,
   exponentially_stable,
-  finite_time_stable
+  finite_time_stable,
+  fixed_time_stable
 ]
 why:
   attractive: >-
@@ -23,4 +24,6 @@ why:
     The equilibrium $\theta = 0$ of $\dot{\theta} = 1 - \cos \theta$, on the circle, is not exponentially stable, because it is not Lyapunov stable.
   finite_time_stable: >-
     The equilibrium $\theta = 0$ of $\dot{\theta} = 1 - \cos \theta$, on the circle, is not finite-time stable, because it is not Lyapunov stable.
+  fixed_time_stable: >-
+    The equilibrium $\theta = 0$ of $\dot{\theta} = 1 - \cos \theta$ is not fixed-time stable, because it is not even Lyapunov stable.
 ---

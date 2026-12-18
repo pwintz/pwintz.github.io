@@ -7,7 +7,7 @@ summary: >
   Stability describes how solutions behave near an [equilibrium](/dictionary/definitions/equilibrium), and it comes in several strengths.
   Stability means "stays close," and attractivity means "eventually converges."
   Neither implies the other, and asymptotic stability requires both.
-  Global, exponential, and finite-time stability strengthen asymptotic stability in different directions: where it holds, and how fast.
+  Global, exponential, finite-time, and fixed-time stability strengthen asymptotic stability in different directions: where it holds, and how fast.
 terms:
   - lyapunov_stable
   - asymptotically_stable
@@ -15,6 +15,7 @@ terms:
   - attractive
   - exponentially_stable
   - finite_time_stable
+  - fixed_time_stable
 examples_note: >-
   Each row is about the equilibrium at $0$ (or $\theta = 0$) of the given system.
 examples:
@@ -23,6 +24,7 @@ examples:
   - example: xdot_eq_minus_x_cubed
   - example: xdot_eq_minus_x_plus_x_squared
   - example: xdot_eq_minus_sign_x_sqrt_x
+  - example: xdot_eq_minus_sign_x_sqrt_x_plus_x_3_over_2
   - example: dot_theta_eq_1_minus_cos_theta_on_the_circle
 see_also:
   - types_of_comparison_functions

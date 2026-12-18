@@ -15,7 +15,8 @@ is: [
 is_not: [
   disturbance,
   measurement_noise,
-  perturbation
+  perturbation,
+  controller
 ]
 why:
   exogenous_input: >-
@@ -28,4 +29,6 @@ why:
     The motor commands of a quadcopter drone are a control input, because the flight controller chooses them.
   perturbation: >-
     The motor commands of a quadcopter drone are not a perturbation, because the flight controller chooses them as part of the system's normal operation, instead of being a small change to the system, its parameters, or its starting state.
+  controller: >-
+    The motor commands of a quadcopter drone are not a controller, because they are the values that a controller chooses, not the rule that chooses them.
 ---

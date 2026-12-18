@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { assertClose } from "./helpers";
 import { cantorFunction, parseFormula } from "../src/figures/expression";
 import {
-  awayFromGraph, fitRange, lambdaAt, sampleRuns, sampleTipTex, termName, termText, uniformSample, zoomRange, nearestPart,
+  awayFromGraph, choiceParams, fitRange, lambdaAt, sampleRuns, sampleTipTex, termName, termText, uniformSample, zoomRange, nearestPart,
 } from "../src/figures/function_plot";
 import { seeded } from "../src/figures/matched_filter";
 import { tickLabel } from "../src/common/scene3d";
@@ -183,4 +183,11 @@ test("sampleTipTex names a value of the sample and its point on the graph", () =
   assert.deepEqual(sampleTipTex(["x", "y"], -0.5, 0.25), ["x = -0.5", "(x, y) = (-0.5, 0.25)"]);
   assert.deepEqual(sampleTipTex(["X", "Y"], -1, 1), ["X = -1", "(X, Y) = (-1, 1)"]);
   assert.deepEqual(sampleTipTex(["X", "Y"], 0.03, 0.03 * 0.03), ["X = 0.03", "(X, Y) = (0.03, 0.0009)"]);
+});
+
+test("choiceParams puts a choice's own params in place of the figure's, without the choices", () => {
+  const params = { x: [-3, 3], y: [-2, 2], curves: [{ f: "x" }], choice_label: "f is", choice: 1, choices: [{ label: "A" }] };
+  assert.deepEqual(choiceParams(params, { label: "Up", curves: [{ f: "x^3" }], y: [-1, 1] }), { x: [-3, 3], y: [-1, 1], curves: [{ f: "x^3" }] });
+  // A choice without params of its own keeps the figure's.
+  assert.deepEqual(choiceParams(params, { label: "Same" }), { x: [-3, 3], y: [-2, 2], curves: [{ f: "x" }] });
 });

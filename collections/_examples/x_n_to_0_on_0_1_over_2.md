@@ -22,11 +22,14 @@ figure:
   alt: "The graphs of x to the power n for six values of n, on the interval from 0 to 1/2. Each is lower than the last, and they approach 0."
 is: [
   uniform_in_parameter,
-  uniform_convergence
+  uniform_convergence,
+  pointwise_convergence
 ]
 why:
   uniform_in_parameter: >-
     $x^n \to 0$ uniformly on $[0, \frac{1}{2}]$, because $x^n \leq 2^{-n}$ for every $x$ in the interval.
   uniform_convergence: >-
     $x^n \to 0$ uniformly on $[0, \frac{1}{2}]$, because $N$ with $2^{-N} < \varepsilon$ works for every $x$ in the interval.
+  pointwise_convergence: >-
+    The functions $f_n(x) = x^n$ on $[0, 1/2]$ converge pointwise to $0$, because $x^n \to 0$ for each fixed $x$ with $0 \leq x \leq 1/2$.
 ---

@@ -15,6 +15,7 @@ values:
   set_union: '$A \cup B = \setdef{1, 2, 3, 4}$'
   set_intersection: '$A \cap B = \setdef{2, 3}$'
   set_difference: '$A \setdiff B = \setdef{1}$'
+  minkowski_sum: '$A + B = \setdef{3, 4, 5, 6, 7}$'
 why:
   set_union: >-
     The union of $A = \setdef{1, 2, 3}$ and $B = \setdef{2, 3, 4}$ has everything that is in $A$ or in $B$ (or in both).
@@ -23,4 +24,6 @@ why:
   set_difference: >-
     The set difference $A \setdiff B$ of $A = \setdef{1, 2, 3}$ and $B = \setdef{2, 3, 4}$ is $\setdef{1}$, because $1$ is the only element of $A$ that is not in $B$.
     In the other order, $B \setdiff A = \setdef{4}$.
+  minkowski_sum: >-
+    The Minkowski sum of $A = \setdef{1, 2, 3}$ and $B = \setdef{2, 3, 4}$ is the set of the sums $a + b$ with $a \in A$ and $b \in B$, which go from $1 + 2 = 3$ to $3 + 4 = 7$.
 ---

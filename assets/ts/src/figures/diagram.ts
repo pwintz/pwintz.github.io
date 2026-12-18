@@ -5,7 +5,7 @@
 //
 //   nodes: [{ id, text, x, y, shape }]
 //     x, y:  the node's center, in any units, with y pointing down (as the diagram is read). The
-//            drawing is scaled to fit the canvas.
+//            drawing, with the bends of its edges, is scaled to fit the canvas.
 //     shape: "box" (default), "terminal" (a rounded box, for the start and end of a flowchart),
 //            "diamond" (a decision), "circle" (a summing junction), "dot" (a vertex of a network,
 //            with its text beside it), or "text" (text without a border, such as a signal's name).
@@ -41,6 +41,16 @@ export function clipToShape(shape: NodeShape, hw: number, hh: number, c: Pt, p: 
   return [c[0] + t * dx, c[1] + t * dy];
 }
 
+/**
+ * The box [x0, x1, y0, y1] that the drawing fits in the canvas: the nodes' centers and the points that the edges bend
+ * at, so that an edge routed around the nodes, such as the return path of a feedback loop, stays in view.
+ */
+export function diagramBounds(nodes: { x: number; y: number }[], edges: { via?: Pt[] }[]): [number, number, number, number] {
+  const pts: Pt[] = [...nodes.map(n => [n.x, n.y] as Pt), ...edges.flatMap(e => e.via ?? [])];
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+}
+
 const INK = "#2f3542";
 const FILL: Partial<Record<NodeShape, string>> = {
   box: "rgba(86, 180, 233, 0.16)", terminal: "rgba(0, 158, 115, 0.16)", diamond: "rgba(230, 159, 0, 0.18)", circle: "#fff",
@@ -74,9 +84,8 @@ export const diagram: Widget = env => {
       if (shape === "text") { hw = tw / 2 + 3; hh = th / 2 + 2; }
       size.set(n.id, { hw, hh, lines });
     }
-    // Fit the nodes' centers, and their sizes, inside the canvas.
-    const xs = nodes.map(n => n.x), ys = nodes.map(n => n.y);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    // Fit the nodes' centers and the bends of the edges, with the nodes' sizes, inside the canvas.
+    const [x0, x1, y0, y1] = diagramBounds(nodes, edges);
     // A dot's name sits beside it, so a network needs room for the widest name on either side.
     const dotName = Math.max(0, ...nodes.filter(n => n.shape === "dot").map(n => ctx.measureText(n.text ?? "").width));
     const marginX = Math.max(...nodes.map(n => size.get(n.id)!.hw)) + (dotted(nodes) ? dotName + s.px(14) : s.px(8));

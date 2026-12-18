@@ -23,6 +23,9 @@ values:
     A curve from $1$, at $\omega = 0$, that spirals clockwise into $0$, crossing the negative real axis first at about $-0.44$, at $\omega \approx 2.03$
   gain_margin: 'about $2.26$ (about $7.1$ dB), at $\omega \approx 2.03$'
   phase_margin: 'infinite'
+  impulse_response: '$\ell(t) = e^{-(t - 1)}$ for $t \geq 1$, and $0$ for $t < 1$'
+  transfer_function: '$L(s) = e^{-s}/(s + 1)$'
+  frequency_response: '$L(i \omega) = e^{-i \omega}/(1 + i \omega)$'
 why:
   sensitivity_function: >-
     The sensitivity function of the loop $L(s) = e^{-s}/(s + 1)$ is $S = 1/(1 + L) = (s + 1)/(s + 1 + e^{-s})$.
@@ -38,4 +41,10 @@ why:
     The gain margin of $L(s) = e^{-s}/(s + 1)$ is $\sqrt{1 + \omega_{p}^2} \approx 2.26$, where $\omega_{p} \approx 2.03$ is the smallest frequency such that $\omega_{p} + \arctan(\omega_{p}) = \pi$, so that the phase is $-180^{\circ}$.
   phase_margin: >-
     The phase margin of $L(s) = e^{-s}/(s + 1)$ is infinite, because $\abs{L(i \omega)} = 1/\sqrt{1 + \omega^2}$ is less than $1$ for every $\omega > 0$.
+  impulse_response: >-
+    The impulse response of $L(s) = e^{-s}/(s + 1)$ is the impulse response $e^{-t}$ of $1/(s + 1)$ delayed by $1$, because the factor $e^{-s}$ delays a signal by $1$.
+  transfer_function: >-
+    The transfer function $L(s) = e^{-s}/(s + 1)$ is not a rational function, because of the delay factor $e^{-s}$.
+  frequency_response: >-
+    The frequency response of $L(s) = e^{-s}/(s + 1)$ is $L(i \omega) = e^{-i \omega}/(1 + i \omega)$, which has the same gain as $1/(1 + i \omega)$ but $\omega$ radians more phase lag.
 ---
