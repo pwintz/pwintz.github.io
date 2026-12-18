@@ -33,7 +33,7 @@ To keep a draft of it for review, comment it out with a `TODO`, as in `<!-- TODO
 
 The file `_bibliography/references.bib` is exported from Zotero, and it is edited only there, by the site's author.
 Never edit `references.bib` by hand or with a script.
-When a page needs a source that isn't in `references.bib`, cite it with an inline link (below), and list the source for the author to add in Zotero.
+When a page needs a source that isn't in `references.bib`, leave the claim out until the author has added a verified reference (see [Sources not yet in the bibliography](#sources-not-yet-in-the-bibliography)).
 
 ## How to cite
 
@@ -56,8 +56,19 @@ The long-term plan is to cite every source in this way.
 
 ### Sources not yet in the bibliography
 
-A source that isn't in `references.bib` gets an inline Markdown link.
-Pages in the Dictionary of Fine Distinctions use inline links for every source, even one in `references.bib`, because their layouts don't list a bibliography, and because the text in their front matter isn't processed by Liquid.
+A claim whose source isn't in `references.bib` stays out of the page until the author has added a verified reference for it.
+Comment out the claim with a `TODO` that names the proposed source and its link, so that the author can check the source and add it in Zotero:
+
+```html
+<!-- TODO: Add a verified reference: Kramp, Élémens d'arithmétique universelle (1808), https://archive.org/details/…
+Christian Kramp introduced the notation $n!$ in 1808. -->
+```
+
+Don't cite such a source with an inline link in the meantime.
+
+### Citations as inline links
+
+Pages in the Dictionary of Fine Distinctions cite a source in `references.bib` with an inline Markdown link, because their layouts don't list a bibliography, and because the text in their front matter isn't processed by Liquid.
 
 Link the words that name the work or the claim, never a bare URL or the word "here":
 
@@ -92,4 +103,5 @@ A note about the history of a name goes under a subheading such as `### Name and
 2. Does the DOI resolve to the work, or does the scan open at the page that supports the claim?
 3. Does the sentence claim only what the source shows?
 4. Does the link text name the work or the claim, rather than "here" or a bare URL?
-5. Is `references.bib` unchanged, with each new source that belongs in it listed for the author?
+5. Is `references.bib` unchanged?
+6. Is every claim whose source isn't in `references.bib` commented out with a `TODO` that names the proposed source?

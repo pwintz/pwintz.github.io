@@ -53,6 +53,12 @@ Problems come in difficulty levels (shown as "Level 1", "Level 2", …, under "D
 An early level checks one idea, such as whether a given vector is an eigenvector, before a later level asks the student to find one.
 Each level makes random problems of one kind, with small integers chosen so that the arithmetic stays short and the answers come out clean.
 
+A level can be split into sublevels, such as Level 2.1, Level 2.2, and Level 2.3, so that one skill gets harder in steps.
+The sublevels of a level practice the same skill, and each sublevel makes the numbers or the setup harder than the one before.
+For example, a level for finding eigenvalues could start with integer eigenvalues (2.1), then have fractions as eigenvalues (2.2), and then have irrational eigenvalues (2.3).
+A new skill gets a new level, not a new sublevel.
+<!-- TODO: Sublevels are not supported by common/practice.ts yet. -->
+
 After two problems at a level with no hints, the page suggests the next level.
 After enough problems with no hints at one support level (two or three, depending on the tool), and when it has no next difficulty level to suggest, the page suggests less support.
 The student can also move between levels freely.
@@ -125,6 +131,7 @@ Use the same words on every teaching tool, so that a student who learned one too
 | Guided Learning | The page chooses the problems, level by level |
 | Design your own problems | The student chooses the kind of problem and its entries |
 | Difficulty, Level 1, Level 2, … | How hard the problems are (called a "stage" in the code) |
+| Level 2.1, Level 2.2, … | Sublevels: one skill, with harder problems at each sublevel |
 | Support: Full, Partial, …, None | How much of each problem the page works (called a "level" in the code) |
 | Problem | One problem, worked in steps (not "exercise" or "question") |
 | Step 1, Step 2, … | One checked part of a problem |
