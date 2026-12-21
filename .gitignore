@@ -538,3 +538,6 @@ pyrightconfig.json
 # Local tool config
 .npmrc
 .frontmatter/
+
+# Logs from `npm run serve` (scripts/serve-local.sh)
+/log/
