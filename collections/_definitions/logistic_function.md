@@ -34,23 +34,24 @@ levels:
       $$f(x) = \frac{L}{1 + e^{-k (x - x_0)}}.$$
 
       The _standard logistic function_ $\sigma$ is the logistic function with $L = 1$, $k = 1$, and $x_0 = 0$.
-    # TODO (Claude): Put the controls above the plot, followed by the function with the chosen parameters. Color code the parameters. 
     figure:
       widget: function-plot
       params:
         x: [-6, 6]
         y: [-0.3, 3.3]
         y_var: 'f(x)'
+        controls_above: true
         sliders:
-          - { name: L, tex: L, min: 0.5, max: 3, value: 2 }
-          - { name: k, tex: k, min: 0.2, max: 4, value: 1 }
-          - { name: c, tex: 'x_0', min: -3, max: 3, value: 1 }
+          - { name: L, tex: L, min: 0.5, max: 3, value: 2, color: 1 }
+          - { name: k, tex: k, min: 0.2, max: 4, value: 1, color: 2 }
+          - { name: c, tex: 'x_0', min: -3, max: 3, value: 1, color: 4 }
+        formula: 'f(x) = \dfrac{@L}{1 + e^{-@k (x - @c)}}'
         curves:
-          - { f: "L", color: 6, dash: true, label: 'L', label_at: -5 }
+          - { f: "L", color: 1, dash: true, label: 'L', label_at: -5 }
           - { f: "L/(1 + exp(-k (x - c)))", color: 0 }
         points:
           - { at: ["c", "L/2"], label: '(x_0, L/2)', label_side: "se" }
-      alt: "The graph of the logistic function f(x) = L/(1 + e^(−k(x − x₀))) for x from −6 to 6, an S-shaped curve that rises from near 0 to near its maximum L, drawn as a dashed line, with its midpoint (x₀, L/2) marked. The reader sets L, k, and x₀ with sliders: L stretches the curve up and down, k makes it steeper or flatter, and x₀ moves it left and right."
+      alt: "The graph of the logistic function f(x) = L/(1 + e^(−k(x − x₀))) for x from −6 to 6, an S-shaped curve that rises from near 0 to near its maximum L, drawn as a dashed line, with its midpoint (x₀, L/2) marked. The reader sets L, k, and x₀ with sliders above the plot, and a box gives the formula of f with their values: L stretches the curve up and down, k makes it steeper or flatter, and x₀ moves it left and right."
 properties:
   - |-
     The logistic function satisfies

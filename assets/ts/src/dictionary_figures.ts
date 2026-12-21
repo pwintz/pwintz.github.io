@@ -117,6 +117,10 @@ import { poincareMap } from "./figures/poincare_map";
 import { expectedValueBars, expectedValueDensity } from "./figures/expected_value";
 import { gradientDescent } from "./figures/gradient_descent";
 import { lineSegment } from "./figures/line_segment";
+import { triangleInequality } from "./figures/triangle_inequality";
+import { secantTangent } from "./figures/secant_tangent";
+import { normalSample } from "./figures/normal_sample";
+import { samplePaths } from "./figures/sample_paths";
 import { linearProgram } from "./figures/linear_program";
 import { convexCombination } from "./figures/convex_combination";
 import { convexSet } from "./figures/convex_set";
@@ -214,6 +218,10 @@ const WIDGETS: Record<string, Widget> = {
   "expected-value-density": expectedValueDensity,
   "gradient-descent": gradientDescent,
   "line-segment": lineSegment,
+  "triangle-inequality": triangleInequality,
+  "secant-tangent": secantTangent,
+  "normal-sample": normalSample,
+  "sample-paths": samplePaths,
   "linear-program": linearProgram,
   "convex-combination": convexCombination,
   "convex-set": convexSet,

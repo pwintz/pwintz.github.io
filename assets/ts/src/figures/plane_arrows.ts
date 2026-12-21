@@ -41,9 +41,10 @@ export const snapTo = (v: number, step: number) => (step > 0 ? Math.round(v / st
 
 /**
  * Lets the reader drag the named points of `points` (plot coordinates, changed in place), each snapping to multiples of
- * `snap` and kept a little inside the plot. `plot()` gives the plot as last drawn. Calls `moved` after each change.
+ * `snap` and kept a little inside the plot. `plot()` gives the plot as last drawn. Calls `moved` after each change, and
+ * `released` with the point's name when the reader lets go of a point.
  */
-export function dragPoints(env: FigureEnv, plot: () => Plot2D, points: Record<string, [number, number]>, snap: number, moved: () => void = () => {}): void {
+export function dragPoints(env: FigureEnv, plot: () => Plot2D, points: Record<string, [number, number]>, snap: number, moved: () => void = () => {}, released: (name: string) => void = () => {}): void {
   enableDrag(env.canvas, {
     pick: (px, py) => {
       let best: string | null = null, bestD = 18;
@@ -65,5 +66,6 @@ export function dragPoints(env: FigureEnv, plot: () => Plot2D, points: Record<st
       moved();
       env.redraw();
     },
+    end: released,
   });
 }

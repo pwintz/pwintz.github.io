@@ -39,6 +39,12 @@
 //   points:
 //     - { at: ["c", "L/2"] }
 //
+// A slider's `color` (by number) colors its name and value on the slider and in `formula`. `formula` (TeX) is shown in
+// a box over the plot's top-left corner, with `@name` replaced by the slider's value, such as
+// 'f(x) = \dfrac{@L}{1 + e^{-@k (x - @c)}}'; "- @c" with a negative value becomes "+" and the value's size.
+// `@{expr}` is the value of a formula of the sliders' numbers, such as @{sin(1/d)}.
+// `controls_above: true` puts the sliders above the plot.
+//
 // `key` (TeX) on a curve or a segment names it in a key in a corner of the figure. Pointing at a part, in the plot or in
 // the key, highlights it in both, such as the two parts of the topologist's sine curve.
 //
@@ -114,7 +120,7 @@ import { addMathSlider } from "./kit";
 import { seeded } from "./matched_filter";
 import { Plot2D, canvasRect, equalRanges, stepFor } from "./plot2d";
 import {
-  HoverTips, Widget, addButton, anchorsAround, fixed, hoverKey, markKey, pointGap, showCalc, showInstruction, showKey, steadyFixedTex, texColor,
+  HoverTips, Widget, addButton, anchorsAround, controlsAbove, fixed, hoverKey, markKey, pointGap, showCalc, showInstruction, showKey, steadyFixedTex, texColor,
   texHTML, texNumber, showReadout,
 } from "./widget";
 
@@ -125,7 +131,22 @@ interface CurveSpec {
 interface PointSpec { at: [number | string, number | string]; open?: boolean; color?: number; label?: string; label_side?: string; key?: string }
 interface ChordSpec { curve?: number; at: [number, number]; names?: [string, string]; color?: number; lambda?: boolean }
 interface SegmentSpec { from: [number, number]; to: [number, number]; color?: number; dash?: boolean; key?: string; width?: number }
-interface SliderSpec { name: string; tex?: string; min: number; max: number; value: number; step?: number }
+/**
+ * `tex` with each `@name` replaced by its value, wrapped (such as colored); "- @name" or "+ @name" with a negative value
+ * flips the sign in front and drops the value's minus sign. Longer names are replaced first, so @kk isn't read as @k.
+ */
+export function substituteSliders(tex: string, values: { name: string; value: string; wrap?: (t: string) => string }[]): string {
+  const sorted = [...values].sort((a, b) => b.name.length - a.name.length);
+  for (const { name, value, wrap = (t: string) => t } of sorted) {
+    const negative = value.startsWith("-");
+    const size = negative ? value.slice(1) : value;
+    tex = tex.replace(new RegExp(`([+-])(\\s*)@${name}(?![A-Za-z])`, "g"), (_m, sign: string, space: string) => `${negative ? (sign === "-" ? "+" : "-") : sign}${space}${wrap(negative ? size : value)}`);
+    tex = tex.replace(new RegExp(`@${name}(?![A-Za-z])`, "g"), () => wrap(value));
+  }
+  return tex;
+}
+
+interface SliderSpec { name: string; tex?: string; min: number; max: number; value: number; step?: number; color?: number }
 interface ProbeValue { curve?: number; f?: string; tex: string; suffix?: string }
 interface ProbeSpec { at: number; overlay?: boolean; name?: string; from?: number; to?: number; values?: ProbeValue[]; digits?: number; snap?: number; hint?: string }
 interface SampleSpec {
@@ -266,8 +287,12 @@ export const functionPlot: Widget = env => {
     const g = parseFormulaIn(src, vars);
     return x => { varValues[0] = x; return g(varValues); };
   };
+  if (p.controls_above === true) controlsAbove(env);
+  // A slider's value has as many decimals as its step (at least 1).
+  const sliderDigits = (sl: SliderSpec) => Math.max(1, String(sl.step ?? 0.1).split(".")[1]?.length ?? 0);
+  const sliderColor = (sl: SliderSpec, tex: string) => (sl.color === undefined ? tex : texColor(PLOT_COLORS[sl.color % PLOT_COLORS.length], tex));
   sliders.forEach((sl, i) => {
-    addMathSlider(env, value => `${sl.tex ?? sl.name} = ${fixed(value, (sl.step ?? 0.1) < 0.1 ? 2 : 1)}`,
+    addMathSlider(env, value => sliderColor(sl, `${sl.tex ?? sl.name} = ${fixed(value, sliderDigits(sl)).replace("−", "-")}`),
       { min: sl.min, max: sl.max, step: sl.step ?? 0.1, value: Number(sl.value) }, value => { varValues[i + 1] = value; });
   });
   // A point's coordinates, which may be formulas of the sliders' numbers.
@@ -445,6 +470,13 @@ export const functionPlot: Widget = env => {
     const zoomed = zoom ? zoomRange(fullRange, at, Math.pow(factor, shown)) : fullRange;
     const s = env.scene;
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
+    if (typeof p.formula === "string") {
+      // @{expr}: the value of a formula of the sliders' numbers, such as @{sin(1/d)}.
+      const evaluated = p.formula.replace(/@\{([^}]*)\}/g, (_m, e: string) => fixed(coordinate(e)).replace("−", "-"));
+      showCalc(env, [substituteSliders(evaluated, sliders.map((sl, i) => ({
+        name: sl.name, value: fixed(varValues[i + 1], sliderDigits(sl)).replace("−", "-"), wrap: (t: string) => sliderColor(sl, t),
+      })))], "top-left");
+    }
     const rect = hasKey || probe ? canvasRect(s, 4, env.key, probe && !probe.overlay ? env.calc : null) : canvasRect(s);
     // The ranges shown: as asked for, or wider for equal scales.
     const [xRange, yRange] = p.equal === true ? equalRanges(xAsked, zoomed, rect.w, rect.h) : [xAsked, zoomed];

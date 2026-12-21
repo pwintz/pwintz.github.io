@@ -1,6 +1,4 @@
 ---
-# TODO (Claude):
-# - The high school version should not show the integral or probability distribution. Instead, based on the mean and variance sliders, it should show a random sample of points that are nomrally distributed.
 title: Normal Distribution
 term: normal distribution
 applies_to: random variables
@@ -10,11 +8,9 @@ levels:
     text: |-
       A [random variable](/dictionary/definitions/random-variable) has a _normal distribution_ if its values cluster symmetrically around a [mean](/dictionary/definitions/expected-value) $\mu$, following a bell-shaped curve whose width is set by the [standard deviation](/dictionary/definitions/standard-deviation) $\sigma$.
     figure:
-      widget: density
-      params: { mode: interval, parameters: true }
-      caption: |-
-        The density $f$ of the normal distribution with mean $\mu$ and standard deviation $\sigma$, and the probability $P(a \le X \le b)$ as the area under $f$ from $a$ to $b$.
-        Drag $a$ and $b$.
+      widget: normal-sample
+      aspect: 16 / 9
+      alt: "A random sample of 300 values of a normally distributed quantity, drawn as dots along a number line: they crowd around the mean μ, marked by a line, and thin out symmetrically on both sides, with most of them between μ − σ and μ + σ, marked by a bracket. Sliders set the mean μ and the standard deviation σ, which move and stretch the sample, and a button draws a new sample."
   undergraduate:
     text: |-
       A [random variable](/dictionary/definitions/random-variable) $X$ has a _normal distribution_ with [mean](/dictionary/definitions/expected-value) $\mu$ and [variance](/dictionary/definitions/variance) $\sigma^2 > 0$, written $X \sim \mathcal{N}(\mu, \sigma^2)$, if $X$ has the [probability density](/dictionary/definitions/probability-density)

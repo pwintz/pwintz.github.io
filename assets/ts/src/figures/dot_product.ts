@@ -11,6 +11,7 @@
 // Params:
 //   x, y:            the vectors at the start (default [3, 1] and [1, 2]).
 //   angle:           true to mark the angle θ between x and y and work out ‖x‖ ‖y‖ cos θ too (default true).
+//   cosine:          false to mark θ but leave out the line ‖x‖ ‖y‖ cos θ, for a level whose text doesn't use it (default true).
 //   cauchy_schwarz:  true to compare |x · y| with ‖x‖ ‖y‖ (default false).
 //   vectors:         true to write x and y in vector notation, \vect{x} and \vect{y} (default false).
 //   coordinates:     true to write each vector's coordinates in its tip's label, as in x = (3, 1) (default false).
@@ -32,6 +33,10 @@
 //   orthogonal:      true for the verdict on whether x · y = 0, so that x and y are orthogonal, outlined in blue when
 //                    they are and in orange when they aren't, with "Drag the tips" above it until the reader drags; the
 //                    box of calculations leaves out the step x₁y₁ + x₂y₂ (default false).
+//   theta:           false to leave out the label θ beside the angle's arc or right-angle mark (default true).
+//   keep_orthogonal: true so that, after the reader lets go of the tip of one vector, the other vector turns smoothly (its
+//                    length kept, or else the shortest on the grid) until it is orthogonal to the first again; the box of
+//                    calculations goes at the bottom, above the verdict (default false).
 //   names:           the names of the two vectors, as letters (default [x, y]), such as [u, v] to match a definition.
 //   inner:           true to write the dot product as the inner product of the plane, ⟨x, y⟩ = x · y, in the box and
 //                    the verdict, for a definition in an inner product space (default false).
@@ -100,6 +105,43 @@ export function dotLines(
   }
   if (o.cs) lines.push(`\\abs{${X} \\cdot ${Y}} = ${product(Math.abs(d))} \\le ${steady ? steadyTex((nx * ny).toFixed(pd), fixed(88, pd)) : (nx * ny).toFixed(2)} = \\norm{${X}} \\norm{${Y}}`);
   return lines;
+}
+
+/**
+ * The vector orthogonal to `leader` for the other vector to turn to: the multiple of the shortest vector on the grid of
+ * multiples of `snap` that is orthogonal to `leader` (turned a quarter turn, in lowest terms) that is nearest to
+ * `current` in length, on the side nearest to `current`'s direction, with its tip inside `view` (the ranges of x and
+ * of y, at least the shortest one). Null when `leader` is 0 (every vector is orthogonal to it) or `snap` is 0.
+ */
+export function orthogonalPartner(leader: [number, number], current: [number, number], snap: number, view: [[number, number], [number, number]] = [[-4, 4], [-4, 4]]): [number, number] | null {
+  if (!(snap > 0)) return null;
+  const a = Math.round(leader[0] / snap), b = Math.round(leader[1] / snap);
+  const gcd = (m: number, n: number): number => (n === 0 ? m : gcd(n, m % n));
+  const g = gcd(Math.abs(a), Math.abs(b));
+  if (g === 0) return null;
+  const base: [number, number] = [(-b / g) * snap, (a / g) * snap];
+  const sign = dot(base, current) < 0 ? -1 : 1;
+  // The most multiples of base that keep the tip inside the view, along each axis.
+  const room = (i: number) => (base[i] === 0 ? Infinity : Math.floor((sign * base[i] > 0 ? view[i][1] : -view[i][0]) / Math.abs(base[i]) + 1e-9));
+  const m = Math.max(1, Math.min(room(0), room(1), Math.round(Math.hypot(...current) / Math.hypot(...base))));
+  // Adding 0 turns −0 into 0.
+  return [sign * m * base[0] + 0, sign * m * base[1] + 0];
+}
+
+/**
+ * The vector that `p` becomes after `dt` seconds of turning toward `target` (about 0, with its length changing the
+ * same way) at the rate `rate` per second, and whether it has arrived (it then equals `target` exactly). A `p` of 0
+ * jumps to `target`.
+ */
+export function turnToward(p: [number, number], target: [number, number], dt: number, rate = 10): { point: [number, number]; arrived: boolean } {
+  const lp = Math.hypot(...p), lt = Math.hypot(...target);
+  if (lp === 0 || lt === 0) return { point: target, arrived: true };
+  let delta = Math.atan2(target[1], target[0]) - Math.atan2(p[1], p[0]);
+  while (delta > Math.PI) delta -= 2 * Math.PI;
+  while (delta < -Math.PI) delta += 2 * Math.PI;
+  if (Math.abs(delta) < 0.002 && Math.abs(lt - lp) < 0.005) return { point: target, arrived: true };
+  const f = 1 - Math.exp(-rate * dt), angle = Math.atan2(p[1], p[0]) + delta * f, len = lp + (lt - lp) * f;
+  return { point: [len * Math.cos(angle), len * Math.sin(angle)], arrived: false };
 }
 
 const INK = "#2f3542", GUIDE = "#9aa0a6", PROJECTION = OKABE_ITO.orange;
@@ -278,18 +320,37 @@ export const dotProduct: Widget = env => {
   };
   let plot = new Plot2D(env.scene, { x: 0, y: 0, w: 1, h: 1 }, [-4, 4], [-4, 4]);
   let dragged = false;
-  dragPoints(env, () => plot, pts, Number(params.snap ?? 0.5), () => { dragged = true; });
+  // With `keep_orthogonal`, once the reader lets go of a tip, the other vector turns toward `target` a little each frame.
+  let follower: "x" | "y" | null = null, target: [number, number] | null = null, last = 0;
+  const snap = Number(params.snap ?? 0.5);
+  dragPoints(env, () => plot, pts, snap, () => { dragged = true; follower = target = null; }, name => {
+    if (params.keep_orthogonal !== true) return;
+    follower = name === "x" ? "y" : "x";
+    // The view less a margin, as for dragging a tip.
+    const inset = (r: [number, number]): [number, number] => [r[0] + 0.05 * (r[1] - r[0]), r[1] - 0.05 * (r[1] - r[0])];
+    target = orthogonalPartner(pts[name], pts[follower], snap, [inset(plot.xRange), inset(plot.yRange)]);
+    last = performance.now();
+    env.redraw();
+  });
   const names = (Array.isArray(params.names) && params.names.length === 2 ? params.names.map(String) : ["x", "y"]) as [string, string];
 
   return () => {
     const s = env.scene;
+    if (follower && target) {
+      const now = performance.now();
+      const step = turnToward(pts[follower], target, Math.min(0.05, (now - last) / 1000));
+      last = now;
+      pts[follower] = step.point;
+      if (step.arrived) follower = target = null;
+      else env.redraw();
+    }
     const { x, y } = pts;
     const vectors = params.vectors === true, values = params.values === true;
     const xTex = vectors ? `\\vect{${names[0]}}` : names[0], yTex = vectors ? `\\vect{${names[1]}}` : names[1];
     const color = { x: (t: string) => texColor(X_COLOR, t), y: (t: string) => texColor(Y_COLOR, t), theta: (t: string) => texColor(ANGLE_COLOR, t) };
     const decimals = params.decimals === undefined ? snapDecimals(Number(params.snap ?? 0.5)) : Number(params.decimals);
-    const orthogonal = params.orthogonal === true;
-    showCalc(env, dotLines(x, y, { angle: params.angle !== false, cs: params.cauchy_schwarz === true, decimals, vectors, steps: !values, short: orthogonal, names, inner: params.inner === true }, color), values ? "bottom-left" : "top-left");
+    const orthogonal = params.orthogonal === true, keep = params.keep_orthogonal === true;
+    showCalc(env, dotLines(x, y, { angle: params.angle !== false && params.cosine !== false, cs: params.cauchy_schwarz === true, decimals, vectors, steps: !values, short: orthogonal, names, inner: params.inner === true }, color), values || keep ? "bottom-left" : "top-left");
     // When x · y = 0, the readout says so.
     const zero = Math.abs(dot(x, y)) < 1e-9 && Math.hypot(...x) > 0 && Math.hypot(...y) > 0;
     // With `rectangles`, a key names the rectangles' areas.
@@ -305,20 +366,31 @@ export const dotProduct: Widget = env => {
     if (orthogonal) {
       const verdict = orthogonalVerdict(dot(x, y), xTex, yTex, decimals, params.inner === true);
       showVerdict(env, verdict.yes, texVerdict(env, verdict, xTex, yTex), dragged ? "" : hint);
+      // The verdict may use the whole width of the figure, so that it wraps only when it has to.
+      env.readout.style.maxWidth = "calc(100% - 1.2em)";
     } else showReadout(env, zero ? `<i>${names[0]}</i> · <i>${names[1]}</i> = 0, so <i>${names[0]}</i> and <i>${names[1]}</i> are orthogonal.` : "");
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
-    const rect = canvasRect(s, 4, env.calc);
-    // The verdict's band, kept free for the tallest verdict, so that the plot holds still while the reader drags.
+    // The verdict's band, kept free for the tallest verdict, so that the plot holds still while the reader drags. With
+    // `keep_orthogonal`, the box of calculations sits just above it, so that the conclusion comes after the calculation.
+    let band = 0;
+    // (Measured with the verdict at its usual place at the bottom, not where it was last put.)
+    env.readout.style.bottom = "";
     if (orthogonal) {
       const samples = [orthogonalVerdict(0, xTex, yTex, decimals, params.inner === true), orthogonalVerdict(-88, xTex, yTex, decimals, params.inner === true)].map(v => texVerdict(env, v, xTex, yTex));
-      rect.h -= readoutBand(env, samples.flatMap(h => [verdictHTML(h, hint), verdictHTML(h)]));
+      band = readoutBand(env, samples.flatMap(h => [verdictHTML(h, hint), verdictHTML(h)]));
     }
+    env.calc.style.bottom = keep && band > 0 ? `${band}px` : "";
+    // The verdict (shorter without its hint) hangs right under the box of calculations, not at the canvas's bottom edge.
+    env.readout.style.bottom = keep && band > 0 ? `${Math.max(0, band - 6 - env.readout.offsetHeight)}px` : "";
+    const rect = canvasRect(s, 4, env.calc);
+    if (!keep) rect.h -= band;
     const [ex, ey] = equalRanges([-4, 4], [-4, 4], rect.w, rect.h);
     plot = new Plot2D(s, rect, ex, ey);
     plot.axes({ xStep: 1, yStep: 1 });
     // With `angle`, the angle between x and y: an arc, or a right-angle mark when they are orthogonal.
     const nx = Math.hypot(...x), ny = Math.hypot(...y);
+    const showTheta = params.theta !== false;
     if (params.angle !== false && nx > 0 && ny > 0) {
       const ax = Math.atan2(x[1], x[0]), ay = Math.atan2(y[1], y[0]);
       let delta = ay - ax;
@@ -332,14 +404,14 @@ export const dotProduct: Widget = env => {
         // θ beside the mark, on the far side of its corner.
         const c: [number, number] = [u[0] + v[0], u[1] + v[1]];
         const [cx, cy] = plot.px(...c), [ox, oy] = plot.px(0, 0), l = Math.hypot(cx - ox, cy - oy);
-        plot.label(theta, c[0], c[1], ANGLE_COLOR, [[cx, cy, (cx - ox) / l, (cy - oy) / l]]);
+        if (showTheta) plot.label(theta, c[0], c[1], ANGLE_COLOR, [[cx, cy, (cx - ox) / l, (cy - oy) / l]]);
       } else {
         plot.path(Array.from({ length: 41 }, (_, i) => {
           const t = ax + (delta * i) / 40;
           return [r * Math.cos(t), r * Math.sin(t)] as [number, number];
         }), ANGLE_COLOR, 2);
         const mid = ax + delta / 2;
-        plot.label(theta, r * Math.cos(mid), r * Math.sin(mid), ANGLE_COLOR);
+        if (showTheta) plot.label(theta, r * Math.cos(mid), r * Math.sin(mid), ANGLE_COLOR);
       }
     }
     if (params.rectangles === true) drawRectangles(plot, x, y, xTex, yTex);

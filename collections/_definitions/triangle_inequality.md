@@ -1,5 +1,4 @@
 ---
-# TODO (Claude): Add figures
 title: Triangle Inequality
 term: triangle inequality
 applies_to: norms and metrics
@@ -12,6 +11,9 @@ levels:
       $$C \leq A + B.$$
 
       That is, each side of a triangle is at most as long as the other two sides put together.
+    figure:
+      widget: triangle-inequality
+      alt: "A triangle with sides of lengths A, B, and C. The reader drags the corners, and a box compares C with A + B, as in C = 4.00 ≤ A + B = 3.20 + 3.50 = 6.70."
 
     # So walking straight from one corner to another is no longer than walking there through the third corner.
   high-school:
@@ -21,6 +23,11 @@ levels:
       $$\norm{\vect{x} + \vect{y}} \leq \norm{\vect{x}} + \norm{\vect{y}}.$$
 
       For numbers $a$ and $b$, it states that $\abs{a + b} \le \abs{a} + \abs{b}$.
+    figure:
+      widget: triangle-inequality
+      params:
+        vectors: true
+      alt: "Two vectors x and y in the plane, with y drawn from the tip of x, and their sum x + y from 0 to the tip of y, which make a triangle. The reader drags the tip of x and the tip of x + y, and a box compares the length of x + y with the lengths of x and y together, as in ‖x + y‖ = 4.24 ≤ ‖x‖ + ‖y‖ = 3.04 + 2.69 = 5.73."
   undergraduate:
     context: norms
     text: |-
@@ -28,6 +35,11 @@ levels:
       The function satisfies the _triangle inequality_ if, for all $\vect{x}, \vect{y} \in V$,
 
       $$\norm{\vect{x} + \vect{y}} \le \norm{\vect{x}} + \norm{\vect{y}}.$$
+    figure:
+      widget: triangle-inequality
+      params:
+        vectors: true
+      alt: "Two vectors x and y in the plane, with y drawn from the tip of x, and their sum x + y from 0 to the tip of y, which make a triangle. The reader drags the tip of x and the tip of x + y, and a box compares the length of x + y with the lengths of x and y together, as in ‖x + y‖ = 4.24 ≤ ‖x‖ + ‖y‖ = 3.04 + 2.69 = 5.73."
   graduate:
     context: metrics
     text: |-

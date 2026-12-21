@@ -59,3 +59,9 @@ test("density has area 1 and mean ∫ x f(x) dx, and setHeight puts the curve wh
   assert.ok(density(setHeight(hs, 2, 5))(2) <= 0.95 + 1e-9);
   assert.ok(setHeight(hs, 2, -1)[2] >= 0.01);
 });
+
+test("barsCalc colors E[X] and its value with meanColor", () => {
+  const lines = barsCalc([1, 2], [50, 50], 0, t => t, t => `<${t}>`);
+  assert.ok(lines[1].startsWith("<\\mathbb{E}[X]>"));
+  assert.ok(lines[2].endsWith("<1.50>"));
+});

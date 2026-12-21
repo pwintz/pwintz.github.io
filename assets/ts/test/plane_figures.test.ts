@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { assertClose } from "./helpers";
 import { chebyshevLegLabels, colorNameAndValue, distance, distanceLine, distanceLines, distanceName, unitBall } from "../src/figures/distances";
-import { dot, dotLines, orthogonalVerdict, productRectangles, projectionFoot, rectangleKeyTex, boxFits, tipLabel } from "../src/figures/dot_product";
+import { dot, dotLines, orthogonalPartner, turnToward, orthogonalVerdict, productRectangles, projectionFoot, rectangleKeyTex, boxFits, tipLabel } from "../src/figures/dot_product";
 import { cubicStep, cubicStepLines, cubicValues, eulerValues, rotationStepLines, rotationStepMatrix, rotationValues, stepFactor, stepLines, stepSlopes } from "../src/figures/euler_method";
 import { cfTex, complexTex, evalPoly, exactRootNear, numericRoots, parseCoefficients, planeRanges, polyTex, rootChecks, sumLines } from "../src/figures/polynomial_roots";
 import { fraction } from "../src/matrix/fraction";
@@ -255,4 +255,36 @@ test("orthogonalVerdict: x · y = 0 or x · y ≠ 0", () => {
 test("the inner-product notation for orthogonality", () => {
   assert.equal(orthogonalVerdict(0, "u", "v", 1, true).tex, "\\ip{u}{v} = 0");
   assert.match(dotLines([2, 1], [-1, 2], { short: true, inner: true, names: ["u", "v"] })[0], /^\\ip\{u\}\{v\} = u \\cdot v = /);
+});
+
+
+
+test("orthogonalPartner turns the other vector to the nearest orthogonal vector on the grid", () => {
+  assert.deepEqual(orthogonalPartner([2, 1], [-1, 2], 0.5), [-1, 2]);
+  assert.deepEqual(orthogonalPartner([3, 1], [-1, 2], 0.5), [-0.5, 1.5]);
+  // The shortest one is used when the other is short, on the side nearest to the current direction.
+  assert.deepEqual(orthogonalPartner([3, 1], [1, -0.5], 0.5), [0.5, -1.5]);
+  // The tip stays inside the view, even when the other vector was longer.
+  assert.deepEqual(orthogonalPartner([1, 0], [0, 3], 0.5, [[-4, 4], [-4, 4]]), [0, 3]);
+  assert.deepEqual(orthogonalPartner([1, 0], [0, 3], 0.5, [[-4, 4], [-2.2, 2.2]]), [0, 2]);
+  assert.deepEqual(orthogonalPartner([1, 0], [0, -3], 0.5, [[-4, 4], [-2.2, 2.2]]), [0, -2]);
+  assert.deepEqual(orthogonalPartner([1, 0], [0, 3], 0.5, [[-4, 4], [-2.2, 4]]), [0, 3]);
+  assert.equal(orthogonalPartner([0, 0], [1, 1], 0.5), null);
+  assert.equal(orthogonalPartner([1, 1], [1, 1], 0), null);
+});
+
+test("turnToward turns about 0 toward the target and arrives exactly", () => {
+  const target: [number, number] = [0, 2];
+  let p: [number, number] = [2, 0];
+  let arrived = false;
+  for (let i = 0; i < 200 && !arrived; i++) {
+    const step = turnToward(p, target, 1 / 60);
+    // Between the start and the target, the vector stays in the quarter plane (turning, not shrinking through 0).
+    assert.ok(Math.hypot(...step.point) > 1.9);
+    p = step.point;
+    arrived = step.arrived;
+  }
+  assert.ok(arrived);
+  assert.deepEqual(p, target);
+  assert.deepEqual(turnToward([0, 0], target, 0.1), { point: target, arrived: true });
 });

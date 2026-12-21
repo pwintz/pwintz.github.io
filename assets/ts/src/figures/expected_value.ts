@@ -64,14 +64,14 @@ export function toHundredths(ps: number[]): number[] {
 /** E[X] = Σ k P(X = k), with the probabilities in hundredths. */
 export const expectedFromHundredths = (ks: number[], us: number[]) => ks.reduce((acc, k, i) => acc + k * us[i], 0) / 100;
 
-/** The table of values and probabilities, and the sum that works out E[X], in TeX, with the column and term of `chosen` in `color`. */
+/** The table of values and probabilities, and the sum that works out E[X], in TeX, with the column and term of `chosen` in `color`, and E[X] and its value in `meanColor`. */
 export function barsCalc(ks: number[], us: number[], chosen: number, color: (tex: string) => string, meanColor: (tex: string) => string = t => t): string[] {
   const p = (u: number) => fixed(u / 100);
   const mark = (i: number, tex: string) => (i === chosen ? color(tex) : tex);
   const table = `\\begin{array}{r|${"c".repeat(ks.length)}} k & ${ks.map((k, i) => mark(i, String(k))).join(" & ")} \\\\ \\hline `
     + `P(X = k) & ${us.map((u, i) => mark(i, p(u))).join(" & ")} \\end{array}`;
   const terms = ks.map((k, i) => mark(i, `${k}(${p(us[i])})`)).join(" + ");
-  return [table, `${meanColor("\\mathbb{E}[X]")} = ${terms}`, `\\phantom{\\mathbb{E}[X]} = ${fixed(expectedFromHundredths(ks, us))}`];
+  return [table, `${meanColor("\\mathbb{E}[X]")} = ${terms}`, `\\phantom{\\mathbb{E}[X]} = ${meanColor(fixed(expectedFromHundredths(ks, us)))}`];
 }
 
 /** A dashed line at x = m up to `top`, on a small triangle under the axis (a fulcrum), with its label. */
@@ -159,7 +159,8 @@ export const expectedValueBars: Widget = env => {
     const [ex, ey] = p.px(x1, 0);
     s.labelAway({ text: "k", tex: "k" }, [[ex, ey, -0.7, -0.9]], AXIS_COLOR, `italic ${s.px(15)}px serif`, 4);
     // The line's top stays clear of the hint in the top corner.
-    fulcrum(p, expectedFromHundredths(ks, us), 0.76, { text: "E[X]", tex: "\\mathbb{E}[X]" });
+    const m = expectedFromHundredths(ks, us);
+    fulcrum(p, m, 0.76, { text: `E[X] = ${fixed(m)}`, tex: `\\mathbb{E}[X] = ${fixed(m)}` });
     s.finish();
   };
 };

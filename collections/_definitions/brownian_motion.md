@@ -1,11 +1,8 @@
 ---
-# TODO (Claude): Add a figure. 
-# - Match the figure design from Poisson process definition.
 title: Brownian Motion
 term: Brownian motion
 applies_to: random processes
 synonyms: [Wiener process, '$W_t$']
-# TODO (Claude): Create page for continuous-with-probability-1. 
 levels:
   undergraduate:
     context: probability
@@ -15,6 +12,9 @@ levels:
       1. the path $t \mapsto W_t$ is [continuous with probability $1$](/dictionary/definitions/continuous-with-probability-1),
       2. the changes of $W$ over intervals of time that do not overlap are [independent](/dictionary/definitions/statistical-independence): for all times $0 \leq t_0 < t_1 < \cdots < t_k$, the increments $W_{t_1} - W_{t_0}, \; W_{t_2} - W_{t_1}, \; \dots, \; W_{t_k} - W_{t_{k-1}}$ are [independent](/dictionary/definitions/statistical-independence) [random variables](/dictionary/definitions/random-variable), and
       3. each increment $W_t - W_s$, for $s < t$, is [normally distributed](/dictionary/definitions/normal-distribution) with [mean](/dictionary/definitions/expected-value) $\mu = 0$ and [variance](/dictionary/definitions/variance) $\sigma = t - s$.
+    figure:
+      widget: sample-paths
+      alt: "One sample path of a Brownian motion W_t for times from 0 to 10: a continuous path that starts at 0 and wiggles up and down at random at every scale. The reader drags t along the time axis, and W_t is labeled beside the point of the path at t. A button draws a new sample."
 properties:
   - |-
     Brownian motion is [continuous](/dictionary/definitions/continuous) but nowhere [differentiable](/dictionary/definitions/differentiable), and its total variation on every interval is infinite.

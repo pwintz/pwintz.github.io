@@ -19,7 +19,7 @@
 //   phase:  the phase at the start, in degrees; negative is a lag (default −45).
 //   tau:    the transient's time constant τ, in seconds (default 0.5).
 //   y0:     the output at t = 0, as a multiple of the input's amplitude A (default 3, for a transient as clear as possible).
-//   fixed_input: true to leave out the input's sliders, so the reader sets only the system (high school).
+//   fixed_input: true to leave out the input's sliders, so the reader sets only the system, and the phase's formula (high school).
 
 import { enableDrag } from "../common/drag_points";
 import { PlotLabel, Scene } from "../common/scene3d";
@@ -268,7 +268,8 @@ export const sinusoidResponse: Widget = env => {
       `f_{\\text{in}} = f_{\\text{out}} = ${fixed(f)} \\text{ Hz}`,
       `\\text{period} = 1 / f = ${steadyTex(fixed(1 / f), "8.88")} \\text{ s}`,
       // A positive phase is a lead: the output's crest comes before the input's, by the advance (labeled on the plot).
-      `\\text{phase} = ${lead ? "" : "-"}\\frac{\\text{${shift}}}{\\text{period}} \\times 360^{\\circ} = ${steadyTex(fixed(deg, 0), "-188")}^{\\circ}`,
+      // At high school (fixed_input), the text doesn't give the phase's formula, so only its value is shown.
+      `\\text{phase} = ${fixedInput ? "" : `${lead ? "" : "-"}\\frac{\\text{${shift}}}{\\text{period}} \\times 360^{\\circ} = `}${steadyTex(fixed(deg, 0), "-188")}^{\\circ}`,
     ], "bottom-left");
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });

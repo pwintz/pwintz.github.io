@@ -15,9 +15,7 @@ levels:
       The index $\theta$ is called the _parameter_ of the family, and $\Theta$ is the _parameter space_.
 
 properties:
-  # TODO (Claude): This should be an example, not a property, but it can also be placed in the notes.
-  - |-
-    The [normal distributions](/dictionary/definitions/normal-distribution) have two parameters, the mean $\mu$ and the [variance](/dictionary/definitions/variance) $\sigma^2$.
   - |-
     In statistics, a parameter is usually unknown, and an [estimator](/dictionary/definitions/estimator) guesses its value from a [random sample](/dictionary/definitions/random-sample).
 ---
+The [normal distributions](/dictionary/definitions/normal-distribution) have two parameters, the [mean](/dictionary/definitions/expected-value) $\mu$ and the [variance](/dictionary/definitions/variance) $\sigma^2$.

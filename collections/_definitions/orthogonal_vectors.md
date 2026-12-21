@@ -1,5 +1,4 @@
 ---
-published: false
 title: Orthogonal Vectors
 term: orthogonal
 applies_to: vectors in an inner product space
@@ -7,7 +6,7 @@ synonyms: [orthogonal vectors]
 levels:
   high-school:
     text: |-
-      Two vectors in the plane or in space are _orthogonal_ if the vectors meet at a [right angle](/dictionary/definitions/right-angle), which happens exactly when their [dot product](/dictionary/definitions/dot-product) is $0$.
+      Two [vectors](/dictionary/definitions/vector) in the plane or in space are _orthogonal_ if the vectors meet at a [right angle](/dictionary/definitions/right-angle), which happens exactly when their [dot product](/dictionary/definitions/dot-product) is $0$.
     figure:
       widget: dot-product
       params:
@@ -15,7 +14,10 @@ levels:
         y: [-1, 2]
         vectors: true
         orthogonal: true
-      alt: "Two vectors x and y in the plane, which can be dragged, the angle θ between them, and their dot product, worked out from their entries and from their lengths and θ. A verdict says whether the dot product is 0, so that x and y are orthogonal."
+        cosine: false
+        theta: false
+        keep_orthogonal: true
+      alt: "Two vectors x and y in the plane, which can be dragged (the other turns to stay orthogonal), the angle between them, and their dot product, worked out from their entries. A verdict says whether the dot product is 0, so that x and y are orthogonal."
   undergraduate:
     context: inner product spaces
     text: |-
@@ -35,7 +37,8 @@ levels:
         names: [u, v]
         inner: true
         angle: false
-      alt: "Two vectors u and v in the plane, which can be dragged, and their inner product, the dot product of the plane, worked out from their entries. A verdict says whether the inner product is 0, so that u and v are orthogonal."
+        keep_orthogonal: true
+      alt: "Two vectors u and v in the plane, which can be dragged (the other turns to stay orthogonal), and their inner product, the dot product of the plane, worked out from their entries. A verdict says whether the inner product is 0, so that u and v are orthogonal."
 properties:
   - |-
     The [zero vector](/dictionary/definitions/zero-vector) is orthogonal to every vector.

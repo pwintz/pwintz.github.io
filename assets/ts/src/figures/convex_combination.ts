@@ -7,7 +7,7 @@
 // slider moved longest ago, and the third one only once that one reaches 0 or 1, so the two sliders that the reader set
 // last stay put. The reader can also drag the combination itself, anywhere in the triangle, which sets the weights, and
 // drag the three points (they snap to whole numbers). The triangle of all convex combinations is shaded and named in a
-// key. A box works out the combination, with the vectors as columns, and the sum of the weights is under the sliders.
+// key. The sliders are above the plot, and a box below it works out the combination, with the vectors as columns, and the sum of the weights.
 //
 // Params (all optional):
 //   points:  the three points at the start (default [[0, 0], [2, 4], [5, 1]]).
@@ -16,9 +16,9 @@
 import { enableDrag } from "../common/drag_points";
 import { OKABE_ITO, SPAN_COLOR, SPAN_EDGE } from "../common/scene3d";
 import { Pt } from "./geometry";
-import { INK, addMathSlider, verdictHTML, avoidAxes, avoidDot, avoidPath, begin2D, clamp, nearestKey } from "./kit";
+import { INK, addMathSlider, avoidAxes, avoidDot, avoidPath, begin2D, clamp, nearestKey } from "./kit";
 import { Plot2D, canvasRect, equalRanges } from "./plot2d";
-import { Widget, fixed, pointAnchors, pointGap, showCalc, showKey, showReadout, steadyTex, texColor, texHTML } from "./widget";
+import { Widget, controlsAbove, fixed, pointAnchors, pointGap, showCalc, showInstruction, showKey, steadyTex, texColor, texHTML } from "./widget";
 
 /** Weights are kept in whole hundredths, so that they add up to exactly 1. */
 const STEPS = 100;
@@ -108,6 +108,7 @@ export const convexCombination: Widget = env => {
     });
     syncing = false;
   };
+  controlsAbove(env);
   for (let i = 0; i < 3; i++) {
     sliders.push(addMathSlider(env, v => texColor(COLORS[i], `\\theta_{${i + 1}} = ${fixed(v)}`), { min: 0, max: 1, step: 0.01, value: weights[i] / STEPS }, v => {
       if (syncing) return;
@@ -152,18 +153,17 @@ export const convexCombination: Widget = env => {
     const th = weights.map(w => w / STEPS), z = combination(points, weights);
     const w = (v: number) => steadyTex(fixed(v), "0.00");
     const zTex = colTex(steadyTex(fixed(z[0]).replace("−", "-"), "-8.88"), steadyTex(fixed(z[1]).replace("−", "-"), "-8.88"));
+    // Below the plot: the combination, worked out, and the sum of the weights.
     showCalc(env, [
       `\\vect{y} = ${th.map((_, i) => texColor(COLORS[i], `\\theta_{${i + 1}} ${vecTex(i)}`)).join(" + ")}`,
       `= ${th.map((t, i) => texColor(COLORS[i], `${w(t)} ${colTex(num(points[i][0]), num(points[i][1]))}`)).join(" + ")} = ${zTex}`,
-    ]);
-    // The sum of the weights, under the sliders, with the hint above it until the reader moves something.
-    // On three lines, since the panel is narrow.
-    const sum = `\\begin{aligned} & ${th.map((_, i) => texColor(COLORS[i], `\\theta_{${i + 1}}`)).join(" + ")} \\\\ & \\quad = ${th.map((t, i) => texColor(COLORS[i], w(t))).join(" + ")} \\\\ & \\quad = 1 \\end{aligned}`;
-    showReadout(env, verdictHTML(texHTML(env, sum), dragged ? "" : "Move the sliders, or drag the points."));
+      `${th.map((_, i) => texColor(COLORS[i], `\\theta_{${i + 1}}`)).join(" + ")} = ${th.map((t, i) => texColor(COLORS[i], w(t))).join(" + ")} = 1`,
+    ], "bottom-left");
+    showInstruction(env, dragged ? "" : "Move the sliders, or drag the points.");
     showKey(env, [
       { symbol: "●", color: COMBO, label: `${texHTML(env, "\\vect{y}")}, the convex combination` },
       { symbol: "■", color: HULL_EDGE, label: "all convex combinations" },
-    ], "bottom-right");
+    ], "top-right");
 
     const s = begin2D(env), rect = canvasRect(s, 4, env.calc);
     const [xr, yr] = equalRanges(XR, YR, rect.w, rect.h);
