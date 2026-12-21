@@ -36,6 +36,23 @@ export interface FigureEnv {
 
 export type Widget = (env: FigureEnv) => () => void;
 
+/**
+ * A version of a figure, chosen with a button above the canvas (see `choices` in ../dictionary_figures.ts): its `label`
+ * (HTML) for the button, and its own params, which replace the figure's params of the same names.
+ */
+export interface ChoiceSpec { label: string; [param: string]: unknown }
+
+/** The params of a choice: the figure's params, without the choices, and with the choice's own params in their place. */
+export function choiceParams(params: Record<string, unknown>, choice: ChoiceSpec): Record<string, unknown> {
+  const { choices: _c, choice_label: _l, choice: _i, ...base } = params;
+  const { label: _label, ...own } = choice;
+  return { ...base, ...own };
+}
+
+/** The index of the choice shown first: the params' `choice` (a number, from 0), within the list (default 0). */
+export const firstChoice = (params: Record<string, unknown>, count: number) =>
+  Math.min(count - 1, Math.max(0, Math.round(Number(params.choice ?? 0)) || 0));
+
 /** Starts a frame of a plot of ℝ², with the grid unless the params say `grid: false`. */
 export function beginPlane(env: FigureEnv, center: Pt, extent: number): void {
   env.scene.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [center[0], center[1], 0], extent });
@@ -147,6 +164,23 @@ export function addSelect<T extends string>(
   label.append(select);
   env.controls.append(label);
   return select;
+}
+
+/**
+ * Sets a menu's width to fit the widest of `texts` (such as the options of every list that the menu can show), so that
+ * the panel keeps its layout when the menu's options change. Call it once the menu is shown (its font is known then);
+ * returns whether it could.
+ */
+export function fitMenuWidth(select: HTMLSelectElement, texts: string[]): boolean {
+  const ctx = document.createElement("canvas").getContext("2d");
+  if (!ctx || !select.offsetParent) return false;
+  const style = getComputedStyle(select);
+  ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  const widest = Math.max(0, ...texts.map(t => ctx.measureText(t).width));
+  // Room for the padding (with the chevron) and the borders, as the menu has them now.
+  const room = select.offsetWidth - select.clientWidth + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+  select.style.width = `${Math.ceil(widest + room + 2)}px`;
+  return true;
 }
 
 /**

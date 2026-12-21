@@ -12,6 +12,7 @@ figure:
     The graph of $x \mapsto \sin x$.
   alt: "The graph of y = sin(x), which oscillates between -1 and 1 and passes through the origin."
 is: [
+  odd_function,
   continuous,
   uniformly_continuous,
   differentiable,
@@ -30,6 +31,8 @@ is_not: [
 values:
   taylor_series: '$x - x^3/3! + x^5/5! - x^7/7! + \dots$ at $0$'
 why:
+  odd_function: >-
+    The function $x \mapsto \sin x$ on $\reals$ is odd, because $\sin(-x) = -\sin x$ for every real number $x$.
   continuous: >-
     The function $x \mapsto \sin x$ on $\reals$ is continuous, because $\sin$ is differentiable, and every differentiable function is continuous.
   uniformly_continuous: >-

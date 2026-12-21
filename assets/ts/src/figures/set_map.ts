@@ -22,7 +22,8 @@
 //                checks that the codomain is the domain and that each input maps to itself, as for an
 //                inclusion map whose codomain is chosen from `codomains`.
 //   show:        a set to highlight: "domain", "codomain", "range", "image" (of A), "preimage" (of B), or
-//                "choose" for a menu of all five. With "image" or "preimage", clicking a dot adds it to the
+//                "choose" for a menu of all five (or of those in `show_options`, such as [codomain, range], the
+//                first shown first). With "image" or "preimage", clicking a dot adds it to the
 //                set or removes it: the dots to click are in dashed rings (solid under the pointer), and a hint
 //                in the panel says what a click does.
 //   sets:        for an identity function, a list of sets X to choose from in a menu, such as
@@ -186,7 +187,11 @@ export const setMap: Widget = env => {
   map = fitToCodomain(domain, map, codomain, order).map;
   const name = String(p.name ?? "f"), domainName = String(p.domain_name ?? "X"), codomainName = String(p.codomain_name ?? "Y");
   const checks = ((p.check as unknown[] | undefined) ?? []).map(String);
-  let show: Show = (p.show === "choose" ? "range" : (p.show as Show | undefined)) ?? "none";
+  // The sets in the menu of `show: choose`, and the one shown first.
+  const asked = Array.isArray(p.show_options) ? p.show_options.map(String) : null;
+  const showOptions = SHOW_MENU.filter(([v]) => !asked || asked.includes(v));
+  const firstShown: Show = asked ? (showOptions.find(([v]) => v === asked[0]) ?? showOptions[0])?.[0] ?? "range" : "range";
+  let show: Show = (p.show === "choose" ? firstShown : (p.show as Show | undefined)) ?? "none";
   const chosenA = new Set(((p.a as unknown[] | undefined) ?? []).map(String));
   const chosenB = new Set(((p.b as unknown[] | undefined) ?? []).map(String));
   let note = "";
@@ -199,7 +204,7 @@ export const setMap: Widget = env => {
   env.canvas.parentElement!.append(panel);
   // The choice of a set to show.
   if (p.show === "choose") {
-    panel.append(addChoices(env, "Show", SHOW_MENU.map(([v, text]): [Show, string, string] => [v, text, SHOW_COLOR[v]]), show, v => { show = v; }, "top-right"));
+    panel.append(addChoices(env, "Show", showOptions.map(([v, text]): [Show, string, string] => [v, text, SHOW_COLOR[v]]), show, v => { show = v; }, "top-right"));
   }
   // Menus for the codomain and the outputs.
   const options = document.createElement("div");

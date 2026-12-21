@@ -10,6 +10,7 @@ levels:
       widget: diagram
       params:
         arrows: false
+        drag: true
         nodes:
           - { id: a, text: A, x: 0, y: 0, shape: dot, place: above }
           - { id: b, text: B, x: 1.4, y: 0.2, shape: dot, place: above }
@@ -22,9 +23,7 @@ levels:
           - { from: a, to: d }
           - { from: b, to: d }
           - { from: c, to: e }
-      caption: |-
-        A graph with five vertices, $A$ to $E$, and five edges.
-      alt: "A graph with five vertices, A to E, and five edges."
+      alt: "A graph with five vertices, A to E, and five edges: A–B, B–C, A–D, B–D, and C–E. The reader can drag the vertices around; the edges follow them, and the graph stays the same."
   undergraduate:
     context: graph theory
     text: |-

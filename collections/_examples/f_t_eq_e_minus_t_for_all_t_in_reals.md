@@ -12,11 +12,16 @@ figure:
   caption: |-
     The graph of $f(t) = e^{-\abs{t}}$.
   alt: "The graph of f, which has its maximum, 1, at t = 0, where it has a corner, and decreases toward 0 on both sides."
-is: [fourier_transform]
+is: [
+  even_function,
+  fourier_transform
+]
 values:
   fourier_transform: '$\hat{f}(\omega) = 2 / (1 + \omega^2)$'
   fourier_series: 'Undefined'
 why:
+  even_function: >-
+    The function $f(t) = e^{-\abs{t}}$ is even, because $\abs{-t} = \abs{t}$ for every real number $t$.
   fourier_transform: |-
     $f(t) = e^{-\abs{t}}$ has a Fourier transform because it is integrable on $\reals$.
     Splitting the integral at $t = 0$ gives

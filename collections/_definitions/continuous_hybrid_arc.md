@@ -13,16 +13,13 @@ levels:
 
       $$\dom \phi \subseteq [0, \infty) \times \setdef{0}.$$
     figure:
-      widget: function-plot
-      aspect: 2 / 1
+      widget: hybrid-domain
+      aspect: 16 / 9
       params:
-        var: t
-        y_var: j
-        x: [-0.4, 4.6]
-        y: [-0.5, 3.5]
-        curves:
-          - { f: "0", from: 0, to: 3, ends: "[]", color: 0 }
-      alt: "The hybrid time domain of a continuous hybrid arc: the times from 0 to 3, all with j = 0, with no jumps."
+        jumps: []
+        T: 3
+        check: continuous
+      alt: "The hybrid time domain of a hybrid arc φ, in the plane of the ordinary time t and the number of jumps j, and a box that says whether φ is continuous. The reader chooses the number of jumps, from 0 to 4 or infinitely many, and whether the final time T is finite, and drags the jumps and T. At the start, φ never jumps: its domain is the times from 0 to 3, all with j = 0, so φ is continuous. With a jump, φ is not continuous, and with no jumps and T = 0, its domain is the single point (0, 0), so φ is not continuous either."
 properties:
   - |-
     Every continuous [hybrid arc](/dictionary/definitions/hybrid-arc) is [eventually continuous](/dictionary/definitions/eventually-continuous-hybrid-arc).

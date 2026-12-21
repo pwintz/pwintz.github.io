@@ -21,25 +21,12 @@ levels:
       is a [compact](/dictionary/definitions/compact) hybrid time domain.
       In a point $(t, j)$ of a hybrid time domain, $t$ is the ordinary time, and $j$ is the number of jumps so far.
     figure:
-      widget: function-plot
+      widget: hybrid-domain
       params:
-        var: t
-        y_var: j
-        x: [-0.4, 4.6]
-        y: [-0.5, 3.7]
-        curves:
-          - { f: "0", from: 0, to: 1, ends: "[]" }
-          - { f: "1", from: 1, to: 2.5, ends: "[]", same: true }
-          - { f: "3", from: 2.5, to: 4.6, ends: "[ ", same: true }
-        points:
-          - { at: [2.5, 2] }
-        segments:
-          - { from: [1, 0], to: [1, 1], color: 7, dash: true }
-          - { from: [2.5, 1], to: [2.5, 2], color: 7, dash: true }
-          - { from: [2.5, 2], to: [2.5, 3], color: 7, dash: true }
-      caption: |-
-        The hybrid time domain $E = \bigl([0, 1] \times \setdef{0}\bigr) \cup \bigl([1, 2.5] \times \setdef{1}\bigr) \cup \bigl(\setdef{2.5} \times \setdef{2}\bigr) \cup \bigl([2.5, \infty) \times \setdef{3}\bigr)$, with dashed segments at the jumps.
-      alt: "A hybrid time domain: the times from 0 to 1 with no jumps, the times from 1 to 2.5 after one jump, the single time 2.5 after two jumps, and every time from 2.5 on after three jumps."
+        mode: intervals
+        intervals: [[0, 1], [1, 2.5], [2.5, 2.5], [2.5, 4]]
+        open_end: true
+      alt: "A set E of points (t, j): an interval of times t at each j from 0 to 3, the last one without end, and a box that says whether E is a hybrid time domain. The reader drags the ends of the intervals. At the start, the times at j = 0 are from 0 to 1, those at j = 1 from 1 to 2.5, the single time 2.5 at j = 2, and every time from 2.5 on at j = 3, so each interval starts where the one before it ends, and E is a hybrid time domain. With a gap or an overlap between the intervals at j and j + 1, or with the times at j = 0 starting after 0, E is not a hybrid time domain."
 properties:
   - |-
     Every hybrid time domain $E$ is the [union](/dictionary/definitions/set-union) of the sets $I^j \times \setdef{j}$, where

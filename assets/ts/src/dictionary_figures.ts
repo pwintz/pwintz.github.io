@@ -13,6 +13,21 @@
 // _includes/dictionary-figure.html turns it into a <figure> with a canvas, and this script draws
 // each one with its widget (in ./figures/), using the plotting code of the tools (common/scene3d.ts).
 // A figure is redrawn when its size changes, which includes when a hidden definition level is shown.
+//
+// Every widget takes `choices`: versions of the figure, chosen with buttons above the canvas, such as an object that
+// fits the definition and one that doesn't. Each choice has a `label` (HTML) for its button and its own params, which
+// replace the figure's params of the same names; `choice_label` (HTML) goes before the buttons, and `choice` (a number,
+// from 0) is the one shown first (default 0):
+//
+//   params:
+//     x: [-3, 3]                                   # shared by the versions
+//     choice_label: "<i>f</i> is"
+//     choices:
+//       - { label: "Nondecreasing", curves: [{ f: "x + 1" }] }
+//       - { label: "Not monotonic", curves: [{ f: "x^2 - 1" }] }
+//
+// Each version is set up the first time it is chosen, with its own controls and its own dragging, which are put away
+// while another version is shown.
 
 import { mathHTML } from "./common/mathjax";
 import { Scene, redrawOnMathLabels } from "./common/scene3d";
@@ -89,7 +104,20 @@ import { gammaFunction } from "./figures/gamma_function";
 import { laurentFourier } from "./figures/laurent_fourier";
 import { pfaffianConstraint } from "./figures/pfaffian_constraint";
 import { transferProperness } from "./figures/transfer_properness";
-import { FigureEnv, Widget } from "./figures/widget";
+import { symmetricFunction } from "./figures/symmetric_function";
+import { hybridDomain } from "./figures/hybrid_domain";
+import { contraction } from "./figures/contraction";
+import { quasiconvex } from "./figures/quasiconvex";
+import { extremum } from "./figures/extremum";
+import { optimum } from "./figures/optimum";
+import { pointwiseConvergence } from "./figures/pointwise_convergence";
+import { weakInvariance } from "./figures/weak_invariance";
+import { poincareMap } from "./figures/poincare_map";
+import { expectedValueBars, expectedValueDensity } from "./figures/expected_value";
+import { gradientDescent } from "./figures/gradient_descent";
+import { lineSegment } from "./figures/line_segment";
+import { linearProgram } from "./figures/linear_program";
+import { ChoiceSpec, FigureEnv, Widget, addChoices, choiceParams, firstChoice } from "./figures/widget";
 
 const WIDGETS: Record<string, Widget> = {
   "angle": angle,
@@ -165,6 +193,20 @@ const WIDGETS: Record<string, Widget> = {
   "laurent-fourier": laurentFourier,
   "pfaffian-constraint": pfaffianConstraint,
   "transfer-properness": transferProperness,
+  "symmetric-function": symmetricFunction,
+  "hybrid-domain": hybridDomain,
+  "contraction": contraction,
+  "quasiconvex": quasiconvex,
+  "extremum": extremum,
+  "optimum": optimum,
+  "pointwise-convergence": pointwiseConvergence,
+  "weak-invariance": weakInvariance,
+  "poincare-map": poincareMap,
+  "expected-value-bars": expectedValueBars,
+  "expected-value-density": expectedValueDensity,
+  "gradient-descent": gradientDescent,
+  "line-segment": lineSegment,
+  "linear-program": linearProgram,
 };
 
 /** Fills the math labels of a figure's controls (mathLabel in ./figures/widget.ts) once MathJax can typeset them. */
@@ -174,6 +216,73 @@ function typesetMathLabels(figure: HTMLElement, redraw: () => void): void {
     // Until MathJax is ready, mathHTML gives a hidden placeholder, and asks for a redraw once it is.
     if (!/visibility:hidden/.test(el.innerHTML)) el.dataset.done = "1";
   });
+}
+
+/**
+ * A figure with `choices` (see the header): buttons above the canvas, and the version chosen, drawn by `widget` with
+ * that version's params. A version is set up when it is first chosen. Its pointer handlers on the canvas act only while
+ * it is shown, and what it adds to the figure (controls in the panel, boxes over the canvas) is taken out of the page
+ * while another version is shown (so that a panel without controls goes away). The boxes that all versions share
+ * (calculations, key, readout) are hidden at each change, until the version shown fills them again.
+ */
+function chooseVersion(env: FigureEnv, widget: Widget): () => void {
+  const choices = env.params.choices as ChoiceSpec[];
+  let chosen = firstChoice(env.params, choices.length);
+  const { canvas, figure } = env;
+  type Owned = { el: Element; parent: Element; before: Node | null };
+  const versions = new Map<number, { draw: () => void; own: Owned[]; touchAction: string }>();
+  const shared = new Set<Element>([env.readout, env.calc, env.key]);
+  const holders = () => [figure, figure.querySelector(".dict-figure__body"), canvas.parentElement, env.controls].filter((h): h is HTMLElement => h !== null);
+  const children = () => holders().flatMap(h => [...h.children]);
+
+  const build = (i: number) => {
+    const before = new Set(children());
+    canvas.style.touchAction = "";
+    // While the version is set up, the handlers that it adds to the canvas are wrapped so that they act only while it is shown.
+    const add = canvas.addEventListener;
+    canvas.addEventListener = ((type: string, listener: EventListenerOrEventListenerObject | null, options?: boolean | AddEventListenerOptions) => {
+      if (!listener) return;
+      const gated = (e: Event) => {
+        if (chosen !== i) return;
+        if (typeof listener === "function") listener.call(canvas, e); else listener.handleEvent(e);
+      };
+      add.call(canvas, type, gated, options);
+    }) as typeof canvas.addEventListener;
+    let draw: () => void;
+    try {
+      draw = widget({ ...env, params: choiceParams(env.params, choices[i]) });
+    } finally {
+      Reflect.deleteProperty(canvas, "addEventListener");
+    }
+    const added = children().filter(el => !before.has(el) && !shared.has(el));
+    // Where each added element goes back: before the next element that isn't the version's own.
+    const own = added.map(el => {
+      let next = el.nextSibling;
+      while (next && added.includes(next as Element)) next = next.nextSibling;
+      return { el, parent: el.parentElement!, before: next };
+    });
+    return { draw, own, touchAction: canvas.style.touchAction };
+  };
+
+  addChoices(env, String(env.params.choice_label ?? ""), choices.map((c, i): [string, string] => [String(i), c.label]), String(chosen), v => {
+    chosen = Number(v);
+    env.calc.hidden = env.key.hidden = env.readout.hidden = true;
+    canvas.style.cursor = "";
+  });
+
+  return () => {
+    for (const [i, v] of versions) if (i !== chosen) for (const o of v.own) o.el.remove();
+    let version = versions.get(chosen);
+    if (!version) {
+      version = build(chosen);
+      versions.set(chosen, version);
+    }
+    for (const o of version.own) {
+      if (o.el.parentElement !== o.parent) o.parent.insertBefore(o.el, o.before?.parentNode === o.parent ? o.before : null);
+    }
+    canvas.style.touchAction = version.touchAction;
+    version.draw();
+  };
 }
 
 function setup(figure: HTMLElement): void {
@@ -217,7 +326,7 @@ function setup(figure: HTMLElement): void {
       });
     },
   };
-  draw = widget(env);
+  draw = Array.isArray(params.choices) && params.choices.length > 0 ? chooseVersion(env, widget) : widget(env);
   new ResizeObserver(() => env.redraw()).observe(canvas);
   redrawOnMathLabels(env.redraw);
   env.redraw();

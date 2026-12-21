@@ -16,16 +16,33 @@ levels:
       widget: function-plot
       aspect: 4 / 3
       params:
-        x: [0, 10]
-        y: [0, 7]
+        x: [-0.5, 10]
+        y: [-0.9, 7]
         var_tex: 'x_0'
         y_var: 'T(x_0)'
-        curves:
-          - { f: "2 atan(sqrt(x))", from: 0, color: 0, key: '\dot{x} = -\operatorname{sign}(x) \bigl( \sqrt{\abs{x}} + \abs{x}^{3/2} \bigr)' }
-          - { f: "2 sqrt(x)", from: 0, color: 1, key: '\dot{x} = -\operatorname{sign}(x) \sqrt{\abs{x}}' }
-        segments:
-          - { from: [0, 3.1416], to: [10, 3.1416], color: 6, dash: true, key: 'T_{\max} = \pi' }
-      alt: "The settling time T(x_0) against the initial state x_0 for two finite-time stable systems. For ẋ = −sign(x)(√|x| + |x|^(3/2)), the settling time 2 arctan √x_0 stays below π, so that equilibrium is fixed-time stable. For ẋ = −sign(x) √|x|, the settling time 2√x_0 grows without bound."
+        choice_label: 'The equilibrium is'
+        choices:
+          - label: Fixed-time stable
+            curves:
+              - { f: "2 atan(sqrt(x))", from: 0, color: 0, key: '\dot{x} = -\operatorname{sign}(x) \bigl( \sqrt{\abs{x}} + \abs{x}^{3/2} \bigr)' }
+            segments:
+              - { from: [-0.5, 3.1416], to: [10, 3.1416], color: 6, dash: true, key: 'T_{\max} = \pi' }
+            probe:
+              at: 2
+              from: 0
+              name: 'x_0'
+              values:
+                - { curve: 0, tex: 'T(x_0)', suffix: '\leq T_{\max} = \pi' }
+          - label: Finite-time stable, but not fixed-time stable
+            curves:
+              - { f: "2 sqrt(x)", from: 0, color: 1, key: '\dot{x} = -\operatorname{sign}(x) \sqrt{\abs{x}}' }
+            probe:
+              at: 2
+              from: 0
+              name: 'x_0'
+              values:
+                - { curve: 0, tex: 'T(x_0)' }
+      alt: "The settling time T(x_0) against the initial state x_0, and an initial state x_0 that the reader drags along the horizontal axis, with T(x_0) worked out. The reader chooses the system. For ẋ = −sign(x)(√|x| + |x|^(3/2)), the settling time 2 arctan √x_0 stays below π at every x_0, so the equilibrium is fixed-time stable with T_max = π. For ẋ = −sign(x) √|x|, the settling time 2√x_0 grows without bound as x_0 grows, so the equilibrium is finite-time stable but not fixed-time stable."
 properties:
   - |-
     Every fixed-time stable [equilibrium](/dictionary/definitions/equilibrium) is [finite-time stable](/dictionary/definitions/finite-time-stable) and [globally asymptotically stable](/dictionary/definitions/globally-asymptotically-stable).

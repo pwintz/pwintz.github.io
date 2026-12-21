@@ -12,9 +12,8 @@ levels:
       widget: interpolation
       params:
         x: 6.5
-      caption: |-
-        Data points measured at $x = 1, \dots, 5$, the polynomial $f$ through them (blue), the true values (dashed), the estimate $f(x)$ and its error (orange), and the range $[1, 5]$ of the data (shaded). Drag $x$.
-      alt: "Five data points from a quantity that levels off, the polynomial through them, and the quantity's true values. A movable point x shows the estimate f(x), the true value, and the error, which grows quickly as x moves outside the range [1, 5] of the data."
+        drag_data: true
+      alt: "Five data points from a quantity that levels off, the polynomial through them, and the quantity's true values. A movable point x shows the estimate f(x), the true value, and the error, which grows quickly as x moves outside the range of the data, at first [1, 5]. The reader can also drag the data points, which moves the polynomial and the range of the data."
   undergraduate:
     text: |-
       Consider data points $(x_1, y_1), \dots, (x_n, y_n)$ with $x_1 < x_2 < \dots < x_n$.

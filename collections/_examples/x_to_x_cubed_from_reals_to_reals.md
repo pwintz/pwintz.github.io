@@ -12,11 +12,14 @@ figure:
     The graph of $x \mapsto x^3$.
   alt: "The graph of y = x cubed, which passes through the origin with slope 0, decreases steeply to the left, and increases steeply to the right."
 is: [
+  odd_function,
   continuous,
   open_map,
   closed_map
 ]
 why:
+  odd_function: >-
+    The function $x \mapsto x^3$ is odd, because $(-x)^3 = -x^3$ for every real number $x$.
   continuous: >-
     $x \mapsto x^3$ is continuous, because it is a polynomial.
   open_map: >-

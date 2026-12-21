@@ -966,6 +966,15 @@ $figure-ink: #2f3542;
     }
   }
 
+  // A line at the top of a verdict that says what the reader can drag, until they do (for a figure whose box at the
+  // bottom is its verdict, so that the instruction can't have a box of its own there).
+  .dict-figure__readout-hint {
+    font-size: 0.85em;
+    font-weight: bold;
+    color: #0072b2;
+    margin-bottom: 0.2em;
+  }
+
   .dict-figure__readout--pop { animation: dict-readout-pop 0.35s ease-out; }
 
   @media (prefers-reduced-motion: reduce) {

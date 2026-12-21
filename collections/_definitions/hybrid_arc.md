@@ -14,6 +14,14 @@ levels:
       The value $\phi(t, j)$ is the state at the ordinary time $t$ after $j$ jumps.
     caveat: |-
       _Locally_ [absolutely continuous](/dictionary/definitions/absolutely-continuous) means absolutely continuous on every [compact](/dictionary/definitions/compact) interval contained in $I^j$, which matters when $I^j$ is of the form $[t_j, T)$ or $[t_j, \infty)$.
+    figure:
+      widget: hybrid-domain
+      aspect: 1 / 1
+      params:
+        jumps: [0.8, 1.5, 2.2]
+        T: 3
+        arc: true
+      alt: "A hybrid arc φ above its hybrid time domain, both against the ordinary time t, and a box at the bottom that names the kinds of hybrid arcs that φ is. In the domain, each number of jumps j has an interval of times, and a dashed segment marks each jump; above it, φ grows while it flows and is halved at each jump. The reader chooses the number of jumps J, from 0 to 4 or infinitely many, and whether the final time T is finite, and drags the jumps and T. At the start, φ jumps at the times 0.8, 1.5, and 2.2 and ends at T = 3, so it is nontrivial, compact, and eventually continuous. Other choices make φ continuous, discrete, eventually discrete, complete, Zeno, or genuinely Zeno."
 properties:
   - |-
     For every $j$, the function $t \mapsto \phi(t, j)$ is [differentiable](/dictionary/definitions/differentiable) at [almost every](/dictionary/definitions/almost-everywhere) $t \in I^j$, because every [absolutely continuous](/dictionary/definitions/absolutely-continuous) function is differentiable almost everywhere.

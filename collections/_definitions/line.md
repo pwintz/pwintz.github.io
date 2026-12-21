@@ -18,12 +18,11 @@ levels:
         y: [-1, 3]
         grid: false
         shapes:
-          - { line: [[0, 0.5], [4, 1.5]] }
-          - { point: [0, 0.5], label: A }
-          - { point: [2, 1.25], label: B }
-      caption: |-
-        The line $\overleftrightarrow{AB}$, which continues past both edges of the picture.
-      alt: "A line through two points A and B, extending without end in both directions."
+          - { ray: [A, B] }
+          - { ray: [B, A] }
+          - { point: [0, 0.5], name: A, label: A, drag: true, away_from: B }
+          - { point: [2, 1.25], name: B, label: B, drag: true, away_from: A }
+      alt: "A line through two different points A and B, extending without end in both directions. A and B can be dragged, and the line through them follows."
   undergraduate:
     text: |-
       Consider a point $\vect{a}$ and a nonzero vector $\vect{v}$ in $\reals^n$.

@@ -12,9 +12,14 @@ figure:
   caption: |-
     The graph of $-\log(2 - x^2)$ on $(-\sqrt{2}, \sqrt{2})$.
   alt: "The graph of the function, which has its minimum at x = 0 and increases to infinity toward minus and plus the square root of 2."
-is: [barrier_function_optimization]
+is: [
+  even_function,
+  barrier_function_optimization
+]
 is_not: [barrier_function]
 why:
+  even_function: >-
+    The function $-\log(2 - x^2)$ on $(-\sqrt{2}, \sqrt{2})$ is even, because the interval $(-\sqrt{2}, \sqrt{2})$ is symmetric about $0$ and $(-x)^2 = x^2$.
   barrier_function_optimization: >-
     $-\log(2 - x^2)$ is a barrier function in optimization, because it tends to infinity at the boundary of the feasible set $\setdef{x \suchthat x^2 - 2 < 0}$.
   barrier_function: >-

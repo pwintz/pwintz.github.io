@@ -15,11 +15,11 @@ levels:
       params:
         domain: ["1", "2", "3", "4"]
         codomain: ["5", "6", "7", "8"]
+        codomains: [["5", "6", "7"], ["5", "6", "7", "8"], ["5", "6", "7", "8", "9"]]
         map: ["5", "6", "6", "7"]
-        show: codomain
-      caption: |-
-        A function $f$ and its codomain $Y$.
-      alt: "A function from the inputs 1 to 4 to its codomain, the possible outputs 5 to 8; no input maps to 8."
+        show: choose
+        show_options: [codomain, range]
+      alt: "A function f from the inputs 1 to 4 to its codomain Y, with a menu to choose Y and buttons that highlight the codomain or the set of outputs that occur. The outputs 5, 6, and 7 occur whichever Y is chosen. With Y = {5, 6, 7}, the codomain is the set of outputs; with Y = {5, 6, 7, 8} or {5, 6, 7, 8, 9}, it is larger, and no input maps to 8 or 9."
   undergraduate:
     text: |-
       Consider a function $f : X \to Y$.

@@ -18,6 +18,7 @@ is: [
   sequentially_continuous,
   function,
   relation,
+  even_function,
   positive_definite_function,
   convex_function,
   pseudoconvex_function,
@@ -47,6 +48,8 @@ values:
   range_codomain: '$\reals$'
   fixed_point: '$0$ and $1$'
 why:
+  even_function: >-
+    The function $f(x) = x^2$ on $\reals$ is even, because $(-x)^2 = x^2$ for every real number $x$.
   convex_function: >-
     The function $x \mapsto x^2$ is convex, because its second derivative is $2 \geq 0$.
   pseudoconvex_function: >-

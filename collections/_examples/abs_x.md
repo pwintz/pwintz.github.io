@@ -14,6 +14,7 @@ figure:
     The graph of $f(x) = \abs{x}$.
   alt: "The graph of y = the absolute value of x, which has its minimum, 0, at the origin, where it has a corner."
 is: [
+  even_function,
   idempotent,
   convex_function,
   quasiconvex_function
@@ -33,6 +34,8 @@ values:
   subdifferential: '$\partial f(0) = [-1, 1]$'
   weak_derivative: '$f^{\prime}(x) = \operatorname{sign}(x)$'
 why:
+  even_function: >-
+    The function $x \mapsto \abs{x}$ is even, because $\abs{-x} = \abs{x}$ for every real number $x$.
   convex_function: >-
     The function $x \mapsto \abs{x}$ is convex, because the segment between two points on its V-shaped graph lies on or above the graph.
   quasiconvex_function: >-

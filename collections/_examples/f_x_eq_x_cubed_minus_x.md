@@ -19,13 +19,18 @@ figure:
   caption: |-
     The graph of $f(x) = x^3 - x$, with the points at $x = -1$, $x = -1/2$, $x = 0$, and $x = 1$ (dots).
   alt: "The graph of f(x) = x cubed minus x, which has its zeros at -1, 0, and 1, a local maximum between -1 and 0, and a local minimum between 0 and 1, with the points at x = -1, -1/2, 0, and 1."
-is: [surjective]
+is: [
+  odd_function,
+  surjective
+]
 is_not: [
   injective,
   bijective,
   quasiconvex_function
 ]
 why:
+  odd_function: >-
+    The function $f(x) = x^3 - x$ is odd, because $(-x)^3 - (-x) = -(x^3 - x)$ for every real number $x$.
   surjective: >-
     The function $f(x) = x^3 - x$, as a function $\reals \to \reals$, is surjective, because $f$ is continuous, and its values go to $-\infty$ as $x \to -\infty$ and to $\infty$ as $x \to \infty$, so every real number is an output.
   injective: >-

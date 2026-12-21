@@ -14,10 +14,13 @@ figure:
     The graph of $t \mapsto \sin t$.
   alt: "The graph of sin(t), which oscillates between -1 and 1 and passes through the origin."
 is: [
+  odd_function,
   periodic,
   recurrent
 ]
 why:
+  odd_function: >-
+    The function $t \mapsto \sin t$ is odd, because $\sin(-t) = -\sin t$ for every real number $t$.
   recurrent: >-
     $\sin$ is periodic, with period $2 \pi$, and so it is recurrent.
 ---

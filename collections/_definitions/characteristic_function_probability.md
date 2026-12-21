@@ -1,5 +1,4 @@
 ---
-published: false
 title: Characteristic Function (Probability)
 term: characteristic function (probability)
 applies_to: random variables

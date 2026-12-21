@@ -13,13 +13,18 @@ figure:
   caption: |-
     The graph of $f(x) = x^2 \sin(1/x)$, with $f(0) = 0$ (dot).
   alt: "The graph of f, which oscillates faster and faster toward x = 0 while its height shrinks like x squared, and the point (0, 0)."
-is: [differentiable]
+is: [
+  odd_function,
+  differentiable
+]
 is_not: [
   continuously_differentiable,
   smooth,
   analytic
 ]
 why:
+  odd_function: >-
+    $f(x) = x^2 \sin(1/x)$ for $x \neq 0$, $f(0) = 0$, is odd, because $(-x)^2 \sin(-1/x) = -x^2 \sin(1/x)$ for every $x \neq 0$, and $f(0) = 0$.
   continuously_differentiable: >-
     $f(x) = x^2 \sin(1/x)$ for $x \neq 0$, $f(0) = 0$, is not continuously differentiable, because $f^{\prime}(x) = 2x \sin(1/x) - \cos(1/x)$ has no limit as $x \to 0$.
   differentiable: >-

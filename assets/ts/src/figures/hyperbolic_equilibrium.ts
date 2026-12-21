@@ -364,7 +364,7 @@ export const hyperbolicEquilibrium: Widget = env => {
 };
 
 /** Short gray arrows of one length on a grid, pointing along the field f. */
-function drawField(plot: Plot2D, f: (p: Pt) => Pt): void {
+export function drawField(plot: Plot2D, f: (p: Pt) => Pt): void {
   const ctx = plot.ctx, r = plot.rect;
   const spacing = Math.max(26, Math.min(r.w, r.h) / 13);
   const len = spacing * 0.42;

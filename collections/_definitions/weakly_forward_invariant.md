@@ -10,20 +10,9 @@ levels:
       Consider a dynamical system whose solutions from a given initial state need not be unique, such as a [differential inclusion](/dictionary/definitions/set-valued-map) $\dot{\vect{x}} \in F(\vect{x})$ or a [hybrid system](/dictionary/definitions/hybrid-system), and a set $S$ of states.
       The set $S$ is _weakly forward invariant_ if, from every point $\vect{\xi} \in S$, at least one [complete](/dictionary/definitions/complete-solution) solution starting at $\vect{\xi}$ stays in $S$ for all time in its domain.
     figure:
-      widget: function-plot
+      widget: weak-invariance
       aspect: 4 / 3
-      params:
-        x: [0, 5]
-        y: [-1.2, 1.5]
-        var: t
-        y_var: x
-        curves:
-          - { f: "-(1 - t/2)^2", from: 0, to: 2, ends: "[ ", color: 0, key: '\text{a solution of } \dot{x} = \sqrt{\abs{x}} \text{ from } {-1} \text{ that stays in } S = [-1, 0]' }
-          - { f: "0", from: 2, color: 0 }
-          - { f: "(t - 2)^2/4", from: 2, color: 1, key: '\text{solutions from } {-1} \text{ that leave } S' }
-          - { f: "(t - 3)^2/4", from: 3, color: 1 }
-          - { f: "(t - 4)^2/4", from: 4, color: 1 }
-      alt: "Solutions of ẋ = √|x| from −1 over time. Each one rises to 0 at the time 2. One stays at 0 forever, inside S = [−1, 0], so S is weakly forward invariant; the others stay at 0 for a while and then leave S."
+      alt: "Solutions of ẋ = √|x| over time from a point ξ of a set S of states. From ξ < 0, every solution rises to 0 at the time 2√|ξ|; one stays at 0 for ever, and the others wait at 0 for a while and then rise without bound. The reader drags ξ within S, and chooses among sets that are weakly forward invariant, such as S = [−1, 0], where the solution that stays at 0 stays in S, and sets that aren't, such as S = [0, 1], where the only solution from ξ > 0 leaves S."
 properties:
   - |-
     A [forward invariant](/dictionary/definitions/forward-invariant) set $S$ is weakly forward invariant if each point of $S$ has at least one complete solution.

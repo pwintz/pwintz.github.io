@@ -14,6 +14,7 @@ figure:
     The graph of $f(x) = x^2 \sin(1/x)$ on $[-1, 1]$, with $f(0) = 0$ (dot).
   alt: "The graph of f on the interval from -1 to 1, which oscillates faster and faster toward x = 0 while its height shrinks to 0, and the point (0, 0)."
 is: [
+  odd_function,
   continuous,
   Lipschitz_continuous,
   uniformly_continuous,
@@ -21,6 +22,8 @@ is: [
 ]
 is_not: [continuously_differentiable]
 why:
+  odd_function: >-
+    The function $f(x) = x^2 \sin(1/x)$, with $f(0) = 0$, on $[-1, 1]$ is odd, because $[-1, 1]$ is symmetric about $0$, $(-x)^2 \sin(-1/x) = -x^2 \sin(1/x)$ for every $x \neq 0$, and $f(0) = 0$.
   continuously_differentiable: |-
     The function $f$ is not continuously differentiable, because its derivative is not continuous at $0$.
     At $0$, we have $f^{\prime}(0) = 0$ because 

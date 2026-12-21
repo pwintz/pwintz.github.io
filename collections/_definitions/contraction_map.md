@@ -14,26 +14,12 @@ levels:
 
       In words, $f$ shrinks the distance between every two numbers by at least the factor $L$.
     figure:
-      widget: function-plot
+      widget: contraction
       aspect: 4 / 3
       params:
-        x: [-2.5, 3.5]
-        y: [-0.8, 4]
-        curves:
-          - { f: "x/2 + 1", color: 0, key: 'f(x) = x/2 + 1' }
-        segments:
-          - { from: [-1.4, 0], to: [2.6, 0], color: 1, key: '\abs{x - y} = 4' }
-          - { from: [0, 0.3], to: [0, 2.3], color: 2, key: '\abs{f(x) - f(y)} = 2' }
-          - { from: [-1.4, 0], to: [-1.4, 0.3], color: 6, dash: true }
-          - { from: [-1.4, 0.3], to: [0, 0.3], color: 6, dash: true }
-          - { from: [2.6, 0], to: [2.6, 2.3], color: 6, dash: true }
-          - { from: [2.6, 2.3], to: [0, 2.3], color: 6, dash: true }
-        points:
-          - { at: [-1.4, 0], color: 1, label: 'x', label_side: "s" }
-          - { at: [2.6, 0], color: 1, label: 'y', label_side: "s" }
-          - { at: [0, 0.3], color: 2, label: 'f(x)', label_side: "e" }
-          - { at: [0, 2.3], color: 2, label: 'f(y)', label_side: "w" }
-      alt: "The graph of the contraction f(x) = x/2 + 1, the numbers x = −1.4 and y = 2.6, which are 4 apart, and their values f(x) = 0.3 and f(y) = 2.3, which are only 2 apart."
+        x: -1.4
+        y: 2.6
+      alt: "The graph of a function f, two numbers x and y on the horizontal axis, and their values f(x) and f(y) on the vertical axis, with the distances |x − y| and |f(x) − f(y)| marked on the axes and worked out with their ratio. The reader drags x and y, and chooses among contractions, such as f(x) = x/2 + 1, whose ratio is at most 1/2 for every x and y, and functions that aren't contractions, such as f(x) = 2x."
   undergraduate:
     context: metric spaces
     text: |-

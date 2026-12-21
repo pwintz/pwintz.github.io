@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'The number of heads $X$ in one flip of a fair coin'
 level: undergraduate
 values:

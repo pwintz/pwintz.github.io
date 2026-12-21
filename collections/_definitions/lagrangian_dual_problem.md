@@ -29,7 +29,13 @@ levels:
           - { from: [0, 1], to: [5, 1], color: 1, dash: true, key: '\min \setdef{x^2 \suchthat 1 - x \leq 0} = 1' }
         points:
           - { at: [2, 1], label: '(2, 1)', label_side: "n" }
-      alt: "The dual function g(λ) = λ − λ²/4 of the problem of minimizing x² subject to 1 − x ≤ 0, for λ ≥ 0, and the optimal value 1 of that problem. The dual function stays at or below 1, and its largest value, 1 at λ = 2, equals the optimal value."
+        probe:
+          at: 0.8
+          from: 0
+          to: 5
+          values:
+            - { curve: 0, tex: 'g(\lambda)', suffix: '\leq 1 = p^{\ast}' }
+      alt: "The dual function g(λ) = λ − λ²/4 of the problem of minimizing x² subject to 1 − x ≤ 0, for λ ≥ 0, and the optimal value 1 of that problem. The reader drags λ, and the value g(λ) at it stays at or below 1; the largest value, 1 at λ = 2, equals the optimal value."
 properties:
   - |-
     The dual function $g$ is concave, even when the primal problem is not convex, so the dual problem is a [convex optimization problem](/dictionary/definitions/convex-optimization-problem).

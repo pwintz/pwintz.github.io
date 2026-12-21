@@ -12,19 +12,35 @@ levels:
       widget: diagram
       aspect: 5 / 2
       params:
-        nodes:
-          - { id: r, text: r, x: 0, y: 0, shape: text }
-          - { id: sum, text: "", x: 1, y: 0, shape: circle }
-          - { id: c, text: "compensator", x: 2.5, y: 0 }
-          - { id: p, text: "plant", x: 4.3, y: 0 }
-          - { id: y, text: y, x: 5.7, y: 0, shape: text }
-        edges:
-          - { from: r, to: sum, head: "+" }
-          - { from: sum, to: c }
-          - { from: c, to: p }
-          - { from: p, to: y }
-          - { from: p, to: sum, via: [[5.1, 0], [5.1, 1], [1, 1]], head: "−" }
-      alt: "A feedback loop with a compensator in series with the plant: the reference r minus the output y enters the compensator, whose output drives the plant, whose output is y."
+        choice_label: 'The compensator is'
+        choices:
+          - label: In series with the plant
+            nodes:
+              - { id: r, text: r, x: 0, y: 0, shape: text }
+              - { id: sum, text: "", x: 1, y: 0, shape: circle }
+              - { id: c, text: "compensator", x: 2.5, y: 0 }
+              - { id: p, text: "plant", x: 4.3, y: 0 }
+              - { id: y, text: y, x: 5.7, y: 0, shape: text }
+            edges:
+              - { from: r, to: sum, head: "+" }
+              - { from: sum, to: c }
+              - { from: c, to: p }
+              - { from: p, to: y }
+              - { from: p, to: sum, via: [[5.1, 0], [5.1, 1], [1, 1]], head: "−" }
+          - label: In the feedback path
+            nodes:
+              - { id: r, text: r, x: 0, y: 0, shape: text }
+              - { id: sum, text: "", x: 1, y: 0, shape: circle }
+              - { id: p, text: "plant", x: 3.1, y: 0 }
+              - { id: y, text: y, x: 5.7, y: 0, shape: text }
+              - { id: c, text: "compensator", x: 3.1, y: 1 }
+            edges:
+              - { from: r, to: sum, head: "+" }
+              - { from: sum, to: p }
+              - { from: p, to: y }
+              - { from: p, to: c, via: [[5.1, 0], [5.1, 1]] }
+              - { from: c, to: sum, via: [[1, 1]], head: "−" }
+      alt: "A feedback loop around a plant with a compensator, whose place the reader chooses. In series with the plant: the reference r minus the output y enters the compensator, whose output drives the plant, whose output is y. In the feedback path: the output y of the plant passes through the compensator, whose output is subtracted from r at the input of the plant."
   graduate:
     context: state-space design
     text: |-

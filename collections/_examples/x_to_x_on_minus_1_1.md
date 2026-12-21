@@ -14,6 +14,7 @@ figure:
     The graph of $x \mapsto \abs{x}$ on $[-1, 1]$.
   alt: "The graph of y = the absolute value of x on the interval from -1 to 1, which decreases from (-1, 1) to the origin, where it has a corner, and increases to (1, 1), including both endpoints."
 is: [
+  even_function,
   locally_Lipschitz_continuous,
   Lipschitz_continuous,
   Holder_continuous,
@@ -22,6 +23,8 @@ is: [
 ]
 is_not: [continuously_differentiable]
 why:
+  even_function: >-
+    The function $x \mapsto \abs{x}$ on $[-1, 1]$ is even, because $[-1, 1]$ is symmetric about $0$ and $\abs{-x} = \abs{x}$ for every $x$ in $[-1, 1]$.
   Lipschitz_continuous: >-
     $x \mapsto \abs{x}$ is Lipschitz continuous with constant $1$, because $\abs{\abs{x} - \abs{y}} \leq \abs{x - y}$.
   continuously_differentiable: >-

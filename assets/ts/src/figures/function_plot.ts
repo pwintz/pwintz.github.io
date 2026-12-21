@@ -67,10 +67,23 @@
 //     keys: ["X", "(X, Y)"]       # (TeX, optional) the key's names for the values on the axis and their points
 //     seed: 1                     # the seed of the first sample (default 1), so that it is the same at every visit
 //
-// `choices` draws one of several versions of the figure, chosen with buttons above the plot, such as a function of each
-// kind that the page tells apart. Each choice has a `label` (HTML) for its button and its own params (such as `curves`),
-// which replace the figure's params of the same names. `choice_label` (HTML) goes before the buttons, and `choice`
-// (a number, from 0) is the one shown first (default 0):
+// `probe` is a value x of the variable that the reader drags along the horizontal axis, for a definition that holds for
+// every x: a dot on the graph of each curve that it names, and a box that works out values at x, such as f(x), or says
+// that f(x) is undefined there:
+//
+//   probe:
+//     at: 1.5                     # where x starts
+//     name: 'x_0'                 # (TeX) x's name in the box and beside the axis (default: the variable's name)
+//     from: 0                     # (optional) the smallest and the largest x (default: the edges of the plot)
+//     to: 10
+//     values:                     # the box's lines after "x_0 = 1.50", each a curve's value at x (with a dot on its
+//       - { curve: 0, tex: 'T(x_0)' }   # graph) or a formula's value, such as the ratio of two curves; `suffix` (TeX)
+//       - { f: "1/x", tex: '1/x_0' }    # goes after the number, such as '\leq \pi'
+//     digits: 2                   # decimals (default 2); x moves in steps of `snap` (default: 10^-digits)
+//     hint: Drag <i>x</i>         # (HTML) the instruction shown until the reader drags x (default: "Drag" and the name)
+//
+// `choices` (see ../dictionary_figures.ts) draws one of several versions of the figure, chosen with buttons above the
+// plot, such as a function of each kind that the page tells apart:
 //
 //   choice_label: "<i>f</i> is"
 //   choices:
@@ -85,17 +98,19 @@ import { distanceToPolyline } from "./geometry";
 import { seeded } from "./matched_filter";
 import { Plot2D, canvasRect, equalRanges, stepFor } from "./plot2d";
 import {
-  FigureEnv, HoverTips, Widget, addButton, addChoices, anchorsAround, fixed, hoverKey, markKey, showCalc, showKey, steadyFixedTex, texColor, texHTML,
-  texNumber, showReadout,
+  HoverTips, Widget, addButton, anchorsAround, fixed, hoverKey, markKey, pointGap, showCalc, showInstruction, showKey, steadyFixedTex, texColor,
+  texHTML, texNumber, showReadout,
 } from "./widget";
 
 interface CurveSpec {
   f: string; from?: number; to?: number; ends?: string; label?: string; label_at?: number;
-  same?: boolean; color?: number; dash?: boolean; samples?: number; discrete?: boolean; key?: string;
+  same?: boolean; color?: number; dash?: boolean; samples?: number; discrete?: boolean; key?: string; width?: number;
 }
 interface PointSpec { at: [number, number]; open?: boolean; color?: number; label?: string; label_side?: string; key?: string }
 interface ChordSpec { curve?: number; at: [number, number]; names?: [string, string]; color?: number; lambda?: boolean }
-interface SegmentSpec { from: [number, number]; to: [number, number]; color?: number; dash?: boolean; key?: string }
+interface SegmentSpec { from: [number, number]; to: [number, number]; color?: number; dash?: boolean; key?: string; width?: number }
+interface ProbeValue { curve?: number; f?: string; tex: string; suffix?: string }
+interface ProbeSpec { at: number; name?: string; from?: number; to?: number; values?: ProbeValue[]; digits?: number; snap?: number; hint?: string }
 interface SampleSpec {
   n?: number; curve?: number; names?: [string, string]; color?: number; point_color?: number; keys?: [string, string]; seed?: number;
 }
@@ -217,36 +232,7 @@ export function integersIn(a: number, b: number): number[] {
   return out;
 }
 
-/** A version of a function plot, chosen with a button (see `choices` in the header). */
-export interface ChoiceSpec { label: string; [param: string]: unknown }
-
-/** The params of a choice: the figure's params, without the choices, and with the choice's own params in their place. */
-export function choiceParams(params: Record<string, unknown>, choice: ChoiceSpec): Record<string, unknown> {
-  const { choices: _c, choice_label: _l, choice: _i, ...base } = params;
-  const { label: _label, ...own } = choice;
-  return { ...base, ...own };
-}
-
-/** A function plot with `choices`: buttons above the plot, and the plot of the chosen version (each set up when first chosen). */
-function choosePlot(env: FigureEnv, choices: ChoiceSpec[]): () => void {
-  let chosen = Math.min(choices.length - 1, Math.max(0, Math.round(Number(env.params.choice ?? 0)) || 0));
-  const frames = new Map<number, () => void>();
-  addChoices(env, String(env.params.choice_label ?? ""), choices.map((c, i): [string, string] => [String(i), c.label]), String(chosen), v => { chosen = Number(v); });
-  return () => {
-    let frame = frames.get(chosen);
-    if (!frame) {
-      frame = functionPlot({ ...env, params: choiceParams(env.params, choices[chosen]) });
-      frames.set(chosen, frame);
-    }
-    // A key or a box of calculations left by another choice goes away, unless this one shows its own.
-    env.key.hidden = true;
-    env.calc.hidden = true;
-    frame();
-  };
-}
-
 export const functionPlot: Widget = env => {
-  if (Array.isArray(env.params.choices) && env.params.choices.length > 0) return choosePlot(env, env.params.choices as ChoiceSpec[]);
   const p = env.params;
   const v = String(p.var ?? "x");
   const vTex = String(p.var_tex ?? v);
@@ -391,11 +377,40 @@ export const functionPlot: Widget = env => {
     if (chord.lambda) addAnimation(env, dt => { time += dt; });
   }
 
+  // The probe: x, which the reader drags along the horizontal axis (or anywhere along its guide up to the graphs).
+  const probe = p.probe as ProbeSpec | undefined;
+  const probeDigits = probe?.digits ?? 2;
+  const probeSnap = probe?.snap ?? 10 ** -probeDigits;
+  let probeX = Number(probe?.at ?? 0), probeDragged = false;
+  // The probe's values: from a curve (with a dot on its graph) or from a formula.
+  const probeValues = (probe?.values ?? []).map(pv => {
+    let f: Fn = () => NaN;
+    if (pv.curve !== undefined && curves[pv.curve]) f = curves[pv.curve].f;
+    else if (pv.f !== undefined) {
+      try { f = parseFormula(pv.f, v); } catch (e) { console.warn(`Function plot: ${(e as Error).message}`); }
+    }
+    return { spec: pv, f };
+  });
+  // The guide's extent on the canvas in the last frame, from the axis to the farthest dot.
+  let probeSpan: [number, number, number] | null = null;
+  if (probe) {
+    enableDrag<"probe">(env.canvas, {
+      pick: (px, py) => probeSpan && Math.abs(px - probeSpan[0]) < 14 && py > probeSpan[1] - 14 && py < probeSpan[2] + 14 ? "probe" : null,
+      move: (_, px, py) => {
+        if (!plotNow) return;
+        const [lo, hi] = probeRange(probe, plotNow.xRange);
+        probeX = Math.round(Math.min(hi, Math.max(lo, plotNow.fromPx(px, py)[0])) / probeSnap) * probeSnap + 0;
+        probeDragged = true;
+        env.redraw();
+      },
+    });
+  }
+
   return () => {
     const zoomed = zoom ? zoomRange(fullRange, at, Math.pow(factor, shown)) : fullRange;
     const s = env.scene;
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
-    const rect = hasKey ? canvasRect(s, 4, env.key) : canvasRect(s);
+    const rect = hasKey || probe ? canvasRect(s, 4, env.key, probe ? env.calc : null) : canvasRect(s);
     // The ranges shown: as asked for, or wider for equal scales.
     const [xRange, yRange] = p.equal === true ? equalRanges(xAsked, zoomed, rect.w, rect.h) : [xAsked, zoomed];
     const plot = new Plot2D(s, chord?.lambda ? canvasRect(s, 4, env.key, env.calc) : rect, xRange, yRange);
@@ -412,7 +427,7 @@ export const functionPlot: Widget = env => {
     const step = p.equal === true ? stepFor(Math.max(xRange[1] - xRange[0], yRange[1] - yRange[0])) : undefined;
     plot.axes({
       names: [{ text: v, tex: vTex }, { text: yName, tex: yName }], xStep: step, yStep: step,
-      clearOf: chord?.lambda && chordAt ? [chordAt.z - lambdaHalf, chordAt.z, chordAt.z + lambdaHalf] : [],
+      clearOf: [...(chord?.lambda && chordAt ? [chordAt.z - lambdaHalf, chordAt.z, chordAt.z + lambdaHalf] : []), ...(probe ? [probeX] : [])],
     });
     const jump = 2 * (yRange[1] - yRange[0]);
     // While a part of the key is pointed at, the other parts are faded, and it is drawn wider, over them.
@@ -432,13 +447,15 @@ export const functionPlot: Widget = env => {
       const id = spec.key ? `curve-${i}` : undefined;
       const runs = sampleRuns(f, a, b, spec.samples ?? 1500, jump);
       if (id) drawn.set(id, runs.map(pxLine));
-      faded(id, () => { for (const run of runs) plot.path(run, colors[i], id === hovered ? 4 : 2.25, spec.dash ? [7, 5] : [], true); });
+      const width = spec.width ?? 2.25;
+      faded(id, () => { for (const run of runs) plot.path(run, colors[i], id === hovered ? width + 1.75 : width, spec.dash ? [7, 5] : [], true); });
     };
     const drawSegment = (i: number) => {
       const sg = segments[i];
       const id = sg.key ? `segment-${i}` : undefined;
       if (id) drawn.set(id, [pxLine([sg.from, sg.to])]);
-      faded(id, () => plot.segment(sg.from, sg.to, PLOT_COLORS[(sg.color ?? 0) % PLOT_COLORS.length], id === hovered ? 4.5 : 2.5, sg.dash ? [7, 5] : []));
+      const width = sg.width ?? 2.5;
+      faded(id, () => plot.segment(sg.from, sg.to, PLOT_COLORS[(sg.color ?? 0) % PLOT_COLORS.length], id === hovered ? width + 2 : width, sg.dash ? [7, 5] : []));
     };
     const chordColor = PLOT_COLORS[(chord?.color ?? 1) % PLOT_COLORS.length], lambdaColor = PLOT_COLORS[2];
     const fName = chordCurve?.spec.label ?? "f";
@@ -476,6 +493,28 @@ export const functionPlot: Widget = env => {
           const tex = `(${name}, ${fName}(${name}))`;
           plot.label({ text: tex, tex }, x, y, chordColor, [[px, py, ux, uy], [px, py, -ux, -uy], ...anchorsAround(px, py)], 7);
         });
+    };
+    // The probe: the guide from x on the axis to the graphs, a dot on each graph, and x's handle on the axis.
+    const drawProbe = (plot: Plot2D) => {
+      const x = probeX, color = PLOT_COLORS[0], axisY = Math.min(yRange[1], Math.max(yRange[0], 0));
+      const ys = probeValues.filter(pv => pv.spec.curve !== undefined).map(pv => ({ y: pv.f(x), color: colors[pv.spec.curve!] ?? color }))
+        .filter(d => Number.isFinite(d.y) && d.y >= yRange[0] && d.y <= yRange[1]);
+      const [hx, hy] = plot.px(x, axisY);
+      const far = ys.reduce((m, d) => (Math.abs(d.y - axisY) > Math.abs(m - axisY) ? d.y : m), axisY);
+      plot.clipped(() => plot.segment([x, axisY], [x, far], "rgba(60, 64, 67, 0.55)", 1.25, [4, 4]));
+      s.avoidSegment(hx, hy, hx, plot.px(x, far)[1]);
+      for (const d of ys) {
+        plot.dot(x, d.y, 5, d.color);
+        const [dx, dy] = plot.px(x, d.y);
+        s.avoidSegment(dx - 5, dy, dx + 5, dy);
+      }
+      plot.dot(x, axisY, 6.5, color);
+      const [, fy] = plot.px(x, far);
+      probeSpan = [hx, Math.min(hy, fy), Math.max(hy, fy)];
+      // x's name on the side of the axis away from the graphs.
+      const name = probe?.name ?? vTex;
+      const below = far >= axisY;
+      plot.label({ text: name, tex: name }, x, axisY, color, [[hx, hy, 0, below ? 1 : -1], [hx, hy, 0, below ? -1 : 1]], pointGap(s, 6.5));
     };
     plot.clipped(() => {
       curves.forEach((_, i) => { if (`curve-${i}` !== hovered) drawCurve(i); });
@@ -530,6 +569,7 @@ export const functionPlot: Widget = env => {
     tips?.update();
     if (chord && chordCurve && chordAt) drawChord(chord, chordAt, colors[chord.curve ?? 0]);
     for (const pt of points) plot.dot(pt.at[0], pt.at[1], 4.5, PLOT_COLORS[(pt.color ?? 0) % PLOT_COLORS.length], pt.open === true);
+    if (probe) drawProbe(plot);
     // The names of the points, after the graphs, keeping clear of them.
     if (points.some(pt => pt.label)) {
       curves.forEach(({ spec, f }) => {
@@ -577,6 +617,30 @@ export const functionPlot: Widget = env => {
         `${texColor(chordColor, `\\lambda ${fName}(${names[0]}) + (1 - \\lambda) ${fName}(${names[1]})`)} = ${steadyFixedTex(chordAt.cz, lo, hi)}`,
       ]);
     }
+    if (probe) {
+      const name = probe.name ?? vTex, d = probeDigits;
+      const [lo, hi] = probeRange(probe, xRange);
+      // The values keep the width of the widest number in view (and grow past it only for a value off the plot).
+      const wide = (u: number) => steadyFixedTex(u, Math.min(lo, yRange[0]), Math.max(hi, yRange[1]), d);
+      showCalc(env, [
+        `${name} = ${steadyFixedTex(probeX, lo, hi, d)}`,
+        ...probeValues.map(({ spec, f }) => {
+          const y = f(probeX);
+          return Number.isFinite(y) ? `${spec.tex} = ${wide(y)}${spec.suffix ? ` ${spec.suffix}` : ""}` : `${spec.tex} \\text{ is undefined}`;
+        }),
+      ]);
+      if (!probeDragged) {
+        // In the bottom corner away from x.
+        const right = probeX > (xRange[0] + xRange[1]) / 2;
+        showInstruction(env, probe.hint ?? `Drag ${texHTML(env, name)}`, right ? "bottom-left" : "bottom-right");
+        return;
+      }
+    }
     showReadout(env, "");
   };
 };
+
+/** The values that a probe's x can take: its `from` and `to`, within the x-range shown. */
+export function probeRange(probe: { from?: number; to?: number }, xRange: [number, number]): [number, number] {
+  return [Math.max(xRange[0], probe.from ?? -Infinity), Math.min(xRange[1], probe.to ?? Infinity)];
+}

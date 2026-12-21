@@ -12,13 +12,22 @@ levels:
       widget: diagram
       aspect: 2 / 1
       params:
-        nodes:
-          - { id: agent, text: "agent", x: 0, y: 0 }
-          - { id: env, text: "environment", x: 3, y: 0 }
-        edges:
-          - { from: agent, to: env, via: [[0, -1], [3, -1]], text: "action" }
-          - { from: env, to: agent, via: [[3, 1], [0, 1]], text: "new state and reward" }
-      alt: "The loop of reinforcement learning: the agent chooses an action, and the environment responds with a new state and a reward, from which the agent learns."
+        choice_label: 'Kind of learning:'
+        choices:
+          - label: Reinforcement learning
+            nodes:
+              - { id: agent, text: "agent", x: 0, y: 0 }
+              - { id: env, text: "environment", x: 3, y: 0 }
+            edges:
+              - { from: agent, to: env, via: [[0, -1], [3, -1]], text: "action" }
+              - { from: env, to: agent, via: [[3, 1], [0, 1]], text: "new state and reward" }
+          - label: Supervised learning
+            nodes:
+              - { id: data, text: "examples, each\nwith its right answer", x: 0, y: 0 }
+              - { id: program, text: "program", x: 3, y: 0 }
+            edges:
+              - { from: data, to: program, text: "learns from" }
+      alt: "Two kinds of machine learning, chosen by the reader. Reinforcement learning is a loop: the agent chooses an action, and the environment responds with a new state and a reward, from which the agent learns. Supervised learning, which is not reinforcement learning, has no actions, environment, or rewards: a program learns from examples that come with their right answers."
   undergraduate:
     text: |-
       Consider an agent that interacts with an environment over time, modeled as a [Markov decision process](/dictionary/definitions/markov-decision-process) whose transition probabilities and rewards the agent does not know.

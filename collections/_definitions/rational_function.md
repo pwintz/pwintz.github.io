@@ -17,13 +17,44 @@ levels:
       aspect: 4 / 3
       params:
         x: [-4, 6]
-        y: [-4, 8]
-        curves:
-          - { f: "(x + 1)/(x - 1)", to: 0.995, color: 0, key: 'f(x) = (x + 1)/(x - 1)' }
-          - { f: "(x + 1)/(x - 1)", from: 1.005, same: true }
-        segments:
-          - { from: [1, -4], to: [1, 8], color: 6, dash: true, key: 'x = 1, \text{ where } q(x) = 0' }
-      alt: "The graph of the rational function f(x) = (x + 1)/(x − 1), in two pieces on either side of the line x = 1, where the denominator is 0 and f is not defined."
+        choice_label: '<i>f</i>(<i>x</i>) ='
+        choices:
+          - label: '(<i>x</i> + 1)/(<i>x</i> − 1)'
+            y: [-4, 8]
+            curves:
+              - { f: "(x + 1)/(x - 1)", to: 0.995, color: 0, key: 'f(x) = (x + 1)/(x - 1)' }
+              - { f: "(x + 1)/(x - 1)", from: 1.005, same: true }
+            segments:
+              - { from: [1, -4], to: [1, 8], color: 6, dash: true, key: 'x = 1, \text{ where } q(x) = 0' }
+            probe:
+              at: 3
+              values:
+                - { f: "x + 1", tex: 'p(x)' }
+                - { f: "x - 1", tex: 'q(x)' }
+                - { curve: 0, tex: 'f(x)' }
+          - label: '1/(<i>x</i>² + 1)'
+            y: [-1, 2]
+            curves:
+              - { f: "1/(x^2 + 1)", color: 0, key: 'f(x) = 1/(x^2 + 1)' }
+            probe:
+              at: 1
+              values:
+                - { f: "1", tex: 'p(x)' }
+                - { f: "x^2 + 1", tex: 'q(x)' }
+                - { curve: 0, tex: 'f(x)' }
+          - label: '(<i>x</i>² − 1)/(<i>x</i> − 1)'
+            y: [-4, 8]
+            curves:
+              - { f: "(x^2 - 1)/(x - 1)", color: 0, key: 'f(x) = (x^2 - 1)/(x - 1)' }
+            points:
+              - { at: [1, 2], open: true, key: '\text{not in the domain: } q(1) = 0' }
+            probe:
+              at: 3
+              values:
+                - { f: "x^2 - 1", tex: 'p(x)' }
+                - { f: "x - 1", tex: 'q(x)' }
+                - { curve: 0, tex: 'f(x)' }
+      alt: "The graph of a rational function f(x) = p(x)/q(x) and an input x that the reader drags along the horizontal axis, with p(x), q(x), and f(x) worked out. The reader chooses f: (x + 1)/(x − 1), whose graph has two pieces, on either side of the line x = 1, where q(x) = 0 and f is undefined; 1/(x² + 1), whose denominator is never 0, so that f is defined at every x; or (x² − 1)/(x − 1), whose graph is the line y = x + 1 with a hole at x = 1, where q(1) = 0 and f is undefined even though p(1) = 0 too."
   undergraduate:
     text: |-
       A _rational function_ is a function $f$ of a [real](/dictionary/definitions/real-number) or [complex](/dictionary/definitions/complex-number) [variable](/dictionary/definitions/variable) that can be written as

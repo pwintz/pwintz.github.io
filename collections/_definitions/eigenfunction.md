@@ -18,11 +18,53 @@ levels:
       aspect: 4 / 3
       params:
         x: [-3, 3]
-        y: [-0.5, 4.5]
-        curves:
-          - { f: "exp(x/2)", color: 0, key: 'f(x) = e^{x/2}' }
-          - { f: "exp(x/2)/2", color: 1, key: 'f^{\prime}(x) = (1/2) e^{x/2} = (1/2) f(x)' }
-      alt: "The function f(x) = e^(x/2) and its derivative f′(x) = (1/2) e^(x/2), which is half of f at every x: f is an eigenfunction of the derivative with the eigenvalue 1/2."
+        choice_label: '<i>f</i>(<i>x</i>) ='
+        choices:
+          - label: 'e<sup><i>x</i>/2</sup>'
+            y: [-0.5, 4.5]
+            curves:
+              - { f: "exp(x/2)", color: 0, key: 'f(x) = e^{x/2}' }
+              - { f: "exp(x/2)/2", color: 1, key: 'f^{\prime}(x) = \tfrac{1}{2} e^{x/2} = \tfrac{1}{2} f(x)' }
+            probe:
+              at: 1
+              values:
+                - { curve: 0, tex: 'f(x)' }
+                - { curve: 1, tex: 'f^{\prime}(x)' }
+                - { f: "1/2", tex: 'f^{\prime}(x)/f(x)', suffix: '= \lambda' }
+          - label: 'e<sup>−<i>x</i></sup>'
+            y: [-4.5, 4.5]
+            curves:
+              - { f: "exp(-x)", color: 0, key: 'f(x) = e^{-x}' }
+              - { f: "-exp(-x)", color: 1, key: 'f^{\prime}(x) = -e^{-x} = -f(x)' }
+            probe:
+              at: 1
+              values:
+                - { curve: 0, tex: 'f(x)' }
+                - { curve: 1, tex: 'f^{\prime}(x)' }
+                - { f: "-1", tex: 'f^{\prime}(x)/f(x)', suffix: '= \lambda' }
+          - label: 'sin <i>x</i>'
+            y: [-1.6, 1.6]
+            curves:
+              - { f: "sin(x)", color: 0, key: 'f(x) = \sin x' }
+              - { f: "cos(x)", color: 1, key: 'f^{\prime}(x) = \cos x' }
+            probe:
+              at: 1
+              values:
+                - { curve: 0, tex: 'f(x)' }
+                - { curve: 1, tex: 'f^{\prime}(x)' }
+                - { f: "cos(x)/sin(x)", tex: 'f^{\prime}(x)/f(x)' }
+          - label: '<i>x</i>²'
+            y: [-6.5, 9.5]
+            curves:
+              - { f: "x^2", color: 0, key: 'f(x) = x^2' }
+              - { f: "2 x", color: 1, key: 'f^{\prime}(x) = 2x' }
+            probe:
+              at: 1
+              values:
+                - { curve: 0, tex: 'f(x)' }
+                - { curve: 1, tex: 'f^{\prime}(x)' }
+                - { f: "2/x", tex: 'f^{\prime}(x)/f(x)' }
+      alt: "A function f, its derivative f′, and a number x that the reader drags along the horizontal axis, with f(x), f′(x), and their ratio worked out. The reader chooses f. For e^(x/2) and for e^(−x), the ratio f′(x)/f(x) is the same at every x, 1/2 and −1, so f′ = λf and f is an eigenfunction of the derivative with the eigenvalue λ. For sin x and for x², the ratio changes with x (and is undefined where f(x) = 0), so no number λ works, and f is not an eigenfunction."
 properties:
   - |-
     Every nonzero multiple of an eigenfunction is an eigenfunction with the same [eigenvalue](/dictionary/definitions/eigenvalue).

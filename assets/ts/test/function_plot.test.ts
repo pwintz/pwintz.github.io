@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { assertClose } from "./helpers";
 import { cantorFunction, parseFormula } from "../src/figures/expression";
 import {
-  awayFromGraph, choiceParams, fitRange, lambdaAt, sampleRuns, sampleTipTex, termName, termText, uniformSample, zoomRange, nearestPart,
+  awayFromGraph, fitRange, lambdaAt, sampleRuns, sampleTipTex, termName, termText, uniformSample, zoomRange, nearestPart,
 } from "../src/figures/function_plot";
+import { choiceParams, firstChoice } from "../src/figures/widget";
 import { seeded } from "../src/figures/matched_filter";
 import { tickLabel } from "../src/common/scene3d";
 import { equalRanges } from "../src/figures/plot2d";
@@ -190,4 +191,13 @@ test("choiceParams puts a choice's own params in place of the figure's, without 
   assert.deepEqual(choiceParams(params, { label: "Up", curves: [{ f: "x^3" }], y: [-1, 1] }), { x: [-3, 3], y: [-1, 1], curves: [{ f: "x^3" }] });
   // A choice without params of its own keeps the figure's.
   assert.deepEqual(choiceParams(params, { label: "Same" }), { x: [-3, 3], y: [-2, 2], curves: [{ f: "x" }] });
+});
+
+test("firstChoice is the params' choice, rounded and kept in the list", () => {
+  assert.equal(firstChoice({}, 3), 0);
+  assert.equal(firstChoice({ choice: 2 }, 3), 2);
+  assert.equal(firstChoice({ choice: 1.6 }, 3), 2);
+  assert.equal(firstChoice({ choice: 7 }, 3), 2);
+  assert.equal(firstChoice({ choice: -1 }, 3), 0);
+  assert.equal(firstChoice({ choice: "two" }, 3), 0);
 });

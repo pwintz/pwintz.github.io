@@ -13,8 +13,9 @@ levels:
       The loop is _internally stable_ if each of the [transfer functions](/dictionary/definitions/transfer-function) from the [external inputs](/dictionary/definitions/exogenous-input) to the signals in the loop is [BIBO stable](/dictionary/definitions/bibo-stable).
     figure:
       widget: diagram
-      aspect: 5 / 2
+      aspect: 4 / 3
       params:
+        choice_label: 'The loop is'
         nodes:
           - { id: r, text: r, x: 0, y: 0, shape: text }
           - { id: sum1, text: "", x: 1, y: 0, shape: circle }
@@ -31,7 +32,24 @@ levels:
           - { from: sum2, to: p }
           - { from: p, to: y }
           - { from: p, to: sum1, via: [[5.4, 0], [5.4, 1], [1, 1]], head: "−" }
-      alt: "A feedback loop of a controller C(s) and a plant P(s) with an external input at each block: the reference r is added at the input of the controller, which receives r minus the output y, and the disturbance d is added to the controller's output u at the input of the plant, whose output is y."
+        choices:
+          - label: Internally stable
+            calc:
+              - 'P(s) = 1/(s - 1), \quad C(s) = 2'
+              - 'r \to y{:} \quad PC/(1 + PC) = 2/(s + 1)'
+              - 'd \to y{:} \quad P/(1 + PC) = 1/(s + 1)'
+              - 'r \to u{:} \quad C/(1 + PC) = 2 (s - 1)/(s + 1)'
+              - 'd \to u{:} \quad -PC/(1 + PC) = -2/(s + 1)'
+              - '\text{Each has its poles in the left half-plane.}'
+          - label: Not internally stable
+            calc:
+              - 'P(s) = 1/(s - 1), \quad C(s) = (s - 1)/(s + 1)'
+              - 'r \to y{:} \quad PC/(1 + PC) = 1/(s + 2)'
+              - 'd \to y{:} \quad P/(1 + PC) = (s + 1)/\bigl((s - 1)(s + 2)\bigr)'
+              - 'r \to u{:} \quad C/(1 + PC) = (s - 1)/(s + 2)'
+              - 'd \to u{:} \quad -PC/(1 + PC) = -1/(s + 2)'
+              - '\text{The pole } s = 1 \text{ of } d \to y \text{ is not BIBO stable.}'
+      alt: "A feedback loop of a controller C(s) and a plant P(s) = 1/(s − 1) with an external input at each block: the reference r is added at the input of the controller, which receives r minus the output y, and the disturbance d is added to the controller's output u at the input of the plant, whose output is y. A box works out the transfer functions from r and d to y and u for the controller the reader chooses. With C(s) = 2, each of the four has its only pole at −1, so the loop is internally stable. With C(s) = (s − 1)/(s + 1), which cancels the plant's unstable pole, the transfer function from r to y is 1/(s + 2), but the one from d to y has the pole 1 and is not BIBO stable, so the loop is not internally stable."
   graduate:
     context: state-space models
     text: |-

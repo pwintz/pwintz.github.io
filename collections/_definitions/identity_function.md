@@ -10,19 +10,17 @@ levels:
       The _identity function_ on $X$ is the function from $X$ to $X$ that sends each element of $X$ to itself.
     figure:
       widget: set-map
-      aspect: 16 / 9
+      aspect: 4 / 3
       params:
         sets: [["1", "2"], ["1", "2", "3"], ["1", "2", "3", "4"]]
         domain: ["1", "2", "3"]
         codomain: ["1", "2", "3"]
         map: ["1", "2", "3"]
-        name: '\operatorname{id}_X'
+        edit: true
         domain_name: X
         codomain_name: X
         check: [identity, bijective]
-      caption: |-
-        The identity function on a set $X$.
-      alt: "The identity function on the set of 1, 2, and 3, which maps each element to itself."
+      alt: "A function f from a set X to itself, with menus to choose X and the output of each element, and a key that says whether f is the identity function on X and whether it is bijective. At the start, X is the set of 1, 2, and 3, and f sends each element to itself, so f is the identity function. Sending an element elsewhere, even as a bijection that swaps two elements, makes f a function that is not the identity function."
   undergraduate:
     text: |-
       Consider a set $X$.

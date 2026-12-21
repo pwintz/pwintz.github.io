@@ -13,6 +13,7 @@
 //   lambda:   the mean λ of a Poisson distribution (default 2; the slider goes up to 10).
 //   k:        the value whose probability is worked out (default 3, or 1 for a Bernoulli distribution).
 //   mean:     true to mark the mean and work it out (default false).
+//   fixed:    true for an example about one distribution: no sliders for its parameters (k can still be chosen).
 
 import { OKABE_ITO, gridStep, tickLabel, ticks } from "../common/scene3d";
 import { binomialCoefficient } from "./binomial_coefficient";
@@ -147,9 +148,12 @@ export const discreteDistribution: Widget = env => {
     label();
     return { input, label };
   };
-  if (dist === "binomial") slider("n", N_RANGE, () => o.n, v => { o.n = v; });
-  if (dist === "poisson") slider("\\lambda", { min: 0.1, max: 10, step: 0.1 }, () => o.lambda, v => { o.lambda = v; }, 1);
-  else slider("p", P_RANGE, () => o.p, v => { o.p = v; }, 2);
+  // An example about one distribution (fixed: true) shows it, without sliders that change its parameters.
+  if (params.fixed !== true) {
+    if (dist === "binomial") slider("n", N_RANGE, () => o.n, v => { o.n = v; });
+    if (dist === "poisson") slider("\\lambda", { min: 0.1, max: 10, step: 0.1 }, () => o.lambda, v => { o.lambda = v; }, 1);
+    else slider("p", P_RANGE, () => o.p, v => { o.p = v; }, 2);
+  }
   const kSlider = slider("k", { min: 0, max: 30, step: 1 }, () => k, v => { k = v; });
 
   // Clicking or dragging over the bars chooses k.
@@ -183,7 +187,8 @@ export const discreteDistribution: Widget = env => {
     // The y-axis is left of the bars (not through the bar of k = 0), with its tick labels in a margin on its left.
     const rect = canvasRect(s, 4, env.calc);
     const tickFont = `${s.px(12)}px system-ui, sans-serif`;
-    const fixedTop = fixedYTop(dist);
+    // The axis fits the bars when the parameters can't change.
+    const fixedTop = params.fixed === true ? null : fixedYTop(dist);
     const yStep = gridStep((fixedTop ?? top) / 2);
     const yTicks = fixedTop === null ? ticks(0, top * 1.1, yStep) : ticks(0, 1.1 * fixedTop, yStep);
     // The top of the y-axis, with room above the tallest bar (or the fixed top) for the axis's name.

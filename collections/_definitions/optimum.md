@@ -20,20 +20,12 @@ levels:
       If the problem is to maximize $f$, then the optimum is defined in the same way, with $\geq$ in place of $\leq$.
       The point $x^{\ast}$ is called an _optimal solution_.
     figure:
-      widget: function-plot
+      widget: optimum
+      aspect: 4 / 3
       params:
-        x: [-0.7, 4.7]
-        y: [-0.6, 5.6]
-        curves:
-          - { f: "(x - 3)^2 + 1", color: 6, dash: true, label: f, label_at: 4.1 }
-          - { f: "(x - 3)^2 + 1", from: 0, to: 2, ends: "[]", color: 0 }
-          - { f: "0", from: 0, to: 2, ends: "[]", color: 2, label: X, label_at: 1 }
-        points:
-          - { at: [2, 2], color: 1, label: 'f(x^{\ast}) = 2' }
-          - { at: [3, 1], open: true, color: 6 }
-      caption: |-
-        The objective function $f(x) = (x - 3)^2 + 1$ (dashed), the feasible set $X = [0, 2]$ (green), the values of $f$ on $X$ (blue), and the optimum $f(x^{\ast}) = 2$ of minimizing $f$ over $X$ (orange); the minimum of $f$ over $\reals$ (hollow) is at $x = 3$, outside $X$.
-      alt: "The graph of f(x) = (x − 3)^2 + 1, with the feasible set X = [0, 2] on the horizontal axis. On X, f is smallest at the endpoint x* = 2, so the optimum of minimizing f over X is f(2) = 2, larger than the minimum 1 of f over all real numbers, which is at x = 3, outside X."
+        X: [0, 2]
+        x: 0.8
+      alt: "The objective function f(x) = (x − 3)^2/2 + 1 and a feasible set X, an interval on the horizontal axis, with the optimal solution x* and the optimum f(x*) over X, and a point x of X with f(x*) ≤ f(x). The reader drags x and the ends of X, and chooses whether to minimize or maximize f and whether X includes its ends. Minimizing over X = [0, 2] gives the optimum f(2) = 1.5, larger than the minimum 1 of f over all real numbers; over X without its ends, the values of f approach 1.5 but never reach it, so that problem has no optimum."
 properties:
   - |-
     The optimum of the problem of minimizing $f$ over $X$ is the global minimum of $f$ on $X$, which is a global [extremum](/dictionary/definitions/extremum) of $f$ restricted to $X$.

@@ -13,11 +13,14 @@ figure:
   alt: "The graph of the constant function 5, a horizontal line at height 5."
 is: [
   constant_function,
+  even_function,
   idempotent
 ]
 values:
   fixed_point: '$5$'
 why:
+  even_function: >-
+    The function $x \mapsto 5$ is even, because its value at $-x$ and its value at $x$ are both $5$.
   constant_function: >-
     $x \mapsto 5$ is a constant function, because it gives the same output, $5$, for every input.
   fixed_point: >-

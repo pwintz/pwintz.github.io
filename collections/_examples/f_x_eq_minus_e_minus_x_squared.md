@@ -12,11 +12,14 @@ figure:
     The graph of $f(x) = -e^{-x^2}$.
   alt: "The graph of f, which has its minimum, -1, at x = 0 and increases toward 0 on both sides."
 is: [
+  even_function,
   pseudoconvex_function,
   quasiconvex_function
 ]
 is_not: [convex_function]
 why:
+  even_function: >-
+    The function $f(x) = -e^{-x^2}$ is even, because $(-x)^2 = x^2$, so $f(-x) = f(x)$ for every real number $x$.
   convex_function: >-
     The function $f(x) = -e^{-x^2}$ is not convex, because its second derivative, $f^{\prime\prime}(x) = (2 - 4x^2) e^{-x^2}$, is negative for $\abs{x} > 1/\sqrt{2}$.
   pseudoconvex_function: >-

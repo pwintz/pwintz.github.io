@@ -9,20 +9,9 @@ levels:
       Consider a function $f$ from an interval to $\reals$.
       The function $f$ is _quasiconvex_ if, for every two points on the graph of $f$, the part of the graph between the two points lies on or below the horizontal [line](/dictionary/definitions/line) through the higher of the two points.
     figure:
-      widget: function-plot
-      params:
-        x: [-2, 4.5]
-        y: [-0.5, 2.5]
-        curves:
-          - { f: "sqrt(abs(x))", label: f }
-        segments:
-          - { from: [-1, 1.7320508], to: [3, 1.7320508], color: 1, dash: true }
-        points:
-          - { at: [-1, 1], color: 1 }
-          - { at: [3, 1.7320508], color: 1 }
-      caption: |-
-        The graph of $f(x) = \sqrt{\abs{x}}$ (blue), two points on the graph (dots), and the horizontal line through the higher of the two points (dashed).
-      alt: "The graph of a quasiconvex function that is not convex, with a corner at its minimum at the origin, the points on it at x = -1 and x = 3, and the height of the higher point, which the graph stays below between them."
+      widget: quasiconvex
+      aspect: 4 / 3
+      alt: "The graph of a function f with two points on it and the horizontal line through the higher point, drawn between the two points, with the parts of the graph between the points that are above the line marked. The reader drags the points along the graph, and chooses among quasiconvex functions, such as f(x) = √|x|, whose graph between every two points is on or below the line, and functions that aren't quasiconvex, such as f(x) = e^(−x²)."
   # TODO: Add a figure to the undergraduate version.
   undergraduate:
     text: |-

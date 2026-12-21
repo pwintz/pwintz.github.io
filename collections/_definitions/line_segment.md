@@ -13,25 +13,24 @@ levels:
       Consider two different points $A$ and $B$.
       The _line segment_ $\overline{AB}$ is the [set](/dictionary/definitions/set) of the points of the [line](/dictionary/definitions/line) through $A$ and $B$ that lie between $A$ and $B$, together with $A$ and $B$.
     figure:
-      widget: plane
+      widget: line-segment
       params:
-        x: [-1, 5]
-        y: [-1, 3]
-        grid: false
-        shapes:
-          - { segment: [[0, 0.5], [4, 2]] }
-          - { point: [0, 0.5], label: A }
-          - { point: [4, 2], label: B }
-      caption: |-
-        The line segment $\overline{AB}$.
-      alt: "A line segment between two points A and B."
-  # TODO: Add an interactive diagram for graduate version.
+        words: true
+        t: 0.4
+      alt: "The line segment between two points A and B, the line through A and B, and a point P of that line. A, B, and P can be dragged, and the figure says whether P is between A and B, so that P is on the segment."
   undergraduate:
     text: |-
       Consider two points $\vect{a}$ and $\vect{b}$ in $\reals^n$.
       The _line segment_ from $\vect{a}$ to $\vect{b}$ is the set
 
       $$\setdef{(1 - t) \vect{a} + t \vect{b} \suchthat 0 \leq t \leq 1}.$$
+    figure:
+      widget: line-segment
+      params:
+        a: [0, 0.5]
+        b: [3, 2]
+        t: 1.4
+      alt: "The line segment from a to b in the plane, the line through a and b, and the point p = (1 − t) a + t b of that line. The points a, b, and p can be dragged; the figure works out p from t and says whether 0 ≤ t ≤ 1, so that p is on the segment."
 properties:
   - |-
     The length of the line segment $\overline{AB}$ is the [distance](/dictionary/definitions/distance) between $A$ and $B$.

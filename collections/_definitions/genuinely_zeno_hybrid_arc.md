@@ -12,29 +12,15 @@ levels:
 
       $$t < T.$$
     figure:
-      widget: function-plot
+      widget: hybrid-domain
       aspect: 4 / 3
       params:
-        var: t
-        y_var: j
-        x: [-0.15, 1.35]
-        y: [-0.5, 5.5]
-        curves:
-          - { f: "0", from: 0, to: 0.5, ends: "[]", color: 0 }
-          - { f: "1", from: 0.5, to: 0.75, ends: "[]", color: 0 }
-          - { f: "2", from: 0.75, to: 0.875, ends: "[]", color: 0 }
-          - { f: "3", from: 0.875, to: 0.9375, ends: "[]", color: 0 }
-          - { f: "4", from: 0.9375, to: 0.96875, ends: "[]", color: 0 }
-          - { f: "5", from: 0.96875, to: 0.984375, ends: "[]", color: 0 }
-        segments:
-          - { from: [0.5, 0], to: [0.5, 1], color: 7, dash: true }
-          - { from: [0.75, 1], to: [0.75, 2], color: 7, dash: true }
-          - { from: [0.875, 2], to: [0.875, 3], color: 7, dash: true }
-          - { from: [0.9375, 3], to: [0.9375, 4], color: 7, dash: true }
-          - { from: [0.96875, 4], to: [0.96875, 5], color: 7, dash: true }
-          - { from: [0.984375, 5], to: [0.984375, 5.5], color: 7, dash: true }
-          - { from: [1, -0.5], to: [1, 5.5], color: 6, dash: true, key: 't = T = 1' }
-      alt: "The hybrid time domain of a genuinely Zeno hybrid arc: it flows on the intervals [0, 1/2], [1/2, 3/4], [3/4, 7/8], and so on, each half as long as the one before, with a jump after each, so its ordinary time approaches T = 1 without reaching it."
+        jumps: [0.5, 0.75, 0.875]
+        endless: true
+        T: 1
+        t_max: 1.5
+        check: genuinely_zeno
+      alt: "The hybrid time domain of a hybrid arc φ, in the plane of the ordinary time t and the number of jumps j, and a box that says whether φ is genuinely Zeno. The reader chooses the number of jumps, from 0 to 4 or infinitely many, and whether the final time T is finite, and drags the jumps and T. At the start, φ flows on the intervals [0, 1/2], [1/2, 3/4], [3/4, 7/8], and so on, each half as long as the one before, with a jump after each, so its ordinary time approaches T = 1 without reaching it, and φ is genuinely Zeno. With a jump moved to T, the jumps after it stay at T, and φ is Zeno but not genuinely Zeno."
 properties:
   - |-
     A [Zeno](/dictionary/definitions/zeno-solution) [hybrid arc](/dictionary/definitions/hybrid-arc) is genuinely Zeno if and only if it is not [eventually discrete](/dictionary/definitions/eventually-discrete-hybrid-arc).

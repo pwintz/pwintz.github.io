@@ -14,31 +14,13 @@ levels:
       $$P(x) = \varphi(\tau(x), x),$$
 
       where $\varphi(t, x)$ is the solution at time $t$ that starts at $x$, and $\tau(x) > 0$ is the first time when that solution returns to $\Sigma$.
-    # TODO: Change the figure in the following ways:
-    # - Add animation. 
-    # - Add a key to label \Sigma, \gamma, and \phi. 
-    # - Allow dragging x_0 and \Sigma. 
-    # - Give a few options for vector fields.
-    # - Show a conclusion box at the bottom that shows if \gamma is asymptotically stable.
     figure:
-      widget: plane
+      widget: poincare-map
       aspect: 1 / 1
       params:
-        x: [-1.5, 1.8]
-        y: [-1.5, 1.5]
-        field: ["x (1 - x^2 - y^2) / 10 - y", "y (1 - x^2 - y^2) / 10 + x"]
-        shapes:
-          - { circle: [0, 0, 1], color: 2, dash: true, label: '\gamma', label_at: [-0.78, 0.78] }
-          - { trajectory: [0.2, 0], t: 25.1, color: 0 }
-          - { segment: [[0, 0], [1.7, 0]], color: 1, label: '\Sigma', label_at: [1.62, 0.14] }
-          - { point: [0.2, 0], color: 1, label: 'x_0', label_side: n }
-          - { point: [0.357, 0], color: 1, label: 'x_1', label_side: s }
-          - { point: [0.583, 0], color: 1, label: 'x_2', label_side: n }
-          - { point: [0.802, 0], color: 1 }
-          - { point: [0.929, 0], color: 1 }
-      caption: |-
-        The vector field of $\dot{r} = r (1 - r^2) / 10$, $\dot{\theta} = 1$, with its periodic orbit $\gamma$, the circle $r = 1$ (green, dashed), the Poincaré section $\Sigma$ (orange), and a solution (blue) that crosses $\Sigma$ at $x_0$, $x_1 = P(x_0)$, $x_2 = P(x_1)$, and so on.
-      alt: "A vector field in the plane whose solutions spiral out toward the unit circle, a periodic orbit. A segment along the positive x-axis is the Poincaré section. One solution starts at x_0 = 0.2 and crosses the section at x_1, x_2, and further points that approach the periodic orbit."
+        system: in
+        x0: 0.2
+      alt: "The vector field of ṙ = r(1 − r^2)/10, θ̇ = 1, whose periodic orbit γ is the unit circle, a Poincaré section Σ, a segment from the origin, and an animation of the solution from a point x_0 of Σ, which crosses Σ at x_1 = P(x_0), x_2 = P(x_1), and so on, approaching the point x* where γ crosses Σ. The reader drags x_0 along Σ, turns Σ, and chooses the system: solutions that spiral toward γ, which is asymptotically stable since P′(x*) ≈ 0.28 < 1; solutions that spiral away from γ, which isn't; or circles, all periodic orbits, where P(x) = x."
 properties:
   # TODO: Link "fixed point", continuous-time system, discrete-time system, dimension (of a manifold), and section.
   - |-

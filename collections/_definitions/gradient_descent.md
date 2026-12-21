@@ -1,5 +1,4 @@
 ---
-# TODO: For the figure, show a 3D plot of f(x) above the xy-plane. Add animation. Allow starting point to be dragged. Allow changes to step size. Include a plot of the decrease in f(x_k)
 title: Gradient Descent
 term: gradient descent
 applies_to: differentiable functions
@@ -18,32 +17,11 @@ levels:
 
       where $\nabla f$ is the [gradient](/dictionary/definitions/gradient) of $f$ and $\alpha > 0$ is a constant called the _step size_ (or _learning rate_).
     figure:
-      widget: plane
-      aspect: 16 / 9
+      widget: gradient-descent
       params:
-        x: [-3.2, 3.2]
-        y: [-1.7, 1.7]
-        grid: false
-        shapes:
-          - { curve: ["sqrt(8) cos(t)", "sqrt(2) sin(t)"], t: [0, 6.2832], closed: true, color: 6 }
-          - { curve: ["sqrt(2.88) cos(t)", "sqrt(0.72) sin(t)"], t: [0, 6.2832], closed: true, color: 6 }
-          - { curve: ["sqrt(1.0368) cos(t)", "sqrt(0.2592) sin(t)"], t: [0, 6.2832], closed: true, color: 6 }
-          - { curve: ["sqrt(0.37325) cos(t)", "sqrt(0.09331) sin(t)"], t: [0, 6.2832], closed: true, color: 6 }
-          - { segment: [[2, 1], [1.2, -0.6]] }
-          - { segment: [[1.2, -0.6], [0.72, 0.36]] }
-          - { segment: [[0.72, 0.36], [0.432, -0.216]] }
-          - { segment: [[0.432, -0.216], [0.2592, 0.1296]] }
-          - { segment: [[0.2592, 0.1296], [0.15552, -0.07776]] }
-          - { point: [2, 1], label: 'x_0', label_side: e }
-          - { point: [1.2, -0.6], label: 'x_1', label_side: s }
-          - { point: [0.72, 0.36], label: 'x_2', label_side: n }
-          - { point: [0.432, -0.216] }
-          - { point: [0.2592, 0.1296] }
-          - { point: [0.15552, -0.07776] }
-          - { point: [0, 0], color: 1, label: 'x^{\ast}', label_side: w }
-      caption: |-
-        Level curves of $f(x, y) = x^2 + 4 y^2$ (gray), and the points $\vect{x}_0 = (2, 1)$, $\vect{x}_1$, $\vect{x}_2$, … of gradient descent with the step size $\alpha = 0.2$ (blue), which zigzag toward the minimizer $\vect{x}^{\ast} = (0, 0)$ (orange).
-      alt: "Nested ellipses, the level curves of f(x, y) = x^2 + 4y^2, and the points of gradient descent from (2, 1) with step size 0.2, which cross from one side of the long axis to the other at each step while they approach the minimizer at the origin."
+        start: [2, 1]
+        alpha: 0.2
+      alt: "A 3D view of the graph of f(x, y) = x^2 + 4y^2, a bowl, over the plane, with an animation of the points x_0, x_1, x_2, … of gradient descent on the plane and on the graph, and beside it a plot of f(x_k) against k. With the step size α = 0.2, the points zigzag across the long axis of the bowl toward the minimizer (0, 0), and f(x_k) decreases at each step. The reader drags x_0, turns the view, and changes α; for α above 1/4 the steps overshoot by more each time, and the points diverge."
 properties:
   - |-
     The negative [gradient](/dictionary/definitions/gradient) $-\nabla f(\vect{x}_k)$ points in the direction in which $f$ decreases fastest, so for a small enough step size $\alpha$, each step decreases $f$, unless $\nabla f(\vect{x}_k) = \vect{0}$.

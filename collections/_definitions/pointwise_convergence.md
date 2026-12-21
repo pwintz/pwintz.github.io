@@ -14,21 +14,11 @@ levels:
 
       The number $N$ may depend on both $\varepsilon$ and $x$.
     figure:
-      widget: function-plot
+      widget: pointwise-convergence
+      aspect: 1 / 1
       params:
-        x: [-0.1, 1.15]
-        y: [-0.1, 1.15]
-        curves:
-          - { f: "x", from: 0, to: 1, ends: "[]", color: 0, key: 'f_n(x) = x^n \text{ for } n = 1, 2, 4, 8, 16, 32' }
-          - { f: "x^2", from: 0, to: 1, ends: "[]", color: 0 }
-          - { f: "x^4", from: 0, to: 1, ends: "[]", color: 0 }
-          - { f: "x^8", from: 0, to: 1, ends: "[]", color: 0 }
-          - { f: "x^16", from: 0, to: 1, ends: "[]", color: 0 }
-          - { f: "x^32", from: 0, to: 1, ends: "[]", color: 0 }
-          - { f: "0", from: 0, to: 1, ends: "[)", color: 1, key: 'f(x) = \lim_{n \to \infty} x^n' }
-        points:
-          - { at: [1, 1], color: 1 }
-      alt: "The graphs of the functions x^n on [0, 1] for n = 1, 2, 4, 8, 16, and 32, and their pointwise limit f, which is 0 for 0 ≤ x < 1 and 1 at x = 1. At each x below 1, the values x^n approach 0, but more slowly for x closer to 1."
+        epsilon: 0.1
+      alt: "Above, the graphs of several functions f_n of a sequence and its candidate limit f, with a point x of the domain and the heights within ε of f(x); below, the numbers f_n(x) plotted against n, with the band within ε of f(x) and the N after which every f_n(x) stays in the band. The reader drags x, sets ε, and chooses among sequences that converge pointwise, such as f_n(x) = x^n on [0, 1], where N grows as x nears 1, and sequences that don't converge to f, such as x^n with f = 0, which fails at x = 1."
 properties:
   - |-
     [Uniform convergence](/dictionary/definitions/uniform-convergence) implies pointwise convergence.

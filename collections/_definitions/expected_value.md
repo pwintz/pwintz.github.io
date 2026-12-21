@@ -10,15 +10,12 @@ levels:
       Consider a random quantity with several possible values, each with a [probability](/dictionary/definitions/probability).
       The _expected value_ of the quantity is its long-run average: the average of its possible values, weighted by how likely each one is.
     figure:
-      widget: discrete-distribution
+      widget: expected-value-bars
+      aspect: 4 / 3
       params:
-        dist: binomial
-        n: 10
-        p: 0.3
-        k: 3
-        mean: true
-      caption: |-
-        The probabilities $P(X = k)$ of a binomial random variable $X$, and its expected value $\mathbb{E}[X]$.
+        values: [1, 2, 3, 4, 5, 6]
+        probabilities: [0.05, 0.1, 0.2, 0.3, 0.25, 0.1]
+      alt: "Bars of the probabilities P(X = k) of a random quantity X with the values 1 to 6, a line at the expected value E[X] where the bars would balance, and a table of the values and probabilities with the calculation E[X] = 1(0.05) + 2(0.10) + … + 6(0.10) = 3.90. The reader drags the bars up and down; the other bars shrink or grow so that the probabilities still add up to 1, and the expected value moves with them."
   undergraduate:
     context: probability
     text: |-
@@ -32,14 +29,9 @@ levels:
 
       $$\mathbb{E}[X] = \int x f(x) \dx$$
     figure:
-      widget: weighted-average
-      params:
-        mode: expected
-        values: [1, 2, 3, 4, 5, 6]
-        weights: [1/6, 1/6, 1/6, 1/6, 1/6, 1/6]
-      caption: |-
-        The calculation of the expected value of a discrete random variable $X$.
-
+      widget: expected-value-density
+      aspect: 1 / 1
+      alt: "Above, a probability density f on the interval [0, 4], whose area is 1, with a line at its expected value E[X], where it would balance. Below, the graph of x f(x), whose area is E[X] = ∫ x f(x) dx. The reader drags the curve f up and down at the whole numbers; the rest of f moves so that its area stays 1, and E[X] changes with it."
 properties:
   - |-
     The expected average of a random variable is a [weighted average](/dictionary/definitions/weighted-average) of the possible values, where each value is weighted by its probability.

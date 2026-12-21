@@ -15,11 +15,14 @@ figure:
       - { f: "sign(sin(t))", key: "f(t)" }
       - { f: "(4/pi)(sin(t) + sin(3t)/3 + sin(5t)/5 + sin(7t)/7 + sin(9t)/9)", key: "\\text{five terms of the Fourier series}" }
   alt: "The square wave, which jumps between 1 and −1 at every multiple of π, and the sum of the first five terms of its Fourier series, which wiggles around the square wave and overshoots near each jump."
+is: [odd_function]
 values:
   fourier_series: '$f(t) = (4/\pi) \bigl( \sin t + \sin(3t)/3 + \sin(5t)/5 + \cdots \bigr)$'
   fourier_transform: 'Undefined'
   laurent_series: 'None'
 why:
+  odd_function: >-
+    The square wave $f(t) = \operatorname{sgn}(\sin t)$ is odd, because $\sin(-t) = -\sin t$ and $\operatorname{sgn}(-y) = -\operatorname{sgn}(y)$, so $f(-t) = -f(t)$ for every real number $t$.
   fourier_series: |-
     The Fourier series of the square wave $f(t) = \operatorname{sgn}(\sin t)$ has only sine terms with odd frequencies, because $f$ is odd and $f(t + \pi) = -f(t)$.
     For a positive integer $n$, the sine coefficient is

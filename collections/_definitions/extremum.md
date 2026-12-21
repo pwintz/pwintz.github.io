@@ -9,19 +9,11 @@ levels:
       Consider a function $f$ whose values are numbers, and an input $c$ of $f$.
       The value $f(c)$ is an _extremum_ of $f$ if $f(c)$ is a largest or a smallest value of $f$, either among all of the inputs of $f$ (a _global extremum_) or among the inputs near $c$ (a _local extremum_).
     figure:
-      widget: function-plot
+      widget: extremum
+      aspect: 4 / 3
       params:
-        x: [-2.4, 2.4]
-        y: [-7.5, 3.5]
-        curves:
-          - { f: "x^4 - 4 x^2 + x", label: f }
-        points:
-          - { at: [-1.473, -5.444], color: 1, label: '\text{global minimum}' }
-          - { at: [0.126, 0.063], color: 1, label: '\text{local maximum}' }
-          - { at: [1.347, -2.619], color: 1, label: '\text{local minimum}' }
-      caption: |-
-        The graph of $f(x) = x^4 - 4x^2 + x$ (blue), with its three extrema (orange).
-      alt: "The graph of f(x) = x^4 − 4x^2 + x, which has a global minimum near x = −1.47, a local maximum near x = 0.13, and a local minimum near x = 1.35 that is not a global minimum. The function has no global maximum."
+        c: -0.8
+      alt: "The graph of f(x) = x^4 − 4x^2 + x with a point (c, f(c)) on it, the height f(c) across the plot, and the inputs near c. The reader drags the point along the graph, and the figure says whether f(c) is the global minimum (near x = −1.47), a local minimum that isn't global (near x = 1.35), a local maximum (near x = 0.13), or not an extremum. The function has no global maximum."
   undergraduate:
     text: |-
       Consider a function $f : \reals \to \reals$ and a point $c \in \reals$.

@@ -14,24 +14,13 @@ levels:
 
       contains at least two points.
     figure:
-      widget: function-plot
-      aspect: 2 / 1
+      widget: hybrid-domain
+      aspect: 16 / 9
       params:
-        var: t
-        y_var: j
-        x: [-0.4, 4.6]
-        y: [-0.5, 3.5]
-        curves:
-          - { f: "0", from: 0, to: 1, ends: "[]", color: 0 }
-          - { f: "1", from: 1, to: 1.8, ends: "[]", color: 0 }
-        points:
-          - { at: [1.8, 2] }
-          - { at: [1.8, 3] }
-        segments:
-          - { from: [1, 0], to: [1, 1], color: 7, dash: true }
-          - { from: [1.8, 1], to: [1.8, 2], color: 7, dash: true }
-          - { from: [1.8, 2], to: [1.8, 3], color: 7, dash: true }
-      alt: "The hybrid time domain of an eventually discrete hybrid arc: it flows until the ordinary time 1, jumps, flows until the time T = 1.8, and then jumps twice more at T without flowing."
+        jumps: [1, 1.8, 1.8]
+        T: 1.8
+        check: eventually_discrete
+      alt: "The hybrid time domain of a hybrid arc φ, in the plane of the ordinary time t and the number of jumps j, and a box that says whether φ is eventually discrete. The reader chooses the number of jumps, from 0 to 4 or infinitely many, and whether the final time T is finite, and drags the jumps and T. At the start, φ flows until the time 1, jumps, flows until its final time T = 1.8, and then jumps twice at T, so φ is eventually discrete. Without a jump at T, or with T = ∞, φ is not eventually discrete."
 properties:
   - |-
     Every [discrete hybrid arc](/dictionary/definitions/discrete-hybrid-arc) is eventually discrete.

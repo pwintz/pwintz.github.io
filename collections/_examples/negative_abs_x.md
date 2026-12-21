@@ -13,12 +13,15 @@ figure:
   caption: |-
     The graph of $f(x) = -\abs{x}$.
   alt: "The graph of y = minus the absolute value of x, which increases to its maximum, 0, at the origin, where it has a corner, and then decreases."
+is: [even_function]
 values:
   one_sided_derivative: '$f_{+}^{\prime}(0) = -1$ and $f_{-}^{\prime}(0) = 1$'
   clarke_generalized_directional_derivative: '$f^{\circ}(0; v) = \abs{v}$'
   clarke_generalized_gradient: '$\partial f(0) = [-1, 1]$'
   subdifferential: '$\partial f(0) = \emptyset$'
 why:
+  even_function: >-
+    The function $f(x) = -\abs{x}$ is even, because $-\abs{-x} = -\abs{x}$ for every real number $x$.
   subdifferential: >-
     The subdifferential of $x \mapsto -\abs{x}$ at $0$ is empty, because the function is concave with a corner at $0$, so no line through $(0, 0)$ lies below its graph.
 

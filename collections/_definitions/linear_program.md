@@ -9,16 +9,9 @@ levels:
     text: |-
       A _linear program_ is a problem that asks for the smallest or the largest value of a linear expression, such as $3 x + 2 y$, among the points that satisfy a list of linear inequalities and equations, such as $x \geq 0$, $y \geq 0$, and $x + y \leq 4$.
     figure:
-      widget: plane
+      widget: linear-program
       aspect: 1 / 1
-      params:
-        x: [-1, 6]
-        y: [-1, 6.5]
-        shapes:
-          - { polygon: [[0, 0], [4, 0], [0, 4]], label: 'x, y \geq 0, \ x + y \leq 4', label_at: [1.4, 1.1], label_side: "center" }
-          - { line: [[4, 0], [-2, 3]], color: 1, dash: true, label: '3x + 2y = 12', label_at: [1.6, 3.6], label_side: "ne" }
-          - { point: [4, 0], color: 1, label: '(4, 0)', label_side: "ne" }
-      alt: "The triangle of the points with x ≥ 0, y ≥ 0, and x + y ≤ 4, and the line 3x + 2y = 12, which touches the triangle only at its corner (4, 0). The largest value of 3x + 2y on the triangle is 12, at (4, 0)."
+      alt: "The feasible set of a problem in the plane, a point P of it that can be dragged, the level line of the objective through P, and the problem's best point with its level line. Buttons choose a linear program, such as finding the largest value of 3x + 2y on the triangle where x ≥ 0, y ≥ 0, and x + y ≤ 4 (12, at the corner (4, 0)), or a problem that isn't one, with a curved constraint or an objective that isn't linear, whose best point isn't a corner."
   undergraduate:
     text: |-
       A _linear program_ is an [optimization problem](/dictionary/definitions/optimization-problem) of the form

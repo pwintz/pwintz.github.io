@@ -14,23 +14,13 @@ levels:
 
       contains at least two points.
     figure:
-      widget: function-plot
-      aspect: 2 / 1
+      widget: hybrid-domain
+      aspect: 16 / 9
       params:
-        var: t
-        y_var: j
-        x: [-0.4, 4.6]
-        y: [-0.5, 3.5]
-        curves:
-          - { f: "0", from: 0, to: 0.8, ends: "[]", color: 0 }
-          - { f: "1", from: 0.8, to: 1.5, ends: "[]", color: 0 }
-          - { f: "2", from: 1.5, to: 2.2, ends: "[]", color: 0 }
-          - { f: "3", from: 2.2, ends: "[ ", color: 0 }
-        segments:
-          - { from: [0.8, 0], to: [0.8, 1], color: 7, dash: true }
-          - { from: [1.5, 1], to: [1.5, 2], color: 7, dash: true }
-          - { from: [2.2, 2], to: [2.2, 3], color: 7, dash: true }
-      alt: "The hybrid time domain of an eventually continuous hybrid arc: it flows, jumps at the times 0.8, 1.5, and 2.2, and then flows forever after its last jump, with j = J = 3."
+        jumps: [0.8, 1.5, 2.2]
+        T: inf
+        check: eventually_continuous
+      alt: "The hybrid time domain of a hybrid arc φ, in the plane of the ordinary time t and the number of jumps j, and a box that says whether φ is eventually continuous. The reader chooses the number of jumps, from 0 to 4 or infinitely many, and whether the final time T is finite, and drags the jumps and T. At the start, φ jumps at the times 0.8, 1.5, and 2.2, and then flows forever after its last jump, so φ is eventually continuous. With its last jump at its final time T, or with infinitely many jumps, φ is not eventually continuous."
 properties:
   - |-
     Every [continuous hybrid arc](/dictionary/definitions/continuous-hybrid-arc) is eventually continuous.
