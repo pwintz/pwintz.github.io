@@ -13,8 +13,7 @@ levels:
       widget: sample-paths
       params:
         processes: [random-walk, poisson, brownian, gbm]
-        paths: 3
-      alt: "Three sample paths of a stochastic process over time, each a different way the process can turn out, for a process picked from a menu: a random walk, a Poisson process, a Brownian motion, or a geometric Brownian motion. The reader drags a time t along the time axis, and the three values at t are marked. A button draws new sample paths."
+      alt: "Sample paths of a stochastic process over time, each a different way the process can turn out, traced one after another without end, with the five before the latest one showing as they fade, for a process picked from a menu: a random walk, a Poisson process, a Brownian motion, or a geometric Brownian motion. A button pauses and plays. While paused, the whole latest path shows, and the reader drags a time t along the time axis, and the value at t of the latest sample path is marked."
   undergraduate:
     context: probability
     text: |-

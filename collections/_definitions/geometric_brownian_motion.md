@@ -15,7 +15,7 @@ levels:
       params:
         processes: [gbm]
         mean: true
-      alt: "One sample path of a geometric Brownian motion S_t with S_0 = 1 for times from 0 to 10: a positive path that wiggles at random, with bigger wiggles where it is higher, and the expected value E[S_t] = S_0 e^(μt) as a dashed curve. Sliders set the drift μ and the volatility σ, which reshape the same sample, and a button draws a new sample. The reader drags t along the time axis, and S_t is labeled beside the point of the path at t."
+      alt: "Sample paths of a geometric Brownian motion S_t with S_0 = 1 for times from 0 to 10, traced one after another without end, with the five before the latest one showing as they fade: positive paths that wiggle at random, with bigger wiggles where they are higher, and the expected value E[S_t] = S_0 e^(μt) as a dashed curve. Sliders set the drift μ and the volatility σ, which reshape the samples. A button pauses and plays. While paused, the whole latest path shows, and the reader drags t along the time axis, and S_t of the latest path is labeled beside its point at t."
 properties:
   - |-
     A geometric Brownian motion solves the [stochastic differential equation](/dictionary/definitions/stochastic-differential-equation)

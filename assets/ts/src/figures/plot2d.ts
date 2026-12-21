@@ -83,7 +83,7 @@ export class Plot2D {
    * points `clearOf`, whose own labels (such as "a = 0.50") go there instead. `yTickLabels: false` leaves the y-axis's
    * ticks unlabeled, for a plot whose marks crowd the axis (such as vertical lines at every whole number).
    */
-  axes(o: { xStep?: number; yStep?: number; names?: [PlotLabel, PlotLabel]; clearOf?: number[]; yTickLabels?: boolean } = {}): void {
+  axes(o: { xStep?: number; yStep?: number; names?: [PlotLabel, PlotLabel]; clearOf?: number[]; yTickLabels?: boolean; avoidTickLabels?: boolean } = {}): void {
     const ctx = this.ctx, s = this.scene;
     const [x0, x1] = this.xRange, [y0, y1] = this.yRange;
     const xStep = o.xStep ?? stepFor(x1 - x0), yStep = o.yStep ?? stepFor(y1 - y0);
@@ -106,7 +106,10 @@ export class Plot2D {
       if ((o.clearOf ?? []).some(c => Math.abs(this.px(c, 0)[0] - x) < hw + s.px(15) * 2.8)) continue;
       // Below the axis, unless the axis is at the bottom edge.
       const below = axisY + s.px(11) * 1.1 <= this.rect.y + this.rect.h;
-      s.haloText(tickLabel(t, xStep), x, axisY + (below ? 1 : -1) * s.px(11) * 0.95, AXIS_COLOR, font);
+      const y = axisY + (below ? 1 : -1) * s.px(11) * 0.95;
+      s.haloText(tickLabel(t, xStep), x, y, AXIS_COLOR, font);
+      // With `avoidTickLabels`, labels placed after the axes keep clear of the tick labels.
+      if (o.avoidTickLabels) s.avoidSegment(x - hw, y, x + hw, y);
     }
     for (const t of o.yTickLabels === false ? [] : yTicks) {
       if (Math.abs(t - ay) < yStep / 2) continue;
@@ -117,6 +120,7 @@ export class Plot2D {
       const w = ctx.measureText(tickLabel(t, yStep)).width;
       const left = axisX - w - 6 >= this.rect.x;
       s.haloText(tickLabel(t, yStep), axisX + (left ? -5 : 5), y, AXIS_COLOR, font, left ? "right" : "left");
+      if (o.avoidTickLabels) s.avoidSegment(left ? axisX - 5 - w : axisX + 5, y, left ? axisX - 5 : axisX + 5 + w, y);
     }
     ctx.textBaseline = "alphabetic";
     if (o.names) {

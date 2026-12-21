@@ -2,8 +2,11 @@
 published: false
 title: '$F(x) = \setdef{0}$ for $x < 0$, $F(x) = \setdef{1}$ for $x \geq 0$'
 level: graduate
-description: >-
+description: |-
   The set-valued map $x \mapsto \setdef{f(x)}$ for the step function $f$ that is $0$ for $x < 0$ and $1$ for $x \geq 0$.
+  That is,
+
+  $$F(x) = \begin{cases} \setdef{0} & \text{if } x < 0, \\ \setdef{1} & \text{if } x \geq 0. \end{cases}$$
 is: [set_valued_map]
 is_not: [
   outer_semicontinuous,

@@ -2,6 +2,10 @@
 published: false
 title: '$F(x) = \setdef{0}$ for $x \neq 0$, $F(0) = [-1, 1]$'
 level: graduate
+description: |-
+  The set-valued map $F$ is
+
+  $$F(x) = \begin{cases} \setdef{0} & \text{if } x \neq 0, \\ [-1, 1] & \text{if } x = 0. \end{cases}$$
 is: [
   set_valued_map,
   outer_semicontinuous,

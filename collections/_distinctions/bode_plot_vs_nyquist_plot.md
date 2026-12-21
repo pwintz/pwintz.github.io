@@ -19,7 +19,7 @@ figure:
     margins: true
     criterion: true
   caption: |-
-    The Bode plot (left) and the Nyquist plot (right: $\omega > 0$ solid, $\omega < 0$ dashed) of $L(s)$ (blue), the frequency $\omega$ and the value $L(i \omega)$ (orange), the gain margin GM (green), and the phase margin PM (pink).
+    The Bode plot (left) and the Nyquist plot (right: $\omega > 0$ solid, $\omega < 0$ dashed) of $L(s)$ (blue), the frequency $\omega$ and the value $L(i \omega)$ (orange), the gain margin GM (dark red), and the phase margin PM (light blue).
     Choose $L$, and set $\omega$ and $K$.
   alt: "The Bode plot and the Nyquist plot of the same open loop, K/(s + 1)^3, e^(-s)/(s + 1), or 2/(s - 1), with the gain and phase margins on both, and the count of encirclements of -1 for the Nyquist stability criterion. The open loop, the frequency, and the gain K can be changed, and the point of the frequency is marked on both plots."
 examples:

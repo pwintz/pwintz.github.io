@@ -1,6 +1,11 @@
 ---
 title: '$d(x, y) = 1$ for $x \neq y$, and $d(x, x) = 0$'
 level: undergraduate
+description: |-
+  Consider a set $X$.
+  The function $d$ on pairs of points of $X$ is
+
+  $$d(x, y) = \begin{cases} 1 & \text{if } x \neq y, \\ 0 & \text{if } x = y. \end{cases}$$
 definition: discrete_metric
 is: [
   metric,

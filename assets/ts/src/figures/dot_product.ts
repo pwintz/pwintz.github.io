@@ -26,17 +26,20 @@
 //   values:          true to write the values in the figure's labels (‖x‖ = 3.16 and the projection's length) and
 //                    the key (the rectangles' areas) and, in a box at the bottom, only the Cauchy–Schwarz inequality, without the
 //                    steps that work out x · y (default false).
-//   snap:            the grid step that the tips snap to (default 0.5).
+//   snap:            the grid step that the tips snap to, or 0 to drag them smoothly (default 0.5).
 //   decimals:        the entries are written with this many decimals and the products and lengths with twice as many
 //                    (at least 2), with steady widths, so the box holds still while the reader drags (default: the
 //                    decimals of `snap`, so 1 for 0.5).
 //   orthogonal:      true for the verdict on whether x · y = 0, so that x and y are orthogonal, outlined in blue when
-//                    they are and in orange when they aren't, with "Drag the tips" above it until the reader drags; the
+//                    they are and in orange when they aren't, with "Drag the tips" in the top-left corner until the
+//                    reader drags; the
 //                    box of calculations leaves out the step x₁y₁ + x₂y₂ (default false).
 //   theta:           false to leave out the label θ beside the angle's arc or right-angle mark (default true).
 //   keep_orthogonal: true so that, after the reader lets go of the tip of one vector, the other vector turns smoothly (its
 //                    length kept, or else the shortest on the grid) until it is orthogonal to the first again; the box of
 //                    calculations goes at the bottom, above the verdict (default false).
+//   calc:            false to leave out the box of calculations, so that only the verdict (with `orthogonal`) says
+//                    whether x · y = 0 (default true).
 //   names:           the names of the two vectors, as letters (default [x, y]), such as [u, v] to match a definition.
 //   inner:           true to write the dot product as the inner product of the plane, ⟨x, y⟩ = x · y, in the box and
 //                    the verdict, for a definition in an inner product space (default false).
@@ -45,7 +48,7 @@ import { OKABE_ITO } from "../common/scene3d";
 import { PLOT_COLORS } from "./function_plot";
 import { Plot2D, canvasRect, equalRanges } from "./plot2d";
 import { drawArrow, dragPoints } from "./plane_arrows";
-import { FigureEnv, Widget, fixed, showCalc, showKey, snapDecimals, steadyTex, texColor, texHTML, showReadout } from "./widget";
+import { FigureEnv, Widget, fixed, pointGap, showInstructionBox, showCalc, showKey, snapDecimals, steadyTex, texColor, texHTML, showReadout } from "./widget";
 import { readoutBand, showVerdict, verdictHTML } from "./kit";
 import { n2 } from "./distances";
 
@@ -108,13 +111,30 @@ export function dotLines(
 }
 
 /**
+ * The vector orthogonal to `leader` for the other vector to turn to when there is no grid: `leader` turned a quarter
+ * turn, toward the side nearest to `current`'s direction, as long as `current` (at most as long as fits inside `view`,
+ * and as long as `leader` when `current` is 0). Null when `leader` is 0.
+ */
+export function smoothPartner(leader: [number, number], current: [number, number], view: [[number, number], [number, number]] = [[-4, 4], [-4, 4]]): [number, number] | null {
+  const l = Math.hypot(...leader);
+  if (l === 0) return null;
+  const u: [number, number] = [-leader[1] / l, leader[0] / l];
+  const sign = u[0] * current[0] + u[1] * current[1] < 0 ? -1 : 1;
+  const room = (i: number) => (Math.abs(u[i]) < 1e-12 ? Infinity : (sign * u[i] > 0 ? view[i][1] : -view[i][0]) / Math.abs(u[i]));
+  const length = Math.min(Math.hypot(...current) || l, room(0), room(1));
+  // Adding 0 turns −0 into 0.
+  return [sign * length * u[0] + 0, sign * length * u[1] + 0];
+}
+
+/**
  * The vector orthogonal to `leader` for the other vector to turn to: the multiple of the shortest vector on the grid of
  * multiples of `snap` that is orthogonal to `leader` (turned a quarter turn, in lowest terms) that is nearest to
  * `current` in length, on the side nearest to `current`'s direction, with its tip inside `view` (the ranges of x and
- * of y, at least the shortest one). Null when `leader` is 0 (every vector is orthogonal to it) or `snap` is 0.
+ * of y). Null when `leader` is 0 (every vector is orthogonal to it), when `snap` is 0, or when even the shortest one
+ * sticks out of `view`.
  */
 export function orthogonalPartner(leader: [number, number], current: [number, number], snap: number, view: [[number, number], [number, number]] = [[-4, 4], [-4, 4]]): [number, number] | null {
-  if (!(snap > 0)) return null;
+  if (!(snap > 0)) return smoothPartner(leader, current, view);
   const a = Math.round(leader[0] / snap), b = Math.round(leader[1] / snap);
   const gcd = (m: number, n: number): number => (n === 0 ? m : gcd(n, m % n));
   const g = gcd(Math.abs(a), Math.abs(b));
@@ -123,9 +143,34 @@ export function orthogonalPartner(leader: [number, number], current: [number, nu
   const sign = dot(base, current) < 0 ? -1 : 1;
   // The most multiples of base that keep the tip inside the view, along each axis.
   const room = (i: number) => (base[i] === 0 ? Infinity : Math.floor((sign * base[i] > 0 ? view[i][1] : -view[i][0]) / Math.abs(base[i]) + 1e-9));
-  const m = Math.max(1, Math.min(room(0), room(1), Math.round(Math.hypot(...current) / Math.hypot(...base))));
+  const fits = Math.min(room(0), room(1));
+  if (fits < 1) return null;
+  const m = Math.max(1, Math.min(fits, Math.round(Math.hypot(...current) / Math.hypot(...base))));
   // Adding 0 turns −0 into 0.
   return [sign * m * base[0] + 0, sign * m * base[1] + 0];
+}
+
+/**
+ * The point on the grid of multiples of `snap` nearest to `p` for which `ok` holds, looking at most `reach` grid steps
+ * away along each axis; null when there is none.
+ */
+export function nearestGridPoint(p: [number, number], snap: number, ok: (q: [number, number]) => boolean, reach = 40): [number, number] | null {
+  if (!(snap > 0)) return ok(p) ? p : null;
+  const i0 = Math.round(p[0] / snap), j0 = Math.round(p[1] / snap);
+  let best: [number, number] | null = null, bestD = Infinity;
+  // Rings of grid points ever farther out; a ring past the best distance found so far cannot hold a nearer point.
+  for (let r = 0; r <= reach && (r - 1) * snap < bestD; r++) {
+    for (let i = i0 - r; i <= i0 + r; i++) {
+      for (let j = j0 - r; j <= j0 + r; j++) {
+        if (Math.max(Math.abs(i - i0), Math.abs(j - j0)) !== r) continue;
+        // Adding 0 turns −0 into 0.
+        const q: [number, number] = [i * snap + 0, j * snap + 0];
+        const d = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        if (d < bestD && ok(q)) { best = q; bestD = d; }
+      }
+    }
+  }
+  return best;
 }
 
 /**
@@ -300,7 +345,10 @@ const swatch = (fill: string, border: string) =>
  */
 export function orthogonalVerdict(d: number, xTex: string, yTex: string, decimals = 1, inner = false): { yes: boolean; tex: string; words: string } {
   const yes = Math.abs(d) < 1e-9;
-  const value = fixed(d, Math.max(2, 2 * decimals)).replace("−", "-");
+  // Enough decimals that a product near 0 (when the tips move smoothly) doesn't read as 0.
+  let places = Math.max(2, 2 * decimals);
+  while (places < 6 && Math.abs(d) < 0.5 * 10 ** -places) places++;
+  const value = fixed(d, places).replace("−", "-");
   const product = inner ? `\\ip{${xTex}}{${yTex}}` : `${xTex} \\cdot ${yTex}`;
   return yes
     ? { yes, tex: `${product} = 0`, words: "are orthogonal." }
@@ -323,15 +371,27 @@ export const dotProduct: Widget = env => {
   // With `keep_orthogonal`, once the reader lets go of a tip, the other vector turns toward `target` a little each frame.
   let follower: "x" | "y" | null = null, target: [number, number] | null = null, last = 0;
   const snap = Number(params.snap ?? 0.5);
+  // The view less a margin, as for dragging a tip.
+  const inset = (r: [number, number]): [number, number] => [r[0] + 0.05 * (r[1] - r[0]), r[1] - 0.05 * (r[1] - r[0])];
+  const view = (): [[number, number], [number, number]] => [inset(plot.xRange), inset(plot.yRange)];
+  const other = (name: string): "x" | "y" => (name === "x" ? "y" : "x");
+  // With `keep_orthogonal`, a tip goes only where the other vector can turn to stay orthogonal with its tip in view: the
+  // nearest such place on the grid to where the reader drags it (the plot is wider than tall, and the other vector's
+  // entries are this one's, swapped).
+  const fit = params.keep_orthogonal === true
+    ? (name: string, p: [number, number]) => {
+      const [[x0, x1], [y0, y1]] = view();
+      const inView = (q: [number, number]) => q[0] >= x0 - 1e-9 && q[0] <= x1 + 1e-9 && q[1] >= y0 - 1e-9 && q[1] <= y1 + 1e-9;
+      return nearestGridPoint(p, snap, q => inView(q) && (Math.hypot(...q) === 0 || orthogonalPartner(q, pts[other(name)], snap, view()) !== null));
+    }
+    : undefined;
   dragPoints(env, () => plot, pts, snap, () => { dragged = true; follower = target = null; }, name => {
     if (params.keep_orthogonal !== true) return;
-    follower = name === "x" ? "y" : "x";
-    // The view less a margin, as for dragging a tip.
-    const inset = (r: [number, number]): [number, number] => [r[0] + 0.05 * (r[1] - r[0]), r[1] - 0.05 * (r[1] - r[0])];
-    target = orthogonalPartner(pts[name], pts[follower], snap, [inset(plot.xRange), inset(plot.yRange)]);
+    follower = other(name);
+    target = orthogonalPartner(pts[name], pts[follower], snap, view());
     last = performance.now();
     env.redraw();
-  });
+  }, fit);
   const names = (Array.isArray(params.names) && params.names.length === 2 ? params.names.map(String) : ["x", "y"]) as [string, string];
 
   return () => {
@@ -350,7 +410,7 @@ export const dotProduct: Widget = env => {
     const color = { x: (t: string) => texColor(X_COLOR, t), y: (t: string) => texColor(Y_COLOR, t), theta: (t: string) => texColor(ANGLE_COLOR, t) };
     const decimals = params.decimals === undefined ? snapDecimals(Number(params.snap ?? 0.5)) : Number(params.decimals);
     const orthogonal = params.orthogonal === true, keep = params.keep_orthogonal === true;
-    showCalc(env, dotLines(x, y, { angle: params.angle !== false && params.cosine !== false, cs: params.cauchy_schwarz === true, decimals, vectors, steps: !values, short: orthogonal, names, inner: params.inner === true }, color), values || keep ? "bottom-left" : "top-left");
+    showCalc(env, params.calc === false ? [] : dotLines(x, y, { angle: params.angle !== false && params.cosine !== false, cs: params.cauchy_schwarz === true, decimals, vectors, steps: !values, short: orthogonal, names, inner: params.inner === true }, color), values || keep ? "bottom-left" : "top-left");
     // When x · y = 0, the readout says so.
     const zero = Math.abs(dot(x, y)) < 1e-9 && Math.hypot(...x) > 0 && Math.hypot(...y) > 0;
     // With `rectangles`, a key names the rectangles' areas.
@@ -361,30 +421,40 @@ export const dotProduct: Widget = env => {
         { symbol: swatch(INNER_FILL, PROJECTION), color: PROJECTION, label: texHTML(env, key.inner) },
       ]);
     }
-    // With `orthogonal`, the verdict is always shown, with a hint above it until the reader drags.
+    // With `orthogonal`, the verdict is always shown, and an instruction in the top-left corner until the reader drags.
     const hint = `Drag the tips of ${texHTML(env, xTex)} and ${texHTML(env, yTex)}.`;
     if (orthogonal) {
       const verdict = orthogonalVerdict(dot(x, y), xTex, yTex, decimals, params.inner === true);
-      showVerdict(env, verdict.yes, texVerdict(env, verdict, xTex, yTex), dragged ? "" : hint);
+      showVerdict(env, verdict.yes, texVerdict(env, verdict, xTex, yTex));
+      showInstructionBox(env, dragged ? "" : hint, "top-left");
       // The verdict may use the whole width of the figure, so that it wraps only when it has to.
       env.readout.style.maxWidth = "calc(100% - 1.2em)";
     } else showReadout(env, zero ? `<i>${names[0]}</i> · <i>${names[1]}</i> = 0, so <i>${names[0]}</i> and <i>${names[1]}</i> are orthogonal.` : "");
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
-    // The verdict's band, kept free for the tallest verdict, so that the plot holds still while the reader drags. With
-    // `keep_orthogonal`, the box of calculations sits just above it, so that the conclusion comes after the calculation.
+    // The verdict's band, kept free for the tallest verdict, so that the plot holds still while the reader drags.
     let band = 0;
     // (Measured with the verdict at its usual place at the bottom, not where it was last put.)
-    env.readout.style.bottom = "";
-    if (orthogonal) {
-      const samples = [orthogonalVerdict(0, xTex, yTex, decimals, params.inner === true), orthogonalVerdict(-88, xTex, yTex, decimals, params.inner === true)].map(v => texVerdict(env, v, xTex, yTex));
-      band = readoutBand(env, samples.flatMap(h => [verdictHTML(h, hint), verdictHTML(h)]));
+    env.calc.style.bottom = env.readout.style.bottom = "";
+    const samples = orthogonal ? [orthogonalVerdict(0, xTex, yTex, decimals, params.inner === true), orthogonalVerdict(-88, xTex, yTex, decimals, params.inner === true)].map(v => texVerdict(env, v, xTex, yTex)) : [];
+    let rect = canvasRect(s, 4, env.calc);
+    if (orthogonal && !keep) {
+      band = readoutBand(env, samples.map(h => verdictHTML(h)));
+      rect.h -= band;
+    } else if (orthogonal && keep) {
+      // With `keep_orthogonal`, the box of calculations (if any) sits just above the verdict, so that the conclusion
+      // comes after the calculation, with the same gap between the boxes, and between the plot and the boxes, as between
+      // the boxes and the canvas's edge.
+      const gap = 0.6 * parseFloat(getComputedStyle(env.readout).fontSize);
+      band = readoutBand(env, samples.map(h => verdictHTML(h))) - 6 + gap;
+      rect = canvasRect(s, 4);
+      rect.h -= band - 4;
+      if (!env.calc.hidden) {
+        const below = env.canvas.parentElement ? env.canvas.parentElement.clientHeight - (env.readout.offsetTop + env.readout.offsetHeight) : 0;
+        env.calc.style.bottom = `${below + env.readout.offsetHeight + gap}px`;
+        rect.h -= env.calc.offsetHeight + gap;
+      }
     }
-    env.calc.style.bottom = keep && band > 0 ? `${band}px` : "";
-    // The verdict (shorter without its hint) hangs right under the box of calculations, not at the canvas's bottom edge.
-    env.readout.style.bottom = keep && band > 0 ? `${Math.max(0, band - 6 - env.readout.offsetHeight)}px` : "";
-    const rect = canvasRect(s, 4, env.calc);
-    if (!keep) rect.h -= band;
     const [ex, ey] = equalRanges([-4, 4], [-4, 4], rect.w, rect.h);
     plot = new Plot2D(s, rect, ex, ey);
     plot.axes({ xStep: 1, yStep: 1 });
@@ -421,8 +491,10 @@ export const dotProduct: Widget = env => {
     plot.dot(x[0], x[1], 5, X_COLOR);
     plot.dot(y[0], y[1], 5, Y_COLOR);
     const coords = params.coordinates === true;
-    plot.label({ text: tipLabel(names[0], x, coords, decimals), tex: tipLabel(xTex, x, coords, decimals) }, x[0], x[1], X_COLOR);
-    plot.label({ text: tipLabel(names[1], y, coords, decimals), tex: tipLabel(yTex, y, coords, decimals) }, y[0], y[1], Y_COLOR);
+    // The tips' labels clear of the dots, with room for the labels' halos.
+    const tipGap = pointGap(s, 5);
+    plot.label({ text: tipLabel(names[0], x, coords, decimals), tex: tipLabel(xTex, x, coords, decimals) }, x[0], x[1], X_COLOR, undefined, tipGap);
+    plot.label({ text: tipLabel(names[1], y, coords, decimals), tex: tipLabel(yTex, y, coords, decimals) }, y[0], y[1], Y_COLOR, undefined, tipGap);
     if (params.lengths === true) {
       // Each length beside its arrow, on the side away from the other vector (or else on the other side).
       const xLen = `\\norm{${xTex}}${values ? ` = ${nx.toFixed(2)}` : ""}`, yLen = `\\norm{${yTex}}${values ? ` = ${ny.toFixed(2)}` : ""}`;

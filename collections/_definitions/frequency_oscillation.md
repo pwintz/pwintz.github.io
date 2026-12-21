@@ -16,6 +16,10 @@ levels:
       $$f = \frac{1}{T}.$$
 
       Frequency is measured in hertz (Hz), where one hertz is one repetition per second.
+    figure:
+      widget: oscillation-frequency
+      aspect: 2 / 1
+      alt: "An animation of a mass bobbing up and down on a spring, beside a graph of its height y against the time t that scrolls to the left as time passes, with an arrow between two neighboring crests marking one period T. Sliders set the frequency f and the period T, and moving one moves the other. A box works out f = 1/T with the numbers."
 properties:
   - |-
     The _angular frequency_ $\omega = 2 \pi f$ is the number of radians of [phase](/dictionary/definitions/phase-wave) per unit time, so that a sinusoid with frequency $f$ is $A \cos(\omega t + \phi)$.

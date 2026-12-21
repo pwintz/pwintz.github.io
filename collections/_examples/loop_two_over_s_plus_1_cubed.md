@@ -8,10 +8,11 @@ figure:
     system: third-order
     margins: true
     criterion: true
+    polar: true
   caption: |-
-    The Bode plot (left) and the Nyquist plot (right: $\omega > 0$ solid, $\omega < 0$ dashed) of $L(s) = 2/(s + 1)^3$ (blue), the frequency $\omega$ and the value $L(i \omega)$ (orange), the gain margin GM (green), and the phase margin PM (pink).
+    The Bode plot (left) and the Nyquist plot (right: $\omega > 0$ solid, $\omega < 0$ dashed) of $L(s) = 2/(s + 1)^3$ (blue), the point $-1$ (violet asterisk), the frequency $\omega$ and the value $L(i \omega)$ (orange), its magnitude $\abs{L(i \omega)}$ (green) and angle $\angle L(i \omega)$ (yellow) on the Nyquist plot, the gain margin GM (dark red), and the phase margin PM (light blue).
     Set $\omega$.
-  alt: "The Bode plot and the Nyquist plot of 2/(s + 1)^3, with the gain margin 4, read where the phase is -180 degrees and where the Nyquist plot crosses the negative real axis at -1/4, and the phase margin of about 68 degrees, read where the magnitude is 1. The frequency can be changed, and its point is marked on both plots."
+  alt: "The Bode plot and the Nyquist plot of 2/(s + 1)^3, with the gain margin 4, read where the phase is -180 degrees and where the Nyquist plot crosses the negative real axis at -1/4, and the phase margin of about 68 degrees, read where the magnitude is 1. The frequency can be changed, and its point is marked on both plots, with the magnitude and angle of its value drawn on the Nyquist plot."
 values:
   sensitivity_function: '$S(s) = (s + 1)^3/\bigl((s + 1)^3 + 2\bigr)$'
   complementary_sensitivity_function: '$T(s) = 2/\bigl((s + 1)^3 + 2\bigr)$'

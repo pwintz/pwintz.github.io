@@ -13,3 +13,17 @@ properties:
   - |-
     The Bode stability criterion (positive gain and [phase margins](/dictionary/definitions/phase-margin)) is a special case that applies when the open-loop system is stable and its frequency response crosses the critical gain and phase only once.
 ---
+
+### The Nyquist Contour
+
+For the Nyquist stability criterion, $s$ goes around the whole Nyquist contour, which runs up the imaginary axis and closes with a large half-circle in the right half-plane, and makes small detours around the poles of $L$ on the imaginary axis.
+If $L(s) \to 0$ as $\abs{s} \to \infty$ and $L$ has no poles on the imaginary axis, then the large half-circle maps to the point $0$, and the [Nyquist plot](/dictionary/definitions/nyquist-plot) of $L(i \omega)$ is the whole image of the contour.
+
+### Counting Unstable Poles
+
+If the Nyquist plot of $L$ encircles $-1$ clockwise $N$ times, and $L$ has $P$ [poles](/dictionary/definitions/pole) in the right half-plane, then the [closed loop](/dictionary/definitions/closed-loop) has
+
+$$Z = N + P$$
+
+poles in the right half-plane.
+See [this example](/dictionary/examples/l-s-eq-2-over-s-minus-1).

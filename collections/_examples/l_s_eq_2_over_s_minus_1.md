@@ -1,5 +1,4 @@
 ---
-published: false
 title: '$L(s) = 2/(s - 1)$, as an open-loop transfer function'
 level: undergraduate
 description: >-
@@ -9,10 +8,11 @@ figure:
   params:
     system: unstable
     criterion: true
+    polar: true
   caption: |-
-    The Bode plot (left) and the Nyquist plot (right: $\omega > 0$ solid, $\omega < 0$ dashed) of $L(s) = 2/(s - 1)$ (blue), the point $-1$, and the frequency $\omega$ and the value $L(i \omega)$ (orange).
+    The Bode plot (left) and the Nyquist plot (right: $\omega > 0$ solid, $\omega < 0$ dashed) of $L(s) = 2/(s - 1)$ (blue), the point $-1$ (violet asterisk), the frequency $\omega$ and the value $L(i \omega)$ (orange), and, on the Nyquist plot, its magnitude $\abs{L(i \omega)}$ (green) and angle $\angle L(i \omega)$ (yellow).
     Set $\omega$.
-  alt: "The Bode plot of 2/(s - 1), whose phase rises from -180 degrees to -90 degrees, and its Nyquist plot, the circle of radius 1 about -1, which encircles -1 once counterclockwise, so the closed loop is stable. The frequency can be changed, and its point is marked on both plots."
+  alt: "The Bode plot of 2/(s - 1), whose phase rises from -180 degrees to -90 degrees, and its Nyquist plot, the circle of radius 1 about -1, which encircles -1 once counterclockwise, so the closed loop is stable. The frequency can be changed, and its point is marked on both plots, with the magnitude and angle of its value drawn on the Nyquist plot."
 is_not: [positive_real]
 values:
   sensitivity_function: '$S(s) = (s - 1)/(s + 1)$'

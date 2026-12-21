@@ -124,9 +124,12 @@ export function snapDecimals(snap: number): number {
   return 6;
 }
 
-/** A slider in the figure's control panel (beside the canvas), with its label (HTML) beside it. Calls `input` with each new value. */
+/**
+ * A slider in the figure's control panel (beside the canvas), with its label (HTML) beside it. Calls `input` with each
+ * new value. `o.color` fills the slider's track and thumb in the color of the quantity it sets.
+ */
 export function addSlider(
-  env: FigureEnv, labelHtml: string, o: { min: number; max: number; step: number; value: number },
+  env: FigureEnv, labelHtml: string, o: { min: number; max: number; step: number; value: number; color?: string },
   input: (value: number) => void,
 ): HTMLInputElement {
   const label = document.createElement("label");
@@ -135,7 +138,10 @@ export function addSlider(
   label.innerHTML = `<span>${labelHtml}</span>`;
   const slider = document.createElement("input");
   Object.assign(slider, { type: "range", min: String(o.min), max: String(o.max), step: String(o.step), value: String(o.value) });
-  slider.addEventListener("input", () => { input(Number(slider.value)); env.redraw(); });
+  // A colored slider: its track filled up to the thumb (--fill), in the color, and light gray after it.
+  const fill = () => slider.style.setProperty("--fill", `${(100 * (Number(slider.value) - o.min)) / (o.max - o.min || 1)}%`);
+  if (o.color) { slider.classList.add("dict-figure__colored-slider"); slider.style.setProperty("--slider-color", o.color); fill(); }
+  slider.addEventListener("input", () => { if (o.color) fill(); input(Number(slider.value)); env.redraw(); });
   label.append(slider);
   env.controls.append(label);
   return slider;
@@ -381,6 +387,25 @@ export interface ReadoutOptions {
 export function showInstruction(env: FigureEnv, html: string, corner: Corner = "top-left"): void {
   showReadout(env, html, corner, { instruction: true });
 }
+
+/**
+ * Shows an instruction, styled as `showInstruction`'s, in a box of its own over a corner of the canvas, for a figure
+ * whose readout box already holds something else (such as a verdict). An empty `html` hides the box.
+ */
+export function showInstructionBox(env: FigureEnv, html: string, corner: Corner = "top-right"): void {
+  let box = instructionBoxes.get(env.canvas);
+  if (!box) {
+    box = document.createElement("div");
+    box.className = "dict-figure__box dict-figure__readout dict-figure__readout--instruction";
+    box.hidden = true;
+    env.canvas.parentElement!.append(box);
+    instructionBoxes.set(env.canvas, box);
+  }
+  box.hidden = html === "";
+  box.dataset.corner = corner;
+  if (box.innerHTML !== html) box.innerHTML = html;
+}
+const instructionBoxes = new WeakMap<HTMLCanvasElement, HTMLElement>();
 
 /**
  * Shows a key to the figure's symbols in a box over a corner of the canvas: each entry is a symbol (HTML, drawn in its

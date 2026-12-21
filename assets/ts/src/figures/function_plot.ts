@@ -17,6 +17,9 @@
 //       - { at: [0, 1] }          # a filled dot; `open: true` for a hollow one; `label` (TeX) names it, centered
 //                                 # on a side clear of the graphs, or on `label_side` ("n", "e", "s", "w", "ne", …);
 //                                 # `key` (TeX, or words in \text{}) names it in the key, once for points with the same key
+//       - { at: [1, 0], tick: true, label: a }   # a tick mark on the horizontal axis instead of a dot, in black, labeled
+//                                 # below it (unless `label_side`), such as a point a of the domain, so it isn't read
+//                                 # as a point of the graph; the axis's number there gives way to it
 //     segments:
 //       - { from: [0, -1], to: [0, 1], color: 1 }   # a segment, such as a vertical one; `dash: true` dashes it
 //
@@ -39,8 +42,9 @@
 //   points:
 //     - { at: ["c", "L/2"] }
 //
-// A slider's `color` (by number) colors its name and value on the slider and in `formula`. `formula` (TeX) is shown in
-// a box over the plot's top-left corner, with `@name` replaced by the slider's value, such as
+// A slider's `color` (by number) colors its name and value on the slider, the slider itself, and its name and value in
+// `formula`. A point's `label` may color a name with `\plotcolor{n}{tex}`, such as a slider's name in its color.
+// `formula` (TeX) is shown in a box over the plot's top-left corner, with `@name` replaced by the slider's value, such as
 // 'f(x) = \dfrac{@L}{1 + e^{-@k (x - @c)}}'; "- @c" with a negative value becomes "+" and the value's size.
 // `@{expr}` is the value of a formula of the sliders' numbers, such as @{sin(1/d)}.
 // `controls_above: true` puts the sliders above the plot.
@@ -85,8 +89,8 @@
 //     seed: 1                     # the seed of the first sample (default 1), so that it is the same at every visit
 //
 // `probe` is a value x of the variable that the reader drags along the horizontal axis, for a definition that holds for
-// every x: a dot on the graph of each curve that it names, and a box that works out values at x, such as f(x), or says
-// that f(x) is undefined there:
+// every x (its handle and value in black): a dot on the graph of each curve that it names, and a box that works out
+// values at x, such as f(x), or says that f(x) is undefined there:
 //
 //   probe:
 //     at: 1.5                     # where x starts
@@ -96,7 +100,13 @@
 //     values:                     # the box's lines, each a curve's value at x (with a dot on its
 //       - { curve: 0, tex: 'T(x_0)' }   # graph) or a formula's value, such as the ratio of two curves; `suffix` (TeX)
 //       - { f: "1/x", tex: '1/x_0' }    # goes after the number, such as '\leq \pi'
+//       - { f: "x^2", tex: 'f(x)', on_graph: true }   # on_graph: a dot at (x, value) labeled "f(x) = 0.25" beside it,
+//                                   # in the color of curve `color` (default 0), instead of a line in the box
+//                                   # (above or below the plot, an arrowhead at its edge, with the label beside it;
+//                                   # undefined, "f(x) = undefined" beside x's guide)
 //     digits: 2                   # decimals (default 2); x moves in steps of `snap` (default: 10^-digits)
+//     snap_to: [1]                # (optional) x values that x jumps to when dragged within 10 pixels of one, such as
+//                                 # the point a of a discontinuity
 //     hint: Drag <i>x</i>         # (HTML) the instruction shown until the reader drags x (default: "Drag" and the name)
 //     overlay: true               # the box over the plot, in a corner that the graphs stay out of, instead of above it
 //
@@ -112,7 +122,7 @@
 //     - { label: "Not monotonic", curves: [{ f: "x^2 - 1" }] }
 
 import { enableDrag } from "../common/drag_points";
-import { DARK_RED, OKABE_ITO } from "../common/scene3d";
+import { DARK_RED, OKABE_ITO, SUM_VIOLET } from "../common/scene3d";
 import { addAnimation } from "./animation";
 import { Fn, parseFormula, parseFormulaIn } from "./expression";
 import { distanceToPolyline } from "./geometry";
@@ -128,7 +138,7 @@ interface CurveSpec {
   f: string; from?: number; to?: number; ends?: string; label?: string; label_at?: number;
   same?: boolean; color?: number; dash?: boolean; samples?: number; discrete?: boolean; key?: string; width?: number;
 }
-interface PointSpec { at: [number | string, number | string]; open?: boolean; color?: number; label?: string; label_side?: string; key?: string }
+interface PointSpec { at: [number | string, number | string]; open?: boolean; tick?: boolean; color?: number; label?: string; label_side?: string; key?: string }
 interface ChordSpec { curve?: number; at: [number, number]; names?: [string, string]; color?: number; lambda?: boolean }
 interface SegmentSpec { from: [number, number]; to: [number, number]; color?: number; dash?: boolean; key?: string; width?: number }
 /**
@@ -147,18 +157,30 @@ export function substituteSliders(tex: string, values: { name: string; value: st
 }
 
 interface SliderSpec { name: string; tex?: string; min: number; max: number; value: number; step?: number; color?: number }
-interface ProbeValue { curve?: number; f?: string; tex: string; suffix?: string }
-interface ProbeSpec { at: number; overlay?: boolean; name?: string; from?: number; to?: number; values?: ProbeValue[]; digits?: number; snap?: number; hint?: string }
+interface ProbeValue { curve?: number; f?: string; tex: string; suffix?: string; on_graph?: boolean; color?: number }
+interface ProbeSpec { at: number; overlay?: boolean; name?: string; from?: number; to?: number; values?: ProbeValue[]; digits?: number; snap?: number; snap_to?: number[]; hint?: string }
 interface SampleSpec {
   n?: number; curve?: number; names?: [string, string]; color?: number; point_color?: number; keys?: [string, string]; seed?: number;
 }
 
 // A neutral gray (number 6) is for guides, such as lines of symmetry, that should not compete with the shapes. Dark red
 // (number 7) is only for the jumps of hybrid systems, with the flows in blue (number 0), and for the first of two objects
-// that are combined (see the color style guide), so a curve is dark red only when its `color` asks for it.
+// that are combined (see the color style guide), so a curve is dark red only when its `color` asks for it. Violet
+// (number 8), like dark red, is used only when asked for, such as for a third slider in place of pink.
 export const PLOT_COLORS = [
   OKABE_ITO.blue, OKABE_ITO.vermillion, OKABE_ITO.bluishGreen, OKABE_ITO.orange, OKABE_ITO.reddishPurple, OKABE_ITO.skyBlue, "#5f6368", DARK_RED,
+  SUM_VIOLET,
 ];
+// The colors given to curves in order: those before dark red.
+const AUTO_COLORS = 7;
+
+/**
+ * TeX with each `\plotcolor{n}{tex}` replaced by `tex` in plot color number n, such as a point's label
+ * `(\plotcolor{8}{x_0}, \plotcolor{1}{L}/2)` with each name in its slider's color.
+ */
+export function plotColorTex(tex: string): string {
+  return tex.replace(/\\plotcolor\{(\d+)\}\{([^{}]*)\}/g, (_, n: string, inner: string) => texColor(PLOT_COLORS[Number(n) % PLOT_COLORS.length], inner));
+}
 
 /**
  * Samples f on [a, b] and splits the samples into runs that can be joined by lines: a run ends at a
@@ -293,7 +315,10 @@ export const functionPlot: Widget = env => {
   const sliderColor = (sl: SliderSpec, tex: string) => (sl.color === undefined ? tex : texColor(PLOT_COLORS[sl.color % PLOT_COLORS.length], tex));
   sliders.forEach((sl, i) => {
     addMathSlider(env, value => sliderColor(sl, `${sl.tex ?? sl.name} = ${fixed(value, sliderDigits(sl)).replace("−", "-")}`),
-      { min: sl.min, max: sl.max, step: sl.step ?? 0.1, value: Number(sl.value) }, value => { varValues[i + 1] = value; });
+      {
+        min: sl.min, max: sl.max, step: sl.step ?? 0.1, value: Number(sl.value),
+        color: sl.color === undefined ? undefined : PLOT_COLORS[sl.color % PLOT_COLORS.length],
+      }, value => { varValues[i + 1] = value; });
   });
   // A point's coordinates, which may be formulas of the sliders' numbers.
   const coordinate = (c: number | string): number => {
@@ -301,6 +326,8 @@ export const functionPlot: Widget = env => {
     try { return formula(c)(0); } catch (e) { console.warn(`Function plot: ${(e as Error).message}`); return NaN; }
   };
   const pointAt = (pt: PointSpec): [number, number] => [coordinate(pt.at[0]), coordinate(pt.at[1])];
+  // A tick on the axis is black unless it has a color; a dot is blue (number 0) unless it has one.
+  const pointColor = (pt: PointSpec) => pt.tick && pt.color === undefined ? "#000" : PLOT_COLORS[(pt.color ?? 0) % PLOT_COLORS.length];
   const curves = specs.map(c => {
     try {
       return { spec: c, f: formula(c.f) };
@@ -315,7 +342,7 @@ export const functionPlot: Widget = env => {
     if (spec.color !== undefined) { next = spec.color; return PLOT_COLORS[spec.color % PLOT_COLORS.length]; }
     if (!spec.same || next < 0) next++;
     // Dark red, the last color, only when asked for.
-    return PLOT_COLORS[next % (PLOT_COLORS.length - 1)];
+    return PLOT_COLORS[next % AUTO_COLORS];
   });
   // The part of a curve's domain within the x-range xr.
   const domain = (c: CurveSpec, xr: [number, number]): [number, number] =>
@@ -459,7 +486,9 @@ export const functionPlot: Widget = env => {
       move: (_, px, py) => {
         if (!plotNow) return;
         const [lo, hi] = probeRange(probe, plotNow.xRange);
-        probeX = Math.round(Math.min(hi, Math.max(lo, plotNow.fromPx(px, py)[0])) / probeSnap) * probeSnap + 0;
+        const near = Math.abs(plotNow.fromPx(px + PROBE_SNAP_PX, py)[0] - plotNow.fromPx(px, py)[0]);
+        const x = snapProbe(plotNow.fromPx(px, py)[0], probe.snap_to ?? [], near);
+        probeX = Math.round(Math.min(hi, Math.max(lo, x)) / probeSnap) * probeSnap + 0;
         probeDragged = true;
         env.redraw();
       },
@@ -494,7 +523,9 @@ export const functionPlot: Widget = env => {
     const step = p.equal === true ? stepFor(Math.max(xRange[1] - xRange[0], yRange[1] - yRange[0])) : undefined;
     plot.axes({
       names: [{ text: v, tex: vTex }, { text: yName, tex: yName }], xStep: step, yStep: step,
-      clearOf: [...(chord?.lambda && chordAt ? [chordAt.z - lambdaHalf, chordAt.z, chordAt.z + lambdaHalf] : []), ...(probe ? [probeX] : [])],
+      clearOf: [...(chord?.lambda && chordAt ? [chordAt.z - lambdaHalf, chordAt.z, chordAt.z + lambdaHalf] : []), ...(probe ? [probeX] : []), ...points.filter(pt => pt.tick).map(pt => pointAt(pt)[0])],
+      // Values labeled on the graph move with x, so they keep clear of the tick labels.
+      avoidTickLabels: probeValues.some(pv => pv.spec.on_graph),
     });
     const jump = 2 * (yRange[1] - yRange[0]);
     // While a part of the key is pointed at, the other parts are faded, and it is drawn wider, over them.
@@ -563,16 +594,22 @@ export const functionPlot: Widget = env => {
     };
     // The probe: the guide from x on the axis to the graphs, a dot on each graph, and x's handle on the axis.
     const drawProbe = (plot: Plot2D) => {
-      const x = probeX, color = PLOT_COLORS[0], axisY = Math.min(yRange[1], Math.max(yRange[0], 0));
-      const ys = probeValues.filter(pv => pv.spec.curve !== undefined).map(pv => ({ y: pv.f(x), color: colors[pv.spec.curve!] ?? color }))
-        .filter(d => Number.isFinite(d.y) && d.y >= yRange[0] && d.y <= yRange[1]);
+      // x's handle and value in black, apart from the graphs' colors.
+      const x = probeX, color = "#000", axisY = Math.min(yRange[1], Math.max(yRange[0], 0));
+      const ys = probeValues.filter(pv => pv.spec.curve !== undefined || pv.spec.on_graph)
+        .map(pv => ({ y: pv.f(x), spec: pv.spec, color: pv.spec.curve !== undefined ? colors[pv.spec.curve] ?? PLOT_COLORS[0] : PLOT_COLORS[(pv.spec.color ?? 0) % PLOT_COLORS.length] }))
+        // A value on the graph above or below the plot (near a vertical asymptote) is shown at the plot's edge.
+        .filter(d => Number.isFinite(d.y) && (d.spec.on_graph || (d.y >= yRange[0] && d.y <= yRange[1])))
+        .map(d => ({ ...d, shown: Math.min(yRange[1], Math.max(yRange[0], d.y)), off: d.y > yRange[1] ? 1 : d.y < yRange[0] ? -1 : 0 }));
       const [hx, hy] = plot.px(x, axisY);
-      const far = ys.reduce((m, d) => (Math.abs(d.y - axisY) > Math.abs(m - axisY) ? d.y : m), axisY);
+      const far = ys.reduce((m, d) => (Math.abs(d.shown - axisY) > Math.abs(m - axisY) ? d.shown : m), axisY);
       plot.clipped(() => plot.segment([x, axisY], [x, far], "rgba(60, 64, 67, 0.55)", 1.25, [4, 4]));
       s.avoidSegment(hx, hy, hx, plot.px(x, far)[1]);
       for (const d of ys) {
-        plot.dot(x, d.y, 5, d.color);
-        const [dx, dy] = plot.px(x, d.y);
+        const [dx, dy] = plot.px(x, d.shown);
+        // Off the plot: an arrowhead at the edge, pointing the way the value lies.
+        if (d.off) plot.polygon([[x, d.shown], ...[-1, 1].map(k => plot.fromPx(dx + 6 * k, dy + 10 * d.off))], d.color);
+        else plot.dot(x, d.y, 5, d.color);
         s.avoidSegment(dx - 5, dy, dx + 5, dy);
       }
       plot.dot(x, axisY, 6.5, color);
@@ -583,7 +620,26 @@ export const functionPlot: Widget = env => {
       const below = far >= axisY;
       plot.label({ text: `${name} = ${value.replace("-", "−")}`, tex: `${name} = ${value}` }, x, axisY, color,
         [[hx, hy, 0, below ? 1 : -1], [hx, hy, 0, below ? -1 : 1]], pointGap(s, 6.5));
+      // The values labeled on the graph ("f(x) = 2.25"), drawn with the points' names, once the graphs are kept clear of.
+      probeLabels = ys.filter(d => d.spec.on_graph).map(d => {
+        const tex = `${substituteProbe(d.spec.tex, value, probeX < 0)} = ${fixed(d.y, probeDigits).replace("−", "-")}`;
+        if (!d.off) return () => plot.pointLabel({ text: tex, tex }, x, d.y, d.color, 5);
+        // At the edge, the label goes inside the plot, beside the arrowhead.
+        const [dx, dy] = plot.px(x, d.shown);
+        return () => plot.label({ text: tex, tex }, x, d.shown, d.color, [1, -1].map((k): [number, number, number, number] => [dx, dy + 10 * d.off, k, d.off]), pointGap(s, 6));
+      });
+      // A value on the graph that is undefined at x (such as f(a) at an asymptote) is said so beside x's guide: on its
+      // right if there is room clear of the graphs (the highest such spot), else on its left.
+      probeValues.filter(pv => pv.spec.on_graph && !Number.isFinite(pv.f(x))).forEach(pv => {
+        const tex = `${substituteProbe(pv.spec.tex, value, probeX < 0)} = \\text{undefined}`;
+        const top = plot.px(x, yRange[1])[1] + 12, bottom = hy - 24;
+        const anchors = [1, -1].flatMap(k => Array.from({ length: 9 }, (_, i): [number, number, number, number] =>
+          [hx, top + ((bottom - top) * i) / 8, k, 0]));
+        probeLabels.push(() => plot.label({ text: tex.replace("\\text{undefined}", "undefined"), tex }, x, yRange[1],
+          PLOT_COLORS[(pv.spec.color ?? 0) % PLOT_COLORS.length], anchors, pointGap(s, 3)));
+      });
     };
+    let probeLabels: (() => void)[] = [];
     plot.clipped(() => {
       curves.forEach((_, i) => { if (`curve-${i}` !== hovered) drawCurve(i); });
       segments.forEach((_, i) => { if (`segment-${i}` !== hovered) drawSegment(i); });
@@ -636,10 +692,14 @@ export const functionPlot: Widget = env => {
     }
     tips?.update();
     if (chord && chordCurve && chordAt) drawChord(chord, chordAt, colors[chord.curve ?? 0]);
-    for (const pt of points) plot.dot(...pointAt(pt), 4.5, PLOT_COLORS[(pt.color ?? 0) % PLOT_COLORS.length], pt.open === true);
+    for (const pt of points) {
+      if (!pt.tick) { plot.dot(...pointAt(pt), 4.5, pointColor(pt), pt.open === true); continue; }
+      const [px, py] = plot.px(...pointAt(pt));
+      plot.segment(plot.fromPx(px, py - 6), plot.fromPx(px, py + 6), pointColor(pt), 2);
+    }
     if (probe) drawProbe(plot);
     // The names of the points, after the graphs, keeping clear of them.
-    if (points.some(pt => pt.label)) {
+    if (points.some(pt => pt.label) || probeLabels.length) {
       curves.forEach(({ spec, f }) => {
         const [a, b] = domain(spec, xRange);
         for (const run of sampleRuns(f, a, b, 200, jump)) {
@@ -648,8 +708,9 @@ export const functionPlot: Widget = env => {
         }
       });
     }
+    probeLabels.forEach(draw => draw());
     for (const pt of points) {
-      if (pt.label) plot.pointLabel({ text: pt.label, tex: pt.label }, ...pointAt(pt), PLOT_COLORS[(pt.color ?? 0) % PLOT_COLORS.length], 4.5, pt.label_side);
+      if (pt.label) plot.pointLabel({ text: pt.label.replace(/\\plotcolor\{\d+\}\{([^{}]*)\}/g, "$1"), tex: plotColorTex(pt.label) }, ...pointAt(pt), pointColor(pt), pt.tick ? 6 : 4.5, pt.label_side ?? (pt.tick ? "s" : undefined));
     }
     // The names of the curves, beside their graphs.
     curves.forEach(({ spec, f }, i) => {
@@ -692,7 +753,7 @@ export const functionPlot: Widget = env => {
       // own value is beside it on the axis.
       const wide = (u: number) => steadyFixedTex(u, Math.min(lo, yRange[0]), Math.max(hi, yRange[1]), d);
       showCalc(env, [
-        ...probeValues.map(({ spec, f }) => {
+        ...probeValues.filter(({ spec }) => !spec.on_graph).map(({ spec, f }) => {
           const y = f(probeX);
           // In a formula, the number at its own width (padding would open gaps in the formula).
           const tex = substituteProbe(spec.tex, fixed(probeX, d).replace("−", "-"), probeX < 0);
@@ -717,6 +778,16 @@ export const functionPlot: Widget = env => {
 export function substituteProbe(tex: string, value: string, negative: boolean): string {
   return tex.replace(/(\()?@(\))?/g, (_m, open?: string, close?: string) =>
     open && close ? `(${value})` : `${open ?? ""}${negative ? `(${value})` : value}${close ?? ""}`);
+}
+
+/** How close, in pixels, a dragged probe must come to one of its `snap_to` values to jump to it. */
+const PROBE_SNAP_PX = 10;
+
+/** x, or the nearest of the targets if it is within `near` of x. */
+export function snapProbe(x: number, targets: number[], near: number): number {
+  let best = x, bestDist = near;
+  for (const t of targets) if (Math.abs(t - x) <= bestDist) { best = t; bestDist = Math.abs(t - x); }
+  return best;
 }
 
 /** The values that a probe's x can take: its `from` and `to`, within the x-range shown. */

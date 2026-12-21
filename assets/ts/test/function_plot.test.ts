@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { assertClose } from "./helpers";
 import { cantorFunction, parseFormula } from "../src/figures/expression";
 import {
-  awayFromGraph, fitRange, lambdaAt, sampleRuns, sampleTipTex, substituteProbe, substituteSliders, termName, termText, uniformSample, zoomRange, nearestPart,
+  awayFromGraph, fitRange, lambdaAt, plotColorTex, sampleRuns, sampleTipTex, substituteProbe, substituteSliders, termName, termText, uniformSample, zoomRange, nearestPart, snapProbe,
 } from "../src/figures/function_plot";
 import { choiceParams, firstChoice } from "../src/figures/widget";
 import { seeded } from "../src/figures/matched_filter";
@@ -213,4 +213,19 @@ test("substituteSliders puts the sliders' values into a formula, flipping the si
   const vals = [{ name: "L", value: "2.0" }, { name: "k", value: "1.5" }, { name: "c", value: "-1.0", wrap: (t: string) => `[${t}]` }];
   assert.equal(substituteSliders("\\dfrac{@L}{1 + e^{-@k (x - @c)}}", vals), "\\dfrac{2.0}{1 + e^{-1.5 (x + [1.0])}}");
   assert.equal(substituteSliders("@c + x", vals), "[-1.0] + x");
+});
+
+test("plotColorTex colors each \\plotcolor name in its plot color and leaves the rest", () => {
+  assert.equal(
+    plotColorTex("(\\plotcolor{8}{x_0}, \\plotcolor{1}{L}/2)"),
+    "({\\color[RGB]{123,63,168}{x_0}}, {\\color[RGB]{213,94,0}{L}}/2)",
+  );
+  assert.equal(plotColorTex("(a, f(a))"), "(a, f(a))");
+});
+
+test("snapProbe jumps to the nearest target within reach and otherwise keeps x", () => {
+  assert.equal(snapProbe(1.04, [1], 0.05), 1);
+  assert.equal(snapProbe(0.9, [1], 0.05), 0.9);
+  assert.equal(snapProbe(1.5, [], 0.05), 1.5);
+  assert.equal(snapProbe(1.03, [1, 1.05], 0.05), 1.05);
 });

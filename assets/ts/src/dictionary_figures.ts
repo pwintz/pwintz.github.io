@@ -95,6 +95,7 @@ import { refraction } from "./figures/refraction";
 import { regression } from "./figures/regression";
 import { sequenceLimit } from "./figures/sequence_limit";
 import { waveSum } from "./figures/wave_sum";
+import { oscillationFrequency } from "./figures/oscillation_frequency";
 import { zetaWidget } from "./figures/zeta";
 import { interpolation } from "./figures/interpolation";
 import { localExtremum } from "./figures/local_extremum";
@@ -194,6 +195,7 @@ const WIDGETS: Record<string, Widget> = {
   "regression": regression,
   "sequence-limit": sequenceLimit,
   "wave-sum": waveSum,
+  "oscillation-frequency": oscillationFrequency,
   "weighted-average": weightedAverage,
   "zeta": zetaWidget,
   "interpolation": interpolation,

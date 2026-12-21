@@ -17,7 +17,9 @@ levels:
         cosine: false
         theta: false
         keep_orthogonal: true
-      alt: "Two vectors x and y in the plane, which can be dragged (the other turns to stay orthogonal), the angle between them, and their dot product, worked out from their entries. A verdict says whether the dot product is 0, so that x and y are orthogonal."
+        calc: false
+        snap: 0
+      alt: "Two vectors x and y in the plane, which can be dragged (the other turns to stay orthogonal), and the angle between them. A verdict says whether the dot product is 0, so that x and y are orthogonal."
   undergraduate:
     context: inner product spaces
     text: |-
@@ -36,9 +38,11 @@ levels:
         orthogonal: true
         names: [u, v]
         inner: true
-        angle: false
+        theta: false
         keep_orthogonal: true
-      alt: "Two vectors u and v in the plane, which can be dragged (the other turns to stay orthogonal), and their inner product, the dot product of the plane, worked out from their entries. A verdict says whether the inner product is 0, so that u and v are orthogonal."
+        calc: false
+        snap: 0
+      alt: "Two vectors u and v in the plane, which can be dragged (the other turns to stay orthogonal), the angle between them, and a verdict that says whether the inner product is 0, so that u and v are orthogonal."
 properties:
   - |-
     The [zero vector](/dictionary/definitions/zero-vector) is orthogonal to every vector.

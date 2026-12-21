@@ -11,7 +11,7 @@
 // A slider (or a drag on either plot) picks a frequency ω, which is marked (orange) on both plots, and the box works out
 // L(iω); ω is orange in the box too. With `margins`, the gain margin (GM, at the phase crossover ω_p, where the phase is
 // −180°) and the phase margin (PM, at the gain crossover ω_g, where the magnitude is 1) are drawn on both plots. With
-// `criterion`, the box counts the encirclements of −1 for the Nyquist stability criterion, Z = N + P.
+// `criterion`, the box gives N, P, and Z = N + P of the Nyquist stability criterion, one per line.
 //
 // With `response` (and the Bode plot alone), a plot beside the Bode plot shows what the Bode plot predicts: the output
 // y(t) of a state-space model of the system, from rest, for the input u(t) = sin(ωt), simulated, with the levels
@@ -38,6 +38,10 @@
 //   criterion:    true to count the encirclements of −1 in the box.
 //   response:     true for the plot of the output for the input sin(ωt) (with plot: bode).
 //   state_space:  true to show the state-space model in the box.
+//   polar:        true to draw |L(iω)| (a solid segment from 0 to L(iω)) and ∠L(iω) (an arc from the positive real axis to
+//                 the segment) on the Nyquist plot, each in its own color, and labels L(iω), |L(iω)|, and ∠L(iω) with their
+//                 values; the settings go above the canvas in "System" and "Input" groups, and the box (only the criterion or
+//                 margins, if asked for) goes below. With `margins`, GM is dark red and PM is light blue.
 //   name:         the letter for the transfer function (default L), such as G.
 //   io:           true for the input cos(ω(t − c)) and the loop's output (simulated from the state nearest 0 with
 //                 y(0) = y0, default 3, draggable), drawn below the Bode and Nyquist plots by drawInputOutput
@@ -45,13 +49,13 @@
 //                 for an unstable loop, which has no steady state.
 
 import { enableDrag } from "../common/drag_points";
-import { OKABE_ITO } from "../common/scene3d";
+import { DARK_RED, OKABE_ITO, SUM_VIOLET, Scene } from "../common/scene3d";
 import { INK } from "./kit";
 import { drawInputOutput, markedCrest } from "./sinusoid_response";
 import { Plot2D, Rect, AXIS_COLOR, GRID_COLOR, canvasRect, equalRanges } from "./plot2d";
 import {
   Widget, addChoices, addControlGroup, addSlider, controlsAbove, degrees, fixed, mathLabel, pointAnchors, pointGap, showCalc, showKey, sideDirection,
-  steadyTex, texColor, texHTML,
+  steadyTex, texColor, texHTML, texNumber,
 } from "./widget";
 
 export type SystemId = "first-order" | "second-order" | "third-order" | "delay" | "unstable";
@@ -84,9 +88,6 @@ interface Spec {
   dbStep: number;
   deg: [number, number];
   degStep: number;
-  /** The view of the Nyquist plot (widened to equal scales). */
-  re: [number, number];
-  im: [number, number];
   /** The frequencies (ω > 0) at which arrowheads show the direction of increasing ω on the Nyquist plot. */
   arrows: number[];
 }
@@ -103,7 +104,7 @@ export const SPECS: Record<SystemId, Spec> = {
     tex: () => "\\frac{1}{s + 1}", short: () => "1/(s + 1)",
     ss: () => ({ a: [[-1]], b: [1], c: [1], delay: 0 }), ssTex: () => "\\dot{x} = -x + u, \\quad y = x", settle: () => 6,
     omega: [-2, 2], db: [-45, 10], dbStep: 10, deg: [-112.5, 22.5], degStep: 45,
-    re: [-1.4, 1.4], im: [-0.8, 0.8], arrows: [0.35, 3],
+    arrows: [0.35, 3],
   },
   "second-order": {
     poles: 0, param: { tex: "\\zeta", value: 0.2, min: 0.05, max: 1, step: 0.01, digits: 2 },
@@ -112,7 +113,7 @@ export const SPECS: Record<SystemId, Spec> = {
     ss: z => ({ a: [[0, 1], [-1, -2 * z]], b: [0, 1], c: [1, 0], delay: 0 }),
     ssTex: z => ssMatrices([["0", "1"], ["-1", `-${z}`]], ["0", "1"], ["1", "0"]), settle: z => 6 / z,
     omega: [-2, 2], db: [-85, 25], dbStep: 20, deg: [-202.5, 22.5], degStep: 45,
-    re: [-1.5, 1.6], im: [-2.7, 2.7], arrows: [0.6, 1.5],
+    arrows: [0.6, 1.5],
   },
   "third-order": {
     poles: 0, param: { tex: "K", value: 2, min: 0.5, max: 12, step: 0.1, digits: 1 },
@@ -121,21 +122,21 @@ export const SPECS: Record<SystemId, Spec> = {
     ss: k => ({ a: [[-1, 0, 0], [1, -1, 0], [0, 1, -1]], b: [k, 0, 0], c: [0, 0, 1], delay: 0 }),
     ssTex: k => ssMatrices([["-1", "0", "0"], ["1", "-1", "0"], ["0", "1", "-1"]], [k, "0", "0"], ["0", "0", "1"]), settle: () => 12,
     omega: [-2, 1], db: [-65, 30], dbStep: 20, deg: [-292.5, 22.5], degStep: 90,
-    re: [-1.6, 2.1], im: [-1.45, 1.45], arrows: [0.4, 2.5],
+    arrows: [0.4, 2.5],
   },
   "delay": {
     poles: 0, mag: first, phase: w => -w - Math.atan(w),
     tex: () => "\\frac{e^{-s}}{s + 1}", short: () => "e^{-s}/(s + 1)",
     ss: () => ({ a: [[-1]], b: [1], c: [1], delay: 1 }), ssTex: () => "\\dot{x}(t) = -x(t) + u(t - 1), \\quad y = x", settle: () => 7,
     omega: [-2, 1], db: [-25, 5], dbStep: 10, deg: [-765, 45], degStep: 180,
-    re: [-1.3, 1.3], im: [-1.2, 1.2], arrows: [0.5, 3.5],
+    arrows: [0.5, 3.5],
   },
   "unstable": {
     poles: 1, mag: w => 2 * first(w), phase: w => -Math.PI + Math.atan(w),
     tex: () => "\\frac{2}{s - 1}", short: () => "2/(s - 1)",
     ss: () => ({ a: [[1]], b: [1], c: [2], delay: 0 }), ssTex: () => "\\dot{x} = x + u, \\quad y = 2 x", settle: () => 4,
     omega: [-2, 2], db: [-40, 10], dbStep: 10, deg: [-202.5, -67.5], degStep: 45,
-    re: [-2.4, 0.6], im: [-1.3, 1.3], arrows: [0.4, 2.5],
+    arrows: [0.4, 2.5],
   },
 };
 
@@ -297,6 +298,10 @@ export interface LineOptions {
   response: boolean;
   /** The letter for the transfer function. */
   f: string;
+  /** The Nyquist plot labels L(iω), |L(iω)|, and ∠L(iω) with their values, so the box doesn't repeat them. */
+  polar?: boolean;
+  /** Leave out the line L(s) = … (the figure's `polar` option: the system's buttons or the page's title already give it). */
+  noSystem?: boolean;
 }
 
 /** ω in the color of the chosen frequency's marks. */
@@ -310,36 +315,166 @@ export function frequencyLines(id: SystemId, q: number, w: number, o: LineOption
   const num = (v: number) => steadyTex(fixed(v, 2), "-00.00");
   const lines: string[] = [];
   if (o.stateSpace) lines.push(spec.ssTex(o.qTex));
-  lines.push(`${f}(s) = ${o.stateSpace && !spec.ss(q).delay ? "C (s I - A)\\invs B = " : ""}${spec.tex(o.qTex)}`);
-  if (o.response) {
+  if (!o.noSystem) lines.push(`${f}(s) = ${o.stateSpace && !spec.ss(q).delay ? "C (s I - A)\\invs B = " : ""}${spec.tex(o.qTex)}`);
+  if (o.polar) {
+    // (Nothing.)
+  } else if (o.response) {
     const deg = degrees(a).replace("−", "");
     lines.push(`y(t) \\to ${steadyTex(fixed(m, 2), "00.00")} \\sin(${W} t ${a > 0 ? "+" : "-"} ${steadyTex(deg, "000°")}) \\text{ as } t \\to \\infty`);
   } else {
     lines.push(`${f}(i${W}) = ${num(re)} ${im < 0 ? "-" : "+"} ${steadyTex(fixed(Math.abs(im), 2), "00.00")} \\, i`);
   }
-  lines.push(`\\abs{${f}(i${W})} = ${steadyTex(fixed(m, 2), "00.00")} = ${steadyTex(fixed(decibels(m), 1), "-00.0")} \\text{ dB}, \\quad \\angle ${f}(i${W}) = ${steadyTex(degrees(a), "-000°")}`);
+  if (!o.polar) lines.push(`\\abs{${f}(i${W})} = ${steadyTex(fixed(m, 2), "00.00")} = ${steadyTex(fixed(decibels(m), 1), "-00.0")} \\text{ dB}, \\quad \\angle ${f}(i${W}) = ${steadyTex(degrees(a), "-000°")}`);
   if (o.margins) {
     if (spec.poles > 0) lines.push(`\\text{margins do not apply: } ${f} \\text{ has a pole at } s = 1`);
     else {
       const { gm, pm } = margins(id, q);
       const gmTex = gm === Infinity ? "\\infty" : `${steadyTex(fixed(gm, 2), "00.00")} = ${steadyTex(fixed(decibels(gm), 1), "-00.0")} \\text{ dB}`;
       const pmTex = pm === Infinity ? "\\infty" : steadyTex(fixed((pm * 180) / Math.PI, 1) + "°", "-000.0°");
-      lines.push(`${texColor(GM, "\\text{GM}")} = ${gmTex}, \\quad ${texColor(PM, "\\text{PM}")} = ${pmTex}`);
+      lines.push(`${texColor(GM, "\\text{GM}")} = ${gmTex}, \\quad ${texColor(PM_TEXT, "\\text{PM}")} = ${pmTex}`);
     }
   }
   if (o.criterion) {
     const e = encirclements(id, q);
+    lines.push("\\textbf{Stability analysis}");
     if (e.closest < THROUGH) lines.push(`${f}(i\\omega) = -1 \\text{ at } \\omega = ${fixed(e.at, 2)} \\text{: closed loop not stable}`);
     else {
       const z = e.n + spec.poles;
-      lines.push(`Z = N + P = ${e.n} + ${spec.poles} = ${z} \\text{ (closed loop ${z === 0 ? "stable" : "unstable"})}`);
+      // N (clockwise encirclements of −1), P (open-loop poles in the right half-plane), and Z = N + P (closed-loop poles there).
+      lines.push(`N = ${e.n}`, `P = ${spec.poles}`, `Z = ${z} \\text{ (closed loop ${z === 0 ? "stable" : "unstable"})}`);
     }
   }
   return lines;
 }
 
+/** The width (in decades of ω) of the notch at the bottom of the ω slider that stands for ω = 0. */
+export const ZERO_NOTCH = 0.5;
+/** ω for the slider's value v (log₁₀ ω, at least `lo`), or 0 for the notch below `lo` when `allowZero`. */
+export const omegaFromSlider = (v: number, lo: number, allowZero: boolean) => (allowZero && v < lo - ZERO_NOTCH / 2 ? 0 : 10 ** Math.max(v, lo));
+/** The slider's value for ω (0 is the bottom of the notch). */
+export const sliderFromOmega = (w: number, lo: number) => (w === 0 ? lo - ZERO_NOTCH : Math.log10(w));
+
+/**
+ * The view of the Nyquist plot of loop `id` with parameter q: a box around the whole curve (both branches) and 0, with
+ * room around it for the labels. (The plot widens it to equal scales.) With `minusOne` "always", it holds −1 too, as
+ * the stability criterion and the margins need; with "near", only if −1 is within half the curve's width of the curve,
+ * so that a curve far from −1 fills the plot.
+ */
+export function nyquistView(id: SystemId, q: number, minusOne: "always" | "near" = "always"): { re: [number, number]; im: [number, number] } {
+  let x0 = 0, x1 = 0, y = 0;
+  const n = 600;
+  for (let i = 0; i <= n; i++) {
+    const [x, v] = response(id, i === 0 ? 0 : 10 ** (-3 + (6 * (i - 1)) / (n - 1)), q);
+    x0 = Math.min(x0, x);
+    x1 = Math.max(x1, x);
+    y = Math.max(y, Math.abs(v));
+  }
+  if (minusOne === "always" || -1 > x0 - 0.5 * (x1 - x0)) x0 = Math.min(x0, -1);
+  const width = x1 - x0, pad = 0.2 * width;
+  // Never flatter than a fifth as tall as wide, so that a nearly real curve isn't crushed against the axis.
+  y = Math.max(y, 0.2 * width);
+  return { re: [x0 - pad, x1 + pad], im: [-1.4 * y, 1.4 * y] };
+}
+
 const CURVE = OKABE_ITO.blue, MIRROR = "rgba(0, 114, 178, 0.6)", AT = OKABE_ITO.vermillion, INPUT = "#9aa0a6";
-const GM = OKABE_ITO.bluishGreen, PM = OKABE_ITO.reddishPurple;
+// The margins: GM is dark red and PM is sky blue (with a darker blue for its text, since sky blue is too light for text), so
+// that they don't clash with the green magnitude and the orange angle of `polar`, and no pink (see the color style guide).
+const GM = DARK_RED, PM = OKABE_ITO.skyBlue, PM_TEXT = "#1B6CA8";
+// |L(iω)| and ∠L(iω) (with `polar`) are neither the curve's blue nor the output's vermillion. The angle is orange (the
+// arc) with a darker orange for its label, since orange is too light for text on white (see the color style guide).
+// The critical point −1 (a violet asterisk, a color that none of the other marks of the plot uses).
+const CRITICAL = SUM_VIOLET;
+const MAGNITUDE = OKABE_ITO.bluishGreen, ARGUMENT = OKABE_ITO.orange, ARGUMENT_TEXT = "#9E6A00";
+
+/**
+ * The polar form of the point z = L(iω) on the Nyquist plot: |z| as a solid segment from 0 to z, and ∠z (between −180°
+ * and 180°) as an arc with an arrowhead from the positive real axis to the segment, each with its label.
+ */
+function drawPolar(s: Scene, g: Plot2D, rect: Rect, z: [number, number], f: string, values: { mag: string; arg: string } | null): () => void {
+  const [ox, oy] = g.px(0, 0), [zx, zy] = g.px(...z);
+  const len = Math.hypot(zx - ox, zy - oy);
+  if (len < 1e-6) return () => {};
+  const angle = Math.atan2(z[1], z[0]);
+  g.clipped(() => g.segment([0, 0], z, MAGNITUDE, 2.75));
+  s.avoidSegment(ox, oy, zx, zy);
+  const ctx = s.ctx;
+  // The labels keep off the axes (in pieces, so that a label lying along an axis counts more than one crossing it).
+  for (let x = rect.x; x < rect.x + rect.w; x += 12) s.avoidSegment(x, oy, x + 12, oy);
+  for (let y = rect.y; y < rect.y + rect.h; y += 12) s.avoidSegment(ox, y, ox, y + 12);
+  // The arc, with its label outside its middle.
+  const r = Math.min(s.px(40), 0.5 * len);
+  let arcLabel: (() => void) | null = null;
+  if (Math.abs(angle) > 1e-6) {
+    const steps = 24;
+    for (let i = 0; i < steps; i++) {
+      const t0 = (angle * i) / steps, t1 = (angle * (i + 1)) / steps;
+      s.avoidSegment(ox + r * Math.cos(t0), oy - r * Math.sin(t0), ox + r * Math.cos(t1), oy - r * Math.sin(t1));
+    }
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(ox, oy, r, 0, -angle, angle > 0);
+    ctx.strokeStyle = ARGUMENT;
+    ctx.lineWidth = 2.25;
+    ctx.stroke();
+    // The arrowhead, along the arc's direction at its end.
+    const hx = ox + r * Math.cos(angle), hy = oy - r * Math.sin(angle);
+    const dir = Math.sign(angle), tx = -Math.sin(angle) * dir, ty = -Math.cos(angle) * dir, h = Math.min(s.px(9), r * 0.6);
+    ctx.beginPath();
+    ctx.moveTo(hx, hy);
+    ctx.lineTo(hx - tx * h - ty * h * 0.45, hy - ty * h + tx * h * 0.45);
+    ctx.lineTo(hx - tx * h + ty * h * 0.45, hy - ty * h - tx * h * 0.45);
+    ctx.closePath();
+    ctx.fillStyle = ARGUMENT;
+    ctx.fill();
+    ctx.restore();
+    if (len >= s.px(30)) {
+      arcLabel = () => {
+        const mid = angle / 2, anchors: [number, number, number, number][] = [];
+        // Outside the arc, as near its middle as it fits: nearest first, then farther out, and then along the arc.
+        for (const d of [5, 22, 40]) {
+          for (const k of [0, 1, -1, 2, -2, 3, -3]) {
+            const t = mid + (k * Math.PI) / 8, lx = ox + (r + s.px(d)) * Math.cos(t), ly = oy - (r + s.px(d)) * Math.sin(t);
+            anchors.push([lx, ly, Math.cos(t), -Math.sin(t)]);
+          }
+        }
+        s.labelAway({ text: `∠${f}(iω)${values ? ` = ${values.arg}` : ""}`, tex: `\\angle ${f}(i\\omega)${values ? ` = ${texNumber(values.arg)}` : ""}` }, anchors, ARGUMENT_TEXT, `${s.px(16)}px serif`, 3);
+      };
+    }
+  }
+  if (Math.abs(angle) <= 1e-6 && len >= s.px(30)) {
+    // On the positive real axis (ω = 0): no arc, but the angle's label, below the segment (the magnitude's is above).
+    arcLabel = () => {
+      const anchors: [number, number, number, number][] = [];
+      for (const [dir, offsets] of [[1, [0, 14]], [-1, [0, 14]]] as const) {
+        for (const off of offsets) {
+          for (const t of [0.5, 0.62, 0.38, 0.74, 0.26]) anchors.push([ox + (zx - ox) * t, oy + dir * (s.px(4) + off), 0, dir]);
+        }
+      }
+      s.labelAway({ text: `∠${f}(iω)${values ? ` = ${values.arg}` : ""}`, tex: `\\angle ${f}(i\\omega)${values ? ` = ${texNumber(values.arg)}` : ""}` }, anchors, ARGUMENT_TEXT, `${s.px(16)}px serif`, 3);
+    };
+  }
+  // The labels, which go after the label of L(iω) itself.
+  return () => {
+    arcLabel?.();
+    // The magnitude's label, beside the segment, on the side away from the arc, at the middle and then nearer each end.
+    if (len >= s.px(30)) {
+      const side = angle >= 0 ? 1 : -1;
+      const nx = -side * Math.sin(angle), ny = -side * Math.cos(angle);
+      const anchors: [number, number, number, number][] = [];
+      // Nearest first: the side away from the arc, at the middle and then along the segment; then farther from the segment;
+      // then the other side.
+      for (const [dir, offsets] of [[1, [0, 14, 28]], [-1, [0, 14]]] as const) {
+        for (const off of offsets) {
+          for (const t of [0.5, 0.62, 0.38, 0.74, 0.26, 0.86]) {
+            const mx = ox + (zx - ox) * t + dir * nx * off, my = oy + (zy - oy) * t + dir * ny * off;
+            if (mx >= rect.x && mx <= rect.x + rect.w && my >= rect.y && my <= rect.y + rect.h) anchors.push([mx, my, dir * nx, dir * ny]);
+          }
+        }
+      }
+      if (anchors.length > 0) s.labelAway({ text: `|${f}(iω)|${values ? ` = ${values.mag}` : ""}`, tex: `\\abs{${f}(i\\omega)}${values ? ` = ${texNumber(values.mag)}` : ""}` }, anchors, MAGNITUDE, `${s.px(16)}px serif`, 4);
+    }
+  };
+}
 
 export const frequencyPlots: Widget = env => {
   const p = env.params;
@@ -350,7 +485,9 @@ export const frequencyPlots: Widget = env => {
   // The parameter of each loop that has one (K or ζ).
   const qs: Partial<Record<SystemId, number>> = { "third-order": Number(p.k ?? 2), "second-order": Number(p.zeta ?? 0.2) };
   const o = { w: Number(p.omega ?? 1) };
-  const showMargins = p.margins === true, showCriterion = p.criterion === true;
+  const showMargins = p.margins === true, showCriterion = p.criterion === true, showPolar = p.polar === true;
+  // On the Nyquist plot alone, the labels have their values; beside the Bode plot, the plot is too narrow for them, and the box has the values.
+  const labelValues = showPolar && plot === "nyquist";
   const showResponse = p.response === true && plot === "bode", showStateSpace = p.state_space === true;
   // The input's and the output's plots, below the others (for stable loops: an unstable one has no steady state).
   const showIO = p.io === true;
@@ -370,24 +507,37 @@ export const frequencyPlots: Widget = env => {
     return sliders ? param.tex : fixed(qOf(sid), Number.isInteger(qOf(sid)) ? 0 : param.digits);
   };
   if (!env.canvas.style.aspectRatio) env.canvas.style.aspectRatio = showIO ? "1 / 1.25" : plot === "both" || showResponse ? "5 / 4" : "1 / 1";
-  if (plot === "both" || showResponse || showIO) controlsAbove(env);
+  // With the input's plot or `polar`, the settings go above the canvas in two groups: "System" (the choice of loop and its
+  // parameter) and "Input" (ω).
+  const grouped = showIO || showPolar;
+  if (plot === "both" || showResponse || grouped) controlsAbove(env);
+  const hasParam = sliders && ids.some(i => SPECS[i].param);
+  const systemGroup = grouped && (ids.length > 1 || hasParam) ? addControlGroup(env, "System") : null;
   if (ids.length > 1) {
-    const choices = addChoices(env, f === "L" ? "Loop:" : "System:", ids.map(i => [i, mathLabel(`${f}(s) = ${SPECS[i].short(qTex(i))}`)] as [SystemId, string]), id, v => {
+    // In groups, each button shows its transfer function in display style (a fraction), at full size.
+    const choices = addChoices(env, f === "L" ? "Loop:" : "System:", ids.map(i => [i, mathLabel(grouped ? `\\displaystyle ${f}(s) = ${SPECS[i].tex(qTex(i))}` : `${f}(s) = ${SPECS[i].short(qTex(i))}`)] as [SystemId, string]), id, v => {
       id = v;
       fit();
     });
-    // With the input's plot, the system's buttons go in the settings box, under a heading, before the input's slider.
-    if (showIO) {
+    if (grouped) choices.classList.add("dict-figure__choices--full-size");
+    // In groups, the buttons go under the heading "System" (which says what the buttons choose), before ω.
+    if (systemGroup) {
       choices.querySelector(".dict-figure__choices-label")?.remove();
-      addControlGroup(env, "System").append(choices);
+      systemGroup.append(choices);
     }
   }
 
   // ω on a log scale (log₁₀ ω), so that each step is the same fraction of ω.
-  const omegaInput = addSlider(env, "", { min: -2, max: 2, step: 0.01, value: Math.log10(o.w) }, v => { o.w = 10 ** v; labels(); });
+  // On the Nyquist plot, ω can also be 0 (the start of the curve), at a notch of the slider just below the smallest ω: a
+  // log scale has no 0, and the Bode plot has no place for it.
+  const allowZero = plot === "nyquist";
+  const omegaOf = (v: number) => omegaFromSlider(v, SPECS[id].omega[0], allowZero);
+  const sliderOf = (w: number) => sliderFromOmega(w, SPECS[id].omega[0]);
+  const clampOmega = (w: number) => (allowZero && w === 0 ? 0 : Math.min(10 ** SPECS[id].omega[1], Math.max(10 ** SPECS[id].omega[0], w)));
+  const omegaInput = addSlider(env, "", { min: -2, max: 2, step: 0.01, value: Math.log10(o.w) }, v => { o.w = omegaOf(v); labels(); });
   const omegaLabel = omegaInput.previousElementSibling as HTMLElement;
-  // With the input's plot, ω is the input's setting: the system is fixed.
-  if (showIO) addControlGroup(env, "Input").append(omegaInput.parentElement!);
+  // In groups, ω is the input's setting.
+  if (grouped) addControlGroup(env, "Input").append(omegaInput.parentElement!);
   // A slider for the parameter of each loop in the list that has one, shown while that loop is chosen.
   const paramLabels: { sid: SystemId; el: HTMLElement }[] = [];
   if (sliders) {
@@ -395,6 +545,7 @@ export const frequencyPlots: Widget = env => {
       const param = SPECS[sid].param;
       if (!param) continue;
       const input = addSlider(env, "", { min: param.min, max: param.max, step: param.step, value: qOf(sid) }, v => { qs[sid] = v; labels(); });
+      systemGroup?.append(input.parentElement!);
       paramLabels.push({ sid, el: input.previousElementSibling as HTMLElement });
     }
   }
@@ -415,10 +566,10 @@ export const frequencyPlots: Widget = env => {
   // Keeps ω in the view of the chosen loop.
   const fit = () => {
     const [lo, hi] = SPECS[id].omega;
-    omegaInput.min = String(lo);
+    omegaInput.min = String(allowZero ? lo - ZERO_NOTCH : lo);
     omegaInput.max = String(hi);
-    o.w = Math.min(10 ** hi, Math.max(10 ** lo, o.w));
-    omegaInput.value = String(Math.log10(o.w));
+    o.w = clampOmega(o.w);
+    omegaInput.value = String(sliderOf(o.w));
     labels();
   };
   fit();
@@ -428,10 +579,24 @@ export const frequencyPlots: Widget = env => {
   // Where the plots were drawn, for dragging.
   let bodePlots: Plot2D[] = [], nyquist: Plot2D | null = null, ioOutput: Plot2D | null = null;
   let samples: { w: number; x: number; y: number }[] = [];
+  // The Nyquist plot's view eases toward the one that fits the chosen loop (and its parameter), so that the axes adjust
+  // smoothly when the loop or the parameter changes.
+  // The view holds −1 only if it is near the curve, unless the criterion or the margins are shown (which are about −1).
+  const minusOne = () => (showPolar && !showMargins && !showCriterion ? "near" : "always") as "always" | "near";
+  let view: { re: [number, number]; im: [number, number] } | null = null, lastFrame = 0;
+  // The view that fits loop `sid` with parameter q, kept until they change.
+  let targetKey = "", target = nyquistView(id, qOf(id), minusOne());
+  const viewTarget = (sid: SystemId, q: number) => {
+    const key = `${sid} ${q} ${minusOne()}`;
+    if (key !== targetKey) { targetKey = key; target = nyquistView(sid, q, minusOne()); }
+    return target;
+  };
+  // Whether −1 is in the view, which decides whether the key has a line for it.
+  const minusOneShown = (sid: SystemId, q: number) => viewTarget(sid, q).re[0] < -1;
+  const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const setOmega = (w: number) => {
-    const [lo, hi] = SPECS[id].omega;
-    o.w = Math.min(10 ** hi, Math.max(10 ** lo, w));
-    omegaInput.value = String(Math.log10(o.w));
+    o.w = clampOmega(w);
+    omegaInput.value = String(sliderOf(o.w));
     labels();
     env.redraw();
   };
@@ -472,16 +637,19 @@ export const frequencyPlots: Widget = env => {
     // k is the loop's parameter: K or ζ.
     const spec = SPECS[id], k = qOf(id);
     showCalc(env, frequencyLines(id, k, o.w, {
-      qTex: qTex(id), margins: showMargins, criterion: showCriterion, stateSpace: showStateSpace, response: showResponse, f,
-    }), showIO ? "bottom-left" : "top-left");
+      qTex: qTex(id), margins: showMargins, criterion: showCriterion, stateSpace: showStateSpace, response: showResponse, f, polar: labelValues, noSystem: showPolar,
+    }), showIO || showPolar ? "bottom-left" : "top-left");
     showKey(env, showResponse ? [
       { symbol: "━", color: INPUT, label: `input ${texHTML(env, `u(t) = \\sin(${OMEGA} t)`)}` },
       { symbol: "━", color: CURVE, label: `output ${texHTML(env, "y(t)")}` },
       { symbol: "╍", color: AT, label: texHTML(env, `\\pm \\abs{${f}(i${OMEGA})}`) },
-    ] : [], "bottom-right");
+    ] : showPolar && minusOneShown(id, k) ? [
+      { symbol: `<b style="font-size: 1.5em; line-height: 1">∗</b>`, color: CRITICAL, label: `<b>critical point</b> ${texHTML(env, "-1")}` },
+    ] : [], showPolar && !showResponse ? "top-right" : "bottom-right");
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
-    // The key sits under the response plot only (see below), so it doesn't take room from the Bode plot.
-    const whole = canvasRect(s, 4, env.calc);
+    // The key sits under the response plot only (see below), so it doesn't take room from the Bode plot; with `polar`, it
+    // is at the top, holds the critical point, and the plot leaves room for it.
+    const whole = canvasRect(s, 4, env.calc, showPolar ? env.key : null);
     // The input's and the output's plots take the lower part, below the Bode and Nyquist plots.
     let ioRect: Rect | null = null;
     if (showIO) {
@@ -579,7 +747,7 @@ export const frequencyPlots: Widget = env => {
           ph.segment([e, ph.yRange[1]], [e, Math.max(deg, -180)], PM, 1, [3, 3]);
           ph.segment([e, -180], [e, deg], PM, 3);
           mag.dot(e, 0, 4, PM);
-          ph.label({ text: "PM", tex: "\\text{PM}" }, e, (deg - 180) / 2, PM, [[...ph.px(e, (deg - 180) / 2), -1, 0], [...ph.px(e, (deg - 180) / 2), 1, 0]]);
+          ph.label({ text: "PM", tex: "\\text{PM}" }, e, (deg - 180) / 2, PM_TEXT, [[...ph.px(e, (deg - 180) / 2), -1, 0], [...ph.px(e, (deg - 180) / 2), 1, 0]]);
         }
       }
 
@@ -658,10 +826,28 @@ export const frequencyPlots: Widget = env => {
     samples = [];
     if (plot !== "bode") {
       const rect: Rect = { ...nyqArea };
-      const [xr, yr] = equalRanges(spec.re, spec.im, rect.w, rect.h);
+      const goal = viewTarget(id, k);
+      const now = performance.now(), gap = (now - lastFrame) / 1000;
+      // An exponential approach (about 0.12 s per e-fold); the first frame after a pause counts as one 60 Hz frame.
+      const ease = 1 - Math.exp(-(gap > 0.1 ? 1 / 60 : gap) / 0.12);
+      lastFrame = now;
+      let moving = false;
+      if (!view || reduceMotion) view = { re: [...goal.re], im: [...goal.im] };
+      else {
+        for (const axis of ["re", "im"] as const) {
+          const size = goal[axis][1] - goal[axis][0];
+          for (const i of [0, 1]) {
+            const d = goal[axis][i] - view[axis][i];
+            if (Math.abs(d) < 0.002 * size) view[axis][i] = goal[axis][i];
+            else { view[axis][i] += d * ease; moving = true; }
+          }
+        }
+      }
+      if (moving) env.redraw();
+      const [xr, yr] = equalRanges(view.re, view.im, rect.w, rect.h);
       const g = new Plot2D(s, rect, xr, yr);
       nyquist = g;
-      g.axes({ clearOf: [-1], names: [{ text: "Re", tex: "\\operatorname{Re}" }, { text: "Im", tex: "\\operatorname{Im}" }] });
+      g.axes({ clearOf: [-1], avoidTickLabels: showPolar, names: [{ text: "Re", tex: "\\operatorname{Re}" }, { text: "Im", tex: "\\operatorname{Im}" }] });
       const [lo, hi] = spec.omega;
       // Samples of L(iω) for ω > 0, from far below the Bode plot's view to far above it.
       const n = 4000;
@@ -693,7 +879,7 @@ export const frequencyPlots: Widget = env => {
           const mid = -Math.PI + (a + Math.PI) / 2;
           const [mx, my] = g.px(Math.cos(mid), Math.sin(mid));
           // No label on an arc too short to tell which way it goes (the box gives the margin).
-          if (Math.abs(a + Math.PI) * (g.px(1, 0)[0] - g.px(0, 0)[0]) >= 16) labels.push(() => g.label({ text: "PM", tex: "\\text{PM}" }, Math.cos(mid), Math.sin(mid), PM,
+          if (Math.abs(a + Math.PI) * (g.px(1, 0)[0] - g.px(0, 0)[0]) >= 16) labels.push(() => g.label({ text: "PM", tex: "\\text{PM}" }, Math.cos(mid), Math.sin(mid), PM_TEXT,
             [[mx, my, Math.cos(mid), -Math.sin(mid)], [mx, my, -Math.cos(mid), Math.sin(mid)], ...pointAnchors(mx, my)]));
         }
       }
@@ -740,22 +926,46 @@ export const frequencyPlots: Widget = env => {
         const [x, y] = g.px(...response(id, w, k));
         samples.push({ w, x, y });
       }
-      g.dot(-1, 0, 4.5, AXIS_COLOR, true);
+      // The start of the curve, ω = 0, for dragging.
+      if (allowZero) samples.push({ w: 0, x: g.px(...response(id, 0, k))[0], y: g.px(...response(id, 0, k))[1] });
+      // −1, unless the view (which holds it only when it is near the curve) leaves it out: with `polar`, a violet asterisk with its label (the key names it).
       const [ox, oy] = g.px(-1, 0);
-      g.label({ text: "−1", tex: "-1" }, -1, 0, AXIS_COLOR,
-        [[ox, oy, 0, 1], [ox, oy, -0.71, 0.71], [ox, oy, 0.71, 0.71], [ox, oy, -0.71, -0.71], [ox, oy, 0, -1]], pointGap(s, 4.5));
+      if (inside(rect, ox, oy) && !showPolar) {
+        g.dot(-1, 0, 4.5, AXIS_COLOR, true);
+        g.label({ text: "−1", tex: "-1" }, -1, 0, AXIS_COLOR,
+          [[ox, oy, 0, 1], [ox, oy, -0.71, 0.71], [ox, oy, 0.71, 0.71], [ox, oy, -0.71, -0.71], [ox, oy, 0, -1]], pointGap(s, 4.5));
+      } else if (inside(rect, ox, oy)) {
+        const ctx = s.ctx, arm = s.px(7);
+        ctx.save();
+        ctx.strokeStyle = CRITICAL;
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        for (const t of [Math.PI / 2, Math.PI / 6, -Math.PI / 6]) {
+          ctx.moveTo(ox - arm * Math.cos(t), oy + arm * Math.sin(t));
+          ctx.lineTo(ox + arm * Math.cos(t), oy - arm * Math.sin(t));
+        }
+        ctx.stroke();
+        ctx.restore();
+        g.label({ text: "−1", tex: "-1" }, -1, 0, CRITICAL,
+          [[ox, oy, 0, 1], [ox, oy, -0.71, 0.71], [ox, oy, 0.71, 0.71], [ox, oy, -0.71, -0.71], [ox, oy, 0, -1]], pointGap(s, 7));
+      }
       labels.forEach(draw => draw());
       // The chosen ω.
       const z = response(id, o.w, k);
-      g.clipped(() => g.segment([0, 0], z, AT, 1.25, [4, 3]));
       const [zx, zy] = g.px(...z);
+      const polarLabels = showPolar ? drawPolar(s, g, rect, z, f, labelValues ? { mag: fixed(magnitude(id, o.w, k), 2), arg: degrees(phase(id, o.w, k)) } : null) : () => {};
+      if (!showPolar) g.clipped(() => g.segment([0, 0], z, AT, 1.25, [4, 3]));
       if (inside(rect, zx, zy)) {
         g.dot(z[0], z[1], 5.5, AT);
         // On the side away from 0, clear of the segment from 0.
         const sides = ["e", "ne", "n", "nw", "w", "sw", "s", "se"];
         const side = sides[(Math.round(Math.atan2(z[1], z[0]) / (Math.PI / 4)) + 8) % 8];
-        g.label({ text: `${f}(iω)`, tex: `${f}(i${OMEGA})` }, z[0], z[1], INK, prefer(z[0], z[1], side), pointGap(s, 5.5));
+        // With `polar` on the Nyquist plot alone, the value as well, in the form a + b i.
+        const value = labelValues ? ` = ${texNumber(fixed(z[0], 2))} ${z[1] < 0 ? "-" : "+"} ${fixed(Math.abs(z[1]), 2)} \\, i` : "";
+        g.label({ text: `${f}(iω)${value ? " = " : ""}`, tex: `${f}(i${OMEGA})${value}` }, z[0], z[1], INK, prefer(z[0], z[1], side), pointGap(s, 5.5));
       }
+      polarLabels();
     }
     s.finish();
   };

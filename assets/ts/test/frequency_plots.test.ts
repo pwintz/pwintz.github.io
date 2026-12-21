@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { assertClose } from "./helpers";
 import {
-  OMEGA, SPECS, SYSTEM_IDS, SystemId, crossing, decibels, encirclements, frequencyLines, magnitude, margins, peakMagnitude, phase,
+  OMEGA, SPECS, ZERO_NOTCH, nyquistView, omegaFromSlider, sliderFromOmega, SYSTEM_IDS, SystemId, crossing, decibels, encirclements, frequencyLines, magnitude, margins, peakMagnitude, phase,
   response, responseSpan, simulate,
 } from "../src/figures/frequency_plots";
 
@@ -95,17 +95,28 @@ test("encirclements of −1", () => {
 test("the box's lines", () => {
   const opts = { qTex: "K", margins: true, criterion: true, stateSpace: false, response: false, f: "L" };
   const lines = frequencyLines("third-order", 2, 1, opts);
-  assert.equal(lines.length, 5);
+  assert.equal(lines.length, 8);
   assert.match(lines[0], /\\frac\{K\}\{\(s \+ 1\)\^3\}/);
   assert.match(lines[3], /GM/);
-  assert.match(lines[4], /Z = N \+ P = 0 \+ 0 = 0/);
-  assert.match(frequencyLines("unstable", 0, 1, { ...opts, qTex: "" })[4], /= -1 \+ 1 = 0/);
+  // A heading, and then N, P, and Z on lines of their own.
+  assert.match(lines[4], /Stability analysis/);
+  assert.deepEqual(lines.slice(5, 7), ["N = 0", "P = 0"]);
+  assert.match(lines[7], /^Z = 0 .*stable/);
+  const unstable = frequencyLines("unstable", 0, 1, { ...opts, qTex: "" });
+  assert.deepEqual(unstable.slice(5, 7), ["N = -1", "P = 1"]);
+  assert.match(unstable[7], /^Z = 0 /);
   assert.match(frequencyLines("unstable", 0, 1, { ...opts, qTex: "", criterion: false })[3], /do not apply/);
-  assert.match(frequencyLines("third-order", 8, 1, { ...opts, margins: false })[3], /not stable/);
+  assert.match(frequencyLines("third-order", 8, 1, { ...opts, margins: false })[4], /not stable/);
   const plain = { ...opts, qTex: "", margins: false, criterion: false };
   assert.equal(frequencyLines("first-order", 0, 1, plain).length, 3);
   // The chosen ω is colored.
   assert.ok(frequencyLines("first-order", 0, 1, plain)[1].includes(OMEGA));
+  // With `polar` on the Nyquist plot, the values are on the plot, and `noSystem` leaves out L(s): the box has nothing but
+  // the criterion, if asked for.
+  assert.equal(frequencyLines("first-order", 0, 1, { ...plain, polar: true, noSystem: true }).length, 0);
+  assert.equal(frequencyLines("first-order", 0, 1, { ...plain, polar: true, noSystem: true, criterion: true }).length, 4);
+  // Beside the Bode plot, the box keeps the values but not L(s).
+  assert.equal(frequencyLines("first-order", 0, 1, { ...plain, noSystem: true }).length, 2);
   // With the state-space model and the response: the model, the transfer function from it, and the steady state.
   const ss = frequencyLines("second-order", 0.2, 1, { ...plain, qTex: "0.4", stateSpace: true, response: true, f: "G" });
   assert.equal(ss.length, 4);
@@ -178,4 +189,45 @@ test("the response plot's span", () => {
   assertClose(responseSpan("first-order", 0, 0.1), 3 * 2 * Math.PI / 0.1);
   assert.equal(responseSpan("first-order", 0, 5), 6);
   assertClose(responseSpan("second-order", 0.2, 10), 15 * 2 * Math.PI / 10);
+});
+
+test("the Nyquist plot's view fits the curve, 0, and −1, and grows with the gain", () => {
+  for (const id of SYSTEM_IDS) {
+    const q = id === "second-order" ? 0.2 : 2;
+    const { re, im } = nyquistView(id, q);
+    // Both branches, 0, and −1 are inside.
+    for (const w of [0, 0.01, 0.1, 0.5, 1, 2, 5, 50]) {
+      const [x, y] = response(id, w, q);
+      assert.ok(x > re[0] && x < re[1] && Math.abs(y) < im[1], `${id} at ω = ${w}`);
+    }
+    assert.ok(re[0] < -1 && re[1] > 0 && im[0] < 0 && im[1] > 0);
+    assertClose(im[0], -im[1], 1e-12);
+  }
+  // With "near", a curve far from −1 fills the view (1/(s + 1) spans 0 to 1, and −1 is a whole width away), and one near −1 holds it.
+  assert.ok(nyquistView("first-order", 0, "near").re[0] > -0.5);
+  assert.ok(nyquistView("first-order", 0, "always").re[0] < -1);
+  assert.ok(nyquistView("third-order", 2, "near").re[0] < -1);
+  // A larger K makes a larger curve (K/(s + 1)³ is K times the same curve).
+  const small = nyquistView("third-order", 1), large = nyquistView("third-order", 8);
+  assert.ok(large.re[1] > 4 * small.re[1] && large.im[1] > 4 * small.im[1]);
+});
+
+test("the ω slider reaches ω = 0 at its bottom notch, only when allowed", () => {
+  const lo = -2;
+  assert.equal(omegaFromSlider(lo - ZERO_NOTCH, lo, true), 0);
+  assert.equal(omegaFromSlider(sliderFromOmega(0, lo), lo, true), 0);
+  assertClose(omegaFromSlider(0, lo, true), 1, 1e-12);
+  assertClose(omegaFromSlider(lo, lo, true), 0.01, 1e-12);
+  // Just inside the notch's upper half, the smallest ω; without zero, the smallest ω at the bottom too.
+  assertClose(omegaFromSlider(lo - 0.1, lo, true), 0.01, 1e-12);
+  assertClose(omegaFromSlider(lo - ZERO_NOTCH, lo, false), 0.01, 1e-12);
+  // The two maps agree on ω > 0.
+  for (const w of [0.01, 0.3, 1, 7]) assertClose(omegaFromSlider(sliderFromOmega(w, lo), lo, true), w, 1e-12);
+});
+
+test("L(i0) is the start of the curve", () => {
+  assertClose(magnitude("first-order", 0, 0), 1, 1e-12);
+  assertClose(phase("first-order", 0, 0), 0, 1e-12);
+  assertClose(phase("unstable", 0, 0), -Math.PI, 1e-12);
+  assertClose(response("unstable", 0, 0)[0], -2, 1e-12);
 });

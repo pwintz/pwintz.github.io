@@ -14,7 +14,7 @@ levels:
       3. each increment $W_t - W_s$, for $s < t$, is [normally distributed](/dictionary/definitions/normal-distribution) with [mean](/dictionary/definitions/expected-value) $\mu = 0$ and [variance](/dictionary/definitions/variance) $\sigma = t - s$.
     figure:
       widget: sample-paths
-      alt: "One sample path of a Brownian motion W_t for times from 0 to 10: a continuous path that starts at 0 and wiggles up and down at random at every scale. The reader drags t along the time axis, and W_t is labeled beside the point of the path at t. A button draws a new sample."
+      alt: "Sample paths of a Brownian motion W_t for times from 0 to 10, traced one after another without end, with the five before the latest one showing as they fade: continuous paths that start at 0 and wiggle up and down at random at every scale. A button pauses and plays. While paused, the whole latest path shows, and the reader drags t along the time axis, and W_t of the latest path is labeled beside its point at t."
 properties:
   - |-
     Brownian motion is [continuous](/dictionary/definitions/continuous) but nowhere [differentiable](/dictionary/definitions/differentiable), and its total variation on every interval is infinite.

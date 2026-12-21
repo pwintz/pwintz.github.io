@@ -1,6 +1,10 @@
 ---
 title: '$f(x) = \frac{\sin x}{x}$ for $x \neq 0$, $f(0) = 0$, at $x = 0$'
 level: undergraduate
+description: |-
+  The function $f$ is
+
+  $$f(x) = \begin{cases} \frac{\sin x}{x} & \text{if } x \neq 0, \\ 0 & \text{if } x = 0. \end{cases}$$
 figure:
   widget: function-plot
   params:

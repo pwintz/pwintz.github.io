@@ -134,7 +134,7 @@ export const YES = OKABE_ITO.blue, NO = OKABE_ITO.vermillion;
 
 /** A slider labeled with TeX that shows its value (such as "\varepsilon = 0.10"), rewritten as the value changes. */
 export function addMathSlider(
-  env: FigureEnv, label: (value: number) => string, o: { min: number; max: number; step: number; value: number },
+  env: FigureEnv, label: (value: number) => string, o: { min: number; max: number; step: number; value: number; color?: string },
   input: (value: number) => void,
 ): HTMLInputElement {
   let shown = "";

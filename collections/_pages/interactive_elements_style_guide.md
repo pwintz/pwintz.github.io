@@ -45,6 +45,7 @@ Many figures take this structure, from top to bottom:
 
 1. The settings, in a box above the canvas (`controlsAbove`).
    Settings of different things go in groups under headings (`addControlGroup`), in the order in which they are chosen: for example, the settings of a system ("System": its gain and phase) before those of its input ("Input": its frequency and amplitude).
+   A choice among buttons in a group (such as the choice of system) goes on a line of its own below the heading, at full size, with the math in each button in display style (`\displaystyle`, so that $1/(s + 1)$ is a fraction).
 2. The drawing.
 3. The calculations, in a box below the drawing (`showCalc` with a bottom corner), since they come from both the settings and the drawing.
 

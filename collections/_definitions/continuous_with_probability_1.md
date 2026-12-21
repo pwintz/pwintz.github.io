@@ -5,7 +5,7 @@ term: continuous with probability 1
 applies_to: stochastic processes
 synonyms: [almost surely continuous, a.s. continuous]
 levels:
-  undergraduate:
+  graduate:
     context: probability
     text: |-
       Consider a [stochastic process](/dictionary/definitions/stochastic-process) $(X_t)_{t \in T}$, indexed by an interval $T$, on a [probability space](/dictionary/definitions/probability-space) $(\Omega, \mathcal{F}, P)$.

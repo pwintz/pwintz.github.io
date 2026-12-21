@@ -474,9 +474,9 @@ export class Scene {
     const x0 = x - m.w / 2, y0 = y - m.h / 2;
     // The halo: the image, made white, drawn shifted in eight directions under it.
     const halo = haloCanvas(m);
-    // Two rings, so that the halo is solid white even over dark lines and shading.
+    // Three rings, so that the halo is solid white and wide even over dark lines and shading.
     ctx.globalAlpha = 1;
-    for (const r of [1.4 * this.textScale, 2.6 * this.textScale]) for (let k = 0; k < 8; k++) {
+    for (const r of [1.2 * this.textScale, 2.4 * this.textScale, 3.4 * this.textScale]) for (let k = 0; k < 8; k++) {
       const t = k * Math.PI / 4;
       ctx.drawImage(halo, x0 + r * Math.cos(t), y0 + r * Math.sin(t), m.w, m.h);
     }
@@ -489,7 +489,7 @@ export class Scene {
     const ctx = this.ctx;
     ctx.font = this.font(font);
     ctx.textAlign = align;
-    ctx.lineWidth = 5 * this.textScale;
+    ctx.lineWidth = 7 * this.textScale;
     ctx.lineJoin = 'round';
     ctx.strokeStyle = '#fff';
     ctx.strokeText(text, x, y);

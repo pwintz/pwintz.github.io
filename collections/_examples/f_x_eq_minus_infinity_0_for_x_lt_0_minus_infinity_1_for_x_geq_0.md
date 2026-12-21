@@ -2,8 +2,11 @@
 published: false
 title: '$F(x) = (-\infty, 0]$ for $x < 0$, $F(x) = (-\infty, 1]$ for $x \geq 0$'
 level: graduate
-description: >-
+description: |-
   The set-valued map $x \mapsto (-\infty, f(x)]$, whose graph is the hypograph of the step function $f$ that is $0$ for $x < 0$ and $1$ for $x \geq 0$.
+  That is,
+
+  $$F(x) = \begin{cases} (-\infty, 0] & \text{if } x < 0, \\ (-\infty, 1] & \text{if } x \geq 0. \end{cases}$$
 is: [
   set_valued_map,
   outer_semicontinuous,

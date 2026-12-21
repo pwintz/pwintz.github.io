@@ -42,9 +42,10 @@ export const snapTo = (v: number, step: number) => (step > 0 ? Math.round(v / st
 /**
  * Lets the reader drag the named points of `points` (plot coordinates, changed in place), each snapping to multiples of
  * `snap` and kept a little inside the plot. `plot()` gives the plot as last drawn. Calls `moved` after each change, and
- * `released` with the point's name when the reader lets go of a point.
+ * `released` with the point's name when the reader lets go of a point. `fit`, if given, turns each place the point would
+ * move to into the place it moves to instead (null: it stays where it is).
  */
-export function dragPoints(env: FigureEnv, plot: () => Plot2D, points: Record<string, [number, number]>, snap: number, moved: () => void = () => {}, released: (name: string) => void = () => {}): void {
+export function dragPoints(env: FigureEnv, plot: () => Plot2D, points: Record<string, [number, number]>, snap: number, moved: () => void = () => {}, released: (name: string) => void = () => {}, fit?: (name: string, p: [number, number]) => [number, number] | null): void {
   enableDrag(env.canvas, {
     pick: (px, py) => {
       let best: string | null = null, bestD = 18;
@@ -59,9 +60,10 @@ export function dragPoints(env: FigureEnv, plot: () => Plot2D, points: Record<st
       const p = plot();
       const [a, b] = p.fromPx(px, py);
       const lim = (r: [number, number], v: number) => Math.max(r[0] + 0.05 * (r[1] - r[0]), Math.min(r[1] - 0.05 * (r[1] - r[0]), v));
-      const next: [number, number] = [snapTo(lim(p.xRange, a), snap), snapTo(lim(p.yRange, b), snap)];
+      const snapped: [number, number] = [snapTo(lim(p.xRange, a), snap), snapTo(lim(p.yRange, b), snap)];
+      const next = fit ? fit(name, snapped) : snapped;
       const point = points[name];
-      if (next[0] === point[0] && next[1] === point[1]) return;
+      if (!next || next[0] === point[0] && next[1] === point[1]) return;
       points[name] = next;
       moved();
       env.redraw();

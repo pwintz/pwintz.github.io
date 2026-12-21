@@ -6,7 +6,8 @@ areas: [numbers]
 summary: >
   Dividing one number by another brings up two words that are easy to mix up.
   A [fraction](/dictionary/definitions/fraction), such as $\frac{6}{4}$, is a way of writing a division, with a numerator over a denominator.
-  The [quotient](/dictionary/definitions/quotient) is the number that the division produces, such as $1.5$, and different fractions, such as $\frac{6}{4}$ and $\frac{3}{2}$, can have the same quotient.
+  The [quotient](/dictionary/definitions/quotient) is the number that the division produces, such as $1.5$. 
+  Different fractions, such as $\frac{6}{4}$ and $\frac{3}{2}$, can have the same quotient.
 figure:
   widget: fraction-quotient
   params:

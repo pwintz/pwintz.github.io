@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { barsCalc, density, expectedFromHundredths, integrate, meanOf, renormalize, setHeight, toHundredths } from "../src/figures/expected_value";
+import { barsCalc, density, expectedFromHundredths, integrate, meanOf, nudge, renormalize, setHeight, toHundredths } from "../src/figures/expected_value";
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
@@ -64,4 +64,26 @@ test("barsCalc colors E[X] and its value with meanColor", () => {
   const lines = barsCalc([1, 2], [50, 50], 0, t => t, t => `<${t}>`);
   assert.ok(lines[1].startsWith("<\\mathbb{E}[X]>"));
   assert.ok(lines[2].endsWith("<1.50>"));
+});
+
+test("nudge moves the chosen bar by exactly one hundredth, and each other bar only one way", () => {
+  const start = [5, 10, 20, 30, 25, 10];
+  let us = start, last = start;
+  for (let press = 1; press <= 80; press++) {
+    us = nudge(start, us, 2, 1);
+    assert.equal(sum(us), 100);
+    assert.equal(us[2], 20 + press);
+    for (let i = 0; i < us.length; i++) if (i !== 2) assert.ok(us[i] <= last[i] && us[i] >= 0, `bar ${i} at press ${press}`);
+    last = us;
+  }
+  // At 100, up changes nothing.
+  assert.deepEqual(nudge(start, us, 2, 1), us);
+  // The others keep their proportions on the way: halfway, near half their start.
+  const half = Array.from({ length: 40 }, () => 0).reduce(u => nudge(start, u, 2, 1), start);
+  assert.deepEqual(half.filter((_, i) => i !== 2), [2, 5, 15, 13, 5]);
+  // Down from 0 changes nothing; down from the start gives a hundredth to the bar furthest below its share.
+  assert.deepEqual(nudge([0, 100, 0], [0, 100, 0], 0, -1), [0, 100, 0]);
+  const down = nudge(start, start, 3, -1);
+  assert.equal(sum(down), 100);
+  assert.equal(down[3], 29);
 });

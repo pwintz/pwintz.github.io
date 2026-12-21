@@ -1,5 +1,4 @@
 ---
-published: false
 title: Removable vs. Jump vs. Infinite vs. Oscillating Discontinuities
 kind: siblings
 areas: [analysis]

@@ -1,5 +1,4 @@
 ---
-published: false
 title: Stochastic Differential Equation
 term: stochastic differential equation
 applies_to: stochastic processes

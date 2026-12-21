@@ -1,6 +1,10 @@
 ---
 title: 'The step function: $0$ for $x < 0$ and $1$ for $x \geq 0$'
 level: undergraduate
+description: |-
+  The step function $f$ is
+
+  $$f(x) = \begin{cases} 0 & \text{if } x < 0, \\ 1 & \text{if } x \geq 0. \end{cases}$$
 figure:
   widget: function-plot
   params:

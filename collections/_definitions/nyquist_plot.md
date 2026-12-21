@@ -1,5 +1,4 @@
 ---
-published: false
 title: Nyquist Plot
 term: Nyquist plot
 applies_to: linear time-invariant systems
@@ -20,11 +19,11 @@ levels:
         system: [first-order, third-order, delay, unstable]
         name: G
         parameter: true
-        criterion: true
+        polar: true
       caption: |-
-        The Nyquist plot of $G(s)$ for $\omega > 0$ (blue, solid) and $\omega < 0$ (blue, dashed), the point $-1$, and the frequency $\omega$ and the value $G(i \omega)$ (orange).
+        The Nyquist plot of $G(s)$ for $\omega > 0$ (blue, solid) and $\omega < 0$ (blue, dashed), the point $-1$, the frequency $\omega$ and the value $G(i \omega)$ (orange), and its magnitude $\abs{G(i \omega)}$ (green) and angle $\angle G(i \omega)$ (yellow).
         Choose $G$, and set $\omega$ and $K$.
-      alt: "The curve traced in the complex plane by the frequency response of 1/(s + 1), K/(s + 1)^3, e^(-s)/(s + 1), or 2/(s - 1), with the point -1 marked. The system, the frequency, and the gain K can be changed."
+      alt: "The curve traced in the complex plane by the frequency response of 1/(s + 1), K/(s + 1)^3, e^(-s)/(s + 1), or 2/(s - 1), with the point -1 marked, and the magnitude and angle of the value at the chosen frequency. The system, the frequency, and the gain K can be changed."
 properties:
   - |-
     If the coefficients of $G$ are real, then the part of the Nyquist plot for $\omega < 0$ is the reflection across the real axis of the part for $\omega > 0$.
@@ -33,24 +32,15 @@ properties:
   - |-
     The [gain margin](/dictionary/definitions/gain-margin) and the [phase margin](/dictionary/definitions/phase-margin) of a feedback loop can be read from the Nyquist plot of its [open-loop](/dictionary/definitions/open-loop) [transfer function](/dictionary/definitions/transfer-function) $L(s)$.
 ---
-The [frequency](/dictionary/definitions/frequency-oscillation) $\omega$ is not an axis of the Nyquist plot, so it must be marked along the curve if it is needed.
+### Drawing the Plot
 
-For the [Nyquist stability criterion](/dictionary/definitions/nyquist-criterion), $s$ goes around the whole Nyquist contour, which runs up the imaginary axis and closes with a large half-circle in the right half-plane, and makes small detours around the poles of $L$ on the imaginary axis.
-If $L(s) \to 0$ as $\abs{s} \to \infty$ and $L$ has no poles on the imaginary axis, then the large half-circle maps to the point $0$, and the Nyquist plot of $L(i \omega)$ is the whole image of the contour.
+The [frequency](/dictionary/definitions/frequency-oscillation) $\omega$ is not an axis of the Nyquist plot, so the frequency of a point on the curve cannot be read from its position.
+To show the frequency of a point, label the point with $\omega$.
 
 ### Real Coefficients
 
 If the coefficients of $G$ are real, then $G(-i \omega)$ is the [complex conjugate](/dictionary/definitions/complex-conjugate) of $G(i \omega)$.
 So the part of the Nyquist plot for $\omega < 0$ is the reflection across the real axis of the part for $\omega > 0$.
-
-### Counting Unstable Poles
-
-If the Nyquist plot of $L$ encircles $-1$ clockwise $N$ times, and $L$ has $P$ [poles](/dictionary/definitions/pole) in the right half-plane, then the [closed loop](/dictionary/definitions/closed-loop) has
-
-$$Z = N + P$$
-
-poles in the right half-plane.
-See [this example](/dictionary/examples/l-s-eq-2-over-s-minus-1).
 
 ### Stability Margins
 

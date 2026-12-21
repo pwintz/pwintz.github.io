@@ -12,8 +12,7 @@ levels:
       widget: sample-paths
       params:
         processes: [random-walk, poisson, brownian, gbm]
-        paths: 3
-      alt: "Three samples of a stochastic process over time, each a different path, for a process picked from a menu: a random walk, a Poisson process, a Brownian motion, or a geometric Brownian motion. The reader drags a time t along the time axis, and the three values at t are marked, which differ from sample to sample. A button draws new samples."
+      alt: "Samples of a stochastic process over time, each a different path, traced over time one after another without end, with the five before the latest one showing as they fade, for a process picked from a menu: a random walk, a Poisson process, a Brownian motion, or a geometric Brownian motion. A button pauses and plays. While paused, the whole latest path shows, and the reader drags a time t along the time axis, and the value at t of the latest sample is marked."
   undergraduate:
     context: probability
     text: |-
@@ -22,8 +21,7 @@ levels:
       widget: sample-paths
       params:
         processes: [random-walk, poisson, brownian, gbm]
-        paths: 3
-      alt: "Three sample paths t ↦ X_t(ω) of a stochastic process, for three outcomes ω, for a process picked from a menu: a random walk (in discrete time), a Poisson process, a Brownian motion, or a geometric Brownian motion. The reader drags a time t along the time axis, and the values of the three paths at t, which are values of the random variable X_t, are marked. A button draws new samples."
+      alt: "Sample paths t ↦ X_t(ω) of a stochastic process, for one outcome ω after another, each traced over time, with the five before the latest one showing as they fade, for a process picked from a menu: a random walk (in discrete time), a Poisson process, a Brownian motion, or a geometric Brownian motion. A button pauses and plays. While paused, the whole latest path shows, and the reader drags a time t along the time axis, and the value at t of the latest path, a value of the random variable X_t, is marked."
 properties:
   - |-
     For each outcome $\omega$, the function $t \mapsto X_t(\omega)$ is called a [sample path](/dictionary/definitions/sample-path) of the process.

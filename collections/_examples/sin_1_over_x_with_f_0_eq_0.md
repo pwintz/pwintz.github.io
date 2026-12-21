@@ -1,7 +1,10 @@
 ---
-published: false
 title: '$f(x) = \sin(1/x)$ for $x \neq 0$, $f(0) = 0$, at $x = 0$'
 level: undergraduate
+description: |-
+  The function 
+
+  $$f(x) = \begin{cases} \sin(1/x) & \text{if } x \neq 0, \\ 0 & \text{if } x = 0. \end{cases}$$
 figure:
   widget: function-plot
   params:
@@ -11,8 +14,8 @@ figure:
       - {"f": "sin(1/x)", "label": "f", "samples": 10000}
     points:
       - {"at": [0, 0]}
-  caption: |-
-    The graph of $f(x) = \sin(1/x)$ for $x \neq 0$, with $f(0) = 0$ (dot).
+  # caption: |-
+  #   The graph of $f(x) = \sin(1/x)$ for $x \neq 0$, with $f(0) = 0$ (dot).
   alt: "The graph of f, which is sin(1/x) for x not equal to 0 and oscillates between -1 and 1 faster and faster from both sides toward x = 0, and the point (0, 0)."
 is: [oscillating_discontinuity]
 is_not: [

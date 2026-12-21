@@ -10,10 +10,11 @@ figure:
     system: delay
     margins: true
     criterion: true
+    polar: true
   caption: |-
-    The Bode plot (left) and the Nyquist plot (right: $\omega > 0$ solid, $\omega < 0$ dashed) of $L(s) = e^{-s}/(s + 1)$ (blue), the frequency $\omega$ and the value $L(i \omega)$ (orange), and the gain margin GM (green).
+    The Bode plot (left) and the Nyquist plot (right: $\omega > 0$ solid, $\omega < 0$ dashed) of $L(s) = e^{-s}/(s + 1)$ (blue), the point $-1$ (violet asterisk), the frequency $\omega$ and the value $L(i \omega)$ (orange), its magnitude $\abs{L(i \omega)}$ (green) and angle $\angle L(i \omega)$ (yellow) on the Nyquist plot, and the gain margin GM (dark red).
     Set $\omega$.
-  alt: "The Bode plot of e^(-s)/(s + 1), whose phase falls without bound as the frequency increases, and its Nyquist plot, which spirals into 0, with the gain margin of about 2.26, read where the phase first reaches -180 degrees. The frequency can be changed, and its point is marked on both plots."
+  alt: "The Bode plot of e^(-s)/(s + 1), whose phase falls without bound as the frequency increases, and its Nyquist plot, which spirals into 0, with the gain margin of about 2.26, read where the phase first reaches -180 degrees. The frequency can be changed, and its point is marked on both plots, with the magnitude and angle of its value drawn on the Nyquist plot."
 values:
   sensitivity_function: '$S(s) = (s + 1)/(s + 1 + e^{-s})$'
   complementary_sensitivity_function: '$T(s) = e^{-s}/(s + 1 + e^{-s})$'

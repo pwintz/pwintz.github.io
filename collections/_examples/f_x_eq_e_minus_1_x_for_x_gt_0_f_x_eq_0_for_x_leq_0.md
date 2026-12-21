@@ -2,6 +2,10 @@
 published: false
 title: '$f(x) = e^{-1/x}$ for $x > 0$, $f(x) = 0$ for $x \leq 0$'
 level: undergraduate
+description: |-
+  The function $f$ is
+
+  $$f(x) = \begin{cases} e^{-1/x} & \text{if } x > 0, \\ 0 & \text{if } x \leq 0. \end{cases}$$
 figure:
   widget: function-plot
   params:

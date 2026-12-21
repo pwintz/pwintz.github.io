@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { assertClose } from "./helpers";
 import { chebyshevLegLabels, colorNameAndValue, distance, distanceLine, distanceLines, distanceName, unitBall } from "../src/figures/distances";
-import { dot, dotLines, orthogonalPartner, turnToward, orthogonalVerdict, productRectangles, projectionFoot, rectangleKeyTex, boxFits, tipLabel } from "../src/figures/dot_product";
+import { dot, dotLines, nearestGridPoint, orthogonalPartner, smoothPartner, turnToward, orthogonalVerdict, productRectangles, projectionFoot, rectangleKeyTex, boxFits, tipLabel } from "../src/figures/dot_product";
 import { cubicStep, cubicStepLines, cubicValues, eulerValues, rotationStepLines, rotationStepMatrix, rotationValues, stepFactor, stepLines, stepSlopes } from "../src/figures/euler_method";
 import { cfTex, complexTex, evalPoly, exactRootNear, numericRoots, parseCoefficients, planeRanges, polyTex, rootChecks, sumLines } from "../src/figures/polynomial_roots";
 import { fraction } from "../src/matrix/fraction";
@@ -270,7 +270,36 @@ test("orthogonalPartner turns the other vector to the nearest orthogonal vector 
   assert.deepEqual(orthogonalPartner([1, 0], [0, -3], 0.5, [[-4, 4], [-2.2, 2.2]]), [0, -2]);
   assert.deepEqual(orthogonalPartner([1, 0], [0, 3], 0.5, [[-4, 4], [-2.2, 4]]), [0, 3]);
   assert.equal(orthogonalPartner([0, 0], [1, 1], 0.5), null);
-  assert.equal(orthogonalPartner([1, 1], [1, 1], 0), null);
+  // Null when even the shortest orthogonal vector on the grid sticks out of the view (a wide view: its entries are the
+  // leader's, swapped).
+  assert.equal(orthogonalPartner([6.5, 0.5], [0, 2], 0.5, [[-6.6, 6.6], [-3.6, 3.6]]), null);
+  assert.deepEqual(orthogonalPartner([6, 1], [0, 2], 0.5, [[-6.6, 6.6], [-3.6, 3.6]]), [-0.5, 3]);
+});
+
+test("smoothPartner turns the other vector to be orthogonal without a grid, inside the view", () => {
+  const near = (a: [number, number] | null, b: [number, number]) => assert.ok(a !== null && Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-9, String(a));
+  near(smoothPartner([2, 1], [-1, 2]), [-1, 2]);
+  near(smoothPartner([2, 1], [1.5, -1.5]), [0.5 * Math.hypot(1.5, 1.5) / Math.hypot(0.5, 1), -Math.hypot(1.5, 1.5) / Math.hypot(0.5, 1)]);
+  near(smoothPartner([1, 0], [0, -3]), [0, -3]);
+  // Shortened to fit inside the view.
+  near(smoothPartner([1, 0], [0, 3], [[-6, 6], [-2, 2]]), [0, 2]);
+  // The leader's length when the other vector is 0.
+  near(smoothPartner([3, 0], [0, 0]), [0, 3]);
+  assert.equal(smoothPartner([0, 0], [1, 1]), null);
+  // orthogonalPartner uses it when there is no grid.
+  const p = orthogonalPartner([1.3, 0.7], [-1, 1], 0)!;
+  assert.ok(Math.abs(dot([1.3, 0.7], p)) < 1e-9);
+});
+
+test("nearestGridPoint finds the nearest grid point that passes the test", () => {
+  assert.deepEqual(nearestGridPoint([1.2, 0.9], 0.5, () => true), [1, 1]);
+  assert.deepEqual(nearestGridPoint([1.2, 0.9], 0.5, q => q[0] >= 2), [2, 1]);
+  assert.equal(nearestGridPoint([1, 1], 0.5, () => false, 3), null);
+  // A tip dragged where the other vector could not turn to stay orthogonal in view goes to the nearest place where it can.
+  const view: [[number, number], [number, number]] = [[-6.6, 6.6], [-3.6, 3.6]];
+  const q = nearestGridPoint([6.5, 0.5], 0.5, p => orthogonalPartner(p, [0, 2], 0.5, view) !== null);
+  assert.ok(q !== null && Math.hypot(q[0] - 6.5, q[1] - 0.5) <= 0.5 + 1e-9);
+  assert.notEqual(orthogonalPartner(q!, [0, 2], 0.5, view), null);
 });
 
 test("turnToward turns about 0 toward the target and arrives exactly", () => {

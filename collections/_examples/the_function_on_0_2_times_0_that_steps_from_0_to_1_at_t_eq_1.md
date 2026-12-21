@@ -2,8 +2,11 @@
 published: false
 title: 'The function $\phi$ on $[0, 2] \times \setdef{0}$ with $\phi(t, 0) = 0$ for $t < 1$ and $\phi(t, 0) = 1$ for $t \geq 1$'
 level: graduate
-description: >-
+description: |-
   A function whose value steps from $0$ to $1$ at the ordinary time $t = 1$, on a hybrid time domain with no jumps.
+  That is,
+
+  $$\phi(t, 0) = \begin{cases} 0 & \text{if } t < 1, \\ 1 & \text{if } t \geq 1. \end{cases}$$
 is_not: [
   hybrid_arc,
   solution_hybrid_system

@@ -1,5 +1,5 @@
 ---
-published: false
+# TODO (Claude): Add a figure to illustrate sampling from a population. For the high school version, show a collection of dots as the population. Have a slider that selects the size of the sample, and a button that selects a new random sample.
 title: Random Sample
 term: random sample
 applies_to: probability distributions and populations

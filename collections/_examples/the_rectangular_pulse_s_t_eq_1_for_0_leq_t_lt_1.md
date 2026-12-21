@@ -2,6 +2,10 @@
 published: false
 title: 'The rectangular pulse $s(t) = 1$ for $0 \leq t < 1$, and $s(t) = 0$ otherwise'
 level: undergraduate
+description: |-
+  The rectangular pulse $s$ is
+
+  $$s(t) = \begin{cases} 1 & \text{if } 0 \leq t < 1, \\ 0 & \text{otherwise}. \end{cases}$$
 figure:
   widget: matched-filter
   params:

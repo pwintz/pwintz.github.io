@@ -1,6 +1,10 @@
 ---
 title: '$f(x) = x^2 \sin(1/x)$ for $x \neq 0$, $f(0) = 0$'
 level: undergraduate
+description: |-
+  The function $f$ is
+
+  $$f(x) = \begin{cases} x^2 \sin(1/x) & \text{if } x \neq 0, \\ 0 & \text{if } x = 0. \end{cases}$$
 figure:
   widget: function-plot
   params:

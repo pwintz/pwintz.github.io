@@ -5,11 +5,12 @@
 // Two widgets.
 //
 // expected-value-bars: the probabilities P(X = k) of a random variable X as bars, which the reader drags up and down
-// (from anywhere in a bar's column). The other bars shrink or grow in proportion, so that the probabilities still add
-// up to 1: each drag scales the other bars from their heights when it began, so a bar dragged back returns everything
-// to where it was, and the numbers never jitter. The probabilities are whole hundredths. A dashed line, on a fulcrum,
-// marks the expected value E[X], where the bars would balance, and a box below the bars works out E[X] from the table
-// of values and probabilities, with the term of the bar last touched in its color.
+// (from anywhere in a bar's column). A click on a bar, or the left and right arrow keys, choose the bar in color, which
+// the up and down arrow keys move a tenth at a time. The other bars shrink or grow in proportion, so that the
+// probabilities still add up to 1: each drag scales the other bars from their heights when it began, so a bar dragged
+// back returns everything to where it was, and the numbers never jitter. The probabilities are whole hundredths. A
+// dashed line, on a fulcrum, marks the expected value E[X], where the bars would balance, and a box below the bars works
+// out E[X] from the table of values and probabilities, with the term of the chosen bar in its color.
 //
 // expected-value-density: a probability density f on [0, 4], a smooth curve with a handle at each whole number, which
 // the reader drags up and down (from anywhere near it); the rest of the curve moves so that the area under f stays 1.
@@ -29,6 +30,8 @@ import { avoidDot, avoidPath, begin2D, clamp } from "./kit";
 import { AXIS_COLOR, Plot2D, canvasRect } from "./plot2d";
 import { Widget, fixed, showCalc, showInstruction, texColor } from "./widget";
 
+/** How many hundredths an up or down arrow key moves the chosen bar. */
+const KEY_STEP = 10;
 const BAR = OKABE_ITO.blue, CHOSEN = OKABE_ITO.vermillion, MEAN = OKABE_ITO.bluishGreen;
 
 // ⋘──────── Bars ────────⋙
@@ -50,6 +53,31 @@ export function renormalize(start: number[], j: number, v: number, total = 100):
     out[i]--;
     out[j]++;
   }
+  return out;
+}
+
+/**
+ * The probabilities (in hundredths, adding up to `total`) after bar j moves one hundredth up (step 1) or down (step −1)
+ * from `us`, for the arrow keys: the hundredth comes from (or goes to) the other bar furthest above (or below) its share
+ * of the rest in proportion to `start`, where the bars were when the keys began moving bar j. Only that one other bar
+ * changes, so each press moves bar j by exactly one hundredth and no other bar moves back and forth. `us` itself when
+ * bar j can't move that way.
+ */
+export function nudge(start: number[], us: number[], j: number, step: 1 | -1, total = 100): number[] {
+  const target = us[j] + step;
+  if (target < 0 || target > total) return us;
+  const rest = total - target, n = us.length - 1;
+  const sum = start.reduce((acc, u, i) => acc + (i === j ? 0 : u), 0);
+  const excess = (i: number) => us[i] - (sum > 0 ? (start[i] * rest) / sum : rest / n);
+  let pick = -1;
+  us.forEach((u, i) => {
+    if (i === j || (step > 0 && u === 0)) return;
+    if (pick < 0 || (step > 0 ? excess(i) > excess(pick) : excess(i) < excess(pick))) pick = i;
+  });
+  if (pick < 0) return us;
+  const out = [...us];
+  out[j] = target;
+  out[pick] -= step;
   return out;
 }
 
@@ -78,6 +106,8 @@ export function barsCalc(ks: number[], us: number[], chosen: number, color: (tex
 function fulcrum(p: Plot2D, m: number, top: number, label: { text: string; tex: string }): void {
   const s = p.scene, [bx, by] = p.px(m, 0), h = s.px(9);
   p.segment([m, 0], [m, top], MEAN, 2, [6, 4]);
+  // Labels placed later keep clear of the line.
+  avoidPath(s, [p.px(m, 0), p.px(m, top)]);
   const ctx = p.ctx;
   ctx.beginPath();
   ctx.moveTo(bx, by);
@@ -100,14 +130,21 @@ export const expectedValueBars: Widget = env => {
   const askedK = ks.indexOf(Number(params.k));
   let chosen = askedK >= 0 ? askedK : us.indexOf(Math.max(...us));
   let plot: Plot2D | null = null, dragged = false;
-  // A bar, grabbed anywhere in its column: it moves by as much as the pointer does.
+  /** The index of the bar whose column holds the canvas point (px, py), or −1. */
+  const barAt = (px: number, py: number): number => {
+    const p = plot;
+    if (!p || py < p.rect.y - 4 || py > p.rect.y + p.rect.h + 6) return -1;
+    const x = p.fromPx(px, py)[0];
+    return ks.findIndex(k => Math.abs(k - x) <= 0.45);
+  };
+  // Up and down arrows move the chosen bar a tenth at a time (KEY_STEP hundredths, each by `nudge`), keeping the
+  // others in proportion to where they were when the keys began moving it.
+  let keyed: { j: number; start: number[] } | null = null;
+  // A bar, grabbed anywhere in its column: it moves by as much as the pointer does. A click on a bar chooses it.
   enableDrag<{ j: number; start: number[]; y0: number }>(env.canvas, {
     pick: (px, py) => {
-      const p = plot;
-      if (!p) return null;
-      const [x, y] = p.fromPx(px, py), j = ks.findIndex(k => Math.abs(k - x) <= 0.45);
-      if (j < 0 || py < p.rect.y - 4 || py > p.rect.y + p.rect.h + 6) return null;
-      return { j, start: [...us], y0: y };
+      const j = barAt(px, py);
+      return j < 0 || !plot ? null : { j, start: [...us], y0: plot.fromPx(px, py)[1] };
     },
     move: (held, px, py) => {
       if (!plot) return;
@@ -117,6 +154,29 @@ export const expectedValueBars: Widget = env => {
       dragged = true;
       env.redraw();
     },
+  });
+  env.canvas.tabIndex = 0;
+  env.canvas.addEventListener("pointerdown", e => {
+    const r = env.canvas.getBoundingClientRect(), j = barAt(e.clientX - r.left, e.clientY - r.top);
+    if (j < 0) return;
+    // Keys work after a click (the drag's preventDefault keeps the canvas from taking focus by itself).
+    env.canvas.focus({ preventScroll: true });
+    keyed = null;
+    if (j !== chosen) { chosen = j; env.redraw(); }
+  });
+  // Left and right arrows choose the bar beside the chosen one.
+  env.canvas.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      const next = clamp(chosen + (e.key === "ArrowLeft" ? -1 : 1), 0, ks.length - 1);
+      if (next !== chosen) { chosen = next; keyed = null; env.redraw(); }
+    } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      if (!keyed || keyed.j !== chosen) keyed = { j: chosen, start: [...us] };
+      // A tenth per press (less at 0 and 1), a hundredth at a time.
+      for (let i = 0; i < KEY_STEP; i++) us = nudge(keyed.start, us, chosen, e.key === "ArrowUp" ? 1 : -1);
+      dragged = true;
+      env.redraw();
+    } else return;
+    e.preventDefault();
   });
 
   return () => {
@@ -161,6 +221,12 @@ export const expectedValueBars: Widget = env => {
     // The line's top stays clear of the hint in the top corner.
     const m = expectedFromHundredths(ks, us);
     fulcrum(p, m, 0.76, { text: `E[X] = ${fixed(m)}`, tex: `\\mathbb{E}[X] = ${fixed(m)}` });
+    // The chosen bar's probability, above it, clear of the line at E[X] (or beside its top, when there is no room above).
+    {
+      const k = ks[chosen], u = us[chosen], [cx, cy] = p.px(k, u / 100), halfPx = p.px(k + half, 0)[0] - cx;
+      const text = `P(X = ${k}) = ${fixed(u / 100)}`;
+      p.label({ text, tex: text }, k, u / 100, CHOSEN, [[cx, cy, 0, -1], [cx, cy, 1, -1], [cx, cy, -1, -1], [cx + halfPx, cy, 1, 0], [cx - halfPx, cy, -1, 0]], 4);
+    }
     s.finish();
   };
 };

@@ -352,7 +352,12 @@ $figure-ink: #2f3542;
     // The box is exactly the math's box, so that the label sits where it was placed.
     mjx-container { display: block !important; margin: 0 !important; }
     svg { display: block; overflow: visible; }
-    filter: drop-shadow(0 0 1px $background-color) drop-shadow(0 0 1px $background-color) drop-shadow(0 0 1.5px $background-color);
+    // The halo: solid shadows shifted right, left, down, and up widen the math by 3.5px on every side (as wide as the
+    // halo of canvas labels, Scene.haloImage), so that it stays readable over dark lines and shading; a soft shadow last
+    // smooths the halo's edge.
+    filter: drop-shadow(3.5px 0 0 $background-color) drop-shadow(-3.5px 0 0 $background-color)
+      drop-shadow(0 3.5px 0 $background-color) drop-shadow(0 -3.5px 0 $background-color)
+      drop-shadow(0 0 1px $background-color);
   }
 
   // Space between the lines of a calculation box that asks for it (such as a table above its calculation).
@@ -499,6 +504,8 @@ $figure-ink: #2f3542;
         gap: 0.5em 1.5em;
       }
       .dict-figure__group-heading { min-width: 4.5em; align-self: center; }
+      // A row of buttons (addChoices) in a group goes on a line of its own, below the heading.
+      .dict-figure__group > .dict-figure__choices { flex-basis: 100%; margin: 0; }
     }
   }
 
@@ -959,6 +966,42 @@ $figure-ink: #2f3542;
     font-size: $type-size-6;
 
     input { flex: 1; margin: 0; }
+  }
+
+  // A slider in the color of the quantity it sets (addSlider's `color`): the track filled up to the thumb in the color,
+  // light gray after it, and the thumb in the color.
+  .dict-figure__colored-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 1.1em;
+    background: transparent;
+
+    &::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 3px;
+      background: linear-gradient(to right, var(--slider-color) var(--fill), #dadce0 var(--fill));
+    }
+    &::-moz-range-track { height: 6px; border-radius: 3px; background: #dadce0; }
+    &::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--slider-color); }
+    &::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      margin-top: -5px;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: var(--slider-color);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
+    }
+    &::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: var(--slider-color);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
+    }
+    &:focus-visible { outline: 2px solid var(--slider-color); outline-offset: 2px; }
   }
 
   // Live text over a corner of the canvas (showReadout in assets/ts/src/figures/widget.ts): a sentence about what the

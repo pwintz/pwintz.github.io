@@ -108,6 +108,8 @@ For example, on the [beats](/dictionary/definitions/beats) page, the two waves i
 Dark red and violet are not in the Okabe–Ito palette, so follow these rules when using them:
 
 - Use them only for two objects and their combination, never as more colors for unrelated objects.
+  The one exception: violet may take the place of reddish purple (pink), such as for the third slider of a figure (color 8 in a `function-plot`).
+  For example, on the [logistic function](/dictionary/definitions/logistic-function) page, the midpoint $x_0$ is violet.
 - Use dark red only in a figure with no green: readers with red–green color blindness can't tell dark red from green.
   Draw the other objects of the figure in neutral colors (such as the figure ink) or in blue.
 - Give the combination its own label (such as "Their sum"), because readers who can't tell red from green may not see violet as a mix.
@@ -132,6 +134,7 @@ The WCAG guidelines ask for a contrast ratio of at least 4.5 for normal text and
 - Blue is the only Okabe–Ito color that is dark enough for normal-size text on white.
 - Vermillion, bluish green, and reddish purple are dark enough for large or bold labels and for lines at least 2px wide.
 - Orange and sky blue are too light for text on white; use them for lines, dots, and fills, and write their labels in a darker color or in a box with a dark border.
+  For orange, the darker color is `#9E6A00` (contrast 4.65), as for the angle $\angle G(i \omega)$ on the Nyquist plot.
 - Yellow is too light for anything on white.
 
 ### Translucent fills

@@ -2,8 +2,11 @@
 published: false
 title: '$F(x) = [0, \infty)$ for $x \leq 0$, $F(x) = [1, \infty)$ for $x > 0$'
 level: graduate
-description: >-
+description: |-
   The set-valued map $x \mapsto [g(x), \infty)$, whose graph is the epigraph of the step function $g$ that is $0$ for $x \leq 0$ and $1$ for $x > 0$.
+  That is,
+
+  $$F(x) = \begin{cases} [0, \infty) & \text{if } x \leq 0, \\ [1, \infty) & \text{if } x > 0. \end{cases}$$
 is: [
   set_valued_map,
   outer_semicontinuous,
