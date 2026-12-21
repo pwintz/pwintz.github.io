@@ -86,6 +86,22 @@ test("eigenvalue practice: every problem has answers, and the routine calculatio
   }
 });
 
+
+test("eigenvalue practice with fractions: each step's answer checks as right, and fraction coefficients get a hint to clear them", () => {
+  const r = rng(13);
+  for (const kind of ["poly2", "vecs2", "full2", "repeated2", "complex2"] as const) {
+    for (const numbers of ["fraction-entries", "fractions"] as const) {
+      for (let i = 0; i < 10; i++) {
+        const steps = eigenSteps(eigenProblem(kind, r, undefined, numbers));
+        for (const s of steps) assert.ok(s.check(s.answer).ok, `${kind} ${numbers}: ${s.title}`);
+        if ((kind === "poly2" || kind === "full2") && numbers === "fractions") {
+          assert.ok(steps[1].hints.some(h => h.includes("Multiply both sides by")), kind);
+        }
+        if (numbers === "fraction-entries") assert.ok(!steps.some(s => s.hints.some(h => h.includes("Multiply both sides by"))), kind);
+      }
+    }
+  }
+});
 test("by-hand note: names the hidden steps", () => {
   const tail = " hidden until your answers are finished.";
   assert.ok(byHandNote([0, 1, 2]).endsWith(" Steps 1–3 are" + tail));

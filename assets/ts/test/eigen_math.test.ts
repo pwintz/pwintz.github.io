@@ -99,3 +99,37 @@ test("random problems are valid and survive the URL", () => {
     }
   }
 });
+
+test("sublevel problems: integers, then fraction entries, then fraction eigenvalues", () => {
+  const r = rng(2026);
+  const isInt = (x: { num: bigint; den: bigint }) => x.den === 1n;
+  for (const kind of ["poly2", "vecs2", "full2", "repeated2", "complex2"] as const) {
+    for (const numbers of ["integers", "fraction-entries", "fractions"] as const) {
+      if (numbers === "fraction-entries" && (kind === "repeated2" || kind === "complex2")) continue;
+      for (let k = 0; k < 40; k++) {
+        const p = randomProblem(kind, r, undefined, numbers);
+        const label = `${kind} ${numbers}: ${encodeProblem(p)}`;
+        const back = decodeProblem(encodeProblem(p));
+        assert.ok(back, label);
+        assert.ok(matEq(back.A, p.A), label);
+        // The entries stay small, with denominators 1, 2, or 3.
+        assert.ok(p.A.flat().every(x => Math.abs(toNum(x)) <= 9 && [1n, 2n, 3n].includes(x.den)), label);
+        const e = eigen2(p.A);
+        if (kind === "complex2") {
+          assert.equal(e.kind, "complex", label);
+          const parts = [e.roots[0].a, e.half];
+          assert.equal(parts.every(isInt), numbers === "integers", label);
+          continue;
+        }
+        const roots = rationalEigen(p.A).roots;
+        assert.ok(rationalEigen(p.A).complete, label);
+        assert.equal(roots.every(isInt), numbers !== "fractions", label);
+        assert.equal(p.A.flat().every(isInt), numbers === "integers", label);
+        // Eigenvectors with small integer entries.
+        for (const s of rationalEigen(p.A).spaces) {
+          assert.ok(s.basis.flat().every(x => isInt(x) && Math.abs(toNum(x)) <= 9), label);
+        }
+      }
+    }
+  }
+});

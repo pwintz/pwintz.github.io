@@ -721,7 +721,7 @@ export function setupStepPractice<P, K extends string>(o: StepPracticeOptions<P,
       renderSteps();
       return;
     }
-    const query = `${code}${fromStage === null ? "" : `&st=${fromStage + 1}`}`;
+    const query = `${code}${fromStage === null ? "" : `&st=${practice.stageParam(fromStage)}`}`;
     replaceQuery(urlKeys, query.split("&"));
     saveJSON(LAST_KEY, query);
     if (notify) o.onLoad?.(p, practice.mode());
@@ -744,10 +744,7 @@ export function setupStepPractice<P, K extends string>(o: StepPracticeOptions<P,
     if (!restore) saveWork();
   }
 
-  const stageOf = (query: string) => {
-    const st = Number(new URLSearchParams(query).get("st"));
-    return Number.isInteger(st) && st >= 1 && st <= o.stages.length ? st - 1 : null;
-  };
+  const stageOf = (query: string) => practice.stageFromParam(new URLSearchParams(query).get("st"));
 
   function goTo(index: number): void {
     seenIndex = index;

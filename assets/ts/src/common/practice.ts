@@ -19,10 +19,41 @@
 // Level 2, …, under the label "Difficulty"), and what it calls a "level" is shown as "Support" (Full, Partial, …, None), named by
 // LevelOptions.names. Only the words on the page changed: the saved keys, the saved values (stage
 // ids and level numbers), and the URL parameter (&st=N) are the same, so saved progress still loads.
+//
+// Sublevels: a level can be split into sublevels (Level 4.1, 4.2, …) that practice one skill with
+// harder numbers at each. They are stages like the others, next to each other in the list, each
+// with its `sublevel` (1, 2, …); the level number counts the levels, not the sublevels. In the URL,
+// a stage is its label (&st=4.2), and &st=4 (a link from before level 4 had sublevels) means 4.1.
 
 import { loadJSON, saveJSON } from "./storage";
 
-export interface Stage { id: string; title: string; note: string }
+// `sublevel`: 1, 2, … for the sublevels of one level, which are consecutive stages.
+export interface Stage { id: string; title: string; note: string; sublevel?: number }
+
+/** Each stage's label on the page: "3" for a level, "4.2" for a sublevel. */
+export function stageLabels(stages: Stage[]): string[] {
+  let level = 0;
+  return stages.map(s => {
+    if (!s.sublevel || s.sublevel === 1) level++;
+    return s.sublevel ? `${level}.${s.sublevel}` : `${level}`;
+  });
+}
+
+/** The number of levels, not counting sublevels. */
+export const levelCount = (stages: Stage[]) => stages.filter(s => !s.sublevel || s.sublevel === 1).length;
+
+/**
+ * The stage (its index) named by a URL's &st= value, or null for none: a label such as "4.2", or
+ * "4" for the first sublevel of level 4 (as in links from before the level had sublevels).
+ */
+export function stageFromParam(stages: Stage[], param: string | null): number | null {
+  if (param === null) return null;
+  const labels = stageLabels(stages);
+  const text = param.trim();
+  const i = labels.indexOf(text);
+  const j = i >= 0 ? i : labels.indexOf(`${text}.1`);
+  return j >= 0 ? j : null;
+}
 
 // A finished problem. `problem` identifies it (e.g., its URL query); `stage` is a stage id.
 export interface Attempt { problem: string; stage?: string; level?: number; hints: number; clean: boolean; time?: number }
@@ -60,6 +91,8 @@ export interface Practice {
   problemStage: () => number | null;
   setProblemStage: (i: number | null) => void;
   urlStage: number | null;         // The stage in the page's URL (&st=N), if any
+  stageParam: (i: number) => string;                 // A stage's &st= value, such as "3" or "4.2"
+  stageFromParam: (param: string | null) => number | null;  // The stage of an &st= value, if any
   goToStage: (i: number) => void;
   goToLevel: (lv: number) => void;  // Selects a level (shown as "Support") and makes a new problem
   record: (problem: string, hints: number, clean: boolean, isNew: boolean) => void;
@@ -82,6 +115,7 @@ export function setupPractice(o: PracticeOptions): Practice {
   const LOG_KEY = `${o.key}_practice_log`;
   const LEFT_OFF_KEY = `${o.key}_practice_left_off`;
   const stageIndex = (id: string | undefined) => o.stages.findIndex(s => s.id === id);
+  const labels = stageLabels(o.stages);  // "3", or "4.2" for a sublevel
   // A level (1-based) as shown on the page: its support name ("Partial"), and in a sentence
   // ("partial support", or "no support").
   const supportName = (lv: number) => o.levels?.names[lv - 1] ?? `${lv}`;
@@ -95,8 +129,7 @@ export function setupPractice(o: PracticeOptions): Practice {
   let mode: "path" | "custom" = saved.mode === "custom" ? "custom" : "path";
   let stage = Math.max(0, stageIndex(saved.stageId));
   let problemStage: number | null = null;
-  const linked = Number(new URLSearchParams(location.search).get("st"));
-  const urlStage = Number.isInteger(linked) && linked >= 1 && linked <= o.stages.length ? linked - 1 : null;
+  const urlStage = stageFromParam(o.stages, new URLSearchParams(location.search).get("st"));
   if (urlStage !== null) { mode = "path"; stage = urlStage; }
   const saveSettings = () => saveJSON(SETTINGS_KEY, { mode, stageId: o.stages[stage].id });
 
@@ -171,7 +204,7 @@ export function setupPractice(o: PracticeOptions): Practice {
     note.hidden = mode !== "path" || asList;  // A list explains each stage with its "i" button
     for (const c of o.customControls) c.hidden = mode !== "custom";
     stageSelect.replaceChildren(...o.stages.map((s, i) =>
-      new Option(`${i + 1}. ${s.title}${cleanAt(i) >= o.cleanToAdvanceStage ? " ✓" : ""}`, `${i}`, false, i === stage)));
+      new Option(`${labels[i]}. ${s.title}${cleanAt(i) >= o.cleanToAdvanceStage ? " ✓" : ""}`, `${i}`, false, i === stage)));
     if (asList) {
       // Each stage: its radio button and title, then an "i" button that shows what the stage is
       // about (below it).
@@ -184,11 +217,11 @@ export function setupPractice(o: PracticeOptions): Practice {
         radio.value = `${i}`;
         radio.checked = i === stage;
         const done = cleanAt(i) >= o.cleanToAdvanceStage;
-        label.append(radio, el("span", "pr-pill", `Level ${i + 1}`),
+        label.append(radio, el("span", "pr-pill", `Level ${labels[i]}`),
           el("span", "", `${s.title}${done ? ` <span class="pr-clean" title="Mastered">✓</span>` : ""}`));
         const info = el("button", "pr-info", "i");
         info.type = "button";
-        info.setAttribute("aria-label", `About level ${i + 1}`);
+        info.setAttribute("aria-label", `About level ${labels[i]}`);
         const about = el("p", "pr-stage-info");
         about.id = `${o.key}-stage-info-${i}`;
         about.textContent = s.note;
@@ -215,13 +248,13 @@ export function setupPractice(o: PracticeOptions): Practice {
     }
     prev.disabled = stage === 0;
     next.disabled = stage === o.stages.length - 1;
-    note.textContent = asList ? o.stages[stage].note : `Level ${stage + 1} of ${o.stages.length}: ${o.stages[stage].note}`;
+    note.textContent = asList ? o.stages[stage].note : `Level ${labels[stage]} of ${levelCount(o.stages)}: ${o.stages[stage].note}`;
     // Where the student left off: beside that stage in the list (see above), or else here.
     const away = leftOff !== null && (mode !== "path" || stage !== leftOff.stage);
     resume.hidden = !away || (asList && mode === "path");
     if (away) {
       const lv = leftOff!.level !== undefined && o.levels ? `, ${support(leftOff!.level)}` : "";
-      resumeButton.textContent = `↩ Continue guided learning: level ${leftOff!.stage + 1}${lv}`;
+      resumeButton.textContent = `↩ Continue guided learning: level ${labels[leftOff!.stage]}${lv}`;
     }
   }
 
@@ -275,7 +308,7 @@ export function setupPractice(o: PracticeOptions): Practice {
     if (n(2) > 0) parts.push(`${n(2)} more with no ${hintsWord}${o.levels ? ", with support" : " once"}`);
     if (n(1) > 0) parts.push(`${n(1)} finished with ${hintsWord}`);
     const nextUp = ranks.findIndex(r => r < 3);
-    const next = nextUp < 0 ? " You've mastered every level!" : ` Next to master: level ${nextUp + 1}, ${o.stages[nextUp].title}.`;
+    const next = nextUp < 0 ? " You've mastered every level!" : ` Next to master: level ${labels[nextUp]}, ${o.stages[nextUp].title}.`;
     return `${parts.join("; ")}.${next}`;
   }
 
@@ -287,14 +320,14 @@ export function setupPractice(o: PracticeOptions): Practice {
         const at = log.filter(a => a.stage === s.id);
         const recent = at.slice(-12).map(a => (a.clean ? `<span class="pr-clean" title="No ${hintsWord}">✓</span>` : `${a.hints}`)).join(" ");
         const m = mastery(i);
-        return row([`${i + 1}. ${s.title}`, `<span class="pr-mastery pr-mastery-${m.rank}">${m.label}</span>`, `${at.length}`, `${cleanAt(i)}`,
+        return row([`${labels[i]}. ${s.title}`, `<span class="pr-mastery pr-mastery-${m.rank}">${m.label}</span>`, `${at.length}`, `${cleanAt(i)}`,
           at.length === 0 ? "" : `${at.length > 12 ? "… " : ""}${recent}`],
           mode === "path" && i === stage);
       }).join("");
       const LOG_LENGTH = 15;
       const logRows = log.slice(-LOG_LENGTH).reverse().map(a => {
         const i = stageIndex(a.stage);
-        const name = i >= 0 ? `${i + 1}. ${o.stages[i].title}` : a.stage === undefined ? "Your choice" : "An earlier level";
+        const name = i >= 0 ? `${labels[i]}. ${o.stages[i].title}` : a.stage === undefined ? "Your choice" : "An earlier level";
         return row([when(a.time), name, ...(o.levels ? [a.level === undefined ? "Custom" : supportName(a.level)] : []), mark(a)]);
       }).join("");
       progressBody.innerHTML =
@@ -369,6 +402,8 @@ export function setupPractice(o: PracticeOptions): Practice {
     problemStage: () => problemStage,
     setProblemStage: i => { problemStage = i; },
     urlStage,
+    stageParam: i => labels[i],
+    stageFromParam: param => stageFromParam(o.stages, param),
     goToStage,
     goToLevel,
     // A problem is added when an answer finishes it (`isNew`); afterward, its count is updated if
@@ -396,8 +431,8 @@ export function setupPractice(o: PracticeOptions): Practice {
       const st = problemStage;
       if (st !== null && st < o.stages.length - 1 && cleanAt(st) >= o.cleanToAdvanceStage) {
         return {
-          text: `You've solved ${cleanAt(st)} problems at this level with no ${hintsWord}. Ready for level ${st + 2}: ${o.stages[st + 1].title}?`,
-          label: `Go to level ${st + 2}`,
+          text: `You've solved ${cleanAt(st)} problems at this level with no ${hintsWord}. Ready for level ${labels[st + 1]}: ${o.stages[st + 1].title}?`,
+          label: `Go to level ${labels[st + 1]}`,
           action: () => { noteStage(st + 1); goToStage(st + 1); },
         };
       }

@@ -6,9 +6,9 @@
 // Every calculation is exact. Matrix entries are fractions (../matrix/fraction.ts). The
 // eigenvalues of a 2 × 2 matrix are roots of a quadratic, so they are written as a + b√r, with
 // a and b fractions and r a squarefree integer ("surds"); a negative r gives complex eigenvalues,
-// with √r = i√|r|. Practice problems are built so that every eigenvalue is an integer (except the
-// complex ones), and the characteristic polynomial of a 3 × 3 matrix is factored with the rational
-// root theorem.
+// with √r = i√|r|. Practice problems are built so that every eigenvalue is rational (an integer,
+// unless the problem asks for fractions; complex ones have rational parts), and the characteristic
+// polynomial of a 3 × 3 matrix is factored with the rational root theorem.
 
 import { Fraction, add, div, equals, formatFraction, fraction, isZero, mul, neg, parseEntry, sub } from "../matrix/fraction";
 import { FMat, FVec, ZERO, clearDenominators, matVec, rref } from "../matrix/linalg";
@@ -67,6 +67,12 @@ export function charPoly(A: FMat): Poly {
     return [det(A), neg(m), trace(A), F(-1)];
   }
   throw new Error("charPoly: only matrices up to 3 × 3");
+}
+
+/** p times the least common denominator of its coefficients, so that they are integers. */
+export function clearPolyDenominators(p: Poly): { factor: bigint; poly: Poly } {
+  const factor = p.reduce((l, x) => lcm(l, x.den), 1n);
+  return { factor, poly: p.map(x => mul(x, F(factor))) };
 }
 
 export function polyEval(p: Poly, x: Fraction): Fraction {
@@ -350,6 +356,16 @@ export function shiftTex(A: FMat, lambda = "\\lambda"): string {
 export type Kind = "evec" | "evalcheck" | "tri" | "poly2" | "vecs2" | "full2" | "repeated2" | "complex2" | "eig3";
 export const KINDS: Kind[] = ["evec", "evalcheck", "tri", "poly2", "vecs2", "full2", "repeated2", "complex2", "eig3"];
 
+/**
+ * How hard the numbers in a problem are (the sublevels of the practice path), for the 2 × 2 kinds
+ * poly2, vecs2, full2, repeated2, and complex2 (the other kinds use integers):
+ *   "integers": integer entries and eigenvalues;
+ *   "fraction-entries": some entries are halves, but the eigenvalues are integers;
+ *   "fractions": some eigenvalues are fractions (halves or thirds), so some entries are too; for
+ *     complex eigenvalues a ± bi, a or b is a half.
+ */
+export type Numbers = "integers" | "fraction-entries" | "fractions";
+
 export interface Problem {
   kind: Kind;
   A: FMat;
@@ -397,14 +413,19 @@ const offDiagonalNonzero = (M: FMat) => M.flatMap((row, i) => row.filter((x, j) 
 const isTriangular = (M: FMat) =>
   M.every((row, i) => row.every((x, j) => j >= i || isZero(x))) || M.every((row, i) => row.every((x, j) => j <= i || isZero(x)));
 
+/** A random 2 × 2 integer matrix with determinant ±2: U [1, 0; 0, 2] V, for random U and V with determinant ±1. */
+export function randomDet2(rng: Rng): FMat {
+  return matMul(matMul(randomUnimodular(2, rng), diag([1, 2])), randomUnimodular(2, rng));
+}
+
 /**
- * P J P⁻¹ for a random P with determinant ±1, with entries at most `maxEntry` and (for 2 × 2) not
- * triangular, so the problem isn't too easy. Null if no such matrix turns up.
+ * P J P⁻¹ for a random P (by default with determinant ±1), with entries at most `maxEntry` and
+ * (for 2 × 2) not triangular, so the problem isn't too easy. Null if no such matrix turns up.
  */
-export function similar(J: FMat, rng: Rng, maxEntry: number): FMat | null {
+export function similar(J: FMat, rng: Rng, maxEntry: number, randomP = () => randomUnimodular(J.length, rng)): FMat | null {
   const n = J.length;
   for (let attempt = 0; attempt < 300; attempt++) {
-    const P = randomUnimodular(n, rng);
+    const P = randomP();
     const A = matMul(matMul(P, J), inverse(P));
     if (maxAbs(A) > maxEntry) continue;
     if (n === 2 ? isTriangular(A) : offDiagonalNonzero(A) < 4) continue;
@@ -413,7 +434,9 @@ export function similar(J: FMat, rng: Rng, maxEntry: number): FMat | null {
   return null;
 }
 
-export const diag = (values: number[]): FMat => values.map((x, i) => values.map((_, j) => F(i === j ? x : 0)));
+export const diag = (values: number[]): FMat => diagOf(values.map(x => F(x)));
+export const diagOf = (values: Fraction[]): FMat => values.map((x, i) => values.map((_, j) => (i === j ? x : ZERO)));
+const isInteger = (x: Fraction) => x.den === 1n;
 
 /** A matrix with the given integer eigenvalues (a diagonalizable one), by retrying. */
 function withEigenvalues(rng: Rng, n: number, choose: () => number[], maxEntry: number): FMat {
@@ -423,7 +446,33 @@ function withEigenvalues(rng: Rng, n: number, choose: () => number[], maxEntry: 
   }
 }
 
-export function randomProblem(kind: Kind, rng: Rng = Math.random, size?: number): Problem {
+/**
+ * A 2 × 2 matrix with two different eigenvalues, with numbers as hard as `numbers` asks:
+ *   "integers": integer eigenvalues from −4 to 6 and integer entries;
+ *   "fraction-entries": integer eigenvalues from −3 to 5, and entries that include halves (from
+ *     P D P⁻¹ with det P = ±2, whose entries are halves when the eigenvalues differ by an odd number);
+ *   "fractions": eigenvalues p/d (d = 2 or 3) from about −2 to 3, not both integers.
+ * The eigenvectors (the columns of P) have small integer entries in every case.
+ */
+function distinct2(rng: Rng, numbers: Numbers): FMat {
+  if (numbers === "integers") return withEigenvalues(rng, 2, () => distinctInts(rng, 2, -4, 6), 9);
+  for (;;) {
+    if (numbers === "fraction-entries") {
+      const [a, b] = distinctInts(rng, 2, -3, 5);
+      if ((a - b) % 2 === 0) continue;
+      const A = similar(diag([a, b]), rng, 6, () => randomDet2(rng));
+      if (A && !A.flat().every(isInteger)) return A;
+    } else {
+      const d = rng() < 0.7 ? 2 : 3;
+      const [p, q] = distinctInts(rng, 2, -2 * d, 3 * d);
+      if (p % d === 0 && q % d === 0) continue;
+      const A = similar(diagOf([F(p, d), F(q, d)]), rng, 5);
+      if (A) return A;
+    }
+  }
+}
+
+export function randomProblem(kind: Kind, rng: Rng = Math.random, size?: number, numbers: Numbers = "integers"): Problem {
   switch (kind) {
     case "evec": {
       const n = size ?? (rng() < 0.6 ? 2 : 3);
@@ -462,19 +511,24 @@ export function randomProblem(kind: Kind, rng: Rng = Math.random, size?: number)
     case "poly2":
     case "vecs2":
     case "full2":
-      return { kind, A: withEigenvalues(rng, 2, () => distinctInts(rng, 2, -4, 6), 9) };
+      return { kind, A: distinct2(rng, numbers) };
     case "repeated2": {
-      const lambda = randInt(rng, -3, 4);
-      if (rng() < 0.2) return { kind, A: diag([lambda, lambda]) };
+      // With fractions: an odd number of halves, from −5/2 to 7/2.
+      const lambda = numbers === "fractions" ? F(2 * randInt(rng, -3, 3) + 1, 2) : F(randInt(rng, -3, 4));
+      if (rng() < 0.2) return { kind, A: diagOf([lambda, lambda]) };
       for (;;) {
-        const A = similar([[F(lambda), F(1)], [F(0), F(lambda)]], rng, 9);
+        const A = similar([[lambda, F(1)], [F(0), lambda]], rng, 9);
         if (A) return { kind, A };
       }
     }
     case "complex2": {
       for (;;) {
-        const a = randInt(rng, -3, 3), b = randInt(rng, 1, 3);
-        const C = fromInts([[a, -b], [b, a]]);
+        // With fractions: a and b in halves, not both integers.
+        const halves = numbers === "fractions";
+        const a = halves ? F(randInt(rng, -5, 5), 2) : F(randInt(rng, -3, 3));
+        const b = halves ? F(randInt(rng, 1, 5), 2) : F(randInt(rng, 1, 3));
+        if (halves && isInteger(a) && isInteger(b)) continue;
+        const C = [[a, neg(b)], [b, a]];
         if (rng() < 0.2) return { kind, A: C };
         const A = similar(C, rng, 9);
         if (A) return { kind, A };

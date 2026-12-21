@@ -16,7 +16,9 @@
 // finished.
 //
 // The practice path (common/practice.ts) goes from checking a given vector or number, through the
-// eigenvalues and eigenvectors of 2 × 2 matrices, to the eigenspaces of 3 × 3 matrices. The
+// eigenvalues and eigenvectors of 2 × 2 matrices, to the eigenspaces of 3 × 3 matrices. The 2 × 2
+// levels have sublevels (such as 4.1, 4.2, and 4.3) with harder numbers: integers, then fractions
+// among the entries, then fractions as eigenvalues (eigen_math.ts: Numbers). The
 // problem is saved in the URL (eigen_math.ts: encodeProblem), and the student's entries, hints, and
 // checks are saved in this browser for that problem.
 
@@ -28,7 +30,7 @@ import { byHandNote } from "../common/step_practice";
 import { Fraction, equals, formatFraction, isZero, mul, parseEntry } from "../matrix/fraction";
 import { FMat, FVec, isZeroVec, matVec, rref } from "../matrix/linalg";
 import {
-  F, Kind, KINDS, Problem, kindSizes, problemError, charPoly, colTex, decodeProblem, det, eigen2, eigenvalueOf, encodeProblem, fracTex, matTex,
+  F, Kind, KINDS, Numbers, Problem, kindSizes, clearPolyDenominators, problemError, charPoly, colTex, decodeProblem, det, eigen2, eigenvalueOf, encodeProblem, fracTex, matTex,
   parenTex, polyTex, randomProblem, rankOf, rationalEigen, shift, shiftTex, surdTex, trace, vecTex, Eigenspace,
   diagTermTex, prodTex, shiftName,
 } from "./eigen_math";
@@ -54,15 +56,23 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", 
 
 // ⋘──────── Stages of the practice path ────────⋙
 
-const STAGES: (Stage & { kind: Kind })[] = [
+// Levels 4 to 8 have sublevels with harder numbers. The first sublevel of each keeps the level's old
+// id, so progress saved before the sublevels still counts.
+const STAGES: (Stage & { kind: Kind; numbers?: Numbers })[] = [
   { id: "evec", kind: "evec", title: "Check an eigenvector", note: "Multiply Av and decide whether it is a multiple of v. If it is, the multiple is the eigenvalue." },
   { id: "evalcheck", kind: "evalcheck", title: "Check an eigenvalue", note: "Write A − λI and find its determinant: λ is an eigenvalue exactly when det(A − λI) = 0." },
   { id: "tri", kind: "tri", title: "Triangular matrices", note: "The eigenvalues of a triangular matrix are its diagonal entries." },
-  { id: "poly2", kind: "poly2", title: "Eigenvalues of a 2 × 2 matrix", note: "Find the characteristic polynomial det(A − λI) and its roots." },
-  { id: "vecs2", kind: "vecs2", title: "Eigenvectors of a 2 × 2 matrix", note: "The eigenvalues are given: for each one, solve (A − λI)x = 0." },
-  { id: "full2", kind: "full2", title: "Eigenvalues and eigenvectors", note: "The whole process for a 2 × 2 matrix: the characteristic polynomial, its roots, and an eigenvector for each root." },
-  { id: "repeated2", kind: "repeated2", title: "A repeated eigenvalue", note: "A 2 × 2 matrix with only one eigenvalue: find its eigenspace and decide whether the matrix is diagonalizable." },
-  { id: "complex2", kind: "complex2", title: "Complex eigenvalues", note: "The characteristic polynomial has no real roots: find the complex eigenvalues a ± bi." },
+  { id: "poly2", kind: "poly2", sublevel: 1, title: "Eigenvalues of a 2 × 2 matrix: integers", note: "Find the characteristic polynomial det(A − λI) and its roots. The entries and the eigenvalues are integers." },
+  { id: "poly2-fraction-entries", kind: "poly2", sublevel: 2, numbers: "fraction-entries", title: "Eigenvalues of a 2 × 2 matrix: fraction entries", note: "Find the characteristic polynomial det(A − λI) and its roots. Some entries are fractions, but the eigenvalues are integers." },
+  { id: "poly2-fractions", kind: "poly2", sublevel: 3, numbers: "fractions", title: "Eigenvalues of a 2 × 2 matrix: fraction eigenvalues", note: "Find the characteristic polynomial det(A − λI) and its roots. Some eigenvalues are fractions: multiply the polynomial by a common denominator to clear its fractions before factoring it." },
+  { id: "vecs2", kind: "vecs2", sublevel: 1, title: "Eigenvectors of a 2 × 2 matrix: integers", note: "The eigenvalues are given: for each one, solve (A − λI)x = 0. The entries and the eigenvalues are integers." },
+  { id: "vecs2-fractions", kind: "vecs2", sublevel: 2, numbers: "fractions", title: "Eigenvectors of a 2 × 2 matrix: fractions", note: "The eigenvalues are given: for each one, solve (A − λI)x = 0. Some entries and eigenvalues are fractions." },
+  { id: "full2", kind: "full2", sublevel: 1, title: "Eigenvalues and eigenvectors: integers", note: "The whole process for a 2 × 2 matrix: the characteristic polynomial, its roots, and an eigenvector for each root. The entries and the eigenvalues are integers." },
+  { id: "full2-fractions", kind: "full2", sublevel: 2, numbers: "fractions", title: "Eigenvalues and eigenvectors: fractions", note: "The whole process for a 2 × 2 matrix, where some entries and eigenvalues are fractions." },
+  { id: "repeated2", kind: "repeated2", sublevel: 1, title: "A repeated eigenvalue: integers", note: "A 2 × 2 matrix with only one eigenvalue: find its eigenspace and decide whether the matrix is diagonalizable. The entries and the eigenvalue are integers." },
+  { id: "repeated2-fractions", kind: "repeated2", sublevel: 2, numbers: "fractions", title: "A repeated eigenvalue: fractions", note: "A 2 × 2 matrix with only one eigenvalue, which is a fraction: find its eigenspace and decide whether the matrix is diagonalizable." },
+  { id: "complex2", kind: "complex2", sublevel: 1, title: "Complex eigenvalues: integers", note: "The characteristic polynomial has no real roots: find the complex eigenvalues a ± bi, where a and b are integers." },
+  { id: "complex2-fractions", kind: "complex2", sublevel: 2, numbers: "fractions", title: "Complex eigenvalues: fractions", note: "The characteristic polynomial has no real roots: find the complex eigenvalues a ± bi, where a or b is a fraction." },
   { id: "eig3", kind: "eig3", title: "Eigenspaces of a 3 × 3 matrix", note: "Given the characteristic polynomial, find the eigenvalues, a basis of each eigenspace, and whether the matrix is diagonalizable." },
 ];
 const CLEAN_TO_ADVANCE_STAGE = 2;
@@ -619,9 +629,15 @@ function usesFor(p: Problem, count: number, m: UseMakers): Use[][] {
 function buildBareSteps(p: Problem): Step[] {
   const A = p.A;
   const { roots, spaces } = rationalEigen(A);
+  // A characteristic polynomial with fractions: a hint to clear them first, as in 4λ² − 8λ + 3 = 0.
+  const cleared = clearPolyDenominators(charPoly(A));
+  const clearHint = cleared.factor === 1n ? [] : [
+    `The coefficients are fractions. Multiply both sides by ${cleared.factor} to clear them: ${$$(`${polyTex(cleared.poly)} = 0.`)} Then factor, or use the quadratic formula.`,
+  ];
   const eigenvaluesFrom2 = (prereqs: number[]) => stepEigenvalues(A, roots,
     [
       `The eigenvalues are the roots of ${$("\\det(A - \\lambda I) = 0")}. Factor the characteristic polynomial, or use the quadratic formula.`,
+      ...clearHint,
       `To factor it as ${$("(\\lambda - r)(\\lambda - s)")}, find two numbers \\(r\\) and \\(s\\) whose product is ${$(`\\det A = ${fracTex(det(A))}`)} and whose sum is ${$(`\\operatorname{tr} A = ${fracTex(trace(A))}`)}.`,
     ],
     $$(`${polyTex(charPoly(A))} = ${factoredTex(roots, false)} = 0`) + `<p>so the eigenvalue${roots.length === 1 || equals(roots[0], roots[roots.length - 1]) ? " is" : "s are"} ${roots.map((r, k) => $(`\\lambda${sub(k, roots.length)} = ${fracTex(r)}`)).join(" and ")}.</p>`,
@@ -784,7 +800,7 @@ export function setupPracticePage(hooks: PracticeHooks): void {
     customControls: [byId<HTMLDivElement>("ev-custom-controls")],
     progress: byId<HTMLElement>("ev-progress"),
     newProblem: () => newProblem(),
-    helpText: "Guided Learning is a series of levels, from easy to hard: checking a given vector or number, then finding eigenvalues, eigenvectors, and eigenspaces. Each level gives a new random problem of its kind each time. After two problems at a level with no hints, the page suggests the next level. To pick the kind of problem yourself, choose “Design your own problems” instead.",
+    helpText: "Guided Learning is a series of levels, from easy to hard: checking a given vector or number, then finding eigenvalues, eigenvectors, and eigenspaces. Each level gives a new random problem of its kind each time. Levels 4 to 8 have sublevels, such as 4.1, 4.2, and 4.3, with harder numbers at each: integers first, then fractions. After two problems at a level with no hints, the page suggests the next level. To pick the kind of problem yourself, choose “Design your own problems” instead.",
   });
 
   // ⋘──────── State ────────⋙
@@ -1153,7 +1169,7 @@ export function setupPracticePage(hooks: PracticeHooks): void {
     practice.setProblemStage(fromStage);
     steps = buildSteps(p);
     const code = encodeProblem(p);
-    const query = `${code}${fromStage === null ? "" : `&st=${fromStage + 1}`}`;
+    const query = `${code}${fromStage === null ? "" : `&st=${practice.stageParam(fromStage)}`}`;
     history.replaceState(null, "", `${location.pathname}?${query}${location.hash}`);
     if (remember) {
       seen.splice(seenIndex + 1);
@@ -1180,8 +1196,7 @@ export function setupPracticePage(hooks: PracticeHooks): void {
     seenIndex = index;
     const query = seen[index];
     const p = decodeProblem(query);
-    const st = Number(new URLSearchParams(query).get("st"));
-    if (p) load(p, true, Number.isInteger(st) && st >= 1 && st <= STAGES.length ? st - 1 : null, false);
+    if (p) load(p, true, practice.stageFromParam(new URLSearchParams(query).get("st")), false);
     updateNav();
   }
   prevButton.addEventListener("click", () => { if (seenIndex > 0) goTo(seenIndex - 1); });
@@ -1193,7 +1208,10 @@ export function setupPracticePage(hooks: PracticeHooks): void {
   // A random problem: from the stage in Guided Learning, or of the kind and size chosen in the
   // editor (as a starting point to edit) when designing problems.
   function randomNext(): void {
-    if (practice.mode() === "path") load(randomProblem(STAGES[practice.stage()].kind), false, practice.stage());
+    if (practice.mode() === "path") {
+      const stage = STAGES[practice.stage()];
+      load(randomProblem(stage.kind, Math.random, undefined, stage.numbers), false, practice.stage());
+    }
     else load(randomProblem(designKind(), Math.random, editorSize()), false, null);
   }
   // Called by common/practice.ts when the mode or stage changes. Designing problems starts from
