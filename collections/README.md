@@ -171,29 +171,13 @@ Levels are optional, and each has a `text`, an optional `context` (e.g., "metric
 Set `seo_title:` or `description:` (plain text, about 155 characters at most) in the front matter only to replace them on a particular page.
 
 **Background:** A definition may have an optional page-wide `background: |-`, shown under a "Background" heading above the levels, whichever level is selected; the levels then get a "Definition" heading.
-The background says what problem the term is for and describes the related, usually simpler, terms that the definition relies on or extends.
-It does not define the page's own term.
-- Describe each related term in one plain sentence, link it to its page, and introduce the terms in the order the story needs them, from basic to advanced.
-  A variant's background describes its parent term and the limitation the variant addresses (the unscented Kalman filter's background describes the Kalman filter).
-- A good shape: a familiar situation, the related terms it brings in, the obstacle, and then the page's term, named as the answer.
-  Keep it to a paragraph, or two at most.
-- Write for the page's lowest level, without notation or new symbols; readers at every level see it.
-- Every claim must be true as stated: give its conditions in plain words ("for linear systems with Gaussian noise"), or leave the claim to a property.
-- Do not repeat the other parts of the page: the definition goes in the levels, facts in the properties, variants and history in the notes, and comparisons on a distinction page (link it).
-- The background is its own unit for linking: a term mentioned in both the background and a level is linked in each.
-- Add a background only when the purpose of the term, or the vocabulary around it, is not clear from the lowest level's text.
+What a background says is described in the [Definitions Style Guide](/style-guide/definitions/#background).
 
 Claude's drafts of backgrounds are commented out under `# TODO(review): background drafted by Claude; review, then uncomment.`
 After uncommenting, run `scripts/link_dictionary_terms.py` on the file.
 
-**Rule:** Levels of one definition must agree wherever they both apply.
-A higher level may be more rigorous or more general, but must not contradict a lower level.
-Rival definitions (e.g., whether the natural numbers include 0) go in separate files.
+**Style:** How to write a definition (the defining sentence, agreement between levels, and what goes in the properties and notes) is described in the [Definitions Style Guide](/style-guide/definitions/) (`collections/_pages/definitions_style_guide.md`).
 What each level's reader knows, and what a level may assume, is described in [LEVELS.md](LEVELS.md).
-
-**Name objects instead of using pronouns:** When a definition names an object, refer to it by name, not by "it," "its," or "they."
-Write "A square matrix $A$ is called _symmetric_ if $A$ is equal to its transpose," not "A square matrix is called _symmetric_ if it is equal to its transpose."
-A pronoun is fine only when its antecedent is the nearest noun and cannot be mistaken (e.g., "its transpose" right after "$A$").
 
 **Plain-text `term`:** A definition's `term` must not start with math (`$...$`), because the definitions index groups terms by their first letter. Use Unicode instead (e.g., `L² inner product`) and put the math form in `synonyms`.
 
@@ -201,36 +185,9 @@ A pronoun is fine only when its antecedent is the nearest noun and cannot be mis
 The page header shows "opposite of" with a link to each antonym.
 List the pair on both pages.
 
-**Name the term:** Each level's `text` is a complete sentence that names the term being defined, in italics.
-Write "An _expression_ is a combination of ...," not "A combination of ...."
-Use `_term_` for italics, or `*term*` when the term contains math (e.g., `*class-$\mathcal{K}$*`).
-
-**Context first, when the term is about something else:** If the term is a property, part, quantity, or relation of some other object (compact, stable, the domain of a function, the rank of a matrix, the Jacobian determinant of $f$), first set up that object, then define the term: "Consider a function $f(x, y)$ that maps each point of the $xy$-plane to a new point in the plane.
-The _Jacobian determinant_ of $f$ is ...."
-If the term names a new kind of object (matrix, set, sequence, group, polynomial, metric space), define it directly, "A _matrix_ is a rectangular grid of numbers ...," because the setup would just be the definition itself, leaving the second sentence to say "A _matrix_ is such a grid."
-Set up one object, not a class: write "Consider a function $f$ from $\reals$ to $\reals$ whose graph is a straight line," not "Consider functions from $\reals$ to $\reals$ whose graphs are straight lines."
-The setup should give only the object's basic, unsurprising features; the defining condition comes in the next sentence.
-
-**Link other terms:** In the `background`, each level's `text` and `caveat`, each property, and the notes, link the first mention of another defined term to its page, e.g., `[metric space](/dictionary/definitions/metric-space)`.
-The URL is the file name, lowercased, with underscores replaced by hyphens.
-Do not link a term when it is used in an everyday sense (e.g., "a group of objects") or inside a longer term (e.g., "ball" inside "open ball").
-`python3 scripts/link_dictionary_terms.py` lists the first unlinked mentions of defined terms in definitions and distinctions, and `--write` links them.
-It skips math, existing links, italics, terms inside longer terms, and words that are often used in an everyday sense (its `AMBIGUOUS` list), so link those by hand.
+**Links:** Link the first mention of other defined terms (see [Link the first mention of other terms](/style-guide/definitions/#link-the-first-mention-of-other-terms)); `python3 scripts/link_dictionary_terms.py` lists unlinked mentions, and `--write` links them.
 Links to dictionary pages that are not generated, because they are unpublished or do not exist, are shown in red with a dashed underline (by `_plugins/dictionary_broken_links.rb`).
 Links to unpublished pages are red even in a local preview with `--unpublished`, where those pages are generated, so the preview shows which links will be broken on the live site.
-
-**Definition vs. properties vs. examples:** A level's `text` contains only the definition, plus remarks that clarify how to read it (e.g., "the choice of $\delta$ may depend on $x$").
-Analogies that explain the idea ("like the slope of a hill in the direction you walk") and notation (as in $\dot{x} = f(x)$) are fine, but particular instances of the term ("For example, $\sqrt{2}$ is algebraic ...", "such as a bowling ball") belong in the `_examples` collection, with the level of the definition they illustrate.
-Basic facts about the term go in the `properties` list instead, one fact per item: the main theorems, consequences, and equivalent characterizations ("Equivalently, ...").
-State each property briefly, without its explanation: reasons, setups, and worked consequences go in the notes.
-Other facts go in the notes: special cases and named variants (such as particular methods of a family), related terms (such as state feedback on the page for state), discrete-time or other versions, deeper or more specialized theorems, and applications and software.
-For example, "real symmetric matrices have real eigenvalues" is a property of symmetric matrices, not part of their definition.
-Properties do not describe or link examples: an example whose `is` (or `is_not`) names the term is already listed on the term's page.
-When a note or `why` needs an instance, link to an example file instead of writing out the example's details: "See [this example](/dictionary/examples/f-x-eq-e-minus-1-x-for-x-gt-0-f-x-eq-0-for-x-leq-0), whose Taylor series at $0$ is $0$."
-Do not put the example's full title in the link text: write "See [this example](/dictionary/examples/…).", optionally followed by a short clause with the one fact the sentence needs; the reasoning goes in the example's `why`.
-If no example file exists yet, create one (with the term in its `is`, `values`, and `why`) and link to it.
-The Markdown body is for notes: terminology, conflicting usages, and conventions.
-The layout puts the body under a "Notes" heading (`h2`), so when the notes have several substantial sections, separate them with `###` subheadings, such as "### Adjoints of unbounded operators" and "### Other meanings of "adjoint"".
 
 On a definition's page, examples and then properties are listed in their own sections after the definition.
 A property can instead be a map with `text` and `figure` (as in a level), to illustrate it with a figure below its text; the figure is shown on the definition's page, not in the collapsed list on a distinction's page.
@@ -320,8 +277,7 @@ If a definition has no version at the selected level, the nearest lower level is
 The reader's choice is remembered across pages.
 Without JavaScript, all levels are shown.
 
-**Where to put a `why`:** If the explanation is about one term alone (why this value or verdict holds), put it in the example file, under `why` and that term.
-Use a distinction's per-example `why` only for the contrast between the page's terms, and leave it out when there is no contrast to explain.
+**Where to put a `why`:** An explanation about one term alone goes in the example file (see [Explain one term in the example file](/style-guide/examples/#explain-one-term-in-the-example-file)); a distinction's per-example `why` is only for the contrast between the page's terms, and is left out when there is no contrast to explain.
 
 **Explanations (`why`) in distinctions:** Each example's `why` should stand on its own, without the table beside it.
 Name the example (e.g., "$3 + 2x$", "The Cantor function"), not "It," and say what it is and is not for this page's terms, with the reason for each verdict.
@@ -354,45 +310,17 @@ Give such an example a `definition` (the file name of the definition, without `.
 The example's page then says "Definition: Kalman filter," and wherever the example is listed, a "(definition)" link follows its title.
 The link is built from the file name, so it is shown as broken until the definition exists and is published.
 
-**Explanations (`why`) in examples:** Each `why` must stand on its own, because it can appear away from the example's title (e.g., in a definition's list of non-examples).
-Open with a sentence that names the example and gives the verdict or value, not "It," "They," or "This": "A battery is not passive, because it supplies energy on its own," not "It supplies energy on its own."
-Later sentences may use pronouns.
+**Style:** How to write an example (titles, descriptions, verdicts, values, and `why` entries) is described in the [Examples Style Guide](/style-guide/examples/) (`collections/_pages/examples_style_guide.md`).
 
-**Non-examples:** List a term in an example's `is_not` only when the example may be mistaken for an instance of the term (the perimeter of a rectangle is not its area; the $2$ in $x^2$ is not a coefficient), and say why in `why`.
-Non-examples are listed beneath the examples of each definition.
-
-**Each example must stand on its own.** Its `title` and `description` must make sense on its own page and in a definition's list of examples, without the distinction that uses it.
-Write "A gust of wind hitting a quadcopter drone," not "A gust of wind" under a note saying that every row is about a drone.
+Non-examples (terms in `is_not`) are listed beneath the examples of each definition.
 
 **Levels:** On a distinction page, examples above the level selected in the level switcher are hidden, with a note saying how many are hidden.
-Choose the level from the example itself and its verdicts: $\mathbb{Q}$ is a high-school example even in a table with graduate terms, but the Cantor function is not elementary.
 
-**Large objects:** When the full object or statement is too large for the title, such as the entries of a matrix or the statement of a theorem, give the title a short name ("The $3 \times 4$ matrix of ones") and put the object in `detail`, in Markdown: a statement in words, or a matrix as a display equation (e.g., `detail: '$$\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}$$'`).
+**Detail:** A `detail` holds an object too large for the title, in Markdown: a statement in words, or a matrix as a display equation (e.g., `detail: '$$\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}$$'`).
 It is shown below the title on the example's page and in the by-example layout of distinctions.
 
-**Short titles for complicated setups:** When an example needs a system, a cost, and constraints, the title names the kind of example in words, with no formulas, and the `description` gives the setup, starting with the system.
-For example, the title "Linear model predictive control with input bound" has the description "Consider the linear system $\vect{x}_{k+1} = A \vect{x}_k + B u_k$ with a scalar input $u_k$ and the input bound $\abs{u_k} \leq 1$. At each time $k$, the controller minimizes …", instead of the title "Model predictive control of $\vect{x}_{k+1} = A \vect{x}_k + B u_k$ with a quadratic cost and the input bound $\abs{u_k} \leq 1$".
-
-**Name the action:** When an example is an action, such as appending, prepending, or inserting, the title says what is done, e.g., "Prepending $4$ to $(1, 2, 3)$ produces $(4, 1, 2, 3)$," not "$(1, 2, 3)$ and $4$ give $(4, 1, 2, 3)$."
-Describe the action in plain words when its name would answer the question the example asks.
-
-**No explanations in values:** A value states only the answer, such as `'$d(p, q) = 1$'` or `'None'`, with its units if any.
-Put reasons (e.g., "since $p \neq q$," "because $A$ is not square") in `why` under the same term, even when they are short.
-
-**No calculations in values:** A value is the final answer only, with no intermediate steps, but it may give alternative forms of the answer, such as an exact value and its decimal approximation: `'$\sigma^2 = 1/150 \approx 0.0067$ m$^2$'`, not `'$\frac{0.1^2 + 0^2 + 0.1^2}{3} \approx 0.0067$ m$^2$'`.
-Put the calculation in `why`, under the same term, as a display equation when it is long.
-
-**Show what is calculated:** Write each value as the name of the quantity being computed, then its result, e.g., `'$A \cup B = \lbrace 1, 2, 3, 4 \rbrace$'`, `'$\inf S = 0$'`, or `'$\lim_{n \to \infty} a_n$ does not exist'`, not just `'$\lbrace 1, 2, 3, 4 \rbrace$'`.
-Name the object in the example's title (e.g., "$f(x, y) = (2x, 3y)$" or "The sequence $a_n = 1/n$") so that the values can refer to it.
-A value may be plain prose when no standard notation fits (e.g., "Its four edges").
-
-**Display the defining equation:** In a definition, put the defining equation or condition in a display equation (its own paragraph, `$$...$$`), even if it would fit inline, e.g., "The _infinity norm_ of $x$ is the largest absolute value of its entries," followed by `$$\norm{x}_{\infty} = \max_i \abs{x_i}.$$`
-When the display restates the preceding words in symbols, end the words with a colon ("…the largest absolute value of its entries:"); when it continues the sentence, such as the condition after "if, for all $x$,", use a comma.
-Keep minor or illustrative equations inline, such as "as in $\dot{x} = f(x)$."
-In prose (level texts, properties, notes, and `why`), put a matrix with more than two rows in its own display equation, not inline; a `$$...$$` in the middle of a sentence renders inline and squeezes tall matrices into the line.
+**Tall matrices:** In prose (level texts, properties, notes, and `why`), put a matrix with more than two rows in its own display equation, not inline; a `$$...$$` in the middle of a sentence renders inline and squeezes tall matrices into the line.
 Titles and `values` may keep such matrices inline.
-
-**Lists of conditions:** When a definition has two or more conditions, list them as a numbered list, one condition per item, ending all but the last with a comma and the second-to-last with ", and".
 
 **Math macros:** Write sets as `\setdef{1, 2, 3}` (not `\{ \}`, which kramdown turns into plain braces, or `\lbrace \rbrace`), the natural numbers and the real numbers as `\nats` and `\reals`, norms as `\norm{x}`, absolute values as `\abs{x}`, inner products as `\ip{x}{y}`, differentials as `\dx`, `\dy`, `\dz`, `\dt`, or `\diff{u}` (for other variables, such as `\diff{\mu}`) with no `\,` before them, since the macro adds that space, indexed families as `\family{A_i}_{i \in I}` (reader-selectable: $(A_i)_{i \in I}$ or $\{A_i\}_{i \in I}$), complex conjugates as `\conj{z}` (or `\conjOf{z + w}` for a compound argument), closures as `\closure{A}` (or `\closureOf{[0, 1)}`), set differences as `A \setdiff B`, and the domain of an operator as `\dom D` (defined in `assets/js/mathjax_config.js`).
 Use `\norm` for vectors, such as the state $x \in \reals^n$, and `\abs` only for numbers.

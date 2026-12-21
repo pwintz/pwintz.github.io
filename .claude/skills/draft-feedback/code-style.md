@@ -28,8 +28,8 @@ Each line: **rule name**: what to check (source).
 - **$$ for \\**: math containing `\\` (matrices, cases) uses `$$…$$` (mem: double-dollar-for-matrices-in-markdown).
 - **No \color in page text**: \color only inside figures and their boxes (mem: no-color-in-definition-text).
 - **Plain TeX on dictionary pages**: no `\_` escapes in inline math on /dictionary/ pages (mem: dictionary-inline-math).
-- **Italic term with math**: `*term*` instead of `_term_` when the term contains math (README "Name the term").
+- **Italic term with math**: `*term*` instead of `_term_` when the term contains math (Definitions Style Guide "Each level names the term").
 
 ## Links
-- **Link format**: `[term](/dictionary/definitions/<slug>)`, slug = file name lowercased with `_` → `-` (README "Link other terms").
+- **Link format**: `[term](/dictionary/definitions/<slug>)`, slug = file name lowercased with `_` → `-` (Definitions Style Guide "Link the first mention of other terms").
 - **Link script**: run `python3 scripts/link_dictionary_terms.py FILE…` on new pages, then drop wrong-sense links (mem: run-link-script-on-new-pages).
