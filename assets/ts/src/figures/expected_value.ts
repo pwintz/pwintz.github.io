@@ -65,13 +65,13 @@ export function toHundredths(ps: number[]): number[] {
 export const expectedFromHundredths = (ks: number[], us: number[]) => ks.reduce((acc, k, i) => acc + k * us[i], 0) / 100;
 
 /** The table of values and probabilities, and the sum that works out E[X], in TeX, with the column and term of `chosen` in `color`. */
-export function barsCalc(ks: number[], us: number[], chosen: number, color: (tex: string) => string): string[] {
+export function barsCalc(ks: number[], us: number[], chosen: number, color: (tex: string) => string, meanColor: (tex: string) => string = t => t): string[] {
   const p = (u: number) => fixed(u / 100);
   const mark = (i: number, tex: string) => (i === chosen ? color(tex) : tex);
   const table = `\\begin{array}{r|${"c".repeat(ks.length)}} k & ${ks.map((k, i) => mark(i, String(k))).join(" & ")} \\\\ \\hline `
     + `P(X = k) & ${us.map((u, i) => mark(i, p(u))).join(" & ")} \\end{array}`;
   const terms = ks.map((k, i) => mark(i, `${k}(${p(us[i])})`)).join(" + ");
-  return [table, `\\mathbb{E}[X] = ${terms}`, `\\phantom{\\mathbb{E}[X]} = ${fixed(expectedFromHundredths(ks, us))}`];
+  return [table, `${meanColor("\\mathbb{E}[X]")} = ${terms}`, `\\phantom{\\mathbb{E}[X]} = ${fixed(expectedFromHundredths(ks, us))}`];
 }
 
 /** A dashed line at x = m up to `top`, on a small triangle under the axis (a fulcrum), with its label. */
@@ -120,7 +120,9 @@ export const expectedValueBars: Widget = env => {
   });
 
   return () => {
-    showCalc(env, barsCalc(ks, us, chosen, t => texColor(CHOSEN, t)), "bottom-left");
+    // Space between the table of values and the calculation of E[X] below it.
+    env.calc.classList.add("dict-figure__calc--spaced");
+    showCalc(env, barsCalc(ks, us, chosen, t => texColor(CHOSEN, t), t => texColor(MEAN, t)), "bottom-left");
     showInstruction(env, dragged ? "" : "Drag a bar up or down.", "top-right");
     const s = begin2D(env), rect = canvasRect(s, 4, env.calc);
     // Room on the left for the probabilities, and below the axis for the values and the fulcrum.

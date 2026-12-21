@@ -112,6 +112,18 @@ Dark red and violet are not in the Okabe–Ito palette, so follow these rules wh
   Draw the other objects of the figure in neutral colors (such as the figure ink) or in blue.
 - Give the combination its own label (such as "Their sum"), because readers who can't tell red from green may not see violet as a mix.
 
+### Objects made from another object: green
+
+When a figure shows an object and another object made from it, draw the first object in blue and the object made from it in bluish green.
+Examples are a set and its [convex hull](/dictionary/definitions/convex-hull), [closure](/dictionary/definitions/closure), [interior](/dictionary/definitions/interior), or [span](/dictionary/definitions/span), or another set defined as the [smallest](/dictionary/definitions/smallest-set) or [largest](/dictionary/definitions/largest-set) set with a property.
+Bluish green sits next to blue in hue, so the colors say that the two objects belong together, while a contrasting color such as vermillion says that the objects are unrelated.
+For example, on the [convex hull](/dictionary/definitions/convex-hull) page, the points of $S$ are blue and their convex hull is bluish green.
+
+- Don't use sky blue for the object made from a blue object: sky blue is too close to blue to tell the two apart.
+- Keep contrasting colors for two objects that are independent of each other, such as a cone $K$ and its dual cone $K^{\ast}$, which overlap and must be told apart.
+- When several objects are made from the same object, such as its convex, conical, and affine hulls, they must be told apart from each other, so give them the next colors in the palette.
+- In a key, list the object above the objects made from it, such as $S$ above "convex hull of $S$" (in `plane` figures, `key_order: 1` on the object made from $S$ moves it down the key while still drawing it under the points).
+
 ### Text in data colors
 
 Thin lines and small text need more contrast than filled regions.
@@ -296,4 +308,5 @@ The "yes" and "no" marks are bold and are written as words or symbols, so they c
 5. Are supporting objects (axes, grids, subspaces) neutral?
 6. Is text drawn in orange, sky blue, or yellow replaced by a darker color?
 7. Do status colors (green, red, amber) appear only in the interface, not in the figure's data?
-8. Do the stylesheets use the Sass variables above (or, in a tool page's `<style>` block, their `--tool-…` custom properties) instead of copied hex values?
+8. Is an object made from another object (such as a hull of a set) bluish green next to the blue object it comes from, and listed below it in the key?
+9. Do the stylesheets use the Sass variables above (or, in a tool page's `<style>` block, their `--tool-…` custom properties) instead of copied hex values?

@@ -6,10 +6,11 @@ import { Corner, FigureEnv, addButton } from "./widget";
 
 /**
  * Calls `step(dt)` (dt in seconds) once per animation frame, and redraws, while the figure is on screen and not
-^ * paused. A button in the figure's control panel beside the canvas (or over the `corner` of the canvas, if given) pauses and plays. Readers who ask
- * for reduced motion start paused.
+ * paused. A button in the figure's control panel beside the canvas (or over the `corner` of the canvas, if given) pauses and plays. Readers who ask
+ * for reduced motion start paused. With `pauseButton: false`, the animation has no button and just plays, except for
+ * readers who ask for reduced motion, who still get the button (as "Play") so that they can start it.
  */
-export function addAnimation(env: FigureEnv, step: (dt: number) => void, corner?: Corner): { paused(): boolean } {
+export function addAnimation(env: FigureEnv, step: (dt: number) => void, corner?: Corner, o: { pauseButton?: boolean } = {}): { paused(): boolean } {
   let paused = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   let visible = false, frame = 0, last = 0;
   const tick = (now: number) => {
@@ -25,6 +26,12 @@ export function addAnimation(env: FigureEnv, step: (dt: number) => void, corner?
     if (!frame && !paused && visible) frame = requestAnimationFrame(tick);
     if (paused || !visible) last = 0;
   };
+  new IntersectionObserver(entries => {
+    visible = entries.some(e => e.isIntersecting);
+    if (!visible && frame) { cancelAnimationFrame(frame); frame = 0; }
+    schedule();
+  }).observe(env.figure);
+  if (o.pauseButton === false && !paused) return { paused: () => paused };
   const button = addButton(env, paused ? "Play" : "Pause", () => {
     paused = !paused;
     button.textContent = paused ? "Play" : "Pause";
@@ -36,11 +43,6 @@ export function addAnimation(env: FigureEnv, step: (dt: number) => void, corner?
     button.dataset.corner = corner;
     env.canvas.parentElement!.append(button);
   }
-  new IntersectionObserver(entries => {
-    visible = entries.some(e => e.isIntersecting);
-    if (!visible && frame) { cancelAnimationFrame(frame); frame = 0; }
-    schedule();
-  }).observe(env.figure);
   return { paused: () => paused };
 }
 

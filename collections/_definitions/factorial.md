@@ -1,18 +1,24 @@
 ---
-published: false
 title: Factorial
 term: factorial
 applies_to: whole numbers
 synonyms: ['$n!$']
 levels:
-  elementary:
+  high-school:
     text: |-
-      The _factorial_ of a positive whole number $n$, written $n!$, is the product of the [whole numbers](/dictionary/definitions/whole-numbers) from $1$ to $n$:
-
+      For each positive [whole number](/dictionary/definitions/whole-numbers) $n$, the _factorial_ of $n$ is defined as 
+      
       $$n! = 1 \cdot 2 \cdot 3 \cdots n.$$
 
+      That is, $n!$ is the product of the [whole numbers](/dictionary/definitions/whole-numbers) from $1$ to $n$. 
+
       For example, $4! = 1 \cdot 2 \cdot 3 \cdot 4 = 24$.
-  high-school:
+    figure:
+      widget: factorial
+      params:
+        n: 4
+      alt: "n factorial, with a box to type n, and the calculation of n factorial as the product of the whole numbers from 1 to n, and its value."
+  undergraduate:
     text: |-
       The _factorial_ $n!$ of a nonnegative [integer](/dictionary/definitions/integer) $n$ is defined recursively.
       The base case is

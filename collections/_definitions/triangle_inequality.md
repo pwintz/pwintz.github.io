@@ -1,4 +1,5 @@
 ---
+# TODO (Claude): Add figures
 title: Triangle Inequality
 term: triangle inequality
 applies_to: norms and metrics
@@ -6,11 +7,11 @@ levels:
   elementary:
     text: |-
       Consider a triangle that has sides with lengths $A$, $B$, and $C$.
-      The _triangle inequality_ states that 
-      
-      $$A + B \leq C$$
-      
-      That is, sum of any two sides of a triangle is less than the other side.
+      The _triangle inequality_ states that
+
+      $$C \leq A + B.$$
+
+      That is, each side of a triangle is at most as long as the other two sides put together.
 
     # So walking straight from one corner to another is no longer than walking there through the third corner.
   high-school:
@@ -52,6 +53,10 @@ properties:
     This calculation is for a real [inner product space](/dictionary/definitions/inner-product-space).
   - |-
     For the [Euclidean norm](/dictionary/definitions/euclidean-norm), equality holds if and only if one of $\vect{x}$ and $\vect{y}$ is a nonnegative multiple of the other, so that the "triangle" is flat, otherwise strict inequality is achieved.
-
-  # Todo: Mention the pythagorean theorem as related result.
 ---
+The Pythagorean theorem is a related result about the same triangle: if $\vect{x}$ and $\vect{y}$ are [orthogonal](/dictionary/definitions/orthogonal-vectors), then
+
+$$\norm{\vect{x} + \vect{y}}^2 = \norm{\vect{x}}^2 + \norm{\vect{y}}^2.$$
+
+For a right triangle, the triangle inequality says only that the hypotenuse $\vect{x} + \vect{y}$ is no longer than the two legs together, but the Pythagorean theorem gives its exact length.
+See [this example](/dictionary/examples/pythagorean-theorem).

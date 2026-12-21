@@ -28,6 +28,17 @@
 // `discrete: true` draws a sequence instead: a dot at each integer from `from` to `to`, such as
 // `{ f: "1/n", from: 1, to: 12, discrete: true }` with `var: n`. The pointer over a term shows its value.
 //
+// `sliders` are numbers in the formulas that the reader sets with sliders, such as the constants of a family of
+// functions. A point's `at` may then be formulas of them too, such as a point that follows the midpoint of a curve:
+//
+//   sliders:
+//     - { name: L, tex: L, min: 0.5, max: 3, value: 1 }   # `name` (letters only) in the formulas; `tex` on the slider
+//     - { name: c, tex: 'x_0', min: -3, max: 3, value: 0 } # (default: the name); `step` (default 0.1)
+//   curves:
+//     - { f: "L/(1 + exp(-k (x - c)))" }
+//   points:
+//     - { at: ["c", "L/2"] }
+//
 // `key` (TeX) on a curve or a segment names it in a key in a corner of the figure. Pointing at a part, in the plot or in
 // the key, highlights it in both, such as the two parts of the topologist's sine curve.
 //
@@ -73,14 +84,18 @@
 //
 //   probe:
 //     at: 1.5                     # where x starts
-//     name: 'x_0'                 # (TeX) x's name in the box and beside the axis (default: the variable's name)
+//     name: 'x_0'                 # (TeX) x's name, beside it on the axis with its value (default: the variable's name)
 //     from: 0                     # (optional) the smallest and the largest x (default: the edges of the plot)
 //     to: 10
-//     values:                     # the box's lines after "x_0 = 1.50", each a curve's value at x (with a dot on its
+//     values:                     # the box's lines, each a curve's value at x (with a dot on its
 //       - { curve: 0, tex: 'T(x_0)' }   # graph) or a formula's value, such as the ratio of two curves; `suffix` (TeX)
 //       - { f: "1/x", tex: '1/x_0' }    # goes after the number, such as '\leq \pi'
 //     digits: 2                   # decimals (default 2); x moves in steps of `snap` (default: 10^-digits)
 //     hint: Drag <i>x</i>         # (HTML) the instruction shown until the reader drags x (default: "Drag" and the name)
+//     overlay: true               # the box over the plot, in a corner that the graphs stay out of, instead of above it
+//
+// An @ in a value's `tex` is x's value, in parentheses when it is negative (unless the @ is already in parentheses),
+// to show the value put into a formula: tex: '\sigma(@) = \frac{1}{1 + e^{-@}}' gives σ(1.00) = 1/(1 + e^(−1.00)) = 0.73.
 //
 // `choices` (see ../dictionary_figures.ts) draws one of several versions of the figure, chosen with buttons above the
 // plot, such as a function of each kind that the page tells apart:
@@ -93,8 +108,9 @@
 import { enableDrag } from "../common/drag_points";
 import { DARK_RED, OKABE_ITO } from "../common/scene3d";
 import { addAnimation } from "./animation";
-import { Fn, parseFormula } from "./expression";
+import { Fn, parseFormula, parseFormulaIn } from "./expression";
 import { distanceToPolyline } from "./geometry";
+import { addMathSlider } from "./kit";
 import { seeded } from "./matched_filter";
 import { Plot2D, canvasRect, equalRanges, stepFor } from "./plot2d";
 import {
@@ -106,11 +122,12 @@ interface CurveSpec {
   f: string; from?: number; to?: number; ends?: string; label?: string; label_at?: number;
   same?: boolean; color?: number; dash?: boolean; samples?: number; discrete?: boolean; key?: string; width?: number;
 }
-interface PointSpec { at: [number, number]; open?: boolean; color?: number; label?: string; label_side?: string; key?: string }
+interface PointSpec { at: [number | string, number | string]; open?: boolean; color?: number; label?: string; label_side?: string; key?: string }
 interface ChordSpec { curve?: number; at: [number, number]; names?: [string, string]; color?: number; lambda?: boolean }
 interface SegmentSpec { from: [number, number]; to: [number, number]; color?: number; dash?: boolean; key?: string; width?: number }
+interface SliderSpec { name: string; tex?: string; min: number; max: number; value: number; step?: number }
 interface ProbeValue { curve?: number; f?: string; tex: string; suffix?: string }
-interface ProbeSpec { at: number; name?: string; from?: number; to?: number; values?: ProbeValue[]; digits?: number; snap?: number; hint?: string }
+interface ProbeSpec { at: number; overlay?: boolean; name?: string; from?: number; to?: number; values?: ProbeValue[]; digits?: number; snap?: number; hint?: string }
 interface SampleSpec {
   n?: number; curve?: number; names?: [string, string]; color?: number; point_color?: number; keys?: [string, string]; seed?: number;
 }
@@ -241,9 +258,27 @@ export const functionPlot: Widget = env => {
   const specs = (p.curves as CurveSpec[] | undefined) ?? [];
   const points = (p.points as PointSpec[] | undefined) ?? [];
   const segments = (p.segments as SegmentSpec[] | undefined) ?? [];
+  // The sliders' numbers, after x, in the values that every formula reads.
+  const sliders = (p.sliders as SliderSpec[] | undefined) ?? [];
+  const vars = [v, ...sliders.map(sl => sl.name)];
+  const varValues = [0, ...sliders.map(sl => Number(sl.value))];
+  const formula = (src: string): Fn => {
+    const g = parseFormulaIn(src, vars);
+    return x => { varValues[0] = x; return g(varValues); };
+  };
+  sliders.forEach((sl, i) => {
+    addMathSlider(env, value => `${sl.tex ?? sl.name} = ${fixed(value, (sl.step ?? 0.1) < 0.1 ? 2 : 1)}`,
+      { min: sl.min, max: sl.max, step: sl.step ?? 0.1, value: Number(sl.value) }, value => { varValues[i + 1] = value; });
+  });
+  // A point's coordinates, which may be formulas of the sliders' numbers.
+  const coordinate = (c: number | string): number => {
+    if (typeof c === "number") return c;
+    try { return formula(c)(0); } catch (e) { console.warn(`Function plot: ${(e as Error).message}`); return NaN; }
+  };
+  const pointAt = (pt: PointSpec): [number, number] => [coordinate(pt.at[0]), coordinate(pt.at[1])];
   const curves = specs.map(c => {
     try {
-      return { spec: c, f: parseFormula(c.f, v) };
+      return { spec: c, f: formula(c.f) };
     } catch (e) {
       console.warn(`Function plot: ${(e as Error).message}`);
       return { spec: c, f: (() => NaN) as Fn };
@@ -266,7 +301,7 @@ export const functionPlot: Widget = env => {
       if (spec.discrete) return integersIn(a, b).map(f);
       return Array.from({ length: 401 }, (_, i) => f(a + ((b - a) * i) / 400));
     }),
-    ...points.map(pt => pt.at[1]),
+    ...points.map(pt => pointAt(pt)[1]),
   ]);
 
   // Zooming in on the y-axis: the number of times stretched by the zoom factor (`level`), and the level shown, which
@@ -387,7 +422,7 @@ export const functionPlot: Widget = env => {
     let f: Fn = () => NaN;
     if (pv.curve !== undefined && curves[pv.curve]) f = curves[pv.curve].f;
     else if (pv.f !== undefined) {
-      try { f = parseFormula(pv.f, v); } catch (e) { console.warn(`Function plot: ${(e as Error).message}`); }
+      try { f = formula(pv.f); } catch (e) { console.warn(`Function plot: ${(e as Error).message}`); }
     }
     return { spec: pv, f };
   });
@@ -410,7 +445,7 @@ export const functionPlot: Widget = env => {
     const zoomed = zoom ? zoomRange(fullRange, at, Math.pow(factor, shown)) : fullRange;
     const s = env.scene;
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
-    const rect = hasKey || probe ? canvasRect(s, 4, env.key, probe ? env.calc : null) : canvasRect(s);
+    const rect = hasKey || probe ? canvasRect(s, 4, env.key, probe && !probe.overlay ? env.calc : null) : canvasRect(s);
     // The ranges shown: as asked for, or wider for equal scales.
     const [xRange, yRange] = p.equal === true ? equalRanges(xAsked, zoomed, rect.w, rect.h) : [xAsked, zoomed];
     const plot = new Plot2D(s, chord?.lambda ? canvasRect(s, 4, env.key, env.calc) : rect, xRange, yRange);
@@ -511,10 +546,11 @@ export const functionPlot: Widget = env => {
       plot.dot(x, axisY, 6.5, color);
       const [, fy] = plot.px(x, far);
       probeSpan = [hx, Math.min(hy, fy), Math.max(hy, fy)];
-      // x's name on the side of the axis away from the graphs.
-      const name = probe?.name ?? vTex;
+      // x's name and value ("x = 1.50") on the side of the axis away from the graphs, by x itself, not in the box.
+      const name = probe?.name ?? vTex, value = probeX.toFixed(probeDigits);
       const below = far >= axisY;
-      plot.label({ text: name, tex: name }, x, axisY, color, [[hx, hy, 0, below ? 1 : -1], [hx, hy, 0, below ? -1 : 1]], pointGap(s, 6.5));
+      plot.label({ text: `${name} = ${value.replace("-", "−")}`, tex: `${name} = ${value}` }, x, axisY, color,
+        [[hx, hy, 0, below ? 1 : -1], [hx, hy, 0, below ? -1 : 1]], pointGap(s, 6.5));
     };
     plot.clipped(() => {
       curves.forEach((_, i) => { if (`curve-${i}` !== hovered) drawCurve(i); });
@@ -568,7 +604,7 @@ export const functionPlot: Widget = env => {
     }
     tips?.update();
     if (chord && chordCurve && chordAt) drawChord(chord, chordAt, colors[chord.curve ?? 0]);
-    for (const pt of points) plot.dot(pt.at[0], pt.at[1], 4.5, PLOT_COLORS[(pt.color ?? 0) % PLOT_COLORS.length], pt.open === true);
+    for (const pt of points) plot.dot(...pointAt(pt), 4.5, PLOT_COLORS[(pt.color ?? 0) % PLOT_COLORS.length], pt.open === true);
     if (probe) drawProbe(plot);
     // The names of the points, after the graphs, keeping clear of them.
     if (points.some(pt => pt.label)) {
@@ -581,7 +617,7 @@ export const functionPlot: Widget = env => {
       });
     }
     for (const pt of points) {
-      if (pt.label) plot.pointLabel({ text: pt.label, tex: pt.label }, pt.at[0], pt.at[1], PLOT_COLORS[(pt.color ?? 0) % PLOT_COLORS.length], 4.5, pt.label_side);
+      if (pt.label) plot.pointLabel({ text: pt.label, tex: pt.label }, ...pointAt(pt), PLOT_COLORS[(pt.color ?? 0) % PLOT_COLORS.length], 4.5, pt.label_side);
     }
     // The names of the curves, beside their graphs.
     curves.forEach(({ spec, f }, i) => {
@@ -620,13 +656,15 @@ export const functionPlot: Widget = env => {
     if (probe) {
       const name = probe.name ?? vTex, d = probeDigits;
       const [lo, hi] = probeRange(probe, xRange);
-      // The values keep the width of the widest number in view (and grow past it only for a value off the plot).
+      // The values keep the width of the widest number in view (and grow past it only for a value off the plot). x's
+      // own value is beside it on the axis.
       const wide = (u: number) => steadyFixedTex(u, Math.min(lo, yRange[0]), Math.max(hi, yRange[1]), d);
       showCalc(env, [
-        `${name} = ${steadyFixedTex(probeX, lo, hi, d)}`,
         ...probeValues.map(({ spec, f }) => {
           const y = f(probeX);
-          return Number.isFinite(y) ? `${spec.tex} = ${wide(y)}${spec.suffix ? ` ${spec.suffix}` : ""}` : `${spec.tex} \\text{ is undefined}`;
+          // In a formula, the number at its own width (padding would open gaps in the formula).
+          const tex = substituteProbe(spec.tex, fixed(probeX, d).replace("−", "-"), probeX < 0);
+          return Number.isFinite(y) ? `${tex} = ${wide(y)}${spec.suffix ? ` ${spec.suffix}` : ""}` : `${tex} \\text{ is undefined}`;
         }),
       ]);
       if (!probeDragged) {
@@ -639,6 +677,15 @@ export const functionPlot: Widget = env => {
     showReadout(env, "");
   };
 };
+
+/**
+ * A probe value's TeX with each @ replaced by x's value (TeX), in parentheses when x is negative, unless the @ is
+ * already between parentheses: \sigma(@) and e^{-@} become \sigma(-2.00) and e^{-(-2.00)}.
+ */
+export function substituteProbe(tex: string, value: string, negative: boolean): string {
+  return tex.replace(/(\()?@(\))?/g, (_m, open?: string, close?: string) =>
+    open && close ? `(${value})` : `${open ?? ""}${negative ? `(${value})` : value}${close ?? ""}`);
+}
 
 /** The values that a probe's x can take: its `from` and `to`, within the x-range shown. */
 export function probeRange(probe: { from?: number; to?: number }, xRange: [number, number]): [number, number] {

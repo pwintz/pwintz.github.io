@@ -1,5 +1,4 @@
 ---
-published: false
 title: Geometric Distribution
 term: geometric distribution
 applies_to: random variables

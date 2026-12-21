@@ -20,7 +20,7 @@ levels:
         # The points stay below the key.
         drag_within: [[-1.9, -1.9], [1.9, -1.9], [1.9, 1.35], [0.55, 1.35], [0.55, 1.9], [-1.9, 1.9]]
         shapes:
-          - { hull: [a, b], kind: conic, color: 1, key: '\text{conical hull of } S' }
+          - { hull: [a, b], kind: conic, color: 2, key: '\text{conical hull of } S', key_order: 1 }
           - { point: [0, 0], name: o, color: 6, label: 'origin', words: true, label_side: "sw" }
           - { point: [1.5, 0.4], name: a, drag: true, away_from: o, key: 'S' }
           - { point: [0.4, 1.1], name: b, drag: true, away_from: o }

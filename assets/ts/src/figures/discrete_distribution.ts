@@ -14,11 +14,13 @@
 //   k:        the value whose probability is worked out (default 3, or 1 for a Bernoulli distribution).
 //   mean:     true to mark the mean and work it out (default false).
 //   fixed:    true for an example about one distribution: no sliders for its parameters (k can still be chosen).
+//   summary:  true for a sentence that says what the chosen bar means, such as "The probability that the event
+//             happens twice in one unit of time is P(X = 2) ≈ 27%." (default false).
 
 import { OKABE_ITO, gridStep, tickLabel, ticks } from "../common/scene3d";
 import { binomialCoefficient } from "./binomial_coefficient";
 import { AXIS_COLOR, GRID_COLOR, Plot2D, canvasRect } from "./plot2d";
-import { HoverTips, Widget, addSlider, fixed, mathLabel, showCalc, smallSciTex, steadyTex, texColor, texNumber, showReadout } from "./widget";
+import { HoverTips, Widget, addSlider, controlsAbove, fixed, mathLabel, smallSciTex, steadyTex, texColor, texHTML, texNumber, showReadout } from "./widget";
 
 export type Dist = "binomial" | "bernoulli" | "geometric" | "poisson";
 export interface DistParams { n: number; p: number; lambda: number }
@@ -47,20 +49,43 @@ export function meanOf(dist: Dist, o: DistParams): number {
   return dist === "binomial" ? o.n * o.p : dist === "bernoulli" ? o.p : dist === "geometric" ? 1 / o.p : o.lambda;
 }
 
-/**
- * The values drawn: all of them for a binomial or a Bernoulli distribution, and for the others, the values up to where
- * the probability left over is below 0.005 (at least up to 8, and at most up to 30).
- */
-export function shownValues(dist: Dist, o: DistParams): [number, number] {
-  if (dist === "binomial") return [0, o.n];
-  if (dist === "bernoulli") return [0, 1];
+/** The last value needed for the probability left over to be below 0.005 (at least 8, and at most 30). */
+function lastValue(dist: Dist, o: DistParams): number {
   const first = dist === "geometric" ? 1 : 0;
   let total = 0, k = first;
   for (; k < 30; k++) {
     total += pmf(dist, o, k);
     if (total > 0.995 && k >= 8) break;
   }
-  return [first, k];
+  return k;
+}
+
+/** The largest last value over the parameters the sliders give, for a geometric or Poisson distribution. */
+const largestLastValue = (() => {
+  const cache = new Map<Dist, number>();
+  return (dist: Dist): number => {
+    let hi = cache.get(dist);
+    if (hi === undefined) {
+      hi = 0;
+      if (dist === "geometric") {
+        for (let p = P_RANGE.min; p <= P_RANGE.max + 1e-9; p += P_RANGE.step) hi = Math.max(hi, lastValue(dist, { n: 0, p, lambda: 1 }));
+      } else {
+        for (let lambda = POISSON_LAMBDA_RANGE.min; lambda <= POISSON_LAMBDA_RANGE.max + 1e-9; lambda += POISSON_LAMBDA_RANGE.step) hi = Math.max(hi, lastValue(dist, { n: 0, p: 0, lambda }));
+      }
+      cache.set(dist, hi);
+    }
+    return hi;
+  };
+})();
+
+/**
+ * The values drawn: all of them for a binomial or a Bernoulli distribution. For the others, the same values for every
+ * parameter the sliders give (so the number of bars doesn't change), up to the largest last value over those parameters.
+ */
+export function shownValues(dist: Dist, o: DistParams): [number, number] {
+  if (dist === "binomial") return [0, o.n];
+  if (dist === "bernoulli") return [0, 1];
+  return [dist === "geometric" ? 1 : 0, largestLastValue(dist)];
 }
 
 /** A probability with 3 decimals, or in scientific notation when it would round to 0, in TeX. */
@@ -106,20 +131,47 @@ export function meanLine(dist: Dist, o: DistParams): string {
 // The ranges of the sliders.
 const N_RANGE = { min: 1, max: 30, step: 1 };
 const P_RANGE = { min: 0.05, max: 0.95, step: 0.05 };
+const POISSON_LAMBDA_RANGE = { min: 0.1, max: 10, step: 0.1 };
 
 /**
- * The fixed top of the y-axis for a binomial or Bernoulli distribution: the largest probability that the sliders can
- * give, so the axis doesn't rescale as the parameters change and the reader can see the probabilities shift. Null for
- * the other distributions, whose axes fit the bars.
+ * The top of the y-axis for a binomial or Bernoulli distribution with n trials: the largest probability over all the
+ * values of p that the sliders give, so that the axis changes only when n does. Null for the other distributions, whose
+ * axes fit the bars.
  */
-export function fixedYTop(dist: Dist): number | null {
+export function fixedYTop(dist: Dist, n: number): number | null {
   if (dist !== "binomial" && dist !== "bernoulli") return null;
   let top = 0;
-  const ns = dist === "bernoulli" ? [1] : Array.from({ length: N_RANGE.max - N_RANGE.min + 1 }, (_, i) => N_RANGE.min + i);
   for (let p = P_RANGE.min; p <= P_RANGE.max + 1e-9; p += P_RANGE.step)
-    for (const n of ns)
-      for (let k = 0; k <= n; k++) top = Math.max(top, pmf(dist, { n, p, lambda: 1 }, k));
+    for (let k = 0; k <= (dist === "bernoulli" ? 1 : n); k++) top = Math.max(top, pmf(dist, { n, p, lambda: 1 }, k));
   return top;
+}
+
+/** A probability as a percentage: whole percents from 10%, one decimal from 0.1%, and "less than 0.1%" below that. */
+export function percent(v: number): string {
+  const pct = 100 * v;
+  if (pct === 0) return "0%";
+  if (pct < 0.1) return "less than 0.1%";
+  return `${pct >= 10 ? pct.toFixed(0) : pct.toFixed(1)}%`;
+}
+
+/** How many times, in words: "once," "twice," or "3 times." */
+const times = (k: number) => (k === 1 ? "once" : k === 2 ? "twice" : `${k} times`);
+
+/** The sentence (HTML) that says what the probability of the chosen value k means for the distribution. */
+export function summarySentence(dist: Dist, o: DistParams, k: number): string {
+  const v = pmf(dist, o, k), X = variableName(dist);
+  const pct = percent(v);
+  const value = `<i>P</i>(<i>${X}</i> = ${k}) ${pct.startsWith("less") ? "&lt; 0.1%" : `${v === 0 ? "=" : "≈"} ${pct}`}`;
+  switch (dist) {
+    case "poisson":
+      return `The probability that the event ${k === 0 ? "does not happen" : `happens ${times(k)}`} in one unit of time is ${value}.`;
+    case "binomial":
+      return `The probability of exactly ${k} success${k === 1 ? "" : "es"} in ${o.n} trials is ${value}.`;
+    case "bernoulli":
+      return `The probability of ${k === 1 ? "success" : "failure"} is ${value}.`;
+    case "geometric":
+      return `The probability that the first success is on trial ${k} is ${value}.`;
+  }
 }
 
 export const discreteDistribution: Widget = env => {
@@ -129,6 +181,19 @@ export const discreteDistribution: Widget = env => {
   let k = Number(params.k ?? (dist === "bernoulli" ? 1 : 3));
   const X = variableName(dist);
   const tips = new HoverTips(env, 14);
+  controlsAbove(env);
+  // The calculations, in a row below the canvas.
+  const calc = document.createElement("div");
+  calc.className = "dict-figure__below";
+  calc.hidden = true;
+  env.canvas.parentElement!.append(calc);
+  let calcShown = "";
+  const showBelow = (lines: string[]) => {
+    // Displayed (\displaystyle) by default, so that fractions and sums are full size.
+    const html = lines.map(l => `<span>${texHTML(env, `\\displaystyle ${l}`)}</span>`).join("");
+    calc.hidden = lines.length === 0;
+    if (html !== calcShown) { calcShown = html; calc.innerHTML = html; }
+  };
   // Square, unless the page sets the shape: the box of calculations takes the top of the canvas.
   if (!env.canvas.style.aspectRatio) env.canvas.style.aspectRatio = "1 / 1";
 
@@ -151,11 +216,9 @@ export const discreteDistribution: Widget = env => {
   // An example about one distribution (fixed: true) shows it, without sliders that change its parameters.
   if (params.fixed !== true) {
     if (dist === "binomial") slider("n", N_RANGE, () => o.n, v => { o.n = v; });
-    if (dist === "poisson") slider("\\lambda", { min: 0.1, max: 10, step: 0.1 }, () => o.lambda, v => { o.lambda = v; }, 1);
+    if (dist === "poisson") slider("\\lambda", POISSON_LAMBDA_RANGE, () => o.lambda, v => { o.lambda = v; }, 1);
     else slider("p", P_RANGE, () => o.p, v => { o.p = v; }, 2);
   }
-  const kSlider = slider("k", { min: 0, max: 30, step: 1 }, () => k, v => { k = v; });
-
   // Clicking or dragging over the bars chooses k.
   let plot: Plot2D | null = null;
   const choose = (e: PointerEvent) => {
@@ -164,7 +227,7 @@ export const discreteDistribution: Widget = env => {
     const [x] = plot.fromPx(e.clientX - r.left, e.clientY - r.top);
     const [lo, hi] = shownValues(dist, o);
     const next = Math.min(hi, Math.max(lo, Math.round(x)));
-    if (next !== k) { k = next; kSlider.input.value = String(k); kSlider.label(); env.redraw(); }
+    if (next !== k) { k = next; env.redraw(); }
   };
   env.canvas.addEventListener("pointerdown", choose);
   env.canvas.addEventListener("pointermove", choose);
@@ -174,12 +237,8 @@ export const discreteDistribution: Widget = env => {
     const s = env.scene;
     const [lo, hi] = shownValues(dist, o);
     k = Math.min(hi, Math.max(lo, k));
-    kSlider.input.min = String(lo);
-    kSlider.input.max = String(hi);
-    kSlider.input.value = String(k);
-    kSlider.label();
     const color = (t: string) => texColor(CHOSEN_COLOR, t);
-    showCalc(env, [...pmfLines(dist, o, k, color).map(l => `\\displaystyle ${l}`), ...(params.mean === true ? [`\\displaystyle ${meanLine(dist, o)}`] : [])], "top-right");
+    showBelow([...pmfLines(dist, o, k, color), ...(params.mean === true ? [meanLine(dist, o)] : [])]);
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
     const values = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
@@ -187,12 +246,11 @@ export const discreteDistribution: Widget = env => {
     // The y-axis is left of the bars (not through the bar of k = 0), with its tick labels in a margin on its left.
     const rect = canvasRect(s, 4, env.calc);
     const tickFont = `${s.px(12)}px system-ui, sans-serif`;
-    // The axis fits the bars when the parameters can't change.
-    const fixedTop = params.fixed === true ? null : fixedYTop(dist);
-    const yStep = gridStep((fixedTop ?? top) / 2);
-    const yTicks = fixedTop === null ? ticks(0, top * 1.1, yStep) : ticks(0, 1.1 * fixedTop, yStep);
-    // The top of the y-axis, with room above the tallest bar (or the fixed top) for the axis's name.
-    const yEnd = fixedTop === null ? 1.2 * top : 1.2 * fixedTop;
+    // The axis fits the tallest bar that the sliders can give for the current n (constant as p changes), with a little room above it.
+    const scaleTop = (params.fixed === true ? null : fixedYTop(dist, o.n)) ?? top;
+    const yStep = gridStep(scaleTop / 2);
+    const yTicks = ticks(0, scaleTop * 1.1, yStep);
+    const yEnd = 1.1 * scaleTop;
     s.ctx.font = s.font(tickFont);
     const margin = Math.max(...yTicks.map(t => s.ctx.measureText(tickLabel(t, yStep)).width)) + 10;
     // Room below the axis for the values of k, and below them for the label "k = 3".
@@ -229,6 +287,9 @@ export const discreteDistribution: Widget = env => {
       const [tx, ty] = plot.px(v, y);
       tips.add(tx, ty, `<i>P</i>(<i>${X}</i> = ${v}) ≈ ${fixed(y, 3)}`);
     }
+    // The probability of the chosen value, above its bar.
+    const yk = pmf(dist, o, k), [kx, ky] = plot.px(k, yk);
+    plot.label({ text: `P(${X} = ${k}) = ${fixed(yk, 3)}`, tex: `P(${X} = ${k}) = ${probTex(yk)}` }, k, yk, CHOSEN_COLOR, [[kx, ky, 0, -1]]);
     if (params.mean === true) {
       const m = meanOf(dist, o);
       const mTop = 0.9 * yEnd;
@@ -238,6 +299,6 @@ export const discreteDistribution: Widget = env => {
     }
     s.finish();
     tips.update();
-    showReadout(env, "");
+    showReadout(env, params.summary === true ? summarySentence(dist, o, k) : "");
   };
 };

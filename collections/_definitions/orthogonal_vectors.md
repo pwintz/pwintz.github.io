@@ -1,8 +1,4 @@
 ---
-# TODO: Make the figure show the assessment of whether the vectors are orthogonal using the new, more conspicuous formatting. 
-# - Use the macros for the vectors. 
-# - Simplify the equations in the overlay box.
-# - Use the colorcodding for \theta for \cos(\theta) in the overlay box also.
 published: false
 title: Orthogonal Vectors
 term: orthogonal
@@ -17,15 +13,16 @@ levels:
       params:
         x: [2, 1]
         y: [-1, 2]
-      caption: |-
-        The dot product of $x$ and $y$. Drag the tips of $x$ and $y$.
+        vectors: true
+        orthogonal: true
+      alt: "Two vectors x and y in the plane, which can be dragged, the angle θ between them, and their dot product, worked out from their entries and from their lengths and θ. A verdict says whether the dot product is 0, so that x and y are orthogonal."
   undergraduate:
     context: inner product spaces
     text: |-
       Consider an [inner product space](/dictionary/definitions/inner-product-space) $V$.
-      Two vectors $u, v \in V$ are _orthogonal_ if
+      Two vectors $\vect{u}, \vect{v} \in V$ are _orthogonal_ if
 
-      $$\ip{u}{v} = 0.$$
+      $$\ip{\vect{u}}{\vect{v}} = 0.$$
 
       A list of vectors is _orthogonal_ if every two different vectors in the list are orthogonal.
     figure:
@@ -33,8 +30,12 @@ levels:
       params:
         x: [2, 1]
         y: [-1, 2]
-      caption: |-
-        The dot product of $x$ and $y$. Drag the tips of $x$ and $y$.
+        vectors: true
+        orthogonal: true
+        names: [u, v]
+        inner: true
+        angle: false
+      alt: "Two vectors u and v in the plane, which can be dragged, and their inner product, the dot product of the plane, worked out from their entries. A verdict says whether the inner product is 0, so that u and v are orthogonal."
 properties:
   - |-
     The [zero vector](/dictionary/definitions/zero-vector) is orthogonal to every vector.

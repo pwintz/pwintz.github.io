@@ -71,6 +71,7 @@ import { neighborhood } from "./figures/neighborhood";
 import { neighborhoodBasis } from "./figures/neighborhood_basis";
 import { operationTable } from "./figures/operation_table";
 import { permutationCountWidget } from "./figures/permutation_count";
+import { factorialWidget } from "./figures/factorial";
 import { planeFigure } from "./figures/plane_figure";
 import { polynomialRoots } from "./figures/polynomial_roots";
 import { primeSieve } from "./figures/prime_sieve";
@@ -117,6 +118,12 @@ import { expectedValueBars, expectedValueDensity } from "./figures/expected_valu
 import { gradientDescent } from "./figures/gradient_descent";
 import { lineSegment } from "./figures/line_segment";
 import { linearProgram } from "./figures/linear_program";
+import { convexCombination } from "./figures/convex_combination";
+import { convexSet } from "./figures/convex_set";
+import { sinusoidResponse } from "./figures/sinusoid_response";
+import { logisticRegression } from "./figures/logistic_regression";
+import { poissonArrivals } from "./figures/poisson_arrivals";
+import { poissonProcess } from "./figures/poisson_process";
 import { ChoiceSpec, FigureEnv, Widget, addChoices, choiceParams, firstChoice } from "./figures/widget";
 
 const WIDGETS: Record<string, Widget> = {
@@ -160,6 +167,7 @@ const WIDGETS: Record<string, Widget> = {
   "neighborhood-basis": neighborhoodBasis,
   "operation-table": operationTable,
   "permutation-count": permutationCountWidget,
+  factorial: factorialWidget,
   "plane": planeFigure,
   "polynomial-roots": polynomialRoots,
   "prime-sieve": primeSieve,
@@ -207,6 +215,12 @@ const WIDGETS: Record<string, Widget> = {
   "gradient-descent": gradientDescent,
   "line-segment": lineSegment,
   "linear-program": linearProgram,
+  "convex-combination": convexCombination,
+  "convex-set": convexSet,
+  "sinusoid-response": sinusoidResponse,
+  "logistic-regression": logisticRegression,
+  "poisson-arrivals": poissonArrivals,
+  "poisson-process": poissonProcess,
 };
 
 /** Fills the math labels of a figure's controls (mathLabel in ./figures/widget.ts) once MathJax can typeset them. */

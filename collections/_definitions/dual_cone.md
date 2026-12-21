@@ -22,7 +22,7 @@ levels:
         # The points stay below the key.
         drag_within: [[-2.4, -2.4], [2.4, -2.4], [2.4, 1.7], [1.65, 1.7], [1.65, 2.4], [-2.4, 2.4]]
         shapes:
-          - { hull: [a, b], kind: dual, color: 1, key: 'K^{\ast}' }
+          - { hull: [a, b], kind: dual, color: 1, key: 'K^{\ast}', key_order: 1 }
           - { hull: [a, b], kind: conic, color: 0, key: 'K' }
           - { point: [2, 1], name: a, drag: true, away_from: o }
           - { point: [1, 2], name: b, drag: true, away_from: o }

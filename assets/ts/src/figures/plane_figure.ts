@@ -75,6 +75,8 @@
 //               it, the label takes the first side that is clear, trying up-right first.
 //     key:      TeX (or words in \text{}), naming the shape in a key in a corner of the figure, with its color: for a
 //               shape that moves as the reader drags points, where a label beside it could land on other shapes.
+//     key_order: a number placing the shape's entry in the key (default 0; lower first, ties in listed order), such
+//               as 1 to list a hull after the set S that it is made from while still drawing it under the points.
 //     map:      [[a, b], [c, d]], to draw the image of the shape under the linear map with this matrix.
 //     shift:    [dx, dy], or the name of a point, to move the shape by it (after its `map`), such as for the image
 //               of a shape under a rotation followed by a translation by a dragged point.
@@ -109,8 +111,13 @@ export interface ShapeSpec {
   interval?: [number, number]; ends?: string; height?: number;
   trajectory?: Pt | string;
   open?: boolean; color?: number; dash?: boolean; label?: string; label_at?: Pt; label_side?: string; map?: Matrix; words?: boolean;
-  key?: string; shift?: Pt | string;
+  key?: string; key_order?: number; shift?: Pt | string;
   spin?: boolean;
+}
+
+/** The shapes named in the key, by `key_order` (0 by default), and otherwise in the order they are listed. */
+export function keyedShapes<S extends { key?: string; key_order?: number }>(shapes: S[]): S[] {
+  return shapes.filter(sh => sh.key).sort((s1, s2) => (s1.key_order ?? 0) - (s2.key_order ?? 0));
 }
 
 /** Which hull of its points a `hull` shape draws. */
@@ -473,8 +480,7 @@ export const planeFigure: Widget = env => {
     trajectories.set(sh, { from: [...from] as Pt, pts });
     return pts;
   };
-  // The shapes named in the key.
-  const keyed = shapes.filter(sh => sh.key);
+  const keyed = keyedShapes(shapes);
   // Curves, computed once.
   const curvePoints = new Map<ShapeSpec, Pt[]>();
   for (const sh of shapes) {

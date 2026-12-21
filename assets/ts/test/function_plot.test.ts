@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { assertClose } from "./helpers";
 import { cantorFunction, parseFormula } from "../src/figures/expression";
 import {
-  awayFromGraph, fitRange, lambdaAt, sampleRuns, sampleTipTex, termName, termText, uniformSample, zoomRange, nearestPart,
+  awayFromGraph, fitRange, lambdaAt, sampleRuns, sampleTipTex, substituteProbe, termName, termText, uniformSample, zoomRange, nearestPart,
 } from "../src/figures/function_plot";
 import { choiceParams, firstChoice } from "../src/figures/widget";
 import { seeded } from "../src/figures/matched_filter";
@@ -200,4 +200,11 @@ test("firstChoice is the params' choice, rounded and kept in the list", () => {
   assert.equal(firstChoice({ choice: 7 }, 3), 2);
   assert.equal(firstChoice({ choice: -1 }, 3), 0);
   assert.equal(firstChoice({ choice: "two" }, 3), 0);
+});
+
+test("substituteProbe puts x's value in for @, in parentheses when it is negative", () => {
+  const tex = "\\sigma(@) = \\frac{1}{1 + e^{-@}}";
+  assert.equal(substituteProbe(tex, "1.00", false), "\\sigma(1.00) = \\frac{1}{1 + e^{-1.00}}");
+  assert.equal(substituteProbe(tex, "-2.00", true), "\\sigma(-2.00) = \\frac{1}{1 + e^{-(-2.00)}}");
+  assert.equal(substituteProbe("f(x)", "1.00", false), "f(x)");
 });

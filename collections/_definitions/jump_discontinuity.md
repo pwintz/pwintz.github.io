@@ -4,6 +4,7 @@ title: Jump Discontinuity
 term: jump discontinuity
 applies_to: functions
 levels:
+  # TODO (Claude): Add a plot of a jump discontinuity at a high school level.
   high-school:
     text: |-
       Consider a function $f$ and a point $a$.
@@ -16,7 +17,7 @@ levels:
       $$\lim_{x \to a^{-}} f(x) \neq \lim_{x \to a^{+}} f(x).$$
 properties:
   - |-
-    No choice of $f(a)$ makes $f$ [continuous](/dictionary/definitions/continuous) at a jump discontinuity.
-  - |-
-    A derivative has no jump discontinuities, by Darboux's theorem, and a monotone function has no discontinuities other than jump discontinuities.
+    The [derivative](/dictionary/definitions/ordinary-derivative) of a function cannot have a jump discontinuity, by Darboux's theorem. 
+    
+    - A [monotone function](/dictionary/definitions/monotonic-function) has no discontinuities other than jump discontinuities.
 ---

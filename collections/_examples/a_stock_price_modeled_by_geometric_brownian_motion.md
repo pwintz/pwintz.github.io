@@ -1,5 +1,5 @@
 ---
-published: false
+# TODO: is or is_not for "Brownian motion".
 title: 'A stock price $S_t = 100 \exp(0.03 t + 0.2 W_t)$, in dollars, where $t$ is in years and $W$ is a standard Brownian motion'
 level: undergraduate
 is: [

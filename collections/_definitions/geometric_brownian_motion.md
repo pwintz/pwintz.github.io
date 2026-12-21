@@ -1,5 +1,5 @@
 ---
-published: false
+# TODO (Claude): Add a figure. Base the design on the figure for Poisson processes.
 title: Geometric Brownian Motion
 term: geometric Brownian motion
 applies_to: random processes
@@ -12,10 +12,16 @@ levels:
 
       $$S_t = S_0 \exp\left( \left(\mu - \tfrac{1}{2} \sigma^2\right) t + \sigma W_t \right).$$
 properties:
+  # TODO (Claude): Create page and link "stochastic differential equation".
   - |-
-    A geometric Brownian motion solves the stochastic differential equation $\diff{S}_t = \mu S_t \dt + \sigma S_t \diff{W}_t$, so its changes are proportional to its current value.
+    A geometric Brownian motion solves the stochastic differential equation
+
+    $$\diff{S}_t = \mu S_t \dt + \sigma S_t \diff{W}_t,$$
+
+    so its changes are proportional to its current value.
   - |-
-    Every value $S_t$ of a geometric Brownian motion is positive.
+    For each time $t$, the value $S_t$ of a geometric Brownian motion is positive.
+  # TODO (Claude): Create page and link "lognormal distribution"
   - |-
     The logarithm $\ln S_t$ of a geometric Brownian motion is a [Brownian motion](/dictionary/definitions/brownian-motion) with drift, so each $S_t$ has a lognormal distribution.
   - |-

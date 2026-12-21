@@ -5,7 +5,8 @@
 // entries, x₁y₁ + x₂y₂, and, with `angle`, from the lengths and the angle θ between them, ‖x‖ ‖y‖ cos θ, which the
 // figure marks with an arc. When x · y = 0, the arc becomes a right-angle mark, and a line below the figure says that x
 // and y are orthogonal. With `cauchy_schwarz`, the box also compares |x · y| with ‖x‖ ‖y‖. With `values`, the figure's
-// labels give the lengths, and a box at the bottom gives only the comparison.
+// labels give the lengths, and a box at the bottom gives only the comparison. With `orthogonal`, a verdict box always
+// says whether x and y are orthogonal, and the box of calculations is shorter (no x₁y₁ + x₂y₂ step).
 //
 // Params:
 //   x, y:            the vectors at the start (default [3, 1] and [1, 2]).
@@ -28,12 +29,19 @@
 //   decimals:        the entries are written with this many decimals and the products and lengths with twice as many
 //                    (at least 2), with steady widths, so the box holds still while the reader drags (default: the
 //                    decimals of `snap`, so 1 for 0.5).
+//   orthogonal:      true for the verdict on whether x · y = 0, so that x and y are orthogonal, outlined in blue when
+//                    they are and in orange when they aren't, with "Drag the tips" above it until the reader drags; the
+//                    box of calculations leaves out the step x₁y₁ + x₂y₂ (default false).
+//   names:           the names of the two vectors, as letters (default [x, y]), such as [u, v] to match a definition.
+//   inner:           true to write the dot product as the inner product of the plane, ⟨x, y⟩ = x · y, in the box and
+//                    the verdict, for a definition in an inner product space (default false).
 
 import { OKABE_ITO } from "../common/scene3d";
 import { PLOT_COLORS } from "./function_plot";
 import { Plot2D, canvasRect, equalRanges } from "./plot2d";
 import { drawArrow, dragPoints } from "./plane_arrows";
-import { Widget, fixed, showCalc, showKey, snapDecimals, steadyTex, texColor, texHTML, showReadout } from "./widget";
+import { FigureEnv, Widget, fixed, showCalc, showKey, snapDecimals, steadyTex, texColor, texHTML, showReadout } from "./widget";
+import { readoutBand, showVerdict, verdictHTML } from "./kit";
 import { n2 } from "./distances";
 
 const X_COLOR = PLOT_COLORS[0], Y_COLOR = PLOT_COLORS[1], ANGLE_COLOR = OKABE_ITO.bluishGreen;
@@ -55,10 +63,18 @@ export const dot = (x: [number, number], y: [number, number]) => x[0] * y[0] + x
  * With `steps: false`, there are no lines that work out x · y, only the line for the Cauchy–Schwarz inequality.
  * With `decimals`, the entries have that many decimals, and the products and lengths twice as many (at least 2), each
  * as wide as its widest value, so the lines keep their widths; without it, numbers drop zeros at the end.
- * The names and entries of x and y are written with `c.x` and `c.y` (to color them).
+ * The names and entries of x and y are written with `c.x` and `c.y` (to color them), and θ and its value with `c.theta`.
+ * With `short`, the first line leaves out the step x₁y₁ + x₂y₂, and, with `angle`, a zero vector gets a line saying that θ
+ * is undefined, so that the box keeps its number of lines. `names` renames x and y (such as ["u", "v"]).
  */
-export function dotLines(x: [number, number], y: [number, number], o: { angle?: boolean; cs?: boolean; decimals?: number; vectors?: boolean; steps?: boolean } = {}, c: { x: (t: string) => string; y: (t: string) => string } = { x: t => t, y: t => t }): string[] {
-  const X = c.x(o.vectors ? "\\vect{x}" : "x"), Y = c.y(o.vectors ? "\\vect{y}" : "y");
+export function dotLines(
+  x: [number, number], y: [number, number],
+  o: { angle?: boolean; cs?: boolean; decimals?: number; vectors?: boolean; steps?: boolean; short?: boolean; names?: [string, string]; inner?: boolean } = {},
+  c: { x: (t: string) => string; y: (t: string) => string; theta?: (t: string) => string } = { x: t => t, y: t => t },
+): string[] {
+  const [xn, yn] = o.names ?? ["x", "y"];
+  const X = c.x(o.vectors ? `\\vect{${xn}}` : xn), Y = c.y(o.vectors ? `\\vect{${yn}}` : yn);
+  const th = c.theta ?? (t => t);
   const steady = o.decimals !== undefined;
   const pd = steady ? Math.max(2, 2 * o.decimals!) : 2;
   // An entry, a product (such as x · y, up to two digits before the point), and a length (one digit).
@@ -71,13 +87,16 @@ export function dotLines(x: [number, number], y: [number, number], o: { angle?: 
   const d = dot(x, y);
   const steps = o.steps !== false;
   const value = steady ? fixed(d, pd).replace("−", "-") : n2(d);
-  const lines = steps ? [`${X} \\cdot ${Y} = ${c.x("x_1")} ${c.y("y_1")} + ${c.x("x_2")} ${c.y("y_2")} = ${factor(x[0], true, c.x)}${factor(y[0], false, c.y)} + ${factor(x[1], true, c.x)}${factor(y[1], false, c.y)} = ${value}`] : [];
+  const symbolic = o.short ? "" : ` = ${c.x(`${xn}_1`)} ${c.y(`${yn}_1`)} + ${c.x(`${xn}_2`)} ${c.y(`${yn}_2`)}`;
+  const lines = steps ? [`${o.inner ? `\\ip{${X}}{${Y}} = ` : ""}${X} \\cdot ${Y}${symbolic} = ${factor(x[0], true, c.x)}${factor(y[0], false, c.y)} + ${factor(x[1], true, c.x)}${factor(y[1], false, c.y)} = ${value}`] : [];
   const nx = Math.hypot(...x), ny = Math.hypot(...y);
   if (steps && o.angle && nx > 0 && ny > 0) {
     const theta = Math.acos(Math.max(-1, Math.min(1, d / (nx * ny))));
     const deg = Math.round((theta * 180) / Math.PI);
     const degTex = steady ? steadyTex(String(deg), "180") : String(deg);
-    lines.push(`\\norm{${X}} \\norm{${Y}} \\cos \\theta = (${length(nx)})(${length(ny)}) \\cos ${degTex}^{\\circ} = ${(nx * ny * Math.cos(theta)).toFixed(2).replace(/^-0\.00$/, "0.00")}`);
+    lines.push(`\\norm{${X}} \\norm{${Y}} \\cos ${th("\\theta")} = (${length(nx)})(${length(ny)}) \\cos ${th(`${degTex}^{\\circ}`)} = ${(nx * ny * Math.cos(theta)).toFixed(2).replace(/^-0\.00$/, "0.00")}`);
+  } else if (steps && o.angle && o.short) {
+    lines.push(`${th("\\theta")} \\text{ is undefined, since } ${nx === 0 ? X : Y} = \\vect{0}`);
   }
   if (o.cs) lines.push(`\\abs{${X} \\cdot ${Y}} = ${product(Math.abs(d))} \\le ${steady ? steadyTex((nx * ny).toFixed(pd), fixed(88, pd)) : (nx * ny).toFixed(2)} = \\norm{${X}} \\norm{${Y}}`);
   return lines;
@@ -233,6 +252,24 @@ export function rectangleKeyTex(x: [number, number], y: [number, number], xTex: 
 const swatch = (fill: string, border: string) =>
   `<span style="display: inline-block; width: 0.9em; height: 0.9em; vertical-align: -0.1em; background: ${fill}; border: 1.5px solid ${border}"></span>`;
 
+/**
+ * The verdict on whether two vectors (named in TeX) are orthogonal, given their dot product: its equation (TeX) and the
+ * words after it. The dot product is written with twice the `decimals` (at least 2), as in the box of calculations.
+ */
+export function orthogonalVerdict(d: number, xTex: string, yTex: string, decimals = 1, inner = false): { yes: boolean; tex: string; words: string } {
+  const yes = Math.abs(d) < 1e-9;
+  const value = fixed(d, Math.max(2, 2 * decimals)).replace("−", "-");
+  const product = inner ? `\\ip{${xTex}}{${yTex}}` : `${xTex} \\cdot ${yTex}`;
+  return yes
+    ? { yes, tex: `${product} = 0`, words: "are orthogonal." }
+    : { yes, tex: `${product} = ${value} \\neq 0`, words: "are not orthogonal." };
+}
+
+/** The verdict's HTML: its equation typeset, then "so x and y are (not) orthogonal." */
+function texVerdict(env: FigureEnv, v: { tex: string; words: string }, xTex: string, yTex: string): string {
+  return `${texHTML(env, v.tex)}, so ${texHTML(env, xTex)} and ${texHTML(env, yTex)} ${v.words}`;
+}
+
 export const dotProduct: Widget = env => {
   const params = env.params;
   const pts: Record<string, [number, number]> = {
@@ -240,16 +277,19 @@ export const dotProduct: Widget = env => {
     y: ((params.y as number[] | undefined) ?? [1, 2]).map(Number) as [number, number],
   };
   let plot = new Plot2D(env.scene, { x: 0, y: 0, w: 1, h: 1 }, [-4, 4], [-4, 4]);
-  dragPoints(env, () => plot, pts, Number(params.snap ?? 0.5));
+  let dragged = false;
+  dragPoints(env, () => plot, pts, Number(params.snap ?? 0.5), () => { dragged = true; });
+  const names = (Array.isArray(params.names) && params.names.length === 2 ? params.names.map(String) : ["x", "y"]) as [string, string];
 
   return () => {
     const s = env.scene;
     const { x, y } = pts;
     const vectors = params.vectors === true, values = params.values === true;
-    const xTex = vectors ? "\\vect{x}" : "x", yTex = vectors ? "\\vect{y}" : "y";
-    const color = { x: (t: string) => texColor(X_COLOR, t), y: (t: string) => texColor(Y_COLOR, t) };
+    const xTex = vectors ? `\\vect{${names[0]}}` : names[0], yTex = vectors ? `\\vect{${names[1]}}` : names[1];
+    const color = { x: (t: string) => texColor(X_COLOR, t), y: (t: string) => texColor(Y_COLOR, t), theta: (t: string) => texColor(ANGLE_COLOR, t) };
     const decimals = params.decimals === undefined ? snapDecimals(Number(params.snap ?? 0.5)) : Number(params.decimals);
-    showCalc(env, dotLines(x, y, { angle: params.angle !== false, cs: params.cauchy_schwarz === true, decimals, vectors, steps: !values }, color), values ? "bottom-left" : "top-left");
+    const orthogonal = params.orthogonal === true;
+    showCalc(env, dotLines(x, y, { angle: params.angle !== false, cs: params.cauchy_schwarz === true, decimals, vectors, steps: !values, short: orthogonal, names, inner: params.inner === true }, color), values ? "bottom-left" : "top-left");
     // When x · y = 0, the readout says so.
     const zero = Math.abs(dot(x, y)) < 1e-9 && Math.hypot(...x) > 0 && Math.hypot(...y) > 0;
     // With `rectangles`, a key names the rectangles' areas.
@@ -260,10 +300,20 @@ export const dotProduct: Widget = env => {
         { symbol: swatch(INNER_FILL, PROJECTION), color: PROJECTION, label: texHTML(env, key.inner) },
       ]);
     }
-    showReadout(env, zero ? "<i>x</i> · <i>y</i> = 0, so <i>x</i> and <i>y</i> are orthogonal." : "");
+    // With `orthogonal`, the verdict is always shown, with a hint above it until the reader drags.
+    const hint = `Drag the tips of ${texHTML(env, xTex)} and ${texHTML(env, yTex)}.`;
+    if (orthogonal) {
+      const verdict = orthogonalVerdict(dot(x, y), xTex, yTex, decimals, params.inner === true);
+      showVerdict(env, verdict.yes, texVerdict(env, verdict, xTex, yTex), dragged ? "" : hint);
+    } else showReadout(env, zero ? `<i>${names[0]}</i> · <i>${names[1]}</i> = 0, so <i>${names[0]}</i> and <i>${names[1]}</i> are orthogonal.` : "");
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
     const rect = canvasRect(s, 4, env.calc);
+    // The verdict's band, kept free for the tallest verdict, so that the plot holds still while the reader drags.
+    if (orthogonal) {
+      const samples = [orthogonalVerdict(0, xTex, yTex, decimals, params.inner === true), orthogonalVerdict(-88, xTex, yTex, decimals, params.inner === true)].map(v => texVerdict(env, v, xTex, yTex));
+      rect.h -= readoutBand(env, samples.flatMap(h => [verdictHTML(h, hint), verdictHTML(h)]));
+    }
     const [ex, ey] = equalRanges([-4, 4], [-4, 4], rect.w, rect.h);
     plot = new Plot2D(s, rect, ex, ey);
     plot.axes({ xStep: 1, yStep: 1 });
@@ -299,8 +349,8 @@ export const dotProduct: Widget = env => {
     plot.dot(x[0], x[1], 5, X_COLOR);
     plot.dot(y[0], y[1], 5, Y_COLOR);
     const coords = params.coordinates === true;
-    plot.label({ text: tipLabel("x", x, coords, decimals), tex: tipLabel(xTex, x, coords, decimals) }, x[0], x[1], X_COLOR);
-    plot.label({ text: tipLabel("y", y, coords, decimals), tex: tipLabel(yTex, y, coords, decimals) }, y[0], y[1], Y_COLOR);
+    plot.label({ text: tipLabel(names[0], x, coords, decimals), tex: tipLabel(xTex, x, coords, decimals) }, x[0], x[1], X_COLOR);
+    plot.label({ text: tipLabel(names[1], y, coords, decimals), tex: tipLabel(yTex, y, coords, decimals) }, y[0], y[1], Y_COLOR);
     if (params.lengths === true) {
       // Each length beside its arrow, on the side away from the other vector (or else on the other side).
       const xLen = `\\norm{${xTex}}${values ? ` = ${nx.toFixed(2)}` : ""}`, yLen = `\\norm{${yTex}}${values ? ` = ${ny.toFixed(2)}` : ""}`;

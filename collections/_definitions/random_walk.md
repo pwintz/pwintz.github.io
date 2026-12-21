@@ -1,5 +1,4 @@
 ---
-published: false
 title: Random Walk
 term: random walk
 applies_to: random processes
@@ -7,7 +6,8 @@ levels:
   high-school:
     text: |-
       A _random walk_ is a process that starts at $0$ and, at each step, adds a random step, where the steps are independent of each other and all have the same distribution.
-      In the _simple random walk_, each step is $+1$ or $-1$, each with [probability](/dictionary/definitions/probability) $\frac{1}{2}$.
+
+      In the _simple random walk_, each step is $+1$ or $-1$, each with [probability](/dictionary/definitions/probability) $1/2$.
   undergraduate:
     context: probability
     text: |-

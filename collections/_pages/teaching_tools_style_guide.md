@@ -57,7 +57,8 @@ A level can be split into sublevels, such as Level 2.1, Level 2.2, and Level 2.3
 The sublevels of a level practice the same skill, and each sublevel makes the numbers or the setup harder than the one before.
 For example, a level for finding eigenvalues could start with integer eigenvalues (2.1), then have fractions as eigenvalues (2.2), and then have irrational eigenvalues (2.3).
 A new skill gets a new level, not a new sublevel.
-<!-- TODO: Sublevels are not supported by common/practice.ts yet. -->
+In the code, a sublevel is a stage with a `sublevel` number (1, 2, …) in `common/practice.ts`, next to the other sublevels of its level.
+The first sublevel keeps the level's old stage id, so saved progress still counts, and the address names a sublevel by its label (`&st=4.2`), with `&st=4` meaning Level 4.1.
 
 After two problems at a level with no hints, the page suggests the next level.
 After enough problems with no hints at one support level (two or three, depending on the tool), and when it has no next difficulty level to suggest, the page suggests less support.

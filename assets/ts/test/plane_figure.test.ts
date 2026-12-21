@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { assertClose } from "./helpers";
 import { parseFormulaIn } from "../src/figures/expression";
 import { integersIn } from "../src/figures/function_plot";
-import { Affine, IDENTITY, SPIN_TIMES, ShapeSpec, applyAffine, applyMap, clipHalfPlane, labelSpotAlong, polarRegion, composeAffine, constantValue, distanceToLine, dragInstruction, dragTo, firstStretchIn, fitExtent, integrate, keySymbol, lerpAffine, reflectionAcross, regionOf, rotationAbout, spinAngle, translucent } from "../src/figures/plane_figure";
+import { Affine, IDENTITY, SPIN_TIMES, ShapeSpec, applyAffine, applyMap, clipHalfPlane, labelSpotAlong, polarRegion, composeAffine, constantValue, distanceToLine, dragInstruction, dragTo, firstStretchIn, fitExtent, integrate, keySymbol, keyedShapes, lerpAffine, reflectionAcross, regionOf, rotationAbout, spinAngle, translucent } from "../src/figures/plane_figure";
 import { POINT_LABEL_GAP, pointAnchors, sideAnchors, sideDirection } from "../src/figures/widget";
 import { labelCenter } from "../src/common/scene3d";
 
@@ -266,4 +266,15 @@ test("labelSpotAlong puts a label partway along a direction, inside the view", (
   assert.equal(labelSpotAlong([2, 0], [1, 0], lo, hi), null);
   assert.equal(labelSpotAlong([0, 0], null, lo, hi), null);
   assert.equal(labelSpotAlong([0, 0], [0, 0], lo, hi), null);
+});
+
+test("keyedShapes lists keyed shapes by key_order, then in listed order", () => {
+  const shapes: ShapeSpec[] = [
+    { hull: ["a", "b"], key: "hull", key_order: 1 },
+    { point: [0, 0], name: "a", key: "S" },
+    { point: [1, 0], name: "b" },
+    { point: [2, 0], key: "T" },
+  ];
+  assert.deepEqual(keyedShapes(shapes).map(sh => sh.key), ["S", "T", "hull"]);
+  assert.deepEqual(keyedShapes(shapes.slice(1)).map(sh => sh.key), ["S", "T"]);
 });

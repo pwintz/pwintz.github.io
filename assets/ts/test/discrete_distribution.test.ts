@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { assertClose } from "./helpers";
-import { DistParams, fixedYTop, meanLine, meanOf, paramText, pmf, pmfLines, probTex, shownValues } from "../src/figures/discrete_distribution";
+import { DistParams, fixedYTop, meanLine, meanOf, paramText, percent, pmf, pmfLines, probTex, shownValues, summarySentence } from "../src/figures/discrete_distribution";
 
 const o: DistParams = { n: 10, p: 0.3, lambda: 2 };
 
@@ -58,9 +58,26 @@ test("the calculations in TeX", () => {
   assert.equal(meanLine("geometric", { ...o, p: 0.25 }), "\\mathbb{E}[N] = \\frac{1}{p} = \\frac{1}{0.25} = 4");
 });
 
-test("fixedYTop is the largest probability the sliders give for binomial and Bernoulli distributions", () => {
-  assertClose(fixedYTop("binomial")!, 0.95);
-  assertClose(fixedYTop("bernoulli")!, 0.95);
-  assert.equal(fixedYTop("poisson"), null);
-  assert.equal(fixedYTop("geometric"), null);
+test("percent: whole percents from 10%, one decimal below, and less than 0.1%", () => {
+  assert.equal(percent(0.2707), "27%");
+  assert.equal(percent(0.0361), "3.6%");
+  assert.equal(percent(0.0004), "less than 0.1%");
+  assert.equal(percent(0), "0%");
+});
+
+test("summarySentence says what the chosen bar means", () => {
+  assert.equal(summarySentence("poisson", o, 2), "The probability that the event happens twice in one unit of time is <i>P</i>(<i>X</i> = 2) ≈ 27%.");
+  assert.match(summarySentence("poisson", o, 0), /does not happen/);
+  assert.match(summarySentence("poisson", o, 1), /happens once/);
+  assert.match(summarySentence("poisson", o, 14), /&lt; 0\.1%/);
+  assert.match(summarySentence("binomial", o, 1), /exactly 1 success in 10 trials/);
+  assert.match(summarySentence("geometric", o, 3), /first success is on trial 3/);
+});
+
+test("fixedYTop is the largest probability for any p, for binomial and Bernoulli distributions, and depends only on n", () => {
+  assert.ok(fixedYTop("binomial", 10)! >= pmf("binomial", { n: 10, p: 0.5, lambda: 1 }, 5));
+  assert.ok(fixedYTop("binomial", 30)! < fixedYTop("binomial", 10)!);
+  assertClose(fixedYTop("bernoulli", 1)!, 0.95);
+  assert.equal(fixedYTop("poisson", 10), null);
+  assert.equal(fixedYTop("geometric", 10), null);
 });

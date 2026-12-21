@@ -39,12 +39,18 @@
 //   response:     true for the plot of the output for the input sin(ωt) (with plot: bode).
 //   state_space:  true to show the state-space model in the box.
 //   name:         the letter for the transfer function (default L), such as G.
+//   io:           true for the input cos(ω(t − c)) and the loop's output (simulated from the state nearest 0 with
+//                 y(0) = y0, default 3, draggable), drawn below the Bode and Nyquist plots by drawInputOutput
+//                 (sinusoid_response.ts), with arrows for the gain |G(iω)| and the delay; the box goes below. Not drawn
+//                 for an unstable loop, which has no steady state.
 
 import { enableDrag } from "../common/drag_points";
 import { OKABE_ITO } from "../common/scene3d";
+import { INK } from "./kit";
+import { drawInputOutput, markedCrest } from "./sinusoid_response";
 import { Plot2D, Rect, AXIS_COLOR, GRID_COLOR, canvasRect, equalRanges } from "./plot2d";
 import {
-  Widget, addChoices, addSlider, controlsAbove, degrees, fixed, mathLabel, pointAnchors, pointGap, showCalc, showKey, sideDirection,
+  Widget, addChoices, addControlGroup, addSlider, controlsAbove, degrees, fixed, mathLabel, pointAnchors, pointGap, showCalc, showKey, sideDirection,
   steadyTex, texColor, texHTML,
 } from "./widget";
 
@@ -236,13 +242,22 @@ export const THROUGH = 1e-3;
  * u(t) = sin(ωt), at n + 1 times from 0 to tEnd, by the classical Runge–Kutta method.
  */
 export function simulate(id: SystemId, q: number, w: number, tEnd: number, n: number): { t: number[]; y: number[] } {
+  return simulateFrom(id, q, t => Math.sin(w * t), 0, tEnd, n);
+}
+
+/**
+ * The output y(t) of the loop's state-space model for the input u (zero before t = 0), from the state x(0) nearest 0
+ * with output y0 (x(0) = y0 C / |C|²), at n + 1 times from 0 to tEnd, by the classical Runge–Kutta method.
+ */
+export function simulateFrom(id: SystemId, q: number, input: (t: number) => number, y0: number, tEnd: number, n: number): { t: number[]; y: number[] } {
   const { a, b, c, delay } = SPECS[id].ss(q);
-  const u = (t: number) => (t >= delay ? Math.sin(w * (t - delay)) : 0);
+  const u = (t: number) => (t >= delay ? input(t - delay) : 0);
   const f = (t: number, x: number[]) => a.map((row, i) => row.reduce((sum, aij, j) => sum + aij * x[j], 0) + b[i] * u(t));
   const out = (x: number[]) => c.reduce((sum, ci, i) => sum + ci * x[i], 0);
   const h = tEnd / n;
-  let x = b.map(() => 0);
-  const t: number[] = [0], y: number[] = [0];
+  const cc = c.reduce((sum, ci) => sum + ci * ci, 0);
+  let x = c.map(ci => (y0 * ci) / cc);
+  const t: number[] = [0], y: number[] = [y0];
   const add = (p: number[], d: number[], s: number) => p.map((v, i) => v + s * d[i]);
   for (let i = 0; i < n; i++) {
     const t0 = i * h;
@@ -337,6 +352,13 @@ export const frequencyPlots: Widget = env => {
   const o = { w: Number(p.omega ?? 1) };
   const showMargins = p.margins === true, showCriterion = p.criterion === true;
   const showResponse = p.response === true && plot === "bode", showStateSpace = p.state_space === true;
+  // The input's and the output's plots, below the others (for stable loops: an unstable one has no steady state).
+  const showIO = p.io === true;
+  const io = { y0: Number(p.y0 ?? 3) };
+  // Room for the largest amplitude of the output of each loop, and for the starting point.
+  const ioYMax = (sid: SystemId) => Math.max(1, peakMagnitude(sid, qOf(sid)), Math.abs(Number(p.y0 ?? 3))) + 0.6;
+  // The last simulated output, kept until the loop, its parameter, ω, or the starting point changes.
+  let ioSim: { key: string; t: number[]; y: number[] } = { key: "", t: [], y: [] };
   const sliders = p.parameter === true;
   const f = typeof p.name === "string" ? p.name : "L";
   const qOf = (sid: SystemId) => qs[sid] ?? defaultParam(sid);
@@ -347,18 +369,25 @@ export const frequencyPlots: Widget = env => {
     if (sid === "second-order") return sliders ? "2\\zeta" : fixed(2 * qOf(sid), 1);
     return sliders ? param.tex : fixed(qOf(sid), Number.isInteger(qOf(sid)) ? 0 : param.digits);
   };
-  if (!env.canvas.style.aspectRatio) env.canvas.style.aspectRatio = plot === "both" || showResponse ? "5 / 4" : "1 / 1";
-  if (plot === "both" || showResponse) controlsAbove(env);
+  if (!env.canvas.style.aspectRatio) env.canvas.style.aspectRatio = showIO ? "1 / 1.25" : plot === "both" || showResponse ? "5 / 4" : "1 / 1";
+  if (plot === "both" || showResponse || showIO) controlsAbove(env);
   if (ids.length > 1) {
-    addChoices(env, f === "L" ? "Loop:" : "System:", ids.map(i => [i, mathLabel(`${f}(s) = ${SPECS[i].short(qTex(i))}`)] as [SystemId, string]), id, v => {
+    const choices = addChoices(env, f === "L" ? "Loop:" : "System:", ids.map(i => [i, mathLabel(`${f}(s) = ${SPECS[i].short(qTex(i))}`)] as [SystemId, string]), id, v => {
       id = v;
       fit();
     });
+    // With the input's plot, the system's buttons go in the settings box, under a heading, before the input's slider.
+    if (showIO) {
+      choices.querySelector(".dict-figure__choices-label")?.remove();
+      addControlGroup(env, "System").append(choices);
+    }
   }
 
   // ω on a log scale (log₁₀ ω), so that each step is the same fraction of ω.
   const omegaInput = addSlider(env, "", { min: -2, max: 2, step: 0.01, value: Math.log10(o.w) }, v => { o.w = 10 ** v; labels(); });
   const omegaLabel = omegaInput.previousElementSibling as HTMLElement;
+  // With the input's plot, ω is the input's setting: the system is fixed.
+  if (showIO) addControlGroup(env, "Input").append(omegaInput.parentElement!);
   // A slider for the parameter of each loop in the list that has one, shown while that loop is chosen.
   const paramLabels: { sid: SystemId; el: HTMLElement }[] = [];
   if (sliders) {
@@ -397,7 +426,7 @@ export const frequencyPlots: Widget = env => {
   // The last simulated response, kept until the loop, its parameter, or ω changes.
   let simulated: { key: string; t: number[]; y: number[] } = { key: "", t: [], y: [] };
   // Where the plots were drawn, for dragging.
-  let bodePlots: Plot2D[] = [], nyquist: Plot2D | null = null;
+  let bodePlots: Plot2D[] = [], nyquist: Plot2D | null = null, ioOutput: Plot2D | null = null;
   let samples: { w: number; x: number; y: number }[] = [];
   const setOmega = (w: number) => {
     const [lo, hi] = SPECS[id].omega;
@@ -415,14 +444,22 @@ export const frequencyPlots: Widget = env => {
     }
     return best;
   };
-  enableDrag<"bode" | "nyquist">(env.canvas, {
+  enableDrag<"bode" | "nyquist" | "y0">(env.canvas, {
     pick: (x, y) => {
+      if (ioOutput) {
+        const [px, py] = ioOutput.px(0, io.y0);
+        if (Math.hypot(px - x, py - y) < 14) return "y0";
+      }
       if (bodePlots.some(b => inside(b.rect, x, y))) return "bode";
       if (nyquist && inside(nyquist.rect, x, y) && (nearestSample(x, y)?.d ?? Infinity) < 14) return "nyquist";
       return null;
     },
     move: (target, x, y) => {
-      if (target === "bode" && bodePlots.length > 0) setOmega(10 ** bodePlots[0].fromPx(x, y)[0]);
+      if (target === "y0" && ioOutput) {
+        const top = ioYMax(id) - 0.4;
+        io.y0 = Math.min(top, Math.max(-top, ioOutput.fromPx(x, y)[1]));
+        env.redraw();
+      } else if (target === "bode" && bodePlots.length > 0) setOmega(10 ** bodePlots[0].fromPx(x, y)[0]);
       else if (target === "nyquist") {
         const best = nearestSample(x, y);
         if (best) setOmega(best.w);
@@ -436,7 +473,7 @@ export const frequencyPlots: Widget = env => {
     const spec = SPECS[id], k = qOf(id);
     showCalc(env, frequencyLines(id, k, o.w, {
       qTex: qTex(id), margins: showMargins, criterion: showCriterion, stateSpace: showStateSpace, response: showResponse, f,
-    }), "top-left");
+    }), showIO ? "bottom-left" : "top-left");
     showKey(env, showResponse ? [
       { symbol: "━", color: INPUT, label: `input ${texHTML(env, `u(t) = \\sin(${OMEGA} t)`)}` },
       { symbol: "━", color: CURVE, label: `output ${texHTML(env, "y(t)")}` },
@@ -445,6 +482,13 @@ export const frequencyPlots: Widget = env => {
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
     // The key sits under the response plot only (see below), so it doesn't take room from the Bode plot.
     const whole = canvasRect(s, 4, env.calc);
+    // The input's and the output's plots take the lower part, below the Bode and Nyquist plots.
+    let ioRect: Rect | null = null;
+    if (showIO) {
+      const top = whole.h * 0.44, gap = s.px(14);
+      ioRect = { ...whole, y: whole.y + top + gap, h: whole.h - top - gap };
+      whole.h = top;
+    }
     const titleFont = `bold ${s.px(13)}px system-ui, sans-serif`, headFont = `bold ${s.px(15)}px system-ui, sans-serif`;
     const tickFont = `${s.px(11)}px system-ui, sans-serif`;
     const mg = showMargins && spec.poles === 0 ? margins(id, k) : null;
@@ -582,6 +626,33 @@ export const frequencyPlots: Widget = env => {
       });
     }
 
+    // ── The input and the output ──
+    ioOutput = null;
+    if (ioRect && spec.poles === 0) {
+      const period = (2 * Math.PI) / o.w, settle = spec.settle(k);
+      const m = magnitude(id, o.w, k);
+      // Room for the transient and two periods after it (the marked crest is midway through them).
+      const tEnd = settle + Math.max(2 * period, 2), crest = markedCrest(settle, tEnd);
+      const key = `${id} ${k} ${o.w} ${io.y0}`;
+      if (ioSim.key !== key) {
+        // Steps short enough for the input (40 a period) and for the system (0.02 s), at most 60000.
+        const n = Math.min(60000, Math.max(600, Math.ceil(tEnd / Math.min(0.02, period / 40))));
+        ioSim = { key, ...simulateFrom(id, k, t => Math.cos(o.w * (t - crest)), io.y0, tEnd, n) };
+      }
+      const { t: st, y: sy } = ioSim, h = st[1] - st[0];
+      const output = (t: number) => {
+        const i = Math.min(st.length - 2, Math.max(0, Math.floor(t / h)));
+        return sy[i] + ((t - st[i]) / h) * (sy[i + 1] - sy[i]);
+      };
+      // The phase between −180° and 180°: the crests closest together are matched.
+      const a = phase(id, o.w, k), wrapped = a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
+      ioOutput = drawInputOutput(s, ioRect, {
+        A: 1, f: o.w / (2 * Math.PI), gain: m, phase: wrapped, tau: 1, y0: io.y0, settle, output,
+        tEnd, yMax: ioYMax(id),
+        gainLabel: { text: `|${f}(iω)| = ${fixed(m)}`, tex: `\\abs{${f}(i ${OMEGA})} = ${fixed(m)}` },
+      });
+    }
+
     // ── The Nyquist plot ──
     nyquist = null;
     samples = [];
@@ -683,7 +754,7 @@ export const frequencyPlots: Widget = env => {
         // On the side away from 0, clear of the segment from 0.
         const sides = ["e", "ne", "n", "nw", "w", "sw", "s", "se"];
         const side = sides[(Math.round(Math.atan2(z[1], z[0]) / (Math.PI / 4)) + 8) % 8];
-        g.label({ text: `${f}(iω)`, tex: `${f}(i\\omega)` }, z[0], z[1], AT, prefer(z[0], z[1], side), pointGap(s, 5.5));
+        g.label({ text: `${f}(iω)`, tex: `${f}(i${OMEGA})` }, z[0], z[1], INK, prefer(z[0], z[1], side), pointGap(s, 5.5));
       }
     }
     s.finish();

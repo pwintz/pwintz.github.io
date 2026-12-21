@@ -17,6 +17,10 @@ levels:
       $$\omega \mapsto 20 \log_{10} \abs{G(i \omega)} \quad \text{and} \quad \omega \mapsto \angle G(i \omega),$$
 
       against the angular [frequency](/dictionary/definitions/frequency-oscillation) $\omega > 0$ on a logarithmic scale, with the magnitude in decibels and the phase in degrees.
+    # TODO:
+    # - Move the calculated values to the bottom.
+    # - Copy changes from the sinusoid_response.md figure to make the input/output consistent with that page.
+    # - Make "System:" Full size. Move the system selections to the next line. Use display equations in the buttons.
     figure:
       widget: frequency-plots
       params:

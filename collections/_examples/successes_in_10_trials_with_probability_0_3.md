@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'The number $X$ of successes in $10$ independent trials, each a success with probability $0.3$'
 level: high-school
 figure:
@@ -15,12 +14,12 @@ figure:
 is: [discrete_distribution, binomial_distribution]
 values:
   binomial_distribution: '$n = 10$ and $p = 0.3$'
-  expected_value: '$\mathbb{E}[X] = 10(0.3) = 3$'
+  expected_value: '$\mathbb{E}[X] = 3$'
 why:
   discrete_distribution: >-
-    The number $X$ of successes in $10$ independent trials, each a success with probability $0.3$, has a discrete distribution, because $X$ takes one of the $11$ values $0, 1, \dots, 10$.
+    The random variable $X$ has a discrete distribution, because $X$ takes one of the $11$ values $0, 1, \dots, 10$.
   binomial_distribution: >-
-    The number $X$ of successes in $10$ independent trials, each a success with probability $0.3$, has a binomial distribution with $n = 10$ and $p = 0.3$, because the trials are independent and each one succeeds with the same probability.
+    The random variable $X$ has a binomial distribution with $n = 10$ and $p = 0.3$, because the trials are independent and each one succeeds with the same probability.
   expected_value: >-
-    The expected number of successes in $10$ independent trials, each a success with probability $0.3$, is $\mathbb{E}[X] = 10(0.3) = 3$: the number of trials times the probability of a success.
+    The expected value of $X$ is $\mathbb{E}[X] = 10(0.3) = 3$.
 ---

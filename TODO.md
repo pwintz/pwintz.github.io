@@ -27,11 +27,15 @@
   Clicking the page-wide level switcher keeps the content below the switcher in place (`keepInPlace` in `assets/ts/src/definition_levels.ts`), but the level badges in each definition's header (`[data-show-level]`, which preview on hover and set on click) don't use it yet.
   Checked in headless Chrome only, not in Safari (which has no native scroll anchoring).
 
+### Pages to add:
+1. Stationary processes vs. Martingales
+
 ## Dictionary text
 
 - [ ] Review the 18 backgrounds that Claude drafted, commented out with `# TODO(review): background drafted by Claude`: `anti_windup`, `control_lyapunov_function`, `detectable`, `extended_kalman_filter`, `integrator_windup`, `invariance_kernel`, `linear_quadratic_gaussian`, `luenberger_observer`, `moving_horizon_estimator`, `observer`, `output_feedback`, `separation_principle`, `small_gain_theorem`, `smith_predictor`, `state_feedback`, `unbiased_estimator`, `unscented_kalman_filter`, `zeno_solution` (all in `collections/_definitions`).
   Uncomment each after review, then run `python3 scripts/link_dictionary_terms.py` on it.
   After this pilot, more batches were planned topic by topic: find candidates with the rule in `collections/README.md` ("Background"), list them for review, then draft.
+- [ ] Memoryless: create a dictionary page for the memoryless property, and link "memoryless" to it in `collections/_definitions/geometric_distribution.md` (line 27).
 - [ ] Disjoint Union: the graduate level (the coproduct in the category of sets) is drafted but commented out in `collections/_definitions/disjoint_union.md`.
 
 ## Search (SEO)
@@ -42,3 +46,7 @@ Suggested but not started:
 - [ ] Add structured data: schema.org `DefinedTerm` in a `DefinedTermSet` for the dictionary.
   Also `og:description` and `og:image` (such as a picture of the figure) for link previews; `og:title` still uses `page.title`, not `page.seo_title`.
 - [ ] Check Google Search Console's queries for the dictionary pages to see which of these matters most.
+
+
+# Style Guide
+- Create a definition style guide.

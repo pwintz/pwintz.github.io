@@ -1,5 +1,6 @@
 ---
-published: false
+# TODO (Claude):
+# - The high school version should not show the integral or probability distribution. Instead, based on the mean and variance sliders, it should show a random sample of points that are nomrally distributed.
 title: Normal Distribution
 term: normal distribution
 applies_to: random variables

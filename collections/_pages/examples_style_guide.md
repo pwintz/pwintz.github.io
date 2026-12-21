@@ -58,7 +58,9 @@ Say why in `why`.
 
 ### Choose the level from the example itself
 
-An example's `level` is the lowest level at which the example and its verdicts are appropriate.
+An example's `level` is the lowest level at which the example itself is appropriate.
+Its `is`, `is_not`, and `values` entries may use terms from one level above the example's `level`, but not higher.
+Each `why` entry is written at the level of the verdict it explains, so a `why` for a term from one level above uses that level's terms.
 The rational numbers are a high-school example, even in a table with graduate terms, but the Cantor function is not an elementary example.
 
 ## Values

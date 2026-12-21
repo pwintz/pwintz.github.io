@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'The standard Brownian motion $W_t$'
 level: undergraduate
 definition: brownian_motion

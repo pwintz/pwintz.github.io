@@ -149,6 +149,33 @@ export function controlsAbove(env: FigureEnv): void {
   env.controls.classList.add("dict-figure__controls--above");
 }
 
+/**
+ * Puts the figure's controls in a row below the canvas instead of beside it, for controls that act on the drawing
+ * right above them, such as sliders that move a fitted curve away from the best fit.
+ */
+export function controlsBelow(env: FigureEnv): void {
+  env.controls.classList.add("dict-figure__controls--below");
+}
+
+/**
+ * A group of controls under a heading (HTML) in the figure's control panel, such as the settings of a system and those of
+ * its input. Returns the group: move controls into it (each `add…` call puts its control in the panel). In a panel
+ * above or below the canvas, the heading goes at the left of its row of controls.
+ */
+export function addControlGroup(env: FigureEnv, headingHtml: string): HTMLElement {
+  const group = document.createElement("div");
+  group.className = "dict-figure__group";
+  group.setAttribute("role", "group");
+  const heading = document.createElement("div");
+  heading.className = "dict-figure__group-heading";
+  heading.id = `dict-figure-group-${Math.random().toString(36).slice(2)}`;
+  heading.innerHTML = headingHtml;
+  group.setAttribute("aria-labelledby", heading.id);
+  group.append(heading);
+  env.controls.append(group);
+  return group;
+}
+
 /** A menu in the figure's control panel (beside the canvas), with its label (HTML) beside it. Calls `change` with each new choice. */
 export function addSelect<T extends string>(
   env: FigureEnv, labelHtml: string, options: [value: T, text: string][], value: T, change: (value: T) => void,

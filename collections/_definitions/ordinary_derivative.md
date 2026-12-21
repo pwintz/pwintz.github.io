@@ -4,6 +4,7 @@ term: ordinary derivative
 applies_to: functions of one variable
 synonyms: ["$f^{\\prime}$", "$\\frac{\\diff{f}}{\\dx}$"]
 levels:
+  # TODO (Claude): Add figure. Allow selecting a point. Use a slider to pick h and plot the secant line. Plot the tangent line. 
   high-school:
     text: |-
       Consider a function $f$ of one variable.

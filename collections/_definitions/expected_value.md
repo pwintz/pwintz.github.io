@@ -1,5 +1,4 @@
 ---
-published: false
 title: Expected Value
 term: expected value
 applies_to: random variables
@@ -9,6 +8,9 @@ levels:
     text: |-
       Consider a random quantity with several possible values, each with a [probability](/dictionary/definitions/probability).
       The _expected value_ of the quantity is its long-run average: the average of its possible values, weighted by how likely each one is.
+    # TODO (Claude): 
+    # - Show the value of E[X] in the label. Make the value green in both places
+    # - Make the white background behind labels stronger so that the label can be seen clearly in front of dark backgrounds.
     figure:
       widget: expected-value-bars
       aspect: 4 / 3
@@ -36,9 +38,11 @@ properties:
   - |-
     The expected average of a random variable is a [weighted average](/dictionary/definitions/weighted-average) of the possible values, where each value is weighted by its probability.
 
+  # TODO (Claude): Link mean, independent, and samples.
   - |-
     By the law of large numbers, the mean of many independent samples approaches the expected value.
 
+  # TODO (Claude): Link linear.
   - |-
     Expected value is linear: 
     

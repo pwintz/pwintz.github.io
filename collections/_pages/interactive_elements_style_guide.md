@@ -39,12 +39,23 @@ In particular, **changing a number with a slider must not change the layout sign
 Put the inputs (sliders, menus, buttons) at the top or the left, and what they change (the drawing, the calculations, the results) below or to the right.
 Among the inputs, put the input that constrains another first: $n$ before $k$ when $n$ limits $k$.
 
+### Settings above, the drawing, then the calculations
+
+Many figures take this structure, from top to bottom:
+
+1. The settings, in a box above the canvas (`controlsAbove`).
+   Settings of different things go in groups under headings (`addControlGroup`), in the order in which they are chosen: for example, the settings of a system ("System": its gain and phase) before those of its input ("Input": its frequency and amplitude).
+2. The drawing.
+3. The calculations, in a box below the drawing (`showCalc` with a bottom corner), since they come from both the settings and the drawing.
+
+The sinusoid-response figure on [Frequency Response](/dictionary/definitions/frequency-response) follows it.
+
 ### Everything interactive stays inside the figure's frame
 
 Sliders, menus, and buttons go in the control panel beside the canvas (or over a corner of the canvas), never in a row below the figure, where readers overlook them.
 The widget helpers `addSlider`, `addSelect`, `addChoices`, and `addButton` in `widget.ts` put each control in that panel.
 On a narrow screen, the panel moves above or below the canvas by itself.
-A drawing that needs the figure's whole width (such as a probability tree, or a plot with a wide axis) puts its controls in a box above the canvas instead (`controlsAbove`).
+A drawing that needs the figure's whole width (such as a probability tree, or a plot with a wide axis), or a figure whose settings decide everything below them, puts its controls in a box above the canvas instead (`controlsAbove`).
 
 ### Interaction is never the only way to see the point
 
@@ -78,8 +89,9 @@ If an example can be made general enough to cover several cases, give it options
 - A point that can be dragged is drawn in blue (see the [Color Style Guide](/style-guide/color/)).
 - The cursor changes to a hand over it ("grab", and "grabbing" while dragging).
 - Dragging sideways moves the point, and swiping up and down on a touch screen still scrolls the page (`touch-action: pan-y`), unless the figure needs both directions.
-- A hint such as "Drag to move $x$" goes in the control panel or over the canvas, not below the figure.
+- A hint such as "Drag to move $x$" goes near the point that it is about, never far from it (such as in a settings box above the canvas, while the point is at the bottom), and never below the figure.
   Over the canvas, show it with `showInstruction`, which marks it as an instruction: a box tinted in the blue of the drag targets, with bold text after a light bulb.
+- A drag of low importance (a side feature, such as moving the starting point of a transient) gets no hint: the grab cursor is enough.
 - Points that work only by dragging are skipped by the Tab key.
 
 ### Help buttons
@@ -100,7 +112,8 @@ The calculations behind a figure go in a box over a corner of the canvas (`showC
 
 - Numbers follow the rules for steady layouts above.
 - A number in a calculation is written in the color of the part of the figure that it measures (`texColor`).
-- The box stays clear of the data: reserve its band at the top of the canvas (`canvasRect`) when its height is constant, or else put it over an empty part of the plot.
+- The box stays clear of the data: reserve its band at the bottom (or the top) of the canvas (`canvasRect`) when its height is constant, or else put it over an empty part of the plot.
+- Under settings above the canvas, the box goes below the drawing (see the structure above).
 
 ### Keys
 
@@ -127,6 +140,7 @@ A label that changes (such as an angle) keeps a steady width like the numbers in
    Does anything other than the values move or change size?
 2. Does every changing number have a fixed number of decimals, matching the step of its slider?
 3. Do numbers whose count of digits changes keep the width of their widest value?
-4. Are all the controls in the panel beside the canvas or over it, and before what they change?
+4. Are all the controls in the panel beside the canvas, above it, or over it, and before what they change?
+   For settings that decide everything below them: are they above the drawing, grouped under headings, with the calculations below?
 5. Does the figure make its point before the reader touches it, and with reduced motion?
 6. Do the colors follow the [Color Style Guide](/style-guide/color/)?

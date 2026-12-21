@@ -20,7 +20,7 @@ levels:
         # The points stay below the key.
         drag_within: [[-1.9, -1.55], [1.9, -1.55], [1.9, 1.5], [0.6, 1.5], [0.6, 1.95], [-1.9, 1.95]]
         shapes:
-          - { hull: [a, b], kind: affine, color: 1, key: '\text{affine hull of } S' }
+          - { hull: [a, b], kind: affine, color: 2, key: '\text{affine hull of } S', key_order: 1 }
           - { point: [-0.8, -0.4], name: a, drag: true, away_from: b, key: 'S' }
           - { point: [0.8, 0.8], name: b, drag: true, away_from: a }
       alt: "A set S of two different points in the plane and its affine hull, the whole line through the two points. The reader can drag the points, and the line follows them."
