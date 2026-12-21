@@ -346,7 +346,8 @@ const calcShown = new WeakMap<HTMLElement, string>();
  */
 export function showReadout(env: FigureEnv, html: string, corner: Corner = "bottom-left", opts: ReadoutOptions = {}): void {
   const box = env.readout;
-  const home = [...env.controls.children].some(c => c !== box) ? env.controls : env.canvas.parentElement!;
+  const inPanel = !opts.onCanvas && [...env.controls.children].some(c => c !== box);
+  const home = inPanel ? env.controls : env.canvas.parentElement!;
   // A widget can move the box into a panel of its own (dict-figure__panel, as venn.ts does); it stays there, since moving
   // it each frame would restart its pop animation, making it flash.
   if (box.parentElement !== home && !box.parentElement?.classList.contains("dict-figure__panel")) home.append(box);
@@ -356,6 +357,7 @@ export function showReadout(env: FigureEnv, html: string, corner: Corner = "bott
   // color of the part of the drawing it is about, and a short pop each time it appears.
   box.classList.toggle("dict-figure__readout--verdict", opts.accent !== undefined);
   box.classList.toggle("dict-figure__readout--instruction", opts.instruction === true && html !== "");
+  box.classList.toggle("dict-figure__readout--calc", opts.calc === true);
   if (opts.accent !== undefined) box.style.setProperty("--readout-accent", opts.accent);
   else box.style.removeProperty("--readout-accent");
   if (opts.accent !== undefined && wasHidden && !box.hidden) {
@@ -377,6 +379,14 @@ export interface ReadoutOptions {
   accent?: string;
   /** Marks the readout as an instruction to the reader (see showInstruction). */
   instruction?: boolean;
+  /**
+   * Puts the box over a corner of the canvas even when the figure has controls, such as a conclusion that belongs below
+   * the drawing while the controls are above it (controlsAbove). Pass the readout to canvasRect to keep the drawing
+   * clear of it.
+   */
+  onCanvas?: boolean;
+  /** Styles the box like the calculations (showCalc): as large, and as wide as they need, for a second calculation box. */
+  calc?: boolean;
 }
 
 /**

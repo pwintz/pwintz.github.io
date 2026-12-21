@@ -1,6 +1,5 @@
 ---
-published: false
-title: '$\frac{\sqrt{2}}{2}$'
+title: '$\dfrac{\sqrt{2}}{2}$'
 level: high-school
 is: [
   fraction,

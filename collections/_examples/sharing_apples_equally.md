@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'Sharing $12$ apples equally among $3$ friends'
 level: elementary
 values:

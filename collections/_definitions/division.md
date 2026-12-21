@@ -1,5 +1,4 @@
 ---
-published: false
 title: Division
 term: division
 applies_to: numbers

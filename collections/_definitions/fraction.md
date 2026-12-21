@@ -21,6 +21,12 @@ levels:
       The value of $\frac{a}{b}$ is the number $c$ such that
 
       $$cb = a.$$
+    figure:
+      widget: fraction-value
+      params:
+        a: 6
+        b: 4
+      alt: "Two number lines. On the top line, a bar of length a; on the bottom line, b bars of length c = a/b, end to end, which end where the bar of length a ends. Sliders set the numerator a and the denominator b. A box works out c = a ÷ b as a decimal and checks that c times b is a."
   undergraduate:
     context: abstract algebra
     text: |-

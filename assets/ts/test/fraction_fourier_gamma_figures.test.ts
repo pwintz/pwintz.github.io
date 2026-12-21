@@ -1,27 +1,47 @@
-// The math behind the figures fraction-quotient, fourier-spectrum, gamma-function, laurent-fourier, pfaffian-constraint,
+// The math behind the figures fraction-quotient, fraction-value, fourier-spectrum, gamma-function, laurent-fourier, pfaffian-constraint,
 // and transfer-properness.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { assertClose } from "./helpers";
-import { divideWithRemainder, otherFraction, quotientTex } from "../src/figures/fraction_quotient";
+import { divideWithRemainder, gcd, quotientTex, reducedFraction } from "../src/figures/fraction_quotient";
+import { cValueTex, partEnds } from "../src/figures/fraction_value";
 import { partialSum, pulseCoefficient, pulseTrain, pulseTransform } from "../src/figures/fourier_spectrum";
 import { factorial, gamma, snapX } from "../src/figures/gamma_function";
 import { f, fourierCoefficient, laurentCoefficient, laurentPartialSum } from "../src/figures/laurent_fourier";
 import { allowedDirection, constraintRow, ontoLine } from "../src/figures/pfaffian_constraint";
 import { SYSTEMS, evalG, highFrequencyAsymptote, positiveReal, properness, relativeDegree } from "../src/figures/transfer_properness";
 
-test("the other fraction is different but has the same value", () => {
-  assert.deepEqual(otherFraction(6, 4), [3, 2]);
-  assert.deepEqual(otherFraction(3, 2), [6, 4]);
-  assert.deepEqual(otherFraction(0, 1), [0, 2]);
-  assert.deepEqual(otherFraction(0, 5), [0, 1]);
+test("the reduced fraction is in lowest terms and has the same value", () => {
+  assert.deepEqual(reducedFraction(6, 4), [3, 2]);
+  assert.deepEqual(reducedFraction(3, 2), [3, 2]);
+  assert.deepEqual(reducedFraction(0, 1), [0, 1]);
+  assert.deepEqual(reducedFraction(0, 5), [0, 1]);
   for (let a = 0; a <= 12; a++) {
     for (let b = 1; b <= 10; b++) {
-      const [c, d] = otherFraction(a, b);
-      assert.ok(c !== a || d !== b, `${a}/${b}`);
+      const [c, d] = reducedFraction(a, b);
+      assert.equal(gcd(c, d), 1, `${a}/${b}`);
       assert.equal(a * d, b * c, `${a}/${b}`);
     }
   }
+});
+
+test("b parts of length a/b end to end end exactly at a", () => {
+  assert.deepEqual(partEnds(6, 4), [1.5, 3, 4.5, 6]);
+  for (let a = 0; a <= 12; a++) {
+    for (let b = 1; b <= 10; b++) {
+      const ends = partEnds(a, b);
+      assert.equal(ends.length, b);
+      assert.equal(ends[b - 1], a);
+    }
+  }
+});
+
+test("the value of c is exact or rounded to two decimals", () => {
+  assert.equal(cValueTex(6, 4), "c = 1.5");
+  assert.equal(cValueTex(1, 4), "c = 0.25");
+  assert.equal(cValueTex(4, 7), "c \\approx 0.57");
+  assert.equal(cValueTex(2, 3), "c \\approx 0.67");
+  assert.equal(cValueTex(12, 1), "c = 12");
 });
 
 test("quotients and remainders", () => {

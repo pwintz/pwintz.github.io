@@ -44,13 +44,8 @@ properties:
 ---
 ### Quotient in division with remainder
 
-In arithmetic with [whole numbers](/dictionary/definitions/whole-numbers), "quotient" also names the whole-number part of a division with a remainder (also called _Euclidean division_).
-Dividing $17$ by $5$ gives the quotient $3$ and the remainder $2$, because
-
-$$17 = 3 \cdot 5 + 2.$$
-
-For [integers](/dictionary/definitions/integer) $a$ and $b$ such that $b > 0$, this quotient $q$ and the remainder $r$ are the unique integers such that $a = q b + r$ and $0 \leq r < b$.
-The quotient $q$ in this sense is equal to the quotient $a / b$ on this page only when the remainder $r$ is $0$.
+In arithmetic with [whole numbers](/dictionary/definitions/whole-numbers), "quotient" also names the [quotient in division with remainder](/dictionary/definitions/quotient-in-division-with-remainder), which is $3$ for $17$ divided by $5$, while the quotient $17 / 5$ on this page is $3.4$.
+See [the meanings of "quotient"](/dictionary/distinctions/meanings-of-quotient).
 
 ### Other meanings of "quotient"
 

@@ -29,6 +29,7 @@
 
 ### Pages to add:
 1. Stationary processes vs. Martingales
+2. Nyquist contour vs. Nyquist plot.
 
 ## Dictionary text
 

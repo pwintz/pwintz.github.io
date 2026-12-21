@@ -352,6 +352,9 @@ $figure-ink: #2f3542;
     // The box is exactly the math's box, so that the label sits where it was placed.
     mjx-container { display: block !important; margin: 0 !important; }
     svg { display: block; overflow: visible; }
+    // MathJax draws a stretched accent, such as the bar of \overline, as a glyph scaled wider than it needs inside a
+    // nested svg that clips it to the right width; left visible, the bar would run past the digits under it.
+    svg svg { display: inline; overflow: hidden; }
     // The halo: solid shadows shifted right, left, down, and up widen the math by 3.5px on every side (as wide as the
     // halo of canvas labels, Scene.haloImage), so that it stays readable over dark lines and shading; a soft shadow last
     // smooths the halo's edge.
@@ -1012,6 +1015,13 @@ $figure-ink: #2f3542;
     line-height: 1.4;
   }
 
+  // A readout that holds a calculation (showReadout with `calc`), styled like the calculations box.
+  .dict-figure__box.dict-figure__readout--calc {
+    max-width: calc(100% - 1.2em);
+    font-size: $type-size-5;
+    line-height: 1.45;
+  }
+
   // A readout that is the figure's verdict (showReadout with an accent): larger, in a white box outlined in the color of the
   // part of the drawing it is about, with a thick border, and a short pop when it appears.
   .dict-figure__box.dict-figure__readout--verdict {
@@ -1179,9 +1189,10 @@ $figure-ink: #2f3542;
       font-size: $type-size-6;
     }
 
-    // The example and explanation columns.
+    // The example and explanation columns. The example titles are as large as the text around the table.
     td:first-child {
       min-width: 10em;
+      font-size: 1rem;
     }
 
     td:last-child {

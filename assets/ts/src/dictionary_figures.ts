@@ -101,6 +101,7 @@ import { interpolation } from "./figures/interpolation";
 import { localExtremum } from "./figures/local_extremum";
 import { trackingRendezvous } from "./figures/tracking_rendezvous";
 import { fractionQuotient } from "./figures/fraction_quotient";
+import { fractionValue } from "./figures/fraction_value";
 import { fourierSpectrum } from "./figures/fourier_spectrum";
 import { gammaFunction } from "./figures/gamma_function";
 import { laurentFourier } from "./figures/laurent_fourier";
@@ -202,6 +203,7 @@ const WIDGETS: Record<string, Widget> = {
   "local-extremum": localExtremum,
   "tracking-rendezvous": trackingRendezvous,
   "fraction-quotient": fractionQuotient,
+  "fraction-value": fractionValue,
   "fourier-spectrum": fourierSpectrum,
   "gamma-function": gammaFunction,
   "laurent-fourier": laurentFourier,
