@@ -105,7 +105,7 @@ export const CUSTOM = "custom";
 // A link to the page of the course website with one of its uses (the "lmsUses" question).
 const USE_LABELS: Record<string, string> = { announcements: "Announcements", notes: "Class notes", readings: "Readings", calendar: "Calendar", submissions: "Submitting work", grades: "Grades", recordings: "Lecture recordings" };
 function useLink(use: string): Field {
-  return { id: `lms.link.${use}`, label: "Link (optional)", placeholder: "https://…", wide: true, help: `The page with the ${USE_LABELS[use].toLowerCase()}. The syllabus links to it. All of the course links are also listed together in Course basics.` };
+  return { id: `lms.link.${use}`, label: "Link (optional)", placeholder: "https://…", wide: true, help: `The page with the ${USE_LABELS[use].toLowerCase()}. The syllabus links to it. Write a full address, or a path on the course website, such as /external_tools/6825, which is added to the end of the course website's address. All of the course links are also listed together in Course basics.` };
 }
 
 export const SECTIONS: Section[] = [
@@ -3030,6 +3030,8 @@ const LINKS: [string, string][] = [
   ["support.basicNeeds", "Basic needs"],
   ["support.tutoring", "Tutoring"],
 ];
+// The course links that may be paths relative to the course website, such as /external_tools/6825.
+export const RELATIVE_LINK_IDS: readonly string[] = LINKS.map(([id]) => id).filter(id => id !== "course.lms");
 {
   const all = SECTIONS.flatMap(sec => sec.questions).flatMap(q => [...(q.fields ?? []), ...(q.options ?? []).flatMap(o => o.fields ?? [])]);
   const fields = LINKS.map(([id, label]): Field => {
@@ -3040,7 +3042,7 @@ const LINKS: [string, string][] = [
   SECTIONS[0].questions.splice(SECTIONS[0].questions.findIndex(q => q.id === "instructor") + 1, 0, {
     id: "links",
     title: "Course links",
-    why: "Every link in the syllabus, in one place, so that you can set and check them all at once. Each box is the same as the one in its own question, where it is explained. Use “Open” to check that a link goes to the right page. A link is used only when its question's answer mentions it.",
+    why: "Every link in the syllabus, in one place, so that you can set and check them all at once. Each box is the same as the one in its own question, where it is explained. A link can be a path on the course website, such as /external_tools/6825, which is added to the end of the course website's address. Use “Open” to check that a link goes to the right page. A link is used only when its question's answer mentions it.",
     kind: "fields",
     fields,
   });

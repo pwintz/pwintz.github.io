@@ -8,10 +8,12 @@
 
 import { State, activeWeights } from "./generate";
 import { Block, esc } from "./markup";
-import { CUSTOM, QUESTION_BY_ID } from "./questions";
+import { CUSTOM, QUESTION_BY_ID, RELATIVE_LINK_IDS } from "./questions";
+import { withCourseLinks } from "./links";
 import { reader as answers } from "./read";
 
-export function generateTeam(s: State): Block[] {
+export function generateTeam(answered: State): Block[] {
+  const s = withCourseLinks(answered, RELATIVE_LINK_IDS);
   const { ch, has, raw, val, v, opt, pct, checked, rows, p, custom, andList, examAllowed, meetings } = answers(s);
 
   const code = v("course.code", "Course number");

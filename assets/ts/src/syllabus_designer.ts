@@ -16,13 +16,14 @@ import { Block, Item, esc, exportFileName, inlineHtml, toHtml, toMarkdown, toPla
 import { PRESETS } from "./syllabus/presets";
 import { DATE_STYLES, formatDate, formatDateValue, setDateStyle } from "./syllabus/dates";
 import { Holiday, approximateTerm, holidaysBetween } from "./syllabus/holidays";
+import { courseSiteUrl, isRelativePath, resolveLinkText } from "./syllabus/links";
 import { migrate } from "./syllabus/migrate";
 import { generatePlan } from "./syllabus/plan";
 import { generateQuiz } from "./syllabus/quiz";
 import { generateTeam } from "./syllabus/team";
 import {
   COMPONENT_KINDS, CUSTOM, ComponentKind, DECISIONS, DEFAULT_WEIGHTS, FIELD_BY_ID, Field, Option, Question,
-  CONTEXT_NOTES, QUESTION_BY_ID, SCALE_PRESETS, SECTIONS, SIZE_FITS, SIZE_LABELS, Size, TERM_LABELS, TERM_NOTES, termOf,
+  CONTEXT_NOTES, QUESTION_BY_ID, RELATIVE_LINK_IDS, SCALE_PRESETS, SECTIONS, SIZE_FITS, SIZE_LABELS, Size, TERM_LABELS, TERM_NOTES, termOf,
 } from "./syllabus/questions";
 
 const STATE_KEY = "syllabus-designer-state";
@@ -776,9 +777,13 @@ function updateSelections(): void {
 }
 
 // The "Open" links beside the course links: to the address in the box (or in its Markdown link).
+// A path, such as /external_tools/6825, is added to the end of the course website's address.
 function updateOpenLinks(): void {
+  const site = courseSiteUrl(state.field["course.lms"] ?? "");
   for (const a of questionsEl.querySelectorAll<HTMLAnchorElement>("a[data-open-for]")) {
-    const value = state.field[a.dataset.openFor!]?.trim() ?? "";
+    const id = a.dataset.openFor!;
+    const given = state.field[id]?.trim() ?? "";
+    const value = RELATIVE_LINK_IDS.includes(id) ? resolveLinkText(given, site) : given;
     const url = /\]\(([^)\s]+)\)/.exec(value)?.[1] ?? (/^(https?:\/\/|www\.)\S+$/i.test(value) ? value : "");
     const ok = !!url && validUrl(url);
     a.hidden = !ok;
@@ -1442,16 +1447,23 @@ function validUrl(url: string): boolean {
   }
 }
 
-function linkError(value: string, urlOnly: boolean): string {
+// Whether a link field may hold a path on the course website, such as /external_tools/6825.
+const RELATIVE_OK = new Set(RELATIVE_LINK_IDS);
+const NO_SITE = "A path such as /external_tools/6825 is added to the end of the course website's address, so first give that address in Course website, as a Markdown link: [Canvas](https://canvas.example.edu/courses/12345).";
+
+function linkError(value: string, urlOnly: boolean, relativeOk = false): string {
   if (!value) return "";
+  const hasSite = () => !!courseSiteUrl(state.field["course.lms"] ?? "");
   if (urlOnly) {
     if (/^https?:\/\/…?$/.test(value)) return "";
-    return validUrl(value) ? "" : "Enter a full web address, such as https://example.edu/page.";
+    if (relativeOk && isRelativePath(value)) return hasSite() ? "" : NO_SITE;
+    return validUrl(value) ? "" : `Enter a full web address, such as https://example.edu/page${relativeOk ? ", or a path on the course website, such as /external_tools/6825" : ""}.`;
   }
   if (/\]\s+\(/.test(value)) return "To make a link, write the text and the address with no space between them: [text](https://…).";
   for (const m of value.matchAll(/\[([^\]]*)\]\(([^)\s]*)(\)?)/g)) {
     if (!m[3]) return "This link is missing its closing parenthesis: [text](https://…).";
     if (!m[1].trim()) return "This link has no text between the brackets: [text](https://…).";
+    if (relativeOk && isRelativePath(m[2])) { if (!hasSite()) return NO_SITE; continue; }
     if (!validUrl(m[2])) return `“${m[2] || "(empty)"}” isn't a full web address. Links need one, such as https://example.edu/page.`;
   }
   for (const m of value.matchAll(/(^|\s)(https?:\/\/\S*)/g)) if (!validUrl(m[2].replace(/[.,;:!?)]+$/, ""))) return `“${m[2]}” isn't a full web address.`;
@@ -1461,7 +1473,7 @@ function linkError(value: string, urlOnly: boolean): string {
 function entryError(input: HTMLInputElement | HTMLTextAreaElement): string {
   const value = input.value.trim();
   if (input instanceof HTMLTextAreaElement || input.type === "text") {
-    const link = linkError(value, !!input.dataset.url);
+    const link = linkError(value, !!input.dataset.url, RELATIVE_OK.has(input.dataset.field ?? ""));
     if (link) return link;
   }
   if (input instanceof HTMLTextAreaElement) return "";
@@ -1506,6 +1518,8 @@ questionsEl.addEventListener("keydown", e => {
 questionsEl.addEventListener("input", e => {
   const input = e.target as HTMLInputElement;
   if (input instanceof HTMLTextAreaElement || (input instanceof HTMLInputElement && (input.type === "number" || input.type === "text"))) checkEntry(input);
+  // Paths on the course website, such as /external_tools/6825, need the course website's address.
+  if (input.dataset?.field === "course.lms") for (const id of RELATIVE_LINK_IDS) for (const box of questionsEl.querySelectorAll<HTMLInputElement>(`[data-field="${id}"]`)) checkEntry(box);
 });
 
 // ⋘──────── Answering ────────⋙

@@ -8,7 +8,8 @@
 // schedule, resources, and FAQs.
 
 import { Block, Item, esc, textBlocks } from "./markup";
-import { CUSTOM, FIELD_BY_ID, ScaleRow, WeightRow } from "./questions";
+import { CUSTOM, FIELD_BY_ID, RELATIVE_LINK_IDS, ScaleRow, WeightRow } from "./questions";
+import { withCourseLinks } from "./links";
 import { dateKey, formatDate, formatDateSpec } from "./dates";
 import { WEEKDAYS, reader } from "./read";
 
@@ -42,7 +43,9 @@ export function activeWeights(s: State): WeightRow[] {
   return s.weights.filter(w => w.weight > 0 && !(w.kind === "quizzes" && s.choice.quizzes === "none"));
 }
 
-export function generate(s: State): Block[] {
+export function generate(answered: State): Block[] {
+  // Course links given as paths on the course website, such as /external_tools/6825, become full addresses.
+  const s = withCourseLinks(answered, RELATIVE_LINK_IDS);
   // ⋘──────── Reading answers ────────⋙
   const ch = (q: string) => s.choice[q];
   const has = (q: string, o: string) => (s.multi[q] ?? []).includes(o);
