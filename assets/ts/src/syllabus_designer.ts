@@ -8,13 +8,15 @@
 // downloaded as HTML or Markdown. Answers are saved in this browser.
 
 import { setupHelp } from "./common/help";
+import { decimalChars, keepNumberChars, wholeNumberChars } from "./common/number_input";
 import { setupPanels } from "./common/panels";
 import { loadJSON, loadString, removeSaved, saveJSON, saveString } from "./common/storage";
-import { State, generate } from "./syllabus/generate";
+import { State, faqAnswerPreviews, generate } from "./syllabus/generate";
 import { WEEKDAYS } from "./syllabus/read";
 import { Block, Item, esc, exportFileName, inlineHtml, toHtml, toMarkdown, toPlain } from "./syllabus/markup";
 import { PRESETS } from "./syllabus/presets";
 import { DATE_STYLES, formatDate, formatDateValue, setDateStyle } from "./syllabus/dates";
+import { DependencyKind, Dependent, questionDependents } from "./syllabus/dependencies";
 import { Holiday, approximateTerm, holidaysBetween } from "./syllabus/holidays";
 import { courseSiteUrl, isRelativePath, resolveLinkText } from "./syllabus/links";
 import { migrate } from "./syllabus/migrate";
@@ -23,7 +25,7 @@ import { generateQuiz } from "./syllabus/quiz";
 import { generateTeam } from "./syllabus/team";
 import {
   COMPONENT_KINDS, CUSTOM, ComponentKind, DECISIONS, DEFAULT_WEIGHTS, FIELD_BY_ID, Field, Option, Question,
-  CONTEXT_NOTES, QUESTION_BY_ID, RELATIVE_LINK_IDS, SCALE_PRESETS, SECTIONS, SIZE_FITS, SIZE_LABELS, Size, TERM_LABELS, TERM_NOTES, termOf,
+  CONTEXT_NOTES, QUESTION_BY_ID, RELATIVE_LINK_IDS, hiddenQuestion, SCALE_PRESETS, SECTIONS, SIZE_FITS, SIZE_LABELS, Size, TERM_LABELS, TERM_NOTES, termOf,
 } from "./syllabus/questions";
 
 const STATE_KEY = "syllabus-designer-state";
@@ -97,6 +99,25 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLEl
 }
 
 // ⋘──────── Building the questions ────────⋙
+
+// References to another part of the page, written in parentheses as a section or question title,
+// such as "(Coursework)" or "(Must students pass the exams to pass the course?)", become links.
+const REF_TARGETS = new Map<string, string>([
+  ...SECTIONS.map(sec => [sec.title.toLowerCase(), `syl-sec-${sec.id}`] as [string, string]),
+  ...SECTIONS.flatMap(sec => sec.questions).map(q => [q.title.toLowerCase(), `syl-q-${q.id}`] as [string, string]),
+]);
+function withRefs(text: string): (Node | string)[] {
+  const out: (Node | string)[] = [];
+  let last = 0;
+  for (const m of text.matchAll(/\(([^()]+)\)/g)) {
+    const target = REF_TARGETS.get(m[1].toLowerCase()) ?? REF_TARGETS.get(m[1].toLowerCase().replace(/ section$/, ""));
+    if (!target) continue;
+    out.push(text.slice(last, m.index! + 1), el("a", { href: `#${target}`, className: "syl-ref", textContent: m[1] }), ")");
+    last = m.index! + m[0].length;
+  }
+  out.push(text.slice(last));
+  return out.filter(x => x !== "");
+}
 
 // Questions that list the holidays in the term, and the weekday of each weekday option.
 const HOLIDAY_QUESTIONS = ["hwDay", "examDay"];
@@ -217,7 +238,10 @@ function rowsEl(f: Field, labelText: HTMLElement): HTMLElement {
   list.addEventListener("change", e => { if (e.target instanceof HTMLSelectElement) save(e.target); });
   widgets.push({ id: f.id, el: list, render });
   render();
-  return el("div", { className: "syl-field syl-field-wide" }, el("span", { className: "syl-field-label" }, labelText), list);
+  // A fill button is outside the list, so setting the field redraws the list.
+  const host = el("div", { className: "syl-field syl-field-wide" }, el("span", { className: "syl-field-label" }, labelText), list);
+  host.append(...fillsEl(f, () => state.field[f.id] ?? "", text => setFieldValue(f.id, text, host)));
+  return host;
 }
 
 // A button that turns the selected text in a box (or all of it) into a Markdown link,
@@ -269,6 +293,33 @@ function weekdaysEl(f: Field, labelText: HTMLElement): HTMLElement {
   return el("div", { className: "syl-field syl-field-wide" }, el("span", { className: "syl-field-label" }, labelText), row);
 }
 
+// A text box for a number of at least zero ("whole" for counts, "decimal" for percentages), which
+// drops every other character as it is typed or pasted. Call it before adding the box's own
+// "input" listeners, so that they see the cleaned text.
+function numberBox(input: HTMLInputElement, kind: "whole" | "decimal", max?: number): HTMLInputElement {
+  keepNumberChars(input, kind === "whole" ? wholeNumberChars : decimalChars);
+  input.inputMode = kind === "whole" ? "numeric" : "decimal";
+  input.dataset.number = kind;
+  if (max !== undefined) input.dataset.max = String(max);
+  return input;
+}
+
+// Buttons that fill in a field from the other answers, such as a typical week from the class days.
+// `current` gives the field's value, and `apply` sets it.
+function fillsEl(f: Field, current: () => string, apply: (text: string) => void): HTMLElement[] {
+  if (!f.fills?.length) return [];
+  return [el("span", { className: "syl-fills" }, el("span", { textContent: "Fill in:" }), ...f.fills.map(fill => {
+    const button = el("button", { type: "button", className: "syl-link-btn", textContent: fill.label });
+    button.addEventListener("click", e => {
+      e.preventDefault();
+      const text = fill.text(state);
+      if (current().trim() && current() !== text && !confirm(`Replace the ${f.kind === "rows" ? "rows" : "text"} in this box?`)) return;
+      apply(text);
+    });
+    return button;
+  }))];
+}
+
 function fieldEl(f: Field): HTMLElement {
   const labelText = el("span", { textContent: f.label });
   if (f.help) labelText.dataset.help = f.help;
@@ -282,8 +333,8 @@ function fieldEl(f: Field): HTMLElement {
   }
   const input = f.kind === "textarea"
     ? el("textarea", { rows: 3, placeholder: f.placeholder ?? "" })
-    : el("input", { type: f.kind === "number" ? "number" : f.kind === "date" ? "date" : "text", placeholder: f.placeholder ?? "" });
-  if (f.kind === "number") Object.assign(input, { min: "0", step: "1", inputMode: "numeric" });
+    : el("input", { type: f.kind === "date" ? "date" : "text", placeholder: f.placeholder ?? "" });
+  if (f.kind === "number" && input instanceof HTMLInputElement) numberBox(input, "whole");
   if (f.pattern) {
     input.dataset.pattern = f.pattern;
     input.dataset.hint = f.patternHint ?? "a valid value";
@@ -291,17 +342,23 @@ function fieldEl(f: Field): HTMLElement {
   input.dataset.field = f.id;
   // Boxes for a web address alone.
   if (/^https?:\/\//.test(f.placeholder ?? "") || /link\)?/i.test(f.label)) input.dataset.url = "1";
-  // Boxes whose help suggests a Markdown link get a button that writes one, and boxes in the list
-  // of course links get a link that opens the address, for checking it.
+  // Boxes whose help suggests a Markdown link get a button that writes one. Those boxes, boxes for
+  // a web address, and boxes in the list of course links get a link that opens the address (shown
+  // once there is one), for checking it.
   const extras: HTMLElement[] = [];
-  if (f.help?.includes("Markdown link")) extras.push(linkButton(input));
-  if (f.open) {
+  const markdownLink = !!f.help?.includes("Markdown link");
+  if (markdownLink) extras.push(linkButton(input));
+  if (f.open || markdownLink || input.dataset.url) {
     const open = el("a", { className: "syl-link-btn syl-open", textContent: "Open ↗", target: "_blank", rel: "noopener" });
     open.dataset.openFor = f.id;
     extras.push(open);
   }
   const box = extras.length ? el("span", { className: "syl-link-box" }, input, ...extras) : input;
-  return el("label", { className: `syl-field${f.wide || f.kind === "textarea" ? " syl-field-wide" : ""}` }, el("span", { className: "syl-field-label" }, labelText), box);
+  const fills = fillsEl(f, () => input.value, text => {
+    input.value = text;
+    setFieldValue(f.id, text, input);
+  });
+  return el("label", { className: `syl-field${f.wide || f.kind === "textarea" ? " syl-field-wide" : ""}` }, el("span", { className: "syl-field-label" }, labelText), box, ...fills);
 }
 
 function optionCard(q: Question, o: Option): HTMLElement {
@@ -313,12 +370,12 @@ function optionCard(q: Question, o: Option): HTMLElement {
   card.dataset.opt = o.id;
   if (SIZE_FITS[`${q.id}.${o.id}`]) card.dataset.fit = `${q.id}.${o.id}`;
   if (o.summary) {
-    const summary = el("span", { className: "syl-opt-summary", textContent: o.summary });
+    const summary = el("span", { className: "syl-opt-summary" }, ...withRefs(o.summary));
     if (/\{\{.+?\}\}/.test(o.summary)) summary.dataset.template = o.summary;
     card.append(summary);
   }
-  if (o.pros?.length) card.append(el("ul", { className: "syl-pros" }, ...o.pros.map(t => el("li", { textContent: t }))));
-  if (o.cons?.length) card.append(el("ul", { className: "syl-cons" }, ...o.cons.map(t => el("li", { textContent: t }))));
+  if (o.pros?.length) card.append(el("ul", { className: "syl-pros" }, ...o.pros.map(t => el("li", {}, ...withRefs(t)))));
+  if (o.cons?.length) card.append(el("ul", { className: "syl-cons" }, ...o.cons.map(t => el("li", {}, ...withRefs(t)))));
   if (card.dataset.fit) card.append(el("span", { className: "syl-size", hidden: true }));
   if (HOLIDAY_QUESTIONS.includes(q.id) && o.id in WEEKDAY_OF) {
     const note = el("span", { className: "syl-term syl-holiday-opt", hidden: true });
@@ -328,6 +385,12 @@ function optionCard(q: Question, o: Option): HTMLElement {
   if (CONTEXT_NOTES[`${q.id}.${o.id}`]) {
     const note = el("span", { className: "syl-context", hidden: true });
     note.dataset.context = `${q.id}.${o.id}`;
+    card.append(note);
+  }
+  // Each FAQ shows the start of its answer, written from the other answers.
+  if (q.id === "faqs") {
+    const note = el("span", { className: "syl-context syl-faq-answer" });
+    note.dataset.faq = o.id;
     card.append(note);
   }
   if (TERM_NOTES[`${q.id}.${o.id}`]) {
@@ -429,8 +492,8 @@ function questionCard(q: Question, number: string): HTMLElement {
   const clear = el("button", { type: "button", className: "syl-clear", textContent: "Clear" });
   clear.dataset.clear = q.id;
   card.append(el("div", { className: "syl-q-head" }, el("h3", {}, el("span", { className: "syl-q-num", textContent: number }), q.title), ...(q.kind === "single" || q.kind === "multi" || q.kind === "perRole" ? [clear] : [])));
-  if (q.why) card.append(el("p", { className: "syl-why", textContent: q.why }));
-  if (q.relevant) card.append(el("p", { className: "syl-na-note", textContent: q.irrelevantNote ?? "Not needed with your other answers." }));
+  if (q.why) card.append(el("p", { className: "syl-why" }, ...withRefs(q.why)));
+  if (q.relevant) card.append(el("p", { className: "syl-na-note" }, ...withRefs(q.irrelevantNote ?? "Not needed with your other answers.")));
   if (TERM_NOTES[q.id]) {
     const note = el("p", { className: "syl-term syl-term-q" });
     note.dataset.term = q.id;
@@ -471,9 +534,11 @@ function questionCard(q: Question, number: string): HTMLElement {
       box.querySelector("textarea")!.rows = 10;
       card.append(box);
     } else if (q.kind === "multi" || q.kind === "single") {
-      card.append(el("div", { className: "syl-options" }, ...options.map(o => {
+      // An option with a heading starts a group, under a heading across the whole row.
+      card.append(el("div", { className: "syl-options" }, ...options.flatMap(o => {
         const box = followup(o);
-        return box ? el("div", { className: "syl-opt-group" }, optionCard(q, o), box) : optionCard(q, o);
+        const item = box ? el("div", { className: "syl-opt-group" }, optionCard(q, o), box) : optionCard(q, o);
+        return o.heading ? [el("h4", { className: "syl-opt-heading", textContent: o.heading }), item] : [item];
       })));
     } else {
       card.append(el("div", { className: "syl-options" }, ...options.map(o => optionCard(q, o))));
@@ -487,7 +552,47 @@ function questionCard(q: Question, number: string): HTMLElement {
   if (q.kind === "weights") card.append(el("div", { id: "syl-weights" }));
   if (q.kind === "scale") card.append(el("div", { id: "syl-scale" }));
   if (q.fields?.length) card.append(el("div", { className: "syl-fields" }, ...q.fields.map(fieldEl)));
+  const deps = DEPENDENTS.get(q.id);
+  if (deps?.length) card.append(affectsEl(deps));
   return card;
+}
+
+// ⋘──────── Dependent questions ────────⋙
+// Below each question, the questions that its answer affects: those shown or hidden by it (or
+// whose options are), those whose notes mention it, and those filled in from it.
+
+const DEPENDENTS = questionDependents();
+const AFFECT_TITLES: Record<DependencyKind, string> = {
+  shown: "Shown, or its options shown, only for some answers here",
+  notes: "Its notes mention your answer here",
+  filled: "Filled in from your answer here",
+};
+
+function affectsEl(deps: Dependent[]): HTMLElement {
+  const items = deps.map(d => {
+    const link = el("a", { href: `#syl-q-${d.id}` },
+      el("span", { className: "syl-affects-num" }),
+      el("span", { textContent: QUESTION_BY_ID.get(d.id)!.title }));
+    link.dataset.affects = d.id;
+    link.dataset.why = d.kinds.map(k => AFFECT_TITLES[k]).join(". ");
+    link.title = link.dataset.why;
+    return el("li", {}, link);
+  });
+  return el("div", { className: "syl-affects" }, el("span", { className: "syl-affects-label", textContent: "Affects" }), el("ul", {}, ...items));
+}
+
+// A dependent question that is hidden with the current answers stays in the list, dashed and
+// without a link, since a different answer here could show it. Each shown one carries its number.
+function updateAffects(): void {
+  for (const a of questionsEl.querySelectorAll<HTMLAnchorElement>("a[data-affects]")) {
+    const target = document.getElementById(`syl-q-${a.dataset.affects}`);
+    const hidden = !!target?.hidden;
+    a.classList.toggle("syl-affects-off", hidden);
+    if (hidden) a.removeAttribute("href");
+    else a.href = `#syl-q-${a.dataset.affects}`;
+    a.querySelector(".syl-affects-num")!.textContent = hidden ? "" : target?.querySelector(".syl-q-num")?.textContent ?? "";
+    a.title = hidden ? `${a.dataset.why}. Hidden with your current answers.` : a.dataset.why!;
+  }
 }
 
 SECTIONS.forEach((section, i) => {
@@ -510,7 +615,7 @@ function renderWeights(): void {
     kind.addEventListener("change", () => { state.weights[i].kind = kind.value as ComponentKind; changed("weights"); });
     const label = el("input", { type: "text", value: w.label, ariaLabel: "Name" });
     label.addEventListener("input", () => { state.weights[i].label = label.value; changed("weights"); });
-    const weight = el("input", { type: "number", min: "0", max: "100", step: "any", value: String(w.weight), ariaLabel: "Weight (percent)" });
+    const weight = numberBox(el("input", { type: "text", value: String(w.weight), ariaLabel: "Weight (percent)" }), "decimal", 100);
     weight.addEventListener("input", () => { state.weights[i].weight = Number(weight.value) || 0; changed("weights"); });
     const desc = el("textarea", { rows: 1, value: w.desc, placeholder: "Written from your answers", ariaLabel: "Description" });
     desc.addEventListener("input", () => { state.weights[i].desc = desc.value; changed("weights"); });
@@ -561,7 +666,7 @@ function renderScale(): void {
   const rows = state.scale.map((r, i) => {
     const grade = el("input", { type: "text", value: r.grade, ariaLabel: "Grade" });
     grade.addEventListener("input", () => { state.scale[i].grade = grade.value; checkScaleOrder(); changed("scale"); });
-    const min = el("input", { type: "number", min: "0", max: "100", step: "any", value: String(r.min), ariaLabel: `Minimum percent for ${r.grade}` });
+    const min = numberBox(el("input", { type: "text", value: String(r.min), ariaLabel: `Minimum percent for ${r.grade}` }), "decimal", 100);
     min.addEventListener("input", () => { state.scale[i].min = Number(min.value) || 0; checkScaleOrder(); changed("scale"); });
     const desc = el("input", { type: "text", value: r.desc, ariaLabel: `Description of ${r.grade}`, placeholder: "Description (optional)" });
     desc.addEventListener("input", () => { state.scale[i].desc = desc.value; changed("scale"); });
@@ -711,6 +816,14 @@ function updateRoleRows(): void {
     const shown = new Set(roleRows(q).map(r => r.id));
     for (const row of questionsEl.querySelectorAll<HTMLElement>(`#syl-q-${q.id} tr[data-role]`)) row.hidden = !shown.has(row.dataset.role!);
   }
+  // Options that don't apply, given the other answers, are hidden.
+  for (const q of SECTIONS.flatMap(sec => sec.questions)) {
+    for (const o of q.options ?? []) {
+      if (!o.relevant) continue;
+      const card = questionsEl.querySelector<HTMLElement>(`#syl-q-${q.id} .syl-opt[data-opt="${o.id}"]`);
+      if (card) (card.closest<HTMLElement>(".syl-opt-group") ?? card).hidden = !o.relevant(state);
+    }
+  }
   // Options that stand for the options of another question, such as roles, are shown only when
   // chosen there (or here).
   for (const q of SECTIONS.flatMap(sec => sec.questions).filter(x => x.optionsFrom)) {
@@ -736,8 +849,21 @@ function updateSelections(): void {
     const question = QUESTION_BY_ID.get(q);
     card.classList.toggle("syl-answered", question?.kind === "perRole" ? answered(question) : chosen.length > 0);
     card.classList.toggle("syl-decision", !!question && DECISIONS.includes(question));
-    card.classList.toggle("syl-na", !!question?.relevant && !question.relevant(state));
+    const irrelevant = !!question?.relevant && !question.relevant(state);
+    const hide = hiddenQuestion(state, q);
+    card.classList.toggle("syl-na", irrelevant && !hide);
+    card.hidden = hide;
   }
+  // Number the shown questions of each section, so a hidden question leaves no gap.
+  questionsEl.querySelectorAll<HTMLElement>(".syl-section").forEach((sec, i) => {
+    let j = 0;
+    for (const card of sec.querySelectorAll<HTMLElement>(".syl-q")) {
+      if (card.hidden) continue;
+      const num = card.querySelector(".syl-q-num");
+      if (num) num.textContent = `${i + 1}.${++j}`;
+    }
+  });
+  updateAffects();
   // Progress
   // Questions that don't apply, given the other answers, don't count.
   const applies = (q: Question) => !q.relevant || q.relevant(state);
@@ -762,6 +888,7 @@ function updateSelections(): void {
   setDateStyle(state.field[DATE_FIELD]);
   updateHolidayNotes();
   updateContextNotes();
+  updateFaqAnswers();
   updateExamCount();
   updateOpenLinks();
   // Summaries that show field values, such as an example subject line with the course number.
@@ -813,13 +940,25 @@ function updateExamCount(): void {
   saveJSON(STATE_KEY, state);
 }
 
+// The start of each FAQ's answer, beside its option.
+function updateFaqAnswers(): void {
+  const notes = questionsEl.querySelectorAll<HTMLElement>("[data-faq]");
+  if (!notes.length) return;
+  const answers = faqAnswerPreviews(state);
+  for (const note of notes) {
+    const text = answers[note.dataset.faq!] ?? "";
+    note.hidden = !text;
+    note.textContent = text ? `Answer: ${text}` : "";
+  }
+}
+
 // Notes that depend on other answers, such as whether section quizzes are high stakes.
 function updateContextNotes(): void {
   for (const note of questionsEl.querySelectorAll<HTMLElement>("[data-context]")) {
     const found = CONTEXT_NOTES[note.dataset.context!](state);
     note.hidden = !found;
     if (!found) continue;
-    note.textContent = found.text;
+    note.replaceChildren(...withRefs(found.text));
     note.classList.toggle("syl-context-good", found.tone === "good");
     note.classList.toggle("syl-context-warn", found.tone === "warn");
   }
@@ -959,6 +1098,7 @@ function markIncomplete(current: Block[]): void {
   for (const card of questionsEl.querySelectorAll<HTMLElement>(".syl-q")) card.classList.toggle("syl-incomplete", sources.has(card.dataset.q!));
 }
 
+const phHint = document.getElementById("syl-ph-hint")!;
 function render(): void {
   renderQueued = false;
   setDateStyle(state.field[DATE_FIELD]);
@@ -974,6 +1114,8 @@ function render(): void {
     els.forEach(e => (e.dataset.b = String(i)));
     return els;
   }));
+  // The note about highlighted text shows only while the document has text to fill in.
+  phHint.hidden = !previewEl.querySelector(".syl-ph");
   applyEditFocus();
   if (pendingFocus) {
     const targets = [...previewEl.querySelectorAll<HTMLElement>(`[data-src="${pendingFocus}"]`)];
@@ -997,8 +1139,15 @@ function render(): void {
 // Shows a document in the preview.
 const docButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-doc]")];
 const DOC_NAMES: Record<Doc, string> = { student: "student syllabus", team: "teaching team syllabus", quiz: "syllabus quiz", plan: "instructor checklist" };
+// With "No teaching team", there is no teaching team syllabus to show.
+function noTeam(): boolean {
+  return (state.multi.teamRoles ?? []).includes("none");
+}
 function showDocButtons(d: Doc): void {
-  for (const b of docButtons) b.setAttribute("aria-pressed", String(b.dataset.doc === d));
+  for (const b of docButtons) {
+    b.setAttribute("aria-pressed", String(b.dataset.doc === d));
+    if (b.dataset.doc === "team") b.hidden = noTeam();
+  }
   exportSelect.title = `Export the ${DOC_NAMES[d]}`;
   exportSelect.ariaLabel = `Export the ${DOC_NAMES[d]}`;
 }
@@ -1020,8 +1169,11 @@ function changed(q?: string): void {
   // Answering a teaching team question shows the teaching team syllabus, and a planning question
   // the instructor checklist; choosing a syllabus quiz shows the quiz.
   const own = q ? questionDoc.get(q) : undefined;
-  const show: Doc | null = own && own !== "student" ? own : q === "syllabusQuiz" && state.choice.syllabusQuiz === "quiz" ? "quiz" : null;
-  if (show && doc !== show) { doc = show; saveString(DOC_KEY, doc); previewWrap.scrollTop = 0; showDocButtons(doc); }
+  const show: Doc | null = own && own !== "student" ? (own === "team" && noTeam() ? null : own) : q === "syllabusQuiz" && state.choice.syllabusQuiz === "quiz" ? "quiz" : null;
+  if (show && doc !== show) { doc = show; saveString(DOC_KEY, doc); previewWrap.scrollTop = 0; }
+  // Choosing "No teaching team" leaves the teaching team syllabus.
+  if (doc === "team" && noTeam()) { doc = "student"; saveString(DOC_KEY, doc); previewWrap.scrollTop = 0; }
+  showDocButtons(doc);
   saveJSON(STATE_KEY, state);
   updateSelections();
   if (!renderQueued) {
@@ -1180,7 +1332,8 @@ function syncFromQuestions(): void {
   }
   setActive(card.dataset.q!);
   // Entering or leaving the teaching team or planning section switches the document shown.
-  const here = questionDoc.get(card.dataset.q!) ?? "student";
+  const own = questionDoc.get(card.dataset.q!) ?? "student";
+  const here = own === "team" && noTeam() ? "student" : own;
   if (here !== wasIn) {
     if (wasIn !== null) setDoc(here, true);
     wasIn = here;
@@ -1477,11 +1630,10 @@ function entryError(input: HTMLInputElement | HTMLTextAreaElement): string {
     if (link) return link;
   }
   if (input instanceof HTMLTextAreaElement) return "";
-  if (input.type === "number") {
-    if (input.validity.badInput) return "Enter a number.";
+  if (input.dataset.number) {
     if (!value) return "";
-    if (input.step !== "any" && !/^\d+$/.test(value)) return "Enter a whole number.";
-    if (input.validity.rangeUnderflow || input.validity.rangeOverflow) return input.max ? `Enter a number from ${input.min || 0} to ${input.max}.` : `Enter a number of at least ${input.min || 0}.`;
+    if (input.dataset.number === "whole" ? !/^\d+$/.test(value) : !/^(\d+\.?\d*|\.\d+)$/.test(value)) return input.dataset.number === "whole" ? "Enter a whole number." : "Enter a number.";
+    if (input.dataset.max && Number(value) > Number(input.dataset.max)) return `Enter a number from 0 to ${input.dataset.max}.`;
     return "";
   }
   if (input.dataset.pattern && value && !new RegExp(`^(?:${input.dataset.pattern})$`).test(value)) return `Enter ${input.dataset.hint}.`;
@@ -1505,19 +1657,12 @@ function checkEntry(input: HTMLInputElement | HTMLTextAreaElement): void {
 }
 
 function checkAllEntries(): void {
-  for (const input of questionsEl.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[type="number"], input[type="text"], textarea')) checkEntry(input);
+  for (const input of questionsEl.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[type="text"], textarea')) checkEntry(input);
 }
 
-questionsEl.addEventListener("keydown", e => {
-  const input = e.target as HTMLInputElement;
-  if (input.type !== "number" || e.ctrlKey || e.metaKey || e.key.length !== 1) return;
-  // Letters (including "e" for exponents) and signs are never valid here.
-  const decimals = input.step === "any";
-  if (!/[0-9]/.test(e.key) && !(decimals && e.key === ".")) e.preventDefault();
-});
 questionsEl.addEventListener("input", e => {
   const input = e.target as HTMLInputElement;
-  if (input instanceof HTMLTextAreaElement || (input instanceof HTMLInputElement && (input.type === "number" || input.type === "text"))) checkEntry(input);
+  if (input instanceof HTMLTextAreaElement || (input instanceof HTMLInputElement && input.type === "text")) checkEntry(input);
   // Paths on the course website, such as /external_tools/6825, need the course website's address.
   if (input.dataset?.field === "course.lms") for (const id of RELATIVE_LINK_IDS) for (const box of questionsEl.querySelectorAll<HTMLInputElement>(`[data-field="${id}"]`)) checkEntry(box);
 });
@@ -1821,6 +1966,7 @@ updateStickyTop();
 requestAnimationFrame(updateHere);
 
 setupHelp("syl");
+if (doc === "team" && noTeam()) doc = "student";
 showDocButtons(doc);
 fillInputs();
 render();

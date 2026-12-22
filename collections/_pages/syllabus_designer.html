@@ -10,7 +10,7 @@ date_added: 2026-11-18
 
 <style>
   .syl input, .syl select, .syl textarea, .syl label { margin: 0; }
-  .syl input[type=text], .syl input[type=number], .syl select, .syl textarea {
+  .syl input[type=text], .syl select, .syl textarea {
     font: inherit;
     font-size: 0.9em;
     padding: 0.3rem 0.5rem;
@@ -232,6 +232,17 @@ date_added: 2026-11-18
   .syl-term-q { margin: -0.3rem 0 0.6rem; }
   .syl-context { font-size: 0.85em; line-height: 1.35; padding: 0.2rem 0.45rem; border-radius: 4px; background: var(--tool-panel-bg); color: var(--tool-strong-text); }
   .syl-context-q { margin: 0 0 0.6rem; }
+  /* Questions this answer affects: a footer of chips, each with the question's number. */
+  .syl-affects { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 0.3rem 0.6rem; margin: 0.8rem 0 0; padding-top: 0.55rem; border-top: 1px solid var(--tool-border); font-size: 0.8em; line-height: 1.3; }
+  .syl-affects-label { flex: none; padding-top: 0.3rem; font-size: 0.85em; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tool-secondary-text); }
+  .syl-affects ul { flex: 1 1 15rem; display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0; padding: 0; list-style: none; }
+  .syl-affects li { margin: 0; }
+  .syl-affects a { display: inline-flex; align-items: baseline; gap: 0.35rem; padding: 0.15rem 0.5rem; border: 1px solid var(--tool-border); border-radius: 5px; background: var(--tool-panel-bg); color: var(--tool-strong-text); text-decoration: none; transition: border-color 120ms, color 120ms, background-color 120ms; }
+  .syl-affects a[href]:hover, .syl-affects a[href]:focus-visible { border-color: var(--tool-action); color: var(--tool-action); background: #fff; }
+  .syl-affects-num { color: var(--tool-secondary-text); font-variant-numeric: tabular-nums; }
+  .syl-affects-num:empty { display: none; }
+  .syl-affects a[href]:hover .syl-affects-num { color: inherit; }
+  .syl-affects a.syl-affects-off { border-style: dashed; background: transparent; color: var(--tool-secondary-text); cursor: default; }
   .syl-context.syl-context-good { background: rgba(0, 158, 115, 0.12); color: #00593f; }
   .syl-context.syl-context-warn { background: rgba(213, 94, 0, 0.12); color: #8a3c00; }
   .syl-holidays { margin: 0 0 0.6rem; }
@@ -254,6 +265,8 @@ date_added: 2026-11-18
   .syl-link-box { display: flex; gap: 0.35rem; align-items: stretch; }
   .syl-link-box > input { flex: 1; min-width: 0; margin: 0; }
   .syl-link-btn { flex: none; font-size: 0.85em; padding: 0 0.6rem; }
+  .syl-fills { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-top: 0.3rem; font-size: 0.9em; color: var(--tool-secondary-text); }
+  .syl-fills .syl-link-btn { padding: 0.1rem 0.6rem; }
   .syl a.syl-open { display: inline-flex; align-items: center; border: 1px solid var(--tool-border); border-radius: 6px; text-decoration: none; white-space: nowrap; }
   .syl a.syl-open[hidden] { display: none; }
   .syl-rows { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
@@ -275,7 +288,7 @@ date_added: 2026-11-18
   .syl-na-note { display: none; font-size: 0.85em; margin: 0 0 0.6rem; padding: 0.2rem 0.45rem; border-radius: 4px; background: var(--tool-panel-bg); color: var(--tool-secondary-text); }
   .syl-q.syl-na .syl-na-note { display: block; }
   .syl-q.syl-na .syl-options, .syl-q.syl-na .syl-why { opacity: 0.55; }
-  .syl-weight-row.syl-unused input[type="number"] { text-decoration: line-through; }
+  .syl-weight-row.syl-unused input[data-number] { text-decoration: line-through; }
   /* Fit with the class size (from the enrollment question) */
   .syl-size { font-size: 0.85em; line-height: 1.35; padding: 0.2rem 0.45rem; border-radius: 4px; background: var(--tool-panel-bg); color: var(--tool-strong-text); }
   .syl-fit-good .syl-size { background: rgba(0, 158, 115, 0.12); color: #00593f; }
@@ -314,7 +327,9 @@ date_added: 2026-11-18
   .syl-role-table tbody th { text-align: left; font-weight: 600; }
   .syl-role-table thead th { font-weight: 600; color: var(--tool-secondary-text); }
   .syl-role-table input { margin: 0; }
+  .syl-opt-heading { grid-column: 1 / -1; margin: 0.6rem 0 0; font-size: 1em; }
   .syl-opt-group { display: flex; flex-direction: column; }
+  .syl-opt[hidden], .syl-opt-group[hidden] { display: none; }
   /* A chosen option with a text area (such as "Write my own") takes the full width. */
   .syl-opt-group:has(.syl-followup:not([hidden]) textarea) { grid-column: 1 / -1; }
   .syl-opt-group > .syl-opt { flex: 1; }
@@ -413,7 +428,7 @@ date_added: 2026-11-18
     <aside id="syl-preview-wrap" class="syl-preview-wrap" aria-label="Syllabus preview">
       <div class="syl-preview-head"><div class="syl-view-bar" role="group" aria-label="Preview view"><span class="syl-view-title">Output</span><label class="syl-check"><input type="checkbox" id="syl-focus" checked><span data-help="While you edit a question, the document shows only the text that depends on it, including text that changes because of it through other answers. Click outside the questions to see the whole document again.">Show only what you're editing</span></label><label class="syl-check"><input type="checkbox" id="syl-sync" checked><span data-help="As you scroll through the questions, the document scrolls to the text written from the question you're reading, and both are highlighted. Turn this off to scroll each pane on its own.">Scroll panes together</span></label></div><span class="syl-docs" role="group" aria-label="Document"><button type="button" data-doc="student">Student syllabus</button><button type="button" data-doc="team" data-help="A document for TAs, tutors, and readers, written from the Teaching team syllabus questions and your other answers. Export exports the document shown here.">Teaching team syllabus</button><button type="button" data-doc="quiz" data-help="A multiple-choice quiz on the policies in the student syllabus, with an answer key at the end, written from your answers. Copy it into a quiz on your course website.">Syllabus quiz</button><button type="button" data-doc="plan" data-help="A document for you alone: checklists of tasks before the term, each week, during the term, and around each exam, written from your answers, followed by your planning decisions (the last section), which don't appear in either syllabus.">Instructor checklist</button></span>
         <span class="syl-exports"><select id="syl-export" data-help="#syl-export-help"><option value="" selected>Export</option><option value="copy">Copy formatted</option><option value="html">Download HTML</option><option value="md">Download Markdown</option></select><span id="syl-export-status" class="syl-export-status" role="status"></span></span>
-        <span class="syl-preview-hint">Click text to find its question. <mark class="syl-ph">Highlighted</mark> text needs filling in.</span>
+        <span class="syl-preview-hint">Click text to find its question.<span id="syl-ph-hint"> <mark class="syl-ph">Highlighted</mark> text needs filling in.</span></span>
         <span class="syl-sources" id="syl-sources" role="status" hidden></span>
         <span class="syl-focus-note" id="syl-focus-note" hidden>Showing only the text that depends on the question you're editing.</span></div>
       <div id="syl-elsewhere" class="syl-elsewhere" role="status" hidden></div>

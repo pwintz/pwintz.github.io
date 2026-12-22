@@ -14,10 +14,32 @@ export function migrate(s: State): State {
     if (proctoring.includes("ids")) s.choice.examIds ??= "during";
     if (proctoring.includes("questions")) s.choice.examHelp ??= "clarify";
     if (proctoring.includes("time")) s.choice.examEnd ??= "seated";
-    const rest = proctoring.filter(x => x !== "ids" && x !== "questions" && x !== "time");
+    // Restroom breaks were one rule; each part is now an answer to its own question.
+    if (proctoring.includes("restroom")) s.multi.restroom ??= ["oneAtATime", "phone", "exam", "id", "log"];
+    // Suspected cheating is its own question; what is allowed and accommodated students now follow
+    // from other answers.
+    if (proctoring.includes("incidents")) s.multi.suspectedCheating ??= ["note"];
+    const rest = proctoring.filter(x => !["ids", "questions", "time", "restroom", "incidents", "allowed", "accommodations"].includes(x));
     if (rest.length) s.multi.proctoring = rest;
     else delete s.multi.proctoring;
   }
+
+  // Extra credit was one choice; it is now a list, so that a course can have several kinds.
+  if (s.choice.extraCredit) {
+    s.multi.extraCredit ??= [s.choice.extraCredit];
+    delete s.choice.extraCredit;
+  }
+
+  // The final exam of two or one midterms and a final was cumulative before it had its own question.
+  if (s.choice.examSchedule === "twoMidterms" || s.choice.examSchedule === "oneMidterm") s.choice.finalCumulative ??= "cumulative";
+
+  // "Where are due dates and extensions kept?" became two questions.
+  const kept = s.choice.gsExtensions;
+  if (kept === "noDates" || kept === "flags") {
+    s.choice.gsDueDates ??= kept === "noDates" ? "platform" : "both";
+    if (kept === "noDates") delete s.choice.gsExtensions;
+    else s.choice.gsExtensions = "platform";
+  } else if (kept === "both") s.choice.gsDueDates ??= "both";
 
   // "Notes, slides, and readings" became two uses of the course website.
   const uses = s.multi.lmsUses;
@@ -49,5 +71,20 @@ export function migrate(s: State): State {
     }
     for (const k of old) delete s.choice[k];
   }
+  // That list became a choice for each role: attend lectures, or else review their content (what
+  // the teaching team syllabus told the other roles to do).
+  const required = s.multi.teamLecture;
+  if (required) {
+    if (required.length) {
+      for (const r of (s.multi.teamRoles ?? []).filter(x => x === "ta" || x === "tutor" || x === "reader")) s.choice[`teamContent.${r}`] ??= required.includes(r) ? "attend" : "review";
+    }
+    delete s.multi.teamLecture;
+  }
+  // "May leave early, except in the last 10 minutes" became two checkboxes.
+  if (s.field["exam.leaveEarly"] === "1") {
+    s.field["exam.mayLeave"] ??= "1";
+    s.field["exam.stayLast"] ??= "1";
+  }
+  delete s.field["exam.leaveEarly"];
   return s;
 }

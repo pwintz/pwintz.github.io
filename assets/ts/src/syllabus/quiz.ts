@@ -46,6 +46,8 @@ export function generateQuiz(s: State): Block[] {
       wrong: ["Attending every lecture", "A total score of at least 50%, no matter how you do on the exams", "Submitting every homework assignment"],
       src: "passGate", where: "Grading Policy",
     });
+  } else if (ch("passGate") === "average") {
+    add({ text: "Which of these is required to pass the class?", correct: `An average of ${pct("gate.avgPct")} or better on the exams`, wrong: ["Attending every lecture", "Scoring at least that much on every exam", "Nothing beyond a passing total score"], src: "passGate", where: "Grading Policy" });
   } else if (ch("passGate") === "final") {
     add({ text: "Which of these is required to pass the class?", correct: `Scoring ${pct("gate.finalPct")} or better on the final exam`, wrong: ["Attending every lecture", "Submitting every homework assignment", "Nothing beyond a passing total score"], src: "passGate", where: "Grading Policy" });
   }
@@ -88,7 +90,7 @@ export function generateQuiz(s: State): Block[] {
     form: "Submit the exception request form",
     dean: "Email the instructor (or, for absences longer than a week, contact the Dean of Students)",
   };
-  if (how[ch("exceptions")]) {
+  if (how[ch("exceptions")] && ch("extensions") !== "no") {
     add({ text: "You are sick and need an extension. How do you ask for one?", correct: how[ch("exceptions")], wrong: ["Post on the discussion forum", "Ask a classmate to tell the instructor", "Wait until the end of the term and explain then"], src: "exceptions", where: "Communication" });
   }
 
@@ -138,7 +140,7 @@ export function generateQuiz(s: State): Block[] {
   if (ch("dropLowest") === "drop" && n("drop.quiz") && ch("quizzes") !== "none") {
     add({ text: "How many of your quiz scores are dropped?", correct: String(n("drop.quiz")), wrong: [String(n("drop.quiz") + 1), String(n("drop.quiz") + 2), "None"].filter(x => x !== "0"), src: "dropLowest", where: "Grading Policy" });
   }
-  if (ch("extraCredit") === "none") TRUE_FALSE("You can raise your grade at the end of the term with an extra credit project.", false, "extraCredit", "Extra Credit");
+  if (has("extraCredit", "none")) TRUE_FALSE("You can raise your grade at the end of the term with an extra credit project.", false, "extraCredit", "Grading Policy");
   if (ch("electronics") === "notes") TRUE_FALSE("You may use your laptop in class to check email, as long as you are quiet.", false, "electronics", "How to Behave in Class");
   if (has("statements", "accommodations")) {
     add({ text: "You have a disability that affects your exams. Whom should you contact first?", correct: `The ${opt("support.drc")}`, wrong: ["Your TA, during the exam", "Nobody; accommodations are automatic", "The registrar"], src: "statements", where: "Disability Accommodations" });

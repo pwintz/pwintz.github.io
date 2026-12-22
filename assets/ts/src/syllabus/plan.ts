@@ -20,9 +20,11 @@ export function generatePlan(s: State): Block[] {
   const lms = v("course.lms", "Course website");
   const ohLabel = ch("ohName") === "student" ? "student hours" : "office hours";
   const sections = ch("discussion") === "required" || ch("discussion") === "optional";
-  const roles = s.multi.teamRoles ?? [];
+  const roles = (s.multi.teamRoles ?? []).filter(r => r !== "none");
+  // Whether a multi-choice question has an answer other than "none".
+  const any = (q: string) => (s.multi[q] ?? []).some(x => x !== "none");
   const forum = has("contentQuestions", "forum") ? opt("contact.forum") : "";
-  const platform = ch("submitPlatform") === "gradescope" ? opt("regrade.platform") : "";
+  const platform = [ch("submitPlatform"), ch("examGrading"), ch("quizGrading")].includes("gradescope") ? opt("regrade.platform") : "";
   const chat = ch("teamChannel") === "chat" ? opt("team.chat") : "";
   const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
   const relevant = (q: string) => { const r = QUESTION_BY_ID.get(q)?.relevant; return !r || r(s); };
@@ -64,7 +66,7 @@ export function generatePlan(s: State): Block[] {
   };
   if (bookText[ch("textbook")]) before.push(["textbook", bookText[ch("textbook")]]);
   if (ch("software") && ch("software") !== "none" && ch("software") !== CUSTOM) before.push(["software", "Test the software installation instructions, and check that students can use the software on campus computers."]);
-  if (platform) before.push(["submitPlatform", `Create the course on ${platform}, link it to ${lms}, and add the teaching team.`]);
+  if (platform) before.push([ch("submitPlatform") === "gradescope" ? "submitPlatform" : ch("examGrading") === "gradescope" ? "examGrading" : "quizGrading", `Create the course on ${platform}, link it to ${lms}, and add the teaching team.`]);
   if (forum) before.push(["contentQuestions", `Set up ${forum}, add the students and the team, and post a welcome message.`]);
   if (ch("recordings") === "posted" || ch("recordings") === "request") before.push(["recordings", "Arrange lecture recording: request it for the room, or test your recording setup."]);
   if (ch("attendance") === "graded") before.push(["attendance", `Set up ${opt("att.method")}, and test the setup in the room.`]);
@@ -75,8 +77,8 @@ export function generatePlan(s: State): Block[] {
   if (ch("late") === "tokens") before.push(["late", "Set up a way to track each student's late days, such as a spreadsheet: the grading platforms don't track them across assignments."]);
   if (activeWeights(s).length && ch("approach") !== "specs" && ch("approach") !== "standards") before.push(["weights", `Set up the grade categories and weights in the gradebook on ${lms}, matching the syllabus.`]);
   if (ch("examDay") === "evening") before.push(["examDay", "Book rooms for the evening exams, and plan conflict exams."]);
-  if (has("statements", "accommodations") || has("proctoring", "accommodations")) {
-    before.push([has("proctoring", "accommodations") ? "proctoring" : "statements", `Read the accommodation letters from the ${opt("support.drc")}, and book the testing center for each exam.`]);
+  if (has("statements", "accommodations") || ch("accommodationTiming")) {
+    before.push([ch("accommodationTiming") ? "accommodationTiming" : "statements", `Read the accommodation letters from the ${opt("support.drc")}, and book the testing center for each exam.`]);
   }
   if (roles.length) before.push(["teamRoles", "Confirm the teaching team's appointments, and send them the teaching team syllabus."]);
   if (chat) before.push(["teamChannel", `Set up ${chat} for the team.`]);
@@ -106,6 +108,7 @@ export function generatePlan(s: State): Block[] {
   if (roles.length && ch("teamMeeting") === "weekly") weekly.push(["teamMeeting", `Team meeting${raw("team.meetingTime") ? ` (${esc(raw("team.meetingTime"))})` : ""}: review the past week, preview the next, and agree on answers to common questions.`]);
   else if (roles.length && ch("teamMeeting") === "async") weekly.push(["teamMeeting", `Post the week's plan for the team in ${chat || "an email to the team"}.`]);
   weekly.push(["course", `Post the week's materials and announcements on ${lms}.`]);
+  if (ch("quizGrading") === "gradescope") weekly.push(["quizGrading", `Scan the quizzes and upload them to ${platform}.`]);
   if (ch("homework")) weekly.push(["homework", "Write the next assignment and its solutions, and post it at least a week before it is due."]);
   if (assigned("pages")) weekly.push(["teamTasks", `Create the next assignment pages${who("pages")}.`]);
   if (assigned("rubrics")) weekly.push(["teamTasks", `Write the rubric for the work due this week, before grading starts${who("rubrics")}.`]);
@@ -158,12 +161,14 @@ export function generatePlan(s: State): Block[] {
     const versions: Record<string, string> = { two: "Make the second version, with its solutions, and check that both versions are equally difficult.", three: "Make versions B and C, with their solutions, and check that all three are equally difficult. Version C goes to late arrivals and the testing center." };
     if (versions[ch("examVersions")]) exam.push(["examVersions", versions[ch("examVersions")], lead("lead.versions", -1)]);
     if (has("teamOpportunities", "review")) exam.push(["teamOpportunities", "Schedule the review session, and help the team member who leads it prepare.", lead("lead.review", -1)]);
-    if (has("proctoring", "accommodations") || has("statements", "accommodations")) exam.push([has("proctoring", "accommodations") ? "proctoring" : "statements", `Send the exam${ch("examVersions") === "three" ? " (version C)" : ""} to the testing center${ch("accommodationTiming") && ch("accommodationTiming") !== CUSTOM ? ", and book times that follow your timing rule" : ""}.`, lead("lead.testing", -1)]);
+    if (ch("accommodationTiming") || has("statements", "accommodations")) exam.push([ch("accommodationTiming") ? "accommodationTiming" : "statements", `Send the exam${ch("examVersions") === "three" ? " (version C)" : ""} to the testing center${ch("accommodationTiming") && ch("accommodationTiming") !== CUSTOM ? ", and book times that follow your timing rule" : ""}.`, lead("lead.testing", -1)]);
     if (assigned("rubrics")) exam.push(["teamTasks", `Write the exam rubric${who("rubrics")}.`, lead("lead.rubric", -1)]);
+    if (has("proctoring", "assigned")) exam.push(["proctoring", "Make the seating chart for each room, and post it.", lead("lead.print", -1)]);
     exam.push(["proctoring", `Print the exams, plus a few extra${roles.length ? ", and assign proctors to rooms" : ""}.`, lead("lead.print", -1)]);
-    if (roles.length && ((s.multi.proctoring ?? []).length || ch("examHelp") || ch("examEnd"))) exam.push(["proctoring", "Remind the proctors of the rules (Proctoring Exams, in the teaching team syllabus).", lead("lead.proctors", -1)]);
-    if (ch("examIds") === "during" || ch("examIds") === "turnIn" || has("proctoring", "restroom") || ch("examEnd") === "rows") exam.push([ch("examIds") ? "examIds" : "proctoring", "Bring the roster, for checking IDs and counting exams.", 0]);
+    if (roles.length && (any("proctoring") || any("restroom") || any("suspectedCheating") || ch("examHelp") || ch("examEnd"))) exam.push(["proctoring", "Remind the proctors of the rules (Proctoring Exams, in the teaching team syllabus).", lead("lead.proctors", -1)]);
+    if (ch("examIds") === "during" || ch("examIds") === "turnIn" || has("restroom", "id") || ch("examEnd") === "rows") exam.push([ch("examIds") ? "examIds" : "proctoring", "Bring the roster, for checking IDs and counting exams.", 0]);
     const release = lead("lead.grades", 1);
+    if (ch("examGrading") === "gradescope") exam.push(["examGrading", `Scan the exams and upload them to ${platform}.`, 0]);
     exam.push([ch("gradingProcess") ? "gradingProcess" : "examSchedule", `Grade ${roles.length ? "together, " : ""}with a rubric, and release the grades once every problem is graded and checked.`, release]);
     if (ch("regrades")) {
       const by = ({ window: ` for ${opt("regrade.window")}`, beforeFinal: ` until ${opt("regrade.final")}` } as Record<string, string>)[ch("regradeDeadline")] ?? "";
@@ -214,7 +219,7 @@ export function generatePlan(s: State): Block[] {
   if (ch("prereqs") === CUSTOM) push(...custom("prereqs"));
   else push(p(prereqText[ch("prereqs")] ?? "{{Decide how to handle requests to waive prerequisites}}", "prereqs"));
 
-  push({ t: "h3", text: "Noticing Students Who Are Struggling", src: "struggling" });
+  if (!has("struggling", "none")) push({ t: "h3", text: "Noticing Students Who Are Struggling", src: "struggling" });
   const struggleText: Record<string, string> = {
     gradebook: `**Gradebook checks.** ${cap(opt("struggle.when"))}, email every student below ${opt("struggle.threshold")}, with an invitation to ${ohLabel} and other ways to get help.`,
     missing: "**Missing work.** Email students who miss two assignments in a row, before they fall further behind.",
@@ -227,7 +232,7 @@ export function generatePlan(s: State): Block[] {
     struggle.push(...(own.length ? own : ["{{Your own way}}"]));
   }
   if (struggle.length) push({ t: "ul", src: "struggling", items: struggle });
-  else push(p("{{Choose how you will notice students who are struggling}}", "struggling"));
+  else if (!has("struggling", "none")) push(p("{{Choose how you will notice students who are struggling}}", "struggling"));
 
   return blocks;
 }

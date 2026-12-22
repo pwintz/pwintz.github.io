@@ -13,7 +13,7 @@
 export type Item = string | { text: string; items: Item[] };
 
 export type Block =
-  | { t: "h1" | "h2" | "h3" | "h4"; text: string; src?: string }
+  | { t: "h1" | "h2" | "h3" | "h4"; text: string; src?: string; faq?: string }  // faq: the FAQ option a question heading belongs to
   | { t: "p"; text: string; src?: string; indent?: boolean }
   | { t: "ul" | "ol"; items: Item[]; src?: string; plain?: boolean }  // plain: no bullets, as for a checklist
   | { t: "kv"; rows: [string, Block[]][]; src?: string }            // A two-column table of labels and values

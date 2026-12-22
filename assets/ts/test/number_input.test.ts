@@ -1,7 +1,7 @@
 // The filters of the text boxes that take only numbers.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { complexEntryChars, entryChars, integerChars, numberListChars } from "../src/common/number_input";
+import { complexEntryChars, decimalChars, entryChars, integerChars, numberListChars, wholeNumberChars } from "../src/common/number_input";
 
 test("entryChars keeps only the characters of a real number", () => {
   assert.equal(entryChars("a"), "");
@@ -26,4 +26,14 @@ test("complexEntryChars keeps i, j, parentheses, and products", () => {
   assert.equal(complexEntryChars("(1+2i)/5"), "(1+2i)/5");
   assert.equal(complexEntryChars("3j·2×1*k"), "3j·2×1*");
   assert.equal(complexEntryChars("abc"), "");
+});
+
+test("wholeNumberChars keeps only digits", () => {
+  assert.equal(wholeNumberChars("12"), "12");
+  assert.equal(wholeNumberChars("-1.5 e3"), "153");
+});
+
+test("decimalChars keeps digits and decimal points", () => {
+  assert.equal(decimalChars("62.5"), "62.5");
+  assert.equal(decimalChars("−7.5 %"), "7.5");
 });

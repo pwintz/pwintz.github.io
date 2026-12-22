@@ -7,6 +7,8 @@
 // reads them by id. A single-choice question with `custom: true` also has a "Write my own" option,
 // whose text is stored in the field "<question id>.custom".
 
+import { WEEK_TEMPLATES, typicalWeek } from "./typical_week";
+
 // "date" is one date; "dates" is a list of dates; "dateList" is a list of dates (or ranges), each
 // with a description. Dates are stored as ISO dates (see dates.ts).
 // The stakes of quizzes given in discussion sections: high for closed-book quizzes graded for
@@ -51,6 +53,7 @@ export interface Field {
   addLabel?: string;        // For a "rows" field: the text of the button that adds a row
   pattern?: string;         // For a text field: a regular expression that a valid value matches
   patternHint?: string;     // Shown when the value doesn't match, as "Enter …"
+  fills?: { label: string; text: (s: Answers) => string }[];  // Buttons that fill in the box
 }
 
 const PERCENT = { pattern: "\\d+(\\.\\d+)?\\s*%?", patternHint: "a percentage, such as 65%" };
@@ -63,6 +66,55 @@ export interface Option {
   cons?: string[];
   fields?: Field[];
   exclusive?: boolean;      // In a multi-choice question, choosing this clears the others
+  heading?: string;         // A heading above this option and the ones after it, up to the next heading
+  // Whether the option applies, given the other answers. An option that doesn't is hidden and
+  // ignored in the syllabus.
+  relevant?: (s: { choice: Record<string, string>; multi: Record<string, string[]>; field: Record<string, string> }) => boolean;
+}
+
+// The heading of each option, for options grouped under headings: an option without its own
+// heading falls under the one before it.
+export function optionHeadings(q: Question): Map<string, string> {
+  const out = new Map<string, string>();
+  let heading = "";
+  for (const o of q.options ?? []) out.set(o.id, heading = o.heading ?? heading);
+  return out;
+}
+
+// Whether students have take-home assignments: homework quizzes collect no homework, but a final
+// project and online quizzes are still done at home.
+export const takeHomeWork = (s: { choice: Record<string, string> }) => s.choice.homework !== "quizzes" || s.choice.examSchedule === "project" || s.choice.quizzes === "online";
+
+// The answer to a single-choice question, unless the question is hidden by the other answers,
+// whose stale answer the documents ignore.
+export function shownChoice(s: { choice: Record<string, string>; multi: Record<string, string[]>; field: Record<string, string> }, q: string): string {
+  if (hiddenQuestion(s, q)) return "";
+  // A chosen option that no longer applies is ignored too.
+  const option = QUESTION_BY_ID.get(q)?.options?.find(o => o.id === s.choice[q]);
+  if (option?.relevant && !option.relevant(s)) return "";
+  return s.choice[q];
+}
+
+// Whether a question is hidden, given the other answers: it doesn't matter, and it hides then.
+export function hiddenQuestion(s: { choice: Record<string, string>; multi: Record<string, string[]>; field: Record<string, string> }, q: string): boolean {
+  const question = QUESTION_BY_ID.get(q.split(".")[0]);
+  if (!question?.hideIrrelevant || !question.relevant || question.relevant(s)) return false;
+  return question.hideIrrelevant === true || question.hideIrrelevant(s);
+}
+
+// Whether the course has a teaching team: roles chosen, other than "No teaching team".
+export function hasTeam(s: { multi: Record<string, string[]> }): boolean {
+  return (s.multi.teamRoles ?? []).some(r => r !== "none");
+}
+
+// The options chosen in a multi-choice question, leaving out options hidden by the other answers.
+export function shownMulti(s: { choice: Record<string, string>; multi: Record<string, string[]>; field: Record<string, string> }, q: string): string[] {
+  const options = QUESTION_BY_ID.get(q)?.options ?? [];
+  if (hiddenQuestion(s, q)) return [];
+  return (s.multi[q] ?? []).filter(id => {
+    const relevant = options.find(o => o.id === id)?.relevant;
+    return !relevant || relevant(s);
+  });
 }
 
 export type QuestionKind = "single" | "multi" | "fields" | "weights" | "scale" | "perRole";
@@ -91,6 +143,9 @@ export interface Question {
   // with a note, and doesn't count toward progress.
   relevant?: (s: { choice: Record<string, string>; multi: Record<string, string[]>; field: Record<string, string> }) => boolean;
   irrelevantNote?: string;
+  // Hide the question, instead of dimming it, when it doesn't matter (or, given a function, when
+  // it doesn't matter and the function is true).
+  hideIrrelevant?: boolean | ((s: { choice: Record<string, string>; multi: Record<string, string[]>; field: Record<string, string> }) => boolean);
 }
 
 export interface Section {
@@ -162,7 +217,14 @@ export const SECTIONS: Section[] = [
           { id: "inst.oh", label: "Office hours times and place", placeholder: "Listed in the Canvas calendar" },
           { id: "inst.ohLink", label: "Office hours page (link)", placeholder: "https://…", wide: true, help: "A page with the times and places of office hours for the whole teaching team. The syllabus links to it wherever it mentions office hours." },
           { id: "inst.website", label: "Website", placeholder: "https://example.edu/~jlee" },
-          { id: "inst.team", label: "Teaching assistants (one per line: name | email | section)", kind: "textarea", wide: true, placeholder: "Ada Lovelace | ada@example.edu | Tu 2:00 pm" },
+          {
+            id: "inst.team", label: "Teaching assistants", kind: "rows", wide: true, addLabel: "Add a TA",
+            columns: [
+              { label: "Name", placeholder: "Ada Lovelace" },
+              { label: "Email", placeholder: "ada@example.edu" },
+              { label: "Section", placeholder: "Tu 2:00 pm" },
+            ],
+          },
         ],
       },
       {
@@ -468,8 +530,10 @@ export const SECTIONS: Section[] = [
       {
         id: "switchSection",
         title: "Can students switch sections?",
-        why: "Only relevant when there are sections. Full sections and graded section work make switching a common question.",
+        why: "Full sections and graded section work make switching a common question.",
         kind: "single",
+        relevant: s => s.choice.discussion === "required" || s.choice.discussion === "optional",
+        hideIrrelevant: true,
         custom: true,
         options: [
           {
@@ -535,6 +599,7 @@ export const SECTIONS: Section[] = [
           { id: "participate", label: "Participate actively", summary: "Students will work on problems with classmates during class." },
           { id: "ontime", label: "Arrive on time", summary: "Late arrivals disrupt others; unexcused lateness may count as an absence." },
           { id: "questions", label: "Ask questions", summary: "Questions are welcome; if one student is confused, others probably are too." },
+          { id: "none", label: "None", exclusive: true, summary: "Don't list classroom expectations." },
         ],
       },
       {
@@ -760,15 +825,15 @@ export const SECTIONS: Section[] = [
             label: "Lectures",
             summary: "Where new ideas are introduced, and what to do before and after class. The text follows your class format.",
             pros: ["Students learn that lecture is a first exposure, not the whole explanation, and that reviewing notes afterward is part of the work."],
-            fields: [{ id: "help.lectures", label: "What lectures are for (leave empty to use the text written for you)", kind: "textarea", wide: true }],
+            fields: [{ id: "help.lectures", label: "What lectures are for (leave empty to use default text)", kind: "textarea", wide: true }],
           },
           {
             id: "sections",
             label: "Discussion sections",
             summary: "Practice in a small group, led by a TA.",
             pros: ["Students who know that sections are for practice come ready to work problems, instead of expecting a second lecture."],
-            cons: ["Only useful if the class has sections."],
-            fields: [{ id: "help.sections", label: "What sections are for (leave empty to use the text written for you)", kind: "textarea", wide: true }],
+            relevant: s => s.choice.discussion === "required" || s.choice.discussion === "optional",
+            fields: [{ id: "help.sections", label: "What sections are for (leave empty to use default text)", kind: "textarea", wide: true }],
           },
           {
             id: "officeHours",
@@ -779,14 +844,14 @@ export const SECTIONS: Section[] = [
               "Telling students what to bring makes the time more productive.",
             ],
             cons: ["More students may come than your room or time can handle."],
-            fields: [{ id: "help.officeHours", label: "What office hours are for (leave empty to use the text written for you)", kind: "textarea", wide: true }],
+            fields: [{ id: "help.officeHours", label: "What office hours are for (leave empty to use default text)", kind: "textarea", wide: true }],
           },
           {
             id: "taHours",
             label: "TA office hours",
             summary: "Like the instructor's office hours, at more times during the week.",
             pros: ["Spreads questions across the teaching team.", "Some students are more comfortable asking a TA than the instructor."],
-            fields: [{ id: "help.taHours", label: "What TA office hours are for (leave empty to use the text written for you)", kind: "textarea", wide: true }],
+            fields: [{ id: "help.taHours", label: "What TA office hours are for (leave empty to use default text)", kind: "textarea", wide: true }],
           },
           {
             id: "forum",
@@ -795,7 +860,7 @@ export const SECTIONS: Section[] = [
             pros: ["Students search before posting, so the same question is asked less often.", "Sets the rule about posting solutions before it is broken."],
             fields: [
               { id: "contact.forum", label: "Forum", placeholder: "[Ed Discussion](https://edstem.org/us/courses/12345)", defaultValue: "the course discussion forum", help: "The name of the discussion board, such as Ed Discussion or Piazza. To link to its website, write a Markdown link, such as [Ed Discussion](https://edstem.org/us/courses/12345)." },
-              { id: "help.forum", label: "What the forum is for (leave empty to use the text written for you)", kind: "textarea", wide: true },
+              { id: "help.forum", label: "What the forum is for (leave empty to use default text)", kind: "textarea", wide: true },
             ],
           },
           {
@@ -803,7 +868,7 @@ export const SECTIONS: Section[] = [
             label: "Classmates and study groups",
             summary: "Working with classmates, within your collaboration policy.",
             pros: ["Students who study together tend to stay in the course and do better.", "Connects the encouragement to the collaboration rules, so students know where the line is."],
-            fields: [{ id: "help.studyGroups", label: "What study groups are for (leave empty to use the text written for you)", kind: "textarea", wide: true }],
+            fields: [{ id: "help.studyGroups", label: "What study groups are for (leave empty to use default text)", kind: "textarea", wide: true }],
           },
           {
             id: "tutors",
@@ -813,7 +878,7 @@ export const SECTIONS: Section[] = [
             cons: ["Tutors may teach methods or notation that differ from yours, which the text warns about."],
             fields: [
               { id: "support.tutoring", label: "Service", placeholder: "[Learning Support Services](https://example.edu/tutoring)", defaultValue: "the campus tutoring center", help: "The campus tutoring or learning center. To link to its website, write a Markdown link, such as [Learning Support Services](https://example.edu/tutoring)." },
-              { id: "help.tutors", label: "What tutoring is for (leave empty to use the text written for you)", kind: "textarea", wide: true },
+              { id: "help.tutors", label: "What tutoring is for (leave empty to use default text)", kind: "textarea", wide: true },
             ],
           },
           { id: "none", label: "None", summary: "Keep a short list of resources instead.", exclusive: true },
@@ -862,6 +927,20 @@ export const SECTIONS: Section[] = [
             ],
           },
           {
+            id: "quizzes",
+            label: "Homework quizzes",
+            summary: "Problems are assigned, with solutions posted, but not collected. Students take a short quiz with a problem from the homework, or one like it.",
+            pros: [
+              "Copying or using AI on the homework doesn't help on the quiz, so students do the practice themselves.",
+              "Grading one quiz problem is faster than grading a problem set.",
+            ],
+            cons: [
+              "Takes class or section time, or a proctored online quiz.",
+              "Students who freeze on timed quizzes are graded more on that than on their practice.",
+              "Disability accommodations, such as extra time, apply to every quiz.",
+            ],
+          },
+          {
             id: "reports",
             label: "Reports and projects with code",
             summary: "Students compute, plot, and explain results in written reports.",
@@ -882,6 +961,9 @@ export const SECTIONS: Section[] = [
         id: "collaboration",
         title: "Can students work together on homework?",
         kind: "single",
+        // Homework quizzes collect no homework, so there is no homework to work on together.
+        relevant: s => s.choice.homework !== "quizzes",
+        hideIrrelevant: true,
         custom: true,
         options: [
           {
@@ -1001,17 +1083,16 @@ export const SECTIONS: Section[] = [
         options: [
           {
             id: "twoMidterms",
-            label: "Two midterms and a cumulative final",
+            label: "Two midterms and a final",
             pros: [
               "Two early checks on progress.",
               "Each exam carries less weight than with one midterm.",
-              "A cumulative final encourages remembering earlier material.",
             ],
             cons: ["Three high-stakes days.", "Each midterm takes a class day."],
           },
           {
             id: "oneMidterm",
-            label: "One midterm and a cumulative final",
+            label: "One midterm and a final",
             pros: ["Loses only one class day."],
             cons: ["Each exam weighs more, so one bad day hurts more.", "Only one early check."],
           },
@@ -1030,6 +1111,36 @@ export const SECTIONS: Section[] = [
           },
         ],
         fields: [{ id: "exam.dates", label: "Midterm dates", kind: "dates", wide: true }],
+      },
+      {
+        id: "finalCumulative",
+        title: "Is the final exam cumulative?",
+        kind: "single",
+        relevant: s => s.choice.examSchedule !== "project",
+        hideIrrelevant: true,
+        options: [
+          {
+            id: "cumulative",
+            label: "Cumulative",
+            summary: "Covers the material from the whole term.",
+            pros: ["Encourages students to remember earlier material.", "Lets a final exam score replace a low midterm score fairly, since it tests the same material."],
+            cons: ["A heavy study load at the end of the term."],
+          },
+          {
+            id: "emphasis",
+            label: "Cumulative, with emphasis on recent material",
+            summary: "Covers the whole term, with most questions on the material since the last midterm.",
+            pros: ["The material after the last midterm is tested in depth, and earlier material still counts."],
+            cons: ["Students will ask how much earlier material is on the exam."],
+          },
+          {
+            id: "recent",
+            label: "Not cumulative",
+            summary: "Covers only the material since the last midterm.",
+            pros: ["A lighter study load at the end of the term."],
+            cons: ["Students can forget earlier material once its exam is over.", "A final exam score can't fairly replace a midterm score, since it tests different material."],
+          },
+        ],
       },
       {
         id: "examDay",
@@ -1114,6 +1225,40 @@ export const SECTIONS: Section[] = [
         ],
       },
       {
+        id: "examWearables",
+        title: "Which of these may students wear during exams?",
+        why: "Earbuds and smartwatches are small, easy to miss, and can play recordings, show notes, or receive messages. Anything not checked here is not allowed, and the syllabus says so.",
+        kind: "multi",
+        options: [
+          {
+            id: "none",
+            label: "None of these",
+            exclusive: true,
+            pros: ["Simple for proctors to enforce: nothing in the ears or on the wrist."],
+          },
+          {
+            id: "earplugs",
+            label: "Foam earplugs",
+            summary: "Not electronic.",
+            pros: ["Students who are distracted by noise can block it, without any risk of cheating."],
+            cons: ["Proctors must check that they aren't earbuds."],
+          },
+          {
+            id: "earbuds",
+            label: "Earbuds or headphones",
+            summary: "With nothing playing, to block noise.",
+            pros: ["Noise-canceling earbuds block noise well."],
+            cons: ["Can play recordings or connect to a call, and proctors can't tell what is playing."],
+          },
+          {
+            id: "smartwatches",
+            label: "Smartwatches",
+            pros: ["Students can keep track of the time."],
+            cons: ["Can show notes and messages, and can be hard to tell apart from regular watches.", "A clock in the room, or time announcements, serves the same purpose."],
+          },
+        ],
+      },
+      {
         id: "passGate",
         title: "Must students pass the exams to pass the course?",
         why: "When homework can be copied or written by AI, proctored exams are the most reliable evidence of each student's individual mastery.",
@@ -1146,6 +1291,22 @@ export const SECTIONS: Section[] = [
               { id: "gate.k", label: "On at least", kind: "number", placeholder: "2", defaultValue: "2" },
               { id: "gate.n", label: "Of the exams", kind: "number", placeholder: "3", defaultValue: "3", help: "Filled in from your exam schedule and midterm dates (midterms plus the final exam) until you change it." },
             ],
+          },
+          {
+            id: "average",
+            label: "A minimum average exam score",
+            summary: "For example, an average of at least 60% on the exams, with each exam counting equally.",
+            pros: [
+              "A passing grade shows individual, proctored competence.",
+              "Removes the payoff from copying homework.",
+              "A strong exam can make up for a weak one.",
+            ],
+            cons: [
+              "A student can fail with a passing weighted total, which surprises students unless it is stated clearly.",
+              "Raises the stakes of exams.",
+              "Check that your department allows it.",
+            ],
+            fields: [{ id: "gate.avgPct", label: "Minimum average exam score", placeholder: "60%", defaultValue: "60%", ...PERCENT }],
           },
           {
             id: "final",
@@ -1361,7 +1522,13 @@ export const SECTIONS: Section[] = [
             cons: ["Reassessments are hard to run in a large class.", "Unfamiliar to students and advisors."],
           },
         ],
-        fields: [{ id: "specs.table", label: "For specifications or standards-based grading: requirements for each grade (one per line: grade | requirements)", kind: "textarea", wide: true, placeholder: "A | All 12 standards mastered and 4 of 5 projects satisfactory\nB | 10 standards mastered and 3 projects satisfactory" }],
+        fields: [{
+          id: "specs.table", label: "For specifications or standards-based grading: requirements for each grade", kind: "rows", wide: true, addLabel: "Add a grade",
+          columns: [
+            { label: "Grade", placeholder: "A" },
+            { label: "Requirements", placeholder: "All 12 standards mastered and 4 of 5 projects satisfactory", span: 2, long: true },
+          ],
+        }],
       },
       {
         id: "examWeight",
@@ -1419,6 +1586,42 @@ export const SECTIONS: Section[] = [
         ],
       },
       {
+        id: "extraCredit",
+        title: "Which kinds of extra credit will there be?",
+        why: "Each kind becomes a row of the grade breakdown in the syllabus.",
+        kind: "multi",
+        custom: true,
+        options: [
+          {
+            id: "none",
+            label: "No extra credit",
+            exclusive: true,
+            pros: ["Grades reflect the assigned work.", "Avoids end-of-term requests for one more chance."],
+            cons: ["No way to recognize work beyond the assignments."],
+          },
+          {
+            id: "small",
+            label: "Small, available to everyone",
+            summary: "Optional activities worth a few percent, announced to the whole class.",
+            pros: ["Rewards curiosity, such as reporting errors in the textbook or attending a seminar."],
+            cons: [
+              "Students with less free time, such as those who work, can't take part as easily.",
+              "A maximum total is hard to enforce: gradebooks such as Canvas add extra credit without a limit, so you must check every student's total by hand. Giving each opportunity a fixed value, and offering only a few, limits the total without a cap.",
+            ],
+            fields: [
+              { id: "extra.each", label: "Each opportunity is worth (optional)", placeholder: "0.5% of the final grade" },
+              { id: "extra.cap", label: "Maximum in total (optional)", placeholder: "2% of the final grade", help: "Leave empty to set no maximum. A maximum must be enforced by hand, since gradebooks don't cap extra credit, and students whose extra credit goes over it ask why it didn't count." },
+            ],
+          },
+          {
+            id: "bonus",
+            label: "Bonus questions on exams",
+            pros: ["Challenges the strongest students.", "Available to everyone during the exam."],
+            cons: ["Takes exam time from students who are still working on the required questions."],
+          },
+        ],
+      },
+      {
         id: "scale",
         title: "Grade scale",
         why: "Choose a starting point, then edit the thresholds.",
@@ -1472,12 +1675,20 @@ export const SECTIONS: Section[] = [
             pros: ["Lets you reward improvement and engagement."],
             cons: ["Subjective, so students may see it as unfair.", "Invites lobbying."],
           },
+          {
+            id: "unstated",
+            label: "Don't mention rounding",
+            pros: ["Keeps the grading policy short, and leaves the decision for the end of the term."],
+            cons: ["Students near a threshold will ask whether their grade is rounded."],
+          },
         ],
       },
       {
         id: "late",
         title: "What is the late work policy?",
         kind: "single",
+        relevant: takeHomeWork,
+        hideIrrelevant: true,
         custom: true,
         options: [
           {
@@ -1515,6 +1726,27 @@ export const SECTIONS: Section[] = [
             pros: ["Compassionate.", "Students focus on learning, not deadlines."],
             cons: ["Work piles up at the end of the term.", "Solutions can't be posted until the final date."],
             fields: [{ id: "late.final", label: "Final date", placeholder: "the last day of instruction", defaultValue: "the last day of instruction" }],
+          },
+        ],
+      },
+      {
+        id: "extensions",
+        title: "Will you give extensions?",
+        kind: "single",
+        options: [
+          {
+            id: "yes",
+            label: "Yes, for illness and emergencies",
+            summary: "Students request extensions through the exception process.",
+            pros: ["Students with a real emergency aren't penalized."],
+            cons: ["Every request needs a decision, and the extensions need tracking."],
+          },
+          {
+            id: "no",
+            label: "No extensions",
+            summary: "The late work policy covers every reason for late work.",
+            pros: ["No requests to decide or track.", "Every student is treated the same."],
+            cons: ["Works only with a forgiving late work policy, such as late days or dropped scores."],
           },
         ],
       },
@@ -1641,40 +1873,6 @@ export const SECTIONS: Section[] = [
           },
         ],
       },
-      {
-        id: "extraCredit",
-        title: "Will there be extra credit?",
-        kind: "single",
-        custom: true,
-        options: [
-          {
-            id: "none",
-            label: "No extra credit",
-            pros: ["Grades reflect the assigned work.", "Avoids end-of-term requests for one more chance."],
-            cons: ["No way to recognize work beyond the assignments."],
-          },
-          {
-            id: "small",
-            label: "Small, available to everyone",
-            summary: "Optional activities worth a few percent, announced to the whole class.",
-            pros: ["Rewards curiosity, such as reporting errors in the textbook or attending a seminar."],
-            cons: [
-              "Students with less free time, such as those who work, can't take part as easily.",
-              "A maximum total is hard to enforce: gradebooks such as Canvas add extra credit without a limit, so you must check every student's total by hand. Giving each opportunity a fixed value, and offering only a few, limits the total without a cap.",
-            ],
-            fields: [
-              { id: "extra.each", label: "Each opportunity is worth (optional)", placeholder: "0.5% of the final grade" },
-              { id: "extra.cap", label: "Maximum in total (optional)", placeholder: "2% of the final grade", help: "Leave empty to set no maximum. A maximum must be enforced by hand, since gradebooks don't cap extra credit, and students whose extra credit goes over it ask why it didn't count." },
-            ],
-          },
-          {
-            id: "bonus",
-            label: "Bonus questions on exams",
-            pros: ["Challenges the strongest students.", "Available to everyone during the exam."],
-            cons: ["Takes exam time from students who are still working on the required questions."],
-          },
-        ],
-      },
     ],
   },
 
@@ -1720,6 +1918,8 @@ export const SECTIONS: Section[] = [
       {
         id: "ai",
         title: "What is the policy on generative AI?",
+        relevant: takeHomeWork,
+        hideIrrelevant: true,
         why: "AI detectors are unreliable: Liang et al. (2023) found that they flagged most essays by non-native English speakers as AI-written. A policy that depends on detection will produce false accusations.",
         kind: "single",
         custom: true,
@@ -1880,8 +2080,11 @@ export const SECTIONS: Section[] = [
       },
       {
         id: "submitPlatform",
-        title: "Where do students submit written work, and where is it graded?",
+        title: "Where do students submit take-home work, and where is it graded?",
+        why: "Take-home work is the work students do outside of class and turn in, such as homework, reports, and projects.",
         kind: "single",
+        relevant: takeHomeWork,
+        hideIrrelevant: true,
         custom: true,
         options: [
           {
@@ -1919,30 +2122,47 @@ export const SECTIONS: Section[] = [
         ],
       },
       {
-        id: "gsExtensions",
-        title: "Where are due dates and extensions kept?",
-        why: "The grading platform and the course website keep separate due dates. An extension entered on one isn't copied to the other, so a student with an extension can be shown as late, and students can see two different due dates.",
+        id: "gsDueDates",
+        title: "Where are due dates kept?",
+        why: "The grading platform and the course website keep separate due dates, so students can see two different due dates, and the course website can mark work submitted on time on the grading platform as missing.",
         kind: "single",
-        relevant: s => s.choice.submitPlatform === "gradescope",
+        relevant: s => shownChoice(s, "submitPlatform") === "gradescope",
         irrelevantNote: "Only needed when work is submitted on a grading platform separate from the course website.",
         options: [
           {
-            id: "noDates",
+            id: "platform",
             label: "On the grading platform only; the course website has no due dates for this work",
-            summary: "Due dates and extensions are set on {{regrade.platform}}. The assignments on the course website have no due date, so it never marks them late or missing.",
+            summary: "Due dates are set on {{regrade.platform}}. The assignments on the course website have no due date, so it never marks them late or missing.",
             pros: ["One place for each due date and extension.", "No false late or missing flags."],
             cons: ["Due dates don't appear in the course website's calendar or to-do list, so list them in the syllabus schedule or an announcement."],
           },
           {
-            id: "flags",
-            label: "Due dates on both, extensions on the grading platform only",
-            summary: "Both show the due dates, but extensions are entered only on {{regrade.platform}}. Students are told to ignore late and missing flags on the course website.",
-            pros: ["Due dates appear in the course website's calendar.", "One place to enter each extension."],
-            cons: ["The course website shows students with extensions as late or missing, which worries them.", "Students see different due dates in the two places."],
+            id: "both",
+            label: "On both",
+            summary: "Both {{regrade.platform}} and the course website show the due dates.",
+            pros: ["Due dates appear in the course website's calendar and to-do list."],
+            cons: ["Every change to a due date must be made in both places."],
+          },
+        ],
+      },
+      {
+        id: "gsExtensions",
+        title: "Where are extensions kept?",
+        why: "An extension entered on the grading platform isn't copied to the course website, so a student with an extension can be shown as late or missing there.",
+        kind: "single",
+        relevant: s => shownChoice(s, "submitPlatform") === "gradescope" && shownChoice(s, "gsDueDates") === "both" && s.choice.extensions !== "no",
+        hideIrrelevant: true,
+        options: [
+          {
+            id: "platform",
+            label: "On the grading platform only",
+            summary: "Extensions are entered only on {{regrade.platform}}. Students are told to ignore late and missing flags on the course website.",
+            pros: ["One place to enter each extension."],
+            cons: ["The course website shows students with extensions as late or missing, which worries them."],
           },
           {
             id: "both",
-            label: "Due dates and extensions on both",
+            label: "On both",
             summary: "Each extension is entered on {{regrade.platform}} and on the course website.",
             pros: ["Students see the same due dates everywhere.", "Needed if the course website applies late penalties."],
             cons: ["Every extension is entered twice, and a forgotten one shows a student as late."],
@@ -1954,7 +2174,7 @@ export const SECTIONS: Section[] = [
         title: "How do late penalties get into grades for work on the grading platform?",
         why: "The grading platform records how late each submission is, counting any extension given there, but its scores don't include the late penalty. The course website can apply a late policy, but it doesn't know when work was submitted on the grading platform. Someone has to connect the two.",
         kind: "single",
-        relevant: s => s.choice.submitPlatform === "gradescope" && (s.choice.late === "penalty" || s.choice.late === "tokens"),
+        relevant: s => shownChoice(s, "submitPlatform") === "gradescope" && (shownChoice(s, "late") === "penalty" || shownChoice(s, "late") === "tokens"),
         irrelevantNote: "Only needed when work is submitted on a separate grading platform and the late work policy has penalties or late days.",
         options: [
           {
@@ -1977,6 +2197,71 @@ export const SECTIONS: Section[] = [
             summary: "Days late are exported or copied into a spreadsheet, and penalties or late days are applied once, to final grades.",
             pros: ["No bookkeeping during grading.", "Fits late days, which depend on each student's balance rather than one assignment."],
             cons: ["Scores during the term don't show penalties, so students misjudge their standing.", "Large adjustments at the end of the term surprise students."],
+          },
+        ],
+      },
+      {
+        id: "examGrading",
+        title: "Where are exams graded?",
+        why: "Exams are collected in the room, so they are graded either by hand or after scanning them into a grading platform.",
+        kind: "single",
+        options: [
+          {
+            id: "paper",
+            label: "By hand, on paper",
+            pros: ["Nothing to scan.", "Graded exams go back to students in class."],
+            cons: ["Scores must be entered by hand.", "Graders must work from the same stack, so grading by problem is slower.", "No copy is kept once exams are returned, so regrade requests are harder to check."],
+          },
+          {
+            id: "gradescope",
+            label: "Scanned and graded on Gradescope",
+            summary: "Exams are scanned after the exam, and graders grade them by question with shared rubrics. Students see their graded exams and request regrades there.",
+            pros: [
+              "Fast, consistent grading by question: a change to a rubric item applies to every student who got it.",
+              "Graders can grade at the same time, from anywhere.",
+              "A copy of every exam is kept, which makes regrade requests easy to check.",
+            ],
+            cons: [
+              "Scanning a large class takes hours after each exam.",
+              "Exams need a fixed layout, with each answer in its own place on the page.",
+            ],
+            fields: [
+              { id: "regrade.platform", label: "Platform", placeholder: "[Gradescope](https://www.gradescope.com/courses/12345)", defaultValue: "Gradescope", help: "The website where students submit work and see their grades, such as Gradescope. To link to it, write a Markdown link: [Gradescope](https://www.gradescope.com/courses/12345). The syllabus shows it as a link wherever it names the platform." },
+            ],
+          },
+        ],
+      },
+      {
+        id: "quizGrading",
+        title: "Where are quizzes graded?",
+        why: "Quizzes are often handled differently from exams: short quizzes are quick to grade by hand, while scanning every week adds work.",
+        // Quizzes on paper: in sections, in lecture, high stakes, or homework quizzes. Online quizzes grade themselves.
+        relevant: s => ["section", "lecture", "highStakes", CUSTOM].includes(s.choice.quizzes) || s.choice.homework === "quizzes",
+        hideIrrelevant: true,
+        kind: "single",
+        options: [
+          {
+            id: "paper",
+            label: "By hand, on paper",
+            pros: ["Nothing to scan.", "Graded quizzes go back to students in class."],
+            cons: ["Scores must be entered by hand.", "Graders must work from the same stack, so grading by problem is slower.", "No copy is kept once quizzes are returned, so regrade requests are harder to check."],
+          },
+          {
+            id: "gradescope",
+            label: "Scanned and graded on Gradescope",
+            summary: "Quizzes are scanned after each quiz, and graders grade them by question with shared rubrics. Students see their graded quizzes and request regrades there.",
+            pros: [
+              "Fast, consistent grading by question: a change to a rubric item applies to every student who got it.",
+              "Graders can grade at the same time, from anywhere.",
+              "A copy of every quiz is kept, which makes regrade requests easy to check.",
+            ],
+            cons: [
+              "Scanning takes time every week.",
+              "Quizzes need a fixed layout, with each answer in its own place on the page.",
+            ],
+            fields: [
+              { id: "regrade.platform", label: "Platform", placeholder: "[Gradescope](https://www.gradescope.com/courses/12345)", defaultValue: "Gradescope", help: "The website where students submit work and see their grades, such as Gradescope. To link to it, write a Markdown link: [Gradescope](https://www.gradescope.com/courses/12345). The syllabus shows it as a link wherever it names the platform." },
+            ],
           },
         ],
       },
@@ -2036,7 +2321,13 @@ export const SECTIONS: Section[] = [
             cons: ["Students must check the schedule every week, and more of them miss deadlines."],
           },
         ],
-        fields: [{ id: "cadence.list", label: "A typical week (one per line: when | what happens)", kind: "textarea", wide: true, placeholder: "Monday and Wednesday | New material in lecture\nFriday | Practice problems in groups\nThursday | Quiz in discussion section\nWednesday, 11:59 pm | Homework report due" }],
+        fields: [{
+          id: "cadence.list", label: "A typical week", kind: "rows", wide: true, addLabel: "Add an event",
+          columns: [
+            { label: "When", placeholder: "Monday and Wednesday" },
+            { label: "What happens", placeholder: "New material in lecture", span: 2 },
+          ],
+          fills: WEEK_TEMPLATES.map(t => ({ label: t.label, text: s => typicalWeek(t.id, s, q => shownChoice(s, q)) })) }],
       },
       {
         id: "workload",
@@ -2059,9 +2350,13 @@ export const SECTIONS: Section[] = [
               "Estimates can be far off until you have taught the course, so ask students how long the work takes.",
             ],
             fields: [{
-              id: "time.list", label: "Activities (one per line: activity | hours per week | note)", kind: "textarea", wide: true,
-              help: "Hours can be ranges, such as 2–3. The syllabus adds up the hours, so compare the total with the hours per week in Course basics. Notes are optional.",
-              placeholder: "Lectures | 3 |\nDiscussion section | 1 |\nReading and reviewing notes | 2 | Before and after each lecture\nHomework | 6 |\nStudying for quizzes and exams | 3 |",
+              id: "time.list", label: "Activities", kind: "rows", wide: true, addLabel: "Add an activity",
+              columns: [
+                { label: "Activity", placeholder: "Reading and reviewing notes" },
+                { label: "Hours per week", placeholder: "2" },
+                { label: "Note (optional)", placeholder: "Before and after each lecture" },
+              ],
+              help: "Hours can be ranges, such as 2–3. The syllabus adds up the hours, so compare the total with the hours per week in Course basics. Leave the list empty to use lectures (3), discussion section (1), reading and reviewing notes (2), homework (6), and studying for quizzes and exams (3).",
               defaultValue: "Lectures | 3 |\nDiscussion section | 1 |\nReading and reviewing notes | 2 | Before and after each lecture\nHomework | 6 |\nStudying for quizzes and exams | 3 |",
             }],
           },
@@ -2083,6 +2378,8 @@ export const SECTIONS: Section[] = [
       {
         id: "dueTime",
         title: "When are assignments due?",
+        relevant: takeHomeWork,
+        hideIrrelevant: true,
         kind: "single",
         custom: true,
         options: [
@@ -2110,6 +2407,8 @@ export const SECTIONS: Section[] = [
       {
         id: "hwDay",
         title: "What day of the week is homework due?",
+        relevant: takeHomeWork,
+        hideIrrelevant: true,
         why: "A fixed day lets students build a routine. A deadline that falls on a holiday must move, which breaks the routine and needs an announcement, so check the academic calendar; the holiday notes on the options follow the term in Course basics. Also avoid the day of an exam, or move the deadline in exam weeks.",
         kind: "single",
         options: [
@@ -2156,7 +2455,14 @@ export const SECTIONS: Section[] = [
         ],
         fields: [
           { id: "schedule.major", label: "Major assignment dates", kind: "dateList", availableFrom: true, wide: true, placeholder: "Report 1", help: "Each major assignment's deadline and, optionally, the date it becomes available. The deadlines are added to the Important Dates." },
-          { id: "schedule.list", label: "Schedule (one per line: week | topics | due)", kind: "textarea", wide: true, placeholder: "1 | Vectors and linear combinations | \n2 | Systems of equations and row reduction | Report 1\n3 | Matrix algebra | Report 2" },
+          {
+            id: "schedule.list", label: "Schedule", kind: "rows", wide: true, addLabel: "Add a week",
+            columns: [
+              { label: "Week", placeholder: "1" },
+              { label: "Topics", placeholder: "Vectors and linear combinations", span: 2 },
+              { label: "Due (optional)", placeholder: "Report 1", span: 3 },
+            ],
+          },
         ],
       },
     ],
@@ -2228,6 +2534,7 @@ export const SECTIONS: Section[] = [
             label: "Names and pronouns",
             pros: ["Rosters can show names that students don't use."],
           },
+          { id: "none", label: "None", exclusive: true, summary: "Don't include any of these statements." },
         ],
       },
     ],
@@ -2244,35 +2551,29 @@ export const SECTIONS: Section[] = [
         title: "Which questions should the FAQ answer?",
         kind: "multi",
         options: [
-          // Help and communication
-          { id: "findX", label: "Where do I find “X”?", fields: [{ id: "faq.index", label: "Link to a course index (optional)", placeholder: "https://…", wide: true }] },
+          { id: "none", label: "None", exclusive: true, summary: "Don't include an FAQ." },
+          { id: "findX", heading: "Help and Communication", label: "Where do I find “X”?", fields: [{ id: "faq.index", label: "Link to a course index (optional)", placeholder: "https://…", wide: true }] },
           { id: "help", label: "I'm struggling. Where can I get help?" },
           { id: "contact", label: "How should I contact you, and how quickly will you reply?" },
           { id: "accommodations", label: "I have accommodations. What should I do?" },
-          // Attendance and sections
-          { id: "attend", label: "Am I required to attend class?" },
+          { id: "attend", heading: "Attendance and Sections", label: "Am I required to attend class?" },
           { id: "miss", label: "What if I miss class?" },
           { id: "recordings", label: "Are lectures recorded?" },
-          { id: "switchSection", label: "Can I go to a different section?" },
-          // Assignments
-          { id: "dueDates", label: "Where can I find the due dates?" },
+          { id: "switchSection", label: "Can I go to a different section?", relevant: s => s.choice.discussion === "required" || s.choice.discussion === "optional" },
+          { id: "dueDates", heading: "Assignments", label: "Where can I find the due dates?" },
           { id: "submit", label: "How do I submit my work, and what if the upload fails?" },
-          { id: "deadline", label: "What if I can't finish an assignment by the deadline?" },
+          { id: "deadline", label: "What if I can't finish an assignment by the deadline?", relevant: s => shownChoice(s, "late") !== "" },
           { id: "collab", label: "Can I work with other students?" },
-          { id: "ai", label: "Can I use ChatGPT or other AI tools?" },
-          // Exams
-          { id: "examBring", label: "What can I bring to exams?" },
+          { id: "ai", label: "Can I use ChatGPT or other AI tools?", relevant: takeHomeWork },
+          { id: "examBring", heading: "Exams", label: "What can I bring to exams?" },
           { id: "quizTopics", label: "What will be on this week's quiz?" },
-          // Grades
-          { id: "currentGrade", label: "What is my grade right now?" },
+          { id: "currentGrade", heading: "Grades", label: "What is my grade right now?" },
           { id: "extraCredit", label: "Is there extra credit?" },
           { id: "curve", label: "Is the class curved?" },
           { id: "regrade", label: "What if I disagree with my grade?" },
-          // Materials
-          { id: "textbook", label: "Do I need to buy the textbook?" },
+          { id: "textbook", heading: "Materials", label: "Do I need to buy the textbook?" },
           { id: "calculator", label: "Do I need to buy a calculator?" },
-          // Enrollment
-          { id: "lateAdd", label: "I added the class late (or I'm on the waitlist). What should I do?" },
+          { id: "lateAdd", heading: "Enrollment", label: "I added the class late (or I'm on the waitlist). What should I do?" },
           { id: "incomplete", label: "What if I can't complete the class?" },
         ],
       },
@@ -2313,6 +2614,12 @@ export const SECTIONS: Section[] = [
             cons: ["Don't see students' confusion in person, so they need detailed rubrics."],
             fields: [{ id: "team.readerHours", label: "Hours per week (each)", kind: "number", placeholder: "10" }],
           },
+          {
+            id: "none",
+            label: "No teaching team",
+            exclusive: true,
+            summary: "Just the instructor. The teaching team syllabus, and the questions about the team, are left out.",
+          },
         ],
       },
       {
@@ -2327,7 +2634,7 @@ export const SECTIONS: Section[] = [
           { id: "pages", label: "Creating assignment pages on the course website" },
           { id: "rubrics", label: "Writing rubrics" },
         ],
-        relevant: s => (s.multi.teamRoles ?? []).length > 0,
+        relevant: s => hasTeam(s),
         irrelevantNote: "Only needed once you choose the roles on the teaching team.",
         options: [
           {
@@ -2444,9 +2751,40 @@ export const SECTIONS: Section[] = [
         ],
       },
       {
+        id: "sectionQuizStakes",
+        title: "How are section quizzes graded?",
+        why: "How much a quiz score counts decides how carefully it must be graded, and so how the quizzes are written and who should grade them (the next two questions). The suggested answer follows how quizzes work in Coursework.",
+        relevant: s => sectionQuizzes(s),
+        irrelevantNote: "Only needed when quizzes are given in discussion sections (Coursework).",
+        kind: "single",
+        options: [
+          {
+            id: "completion",
+            label: "For completion",
+            summary: "Full credit for a good-faith attempt; the answers are reviewed in section.",
+            pros: ["Almost no grading.", "Low pressure, so students focus on learning."],
+            cons: ["Students get little written feedback.", "Some students put in little effort."],
+          },
+          {
+            id: "low",
+            label: "For correctness, low stakes",
+            summary: "Graded with the answer key, generously; each quiz counts little, or can be revised.",
+            pros: ["Students get feedback on what they got wrong.", "Small differences between graders matter little."],
+            cons: ["Grading takes time every week."],
+          },
+          {
+            id: "high",
+            label: "For correctness, high stakes",
+            summary: "Graded strictly with a rubric; the quizzes count for a large share of the grade.",
+            pros: ["Rewards keeping up, and gives a reliable measure before the exams."],
+            cons: ["Grading must be consistent across sections, and quizzes must be equally difficult and kept secret.", "More regrade requests."],
+          },
+        ],
+      },
+      {
         id: "sectionQuizPrep",
         title: "Who prepares the quizzes for discussion sections?",
-        why: "Students in later sections can learn the questions from students in earlier ones, so many courses write a different version for each section. How much difficulty and security matter depends on the stakes of the quizzes (Coursework), and the notes below follow your answer.",
+        why: "Students in later sections can learn the questions from students in earlier ones, so many courses write a different version for each section. How much difficulty and security matter depends on the stakes of the quizzes (How are section quizzes graded?), and the notes below follow your answer.",
         relevant: s => quizStakes(s) !== null,
         irrelevantNote: "Only needed when quizzes are given in discussion sections (Coursework).",
         kind: "single",
@@ -2474,37 +2812,6 @@ export const SECTIONS: Section[] = [
         fields: [
           { id: "team.quizVersions", label: "A different version for each section", kind: "checkbox", help: "The student syllabus then says that each section takes a different version, and the academic integrity section prohibits sharing quiz questions with students in later sections." },
           { id: "team.quizDue", label: "Quizzes ready by", placeholder: "two days before the first section", defaultValue: "two days before the first section" },
-        ],
-      },
-      {
-        id: "sectionQuizStakes",
-        title: "How are section quizzes graded?",
-        why: "How much a quiz score counts decides how carefully it must be graded, and so who should grade it (the next question) and how the quizzes are written (the question above). The suggested answer follows how quizzes work in Coursework.",
-        relevant: s => sectionQuizzes(s),
-        irrelevantNote: "Only needed when quizzes are given in discussion sections (Coursework).",
-        kind: "single",
-        options: [
-          {
-            id: "completion",
-            label: "For completion",
-            summary: "Full credit for a good-faith attempt; the answers are reviewed in section.",
-            pros: ["Almost no grading.", "Low pressure, so students focus on learning."],
-            cons: ["Students get little written feedback.", "Some students put in little effort."],
-          },
-          {
-            id: "low",
-            label: "For correctness, low stakes",
-            summary: "Graded with the answer key, generously; each quiz counts little, or can be revised.",
-            pros: ["Students get feedback on what they got wrong.", "Small differences between graders matter little."],
-            cons: ["Grading takes time every week."],
-          },
-          {
-            id: "high",
-            label: "For correctness, high stakes",
-            summary: "Graded strictly with a rubric; the quizzes count for a large share of the grade.",
-            pros: ["Rewards keeping up, and gives a reliable measure before the exams."],
-            cons: ["Grading must be consistent across sections, and quizzes must be equally difficult and kept secret.", "More regrade requests."],
-          },
         ],
       },
       {
@@ -2540,52 +2847,60 @@ export const SECTIONS: Section[] = [
       },
       {
         id: "proctoring",
-        title: "Which exam-room rules should proctors follow?",
-        why: "Proctors make quick decisions under pressure, so agreeing on the rules in advance keeps exams fair and consistent across rooms. Rules marked for students also appear in the Exams section of the student syllabus, so that students know what to expect. The next three questions cover IDs, help during the exam, and how the exam ends.",
+        title: "How should the exam room be set up?",
+        why: "Setting up every room the same way keeps exams fair and consistent across rooms. These rules also appear in the Exams section of the student syllabus, so that students know what to expect. The next questions cover restroom breaks, help during the exam, how the exam ends, IDs, and suspected cheating. What students may use comes from your answers about exam aids, calculators, and wearables (Exams).",
         kind: "multi",
         options: [
-          { id: "allowed", label: "What is allowed on exams", summary: "Lists the allowed materials (from your exam aids and calculator answers) and what is not allowed, such as phones and smartwatches. Also in the student syllabus." },
-          { id: "bags", label: "Bags and phones at the front or sides of the room", summary: "Phones off and in bags; no smartwatches or earbuds. Also in the student syllabus.", pros: ["Removes the most common way of cheating."], cons: ["Students worry about their belongings; let them keep wallets and keys."] },
-          { id: "seating", label: "Spread-out or assigned seating", summary: "Students leave an empty seat between them, or sit in assigned seats. Also in the student syllabus.", pros: ["Makes copying much harder."], cons: ["Needs a room with about twice as many seats as students, or time to make a seating chart."] },
+          { id: "bags", label: "Bags and phones at the front or sides of the room", summary: "Phones off and in bags. Also in the student syllabus.", pros: ["Removes the most common way of cheating."], cons: ["Students worry about their belongings; let them keep wallets and keys."] },
+          { id: "seating", label: "Spread-out seating", summary: "Students leave an empty seat between them. Also in the student syllabus.", pros: ["Makes copying from neighbors much harder.", "Nothing to prepare before the exam."], cons: ["Needs a room with about twice as many seats as students.", "Friends can still sit near each other, such as one row apart."] },
           {
-            id: "restroom", label: "Restroom breaks one at a time",
-            summary: "Before leaving, the student hands the proctor their phone, exam, and student ID; while the student is out, the proctor checks the ID against the roster. Also in the student syllabus.",
-            pros: [
-              "An exam can't be taken out of the room, including by someone who isn't enrolled and doesn't come back.",
-              "Checking the ID during the break confirms that the student is enrolled, without slowing the start of the exam.",
-            ],
-            cons: ["Needs a proctor at the front of the room to hold items, and a roster."],
+            id: "assigned",
+            label: "Assigned seating",
+            summary: "Each student sits in the seat given on a posted seating chart. Also in the student syllabus.",
+            pros: ["Separates friends who would otherwise sit together.", "Proctors know who sits where, which helps when checking IDs and looking into suspected copying.", "Combines with spread-out seating, by leaving empty seats in the chart."],
+            cons: ["Takes time to make a chart for each exam and room, and to update it for students who add late.", "Students take longer to find their seats, so post the chart before the exam."],
           },
-          { id: "incidents", label: "Record suspected cheating without confronting", summary: "Note the student, seat, time, and what you saw; quietly move the student if needed, and tell the instructor after the exam.", pros: ["Lets the student finish the exam and keeps the formal process intact."] },
-          { id: "accommodations", label: "Accommodated students take the exam elsewhere", summary: "At the testing center, with the same exam and instructions; proctors pass on corrections announced during the exam." },
+          { id: "none", label: "No special setup", exclusive: true, summary: "Students sit where they like, and keep their bags with them." },
         ],
       },
       {
-        id: "examIds",
-        title: "How do proctors check student IDs?",
-        why: "Checking IDs keeps someone else from taking a student's exam. Checking at the door delays the start, so most courses check during the exam or when exams are turned in. The student syllabus tells students to bring their ID and when to show it.",
-        kind: "single",
+        id: "restroom",
+        title: "How are restroom breaks handled during exams?",
+        why: "A student who leaves the room during an exam could look up answers on a phone, meet another student, or take the exam out of the room. The rules chosen here appear in the Exams section of the student syllabus and in the proctors' instructions. Students who need longer or more frequent breaks for a medical reason get them through an accommodation.",
+        kind: "multi",
         options: [
           {
-            id: "during",
-            label: "During the exam",
-            summary: "Students put their ID on the desk; proctors walk the rows and compare each ID with the student and the name on the exam.",
-            pros: ["Doesn't delay the start of the exam.", "Every ID is checked while the student is in their seat."],
-            cons: ["Hard in a crowded lecture hall: proctors can't reach the middle of full rows without disturbing students.", "Proctors walking the rows can distract students."],
+            id: "oneAtATime",
+            label: "One student at a time",
+            pros: ["Students can't meet outside the room.", "Proctors only need to keep track of one student out at a time."],
+            cons: ["In a large room, students wait for their turn, losing exam time."],
           },
           {
-            id: "turnIn",
-            label: "When exams are turned in",
-            summary: "Each student shows their ID while handing in the exam, and the proctor checks it against the name on the exam.",
-            pros: ["Works in any room: every student passes a proctor at the end.", "Nobody is disturbed during the exam."],
-            cons: ["Lines form at the end, so have several proctors collecting.", "Doesn't work if proctors collect exams at the seats."],
+            id: "phone",
+            label: "The student leaves their phone with a proctor",
+            pros: ["Students can't look up answers or message anyone while out of the room."],
+            cons: ["Proctors are responsible for students' phones, and need a place at the front to keep them."],
           },
           {
-            id: "none",
-            label: "Don't check IDs",
-            pros: ["No time spent.", "In a small class, you know every student."],
-            cons: ["Someone else could take a student's exam."],
+            id: "exam",
+            label: "The student leaves their exam with a proctor",
+            pros: ["An exam can't be taken out of the room, photographed, or shared, including by someone who isn't enrolled and doesn't come back."],
+            cons: ["Proctors must keep each exam apart and return it to the right student."],
           },
+          {
+            id: "id",
+            label: "The student leaves their student ID with a proctor",
+            summary: "While the student is out, the proctor checks the ID against the roster.",
+            pros: ["The student must come back to get the ID.", "Checking the ID during the break confirms that the student is enrolled, without slowing the start of the exam."],
+            cons: ["Proctors need a roster.", "Students must bring their ID to every exam."],
+          },
+          {
+            id: "log",
+            label: "Proctors record the time out and back",
+            pros: ["Long or repeated breaks are on record, which helps if cheating is suspected later."],
+            cons: ["More for proctors to keep track of, especially with several students out."],
+          },
+          { id: "none", label: "No rules", exclusive: true, summary: "Students may step out without handing anything over." },
         ],
       },
       {
@@ -2649,7 +2964,103 @@ export const SECTIONS: Section[] = [
         ],
         fields: [
           { id: "exam.timeCalls", label: "Announce the time remaining at", placeholder: "the halfway point and at 15 and 5 minutes", defaultValue: "the halfway point and at 15 and 5 minutes" },
-          { id: "exam.leaveEarly", label: "Students who finish early may leave, except in the last 10 minutes", kind: "checkbox", help: "Students who finish early turn in their exam and leave quietly. In the last 10 minutes, everyone stays seated, so that people leaving don't disturb students who are finishing." },
+          { id: "exam.mayLeave", label: "Students who finish early may leave", kind: "checkbox", help: "Students who finish early turn in their exam and leave quietly." },
+          { id: "exam.stayLast", label: "Everyone stays seated at the end", kind: "checkbox", help: "No one leaves in the last minutes of the exam, so that people leaving don't disturb students who are finishing." },
+          { id: "exam.stayMinutes", label: "Stay seated for the last (minutes)", kind: "number", placeholder: "10", defaultValue: "10" },
+        ],
+      },
+      {
+        id: "examIds",
+        title: "How do proctors check student IDs?",
+        why: "Checking IDs keeps someone else from taking a student's exam. Checking at the door delays the start, so most courses check during the exam or when exams are turned in. The student syllabus tells students to bring their ID and when to show it.",
+        kind: "single",
+        options: [
+          {
+            id: "during",
+            label: "During the exam",
+            summary: "Students put their ID on the desk; proctors walk the rows and compare each ID with the student and the name on the exam.",
+            pros: ["Doesn't delay the start of the exam.", "Every ID is checked while the student is in their seat."],
+            cons: ["Hard in a crowded lecture hall: proctors can't reach the middle of full rows without disturbing students.", "Proctors walking the rows can distract students."],
+          },
+          {
+            id: "turnIn",
+            label: "When exams are turned in",
+            summary: "Each student shows their ID while handing in the exam, and the proctor checks it against the name on the exam.",
+            pros: ["Works in any room: every student passes a proctor at the end.", "Nobody is disturbed during the exam."],
+            cons: ["Lines form at the end, so have several proctors collecting.", "Doesn't work if proctors collect exams at the seats."],
+          },
+          {
+            id: "none",
+            label: "Don't check IDs",
+            pros: ["No time spent.", "In a small class, you know every student."],
+            cons: ["Someone else could take a student's exam."],
+          },
+        ],
+      },
+      {
+        id: "suspectedCheating",
+        title: "What should proctors do if they suspect cheating?",
+        why: "Proctors have to decide on the spot. Steps agreed in advance avoid both ignoring cheating and accusing a student in front of the room, and give the instructor what the misconduct process needs: who it was, and what was seen. Proctors don't take the student's exam, so that the student can finish it.",
+        kind: "multi",
+        custom: true,
+        options: [
+          {
+            id: "note",
+            label: "Take notes",
+            summary: "The student, seat, time, and what the proctor saw, written down during the exam.",
+            pros: ["Notes written at the time are the main evidence in a misconduct report.", "Nothing visible happens, so a mistaken suspicion does no harm."],
+            cons: ["The student may keep cheating for the rest of the exam."],
+          },
+          {
+            id: "photo",
+            label: "Try to photograph what was seen",
+            summary: "Such as notes or a phone, discreetly, without the student's face.",
+            pros: ["A photo is stronger evidence than a description."],
+            cons: ["Some campuses don't allow photographing students; check your institution's policy.", "Hard to do without the student noticing, and may disturb other students."],
+          },
+          {
+            id: "alert",
+            label: "Alert the instructor during the exam",
+            summary: "By a message, or in person if the instructor is nearby, instead of waiting until after the exam.",
+            pros: ["The instructor can see what is happening and decide what to do while it can still be seen."],
+            cons: ["The instructor must be reachable during every exam.", "The proctor's attention leaves the room while sending the message."],
+          },
+          {
+            id: "move",
+            label: "Move the student to another seat",
+            summary: "Without accusing them: for example, “Please take this seat instead.”",
+            pros: ["Stops copying from a neighbor without a confrontation.", "A mistaken suspicion does little harm."],
+            cons: ["Disturbs the student and their neighbors for a moment.", "Needs an empty seat in view of a proctor."],
+          },
+          {
+            id: "warn",
+            label: "Confront the student with a warning",
+            summary: "Quietly, for example: “Keep your eyes on your own exam.”",
+            pros: ["Stops the cheating right away.", "Other students see that rules are enforced."],
+            cons: ["Disrupts nearby students.", "If the suspicion is wrong, the student was singled out in front of others.", "Warned students may hide the evidence."],
+          },
+          {
+            id: "nameId",
+            label: "Get their name: check their student ID",
+            pros: ["Certain, and works in any room."],
+            cons: ["Visible to the student and their neighbors."],
+          },
+          {
+            id: "nameMark",
+            label: "Get their name: mark their exam",
+            summary: "A small mark on the cover, so that the exam can be found when exams are collected.",
+            pros: ["Quick and discreet."],
+            cons: ["The student may notice the mark.", "Relies on the student turning in that exam."],
+          },
+          {
+            id: "nameChart",
+            label: "Get their name: from the seating chart",
+            summary: "Shown because you chose assigned seating.",
+            relevant: s => (s.multi.proctoring ?? []).includes("assigned"),
+            pros: ["Nothing visible happens."],
+            cons: ["Works only if students sit in their assigned seats."],
+          },
+          { id: "none", label: "Don't include", exclusive: true, summary: "Proctors get no instructions about suspected cheating." },
         ],
       },
       {
@@ -2702,6 +3113,7 @@ export const SECTIONS: Section[] = [
           {
             id: "taShort",
             label: "TAs may grant short extensions",
+            relevant: s => s.choice.extensions !== "no",
             fields: [{ id: "team.taExtension", label: "Up to", placeholder: "2 days", defaultValue: "2 days" }],
             pros: ["Fast answers for small requests."],
             cons: ["TAs decide differently, and students compare.", "Hard to track a student's total extensions across TAs."],
@@ -2721,7 +3133,7 @@ export const SECTIONS: Section[] = [
             summary: "One row for each exception: the student, the assignment or exam, the new deadline, the reason, and who granted it.",
             pros: ["Every exception in one place, including excused absences and makeup exams.", "Shows at a glance when a student has asked several times."],
             cons: ["Entered separately from the grading platform, so the two can disagree.", "Holds private information, so share it only with the team."],
-            fields: [{ id: "team.extensionSheet", label: "Spreadsheet", placeholder: "the Extensions sheet in the team drive", defaultValue: "the extensions spreadsheet" }],
+            fields: [{ id: "team.extensionSheet", label: "Spreadsheet", placeholder: "[the Extensions sheet](https://docs.google.com/spreadsheets/d/…)", defaultValue: "the extensions spreadsheet", help: "The spreadsheet where the team records extensions. To link to it, write a Markdown link, such as [the Extensions sheet](https://docs.google.com/spreadsheets/d/…). Share it with the team only." }],
           },
           {
             id: "platform",
@@ -2760,40 +3172,64 @@ export const SECTIONS: Section[] = [
         ],
       },
       {
-        id: "teamLecture",
-        title: "Who is required to attend lectures?",
-        why: "Lectures take several hours of a team member's week, out of a fixed number of paid hours. Saying who must attend keeps team members from guessing what is expected. Team members who aren't required to attend are told that they may, and to read the lecture notes or slides instead.",
-        kind: "multi",
-        optionsFrom: "teamRoles",
-        relevant: s => (s.multi.teamRoles ?? []).length > 0,
+        id: "teamContent",
+        title: "What is each role expected to do to keep up with lectures?",
+        why: "Lectures take several hours of a team member's week, out of a fixed number of paid hours. Saying for each role whether to attend, to review the content, or neither, and whether that time is paid, keeps team members from guessing. Without it, conscientious team members review lectures on their own time, and others count lecture time you didn't plan for.",
+        kind: "perRole",
+        roles: [
+          { id: "ta", label: "Teaching assistants" },
+          { id: "tutor", label: "Tutors or learning assistants" },
+          { id: "reader", label: "Readers or graders" },
+        ],
+        rolesFrom: "teamRoles",
+        relevant: s => hasTeam(s),
         irrelevantNote: "Only needed once you choose the roles on the teaching team.",
         options: [
           {
-            id: "ta",
-            label: "Teaching assistants",
-            pros: ["Sections build on exactly what was said in class.", "TAs hear the questions students ask in lecture."],
-            cons: ["Takes several hours of each TA's week, leaving fewer for office hours and grading."],
+            id: "attend",
+            label: "Attend lectures",
+            summary: "Required, and counted as paid hours.",
+            pros: ["Team members hear the questions students ask in lecture.", "Sections and tutoring build on exactly what was said in class."],
+            cons: ["Takes several hours of each week, leaving fewer for office hours and grading."],
           },
           {
-            id: "tutor",
-            label: "Tutors or learning assistants",
-            pros: ["Needed when tutors help students during in-class activities.", "Tutors know what students are working on."],
-            cons: ["Takes hours from drop-in tutoring."],
+            id: "review",
+            label: "Review the content",
+            summary: "Read the lecture notes or slides, or watch the recordings, for the topics they work on, as paid hours. Attending lecture instead also counts.",
+            pros: ["Team members use the same notation and methods as lecture, in less time than attending."],
+            cons: ["Team members miss the questions students ask in class."],
           },
           {
-            id: "reader",
-            label: "Readers or graders",
-            pros: ["Readers grade with the methods and notation that students were taught."],
-            cons: ["Rarely worth the hours: reading the lecture notes for the topics they grade is usually enough."],
+            id: "unpaid",
+            label: "Not expected",
+            summary: "Lectures aren't part of the job, and time on them isn't counted as paid hours. Team members work from the rubrics, solutions, and section plans, and may attend on their own time.",
+            pros: ["Saves the most paid hours.", "Works for readers who grade with a detailed rubric."],
+            cons: ["Team members may use different notation or methods from lecture.", "Conscientious team members may review lectures anyway, without pay."],
           },
+        ],
+      },
+      {
+        id: "teamTimesheet",
+        title: "Which work counts toward paid hours?",
+        why: "Team members are paid for a fixed number of hours, and many aren't sure what to put on a timesheet, such as preparing for section or answering email in the evening. Listing what counts avoids both unpaid work and hours you didn't plan for. The duties listed for each role always count, and lecture time follows from the previous question.",
+        kind: "multi",
+        custom: true,
+        relevant: s => hasTeam(s),
+        irrelevantNote: "Only needed once you choose the roles on the teaching team.",
+        options: [
+          { id: "meetings", label: "Team meetings and training", summary: "Including training before the term starts." },
+          { id: "prep", label: "Preparing for section and office hours", summary: "Working through the section plan and the week's problems.", relevant: s => (s.multi.teamRoles ?? []).some(r => r === "ta" || r === "tutor") },
+          { id: "solve", label: "Working the problems before grading", summary: "Solving the assignment and reading the solutions and rubric before grading it.", relevant: s => (s.multi.teamRoles ?? []).some(r => r === "ta" || r === "reader") },
+          { id: "messages", label: "Answering students' messages", summary: "Email, forum posts, and messages, including outside office hours." },
+          { id: "admin", label: "Course website and paperwork", summary: "Entering grades, updating pages, and filling in timesheets and other forms." },
           {
-            id: "none",
-            label: "No one",
-            exclusive: true,
-            summary: "Team members read the lecture notes or slides instead.",
-            pros: ["Frees hours for office hours, grading, and preparation."],
-            cons: ["Sections may use different notation or methods from lecture.", "Team members miss what confused students in class."],
+            id: "extra",
+            label: "Extra help, when agreed first",
+            summary: "Extra review sessions or office hours count only when agreed with the instructor first.",
+            pros: ["Keeps the team within its hours, and the help the same for every student."],
+            cons: ["Team members who want to help more must ask first."],
           },
+          { id: "none", label: "Don't include", exclusive: true, summary: "Don't list what counts toward paid hours." },
         ],
       },
       {
@@ -2808,6 +3244,7 @@ export const SECTIONS: Section[] = [
           { id: "absences", label: "Absences and substitutes", summary: "Arrange a substitute for your section or office hours, and tell the instructor in advance." },
           { id: "boundaries", label: "Professional boundaries", summary: "No romantic relationships with students in the course, and care with social media." },
           { id: "reporting", label: "Mandated reporting", summary: "Team members are required to report the discrimination, harassment, and sexual violence that they learn about, including cases that nobody tells them about directly (Title IX, in the US)." },
+          { id: "none", label: "None", exclusive: true, summary: "Don't list expectations." },
         ],
       },
       {
@@ -2820,6 +3257,7 @@ export const SECTIONS: Section[] = [
           { id: "feedback", label: "Mid-term feedback from students", summary: "A short anonymous survey about sections, after a few weeks.", pros: ["TAs can improve during the term instead of after it."] },
           { id: "checkin", label: "A one-on-one check-in", summary: "Each team member meets with the instructor once during the term.", pros: ["Problems with workload or students come up before they grow."] },
           { id: "letters", label: "Letters of recommendation", summary: "Offer to write letters for team members.", pros: ["Recognizes the work, which TAs and tutors value."] },
+          { id: "none", label: "Don't include", exclusive: true, summary: "Leave this section out of the teaching team syllabus." },
         ],
       },
       {
@@ -2860,7 +3298,7 @@ export const SECTIONS: Section[] = [
   {
     id: "planning",
     title: "Planning (not in the syllabus)",
-    intro: "Decisions that students don't need to read, but that come up every term. Your answers, and a checklist of tasks before the term, each week, and around each exam, are in the instructor checklist. The preview switches to the checklist while you are in this section.",
+    intro: "Decisions that students don't need to read, but that come up every term. Your answers, and a checklist of tasks before the term, each week, and around each exam, are in the instructor checklist.",
     questions: [
       {
         id: "lateAdds",
@@ -2998,6 +3436,7 @@ export const SECTIONS: Section[] = [
             cons: ["Students may feel reported rather than helped; tell them first."],
             fields: [{ id: "struggle.system", label: "System", placeholder: "EAB Navigate", defaultValue: "the campus early-alert system" }],
           },
+          { id: "none", label: "Don't include", exclusive: true, summary: "Leave this section out of the instructor checklist." },
         ],
       },
     ],
@@ -3048,6 +3487,19 @@ export const RELATIVE_LINK_IDS: readonly string[] = LINKS.map(([id]) => id).filt
   });
 }
 
+// ⋘──────── Questions only for a teaching team ────────⋙
+// With "No teaching team", the questions about the team are hidden.
+const TEAM_ONLY = ["teamTasks", "teamMeeting", "teamChannel", "sectionQuizStakes", "sectionQuizPrep", "sectionQuizGrading", "suspectedCheating", "gradingProcess", "teamExceptions", "teamIntegrity", "teamContent", "teamTimesheet", "teamConduct", "teamSupport", "teamOpportunities"];
+const noTeam = (s: { multi: Record<string, string[]> }) => (s.multi.teamRoles ?? []).includes("none");
+for (const q of SECTIONS.flatMap(sec => sec.questions).filter(x => TEAM_ONLY.includes(x.id))) {
+  const relevant = q.relevant;
+  q.relevant = s => !noTeam(s) && (!relevant || relevant(s));
+  if (q.hideIrrelevant !== true) {
+    const hide = q.hideIrrelevant;
+    q.hideIrrelevant = s => noTeam(s) || (!!hide && hide(s));
+  }
+}
+
 // ⋘──────── Lookups ────────⋙
 
 export const QUESTIONS: Question[] = SECTIONS.flatMap(s => s.questions);
@@ -3062,18 +3514,36 @@ type Answers = { choice: Record<string, string>; multi: Record<string, string[]>
 
 
 export const CONTEXT_NOTES: Record<string, (s: Answers) => ContextNote | null> = {
-  "gsExtensions.noDates": s => ((s.multi.lmsUses ?? []).includes("calendar")
+  examSchedule: s => {
+    // Quizzes that students take on their own, supervised: in lecture, high stakes, or homework quizzes.
+    const quiz = s.choice.quizzes;
+    const unsupervised = quiz === "none" || quiz === "section" || quiz === "online";
+    if (!unsupervised || s.choice.homework === "quizzes") return null;
+    return s.choice.examSchedule === "frequent"
+      ? { tone: "good", text: "Your quizzes (Coursework) aren't done alone under supervision, but frequent exams give students regular work that is." }
+      : { tone: "warn", text: "None of your quizzes (Coursework) are done alone under supervision, so exams are the only work that shows what each student can do alone. Students who rely on classmates, posted solutions, or AI for the other work may not find out until the first exam. Consider frequent shorter exams, quizzes in lecture, or homework quizzes." };
+  },
+  // A minimum exam score to pass, with exams weighing little in the total, fails students whose
+  // weighted totals pass.
+  ...Object.fromEntries(["low", "mid"].map(id => [`examWeight.${id}`, (s: Answers): ContextNote | null => {
+    const gate = s.choice.passGate === "kOfN" || s.choice.passGate === "average" || s.choice.passGate === "final";
+    return gate
+      ? { tone: "warn", text: `Passing requires a minimum exam score (Must students pass the exams to pass the course?), so with ${id === "low" ? "less than 40%" : "40–60%"} of the grade from exams, ${id === "low" ? "many" : "some"} students will have a passing weighted total and still fail the course. They will be surprised unless the syllabus says so plainly, and the grade on the course website will mislead them. Students with a high weighted total may also expect it to earn them an exception to the requirement, so decide in advance whether it can.` }
+      : null;
+  }])),
+  "gsDueDates.platform": s => ((s.multi.lmsUses ?? []).includes("calendar")
     ? { tone: "warn", text: "You use the course website for the calendar of due dates, but this option leaves work on the grading platform out of it." }
     : null),
-  teamLecture: s => ((s.multi.teamRoles ?? []).includes("tutor") && (s.multi.teamLecture ?? []).length > 0 && !(s.multi.teamLecture ?? []).includes("tutor") && (s.choice.format === "active" || s.choice.format === "flipped")
-    ? { tone: "warn", text: "Your tutors or learning assistants help students during class (Class meetings), so they still need to attend those class meetings." }
+  teamContent: s => ((s.multi.teamRoles ?? []).includes("tutor") && s.choice["teamContent.tutor"] && s.choice["teamContent.tutor"] !== "attend" && (s.choice.format === "active" || s.choice.format === "flipped")
+    ? { tone: "warn", text: "Your tutors or learning assistants help students during class (Class meetings), so they still need to attend those class meetings, as paid hours." }
     : null),
-  "teamLecture.tutor": s => (s.choice.format === "active" || s.choice.format === "flipped"
-    ? { tone: "good", text: "Your tutors help students during class (Class meetings), so they need to be there." }
+  // The exam room setup comes later, so say nothing until it is answered.
+  "examVersions.one": s => (!(s.multi.proctoring ?? []).length ? null : !(s.multi.proctoring ?? []).includes("seating")
+    ? { tone: "warn", text: "Your exam room setup (How should the exam room be set up?) doesn't include spread-out seating. Without an empty seat between students, one version is easy to copy from." }
+    : { tone: "good", text: "Your exam room setup (How should the exam room be set up?) has students sit with an empty seat between them, which makes one version workable." }),
+  "proctoring.seating": s => (s.choice.examVersions === "one"
+    ? { tone: "warn", text: "You chose one version of each exam (Exams), so this rule is what keeps students from copying from their neighbors." }
     : null),
-  "examVersions.one": s => (!(s.multi.proctoring ?? []).includes("seating")
-    ? { tone: "warn", text: "You haven't chosen spread-out or assigned seating (exam-room rules, in the teaching team section). Without an empty seat between students, one version is easy to copy from." }
-    : { tone: "good", text: "Students sit with an empty seat between them (exam-room rules), which makes one version workable." }),
   "accommodationTiming.window": s => (s.choice.examVersions && s.choice.examVersions !== "three"
     ? { tone: "warn", text: "Students who take the exam later can learn the questions from the main exam. Three versions (the question above) gives the testing center its own version." }
     : null),
@@ -3083,12 +3553,12 @@ export const CONTEXT_NOTES: Record<string, (s: Answers) => ContextNote | null> =
   "examIds.turnIn": s => (s.choice.examEnd === "seated"
     ? { tone: "warn", text: "Proctors collect exams at the seats (How do exams end?), so there is no moment when students hand in their exams. Check IDs during the exam, or have students bring their exams to the front." }
     : s.choice.examEnd === "front" ? { tone: "good", text: "Students bring their exams to the front, where proctors can check each ID." } : null),
-  "examHelp.hints": s => ((s.multi.proctoring ?? []).includes("accommodations")
+  "examHelp.hints": s => ((s.choice.accommodationTiming || (s.multi.statements ?? []).includes("accommodations"))
     ? { tone: "warn", text: "Students with accommodations take the exam at the testing center, where nobody gives hints. Consider sending the hints that proctors gave to the testing center." }
     : null),
   "extensionLog.form": s => (!s.choice.exceptions ? null : s.choice.exceptions === "form"
-    ? { tone: "good", text: "Students already request exceptions with an online form (Communication)." }
-    : { tone: "warn", text: "Students don't request exceptions with an online form (Communication), so every request would be entered by hand." }),
+    ? { tone: "good", text: "Students already request exceptions with an online form (Communication and help)." }
+    : { tone: "warn", text: "Students don't request exceptions with an online form (Communication and help), so every request would be entered by hand." }),
   "extensionLog.platform": s => ((s.choice.missedExam === "makeup" || s.choice.attendance === "graded")
     ? { tone: "warn", text: "Makeup exams and excused absences, which your other answers allow, have no place on the grading platform; record them somewhere else too." }
     : null),
@@ -3100,7 +3570,7 @@ export const CONTEXT_NOTES: Record<string, (s: Answers) => ContextNote | null> =
   "lateAdds.excuse": s => (s.choice.dropLowest === "drop"
     ? { tone: "info", text: "You also drop the lowest scores (Grades), which can absorb one or two missed assignments without excusing them." }
     : null),
-  "struggling.teamFlags": s => ((s.multi.teamRoles ?? []).length
+  "struggling.teamFlags": s => (hasTeam(s)
     ? null
     : { tone: "warn", text: "You haven't chosen a teaching team (Teaching team syllabus) to flag students." }),
   "gradingProcess.byProblem": s => (s.field["team.calibrate"] === "1"
@@ -3249,6 +3719,7 @@ export const SIZE_FITS: Record<string, SizeFit> = {
   "homework.reports": { good: SMALL, poor: ["huge"], note: { large: "Needs enough graders to read every report carefully.", huge: "Grading hundreds of reports each week takes a large grading team." } },
   "homework.problemSets": { note: { huge: "Needs a large grading team, or grading only a few problems from each set." } },
   "homework.completion": { good: LARGE },
+  "homework.quizzes": { good: LARGE, note: { huge: "Needs room and proctors for every quiz, or quizzes given in sections." } },
   "collaboration.groups": { note: { huge: "Fewer submissions to grade, but group conflicts need someone to resolve them." } },
   "quizzes.section": { good: LARGE },
   "quizzes.online": { good: ["huge"] },
@@ -3277,6 +3748,7 @@ export const SIZE_FITS: Record<string, SizeFit> = {
   "regrades.person": { good: ["small"], poor: LARGE, note: { large: "Regrade requests crowd out help with the material in office hours." } },
   "integrityStyle.pledge": { good: ["small"] },
   "proctoring.seating": { note: { huge: "Spreading out needs exam rooms with about twice as many seats as students." } },
+  "proctoring.assigned": { note: { huge: "Seating charts for hundreds of students need a tool, or a TA's time before each exam." } },
   "examVersions.one": { good: ["small"], poor: LARGE, note: { large: "A full lecture hall leaves no empty seats between students." } },
   "examVersions.two": { good: ["medium", "large"] },
   "examVersions.three": { good: ["huge"], note: { small: "More versions than a small class needs." } },

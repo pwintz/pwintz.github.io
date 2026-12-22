@@ -9,6 +9,10 @@
 export const integerChars = (text: string) => text.replace(/[^0-9+\-−–\s]/g, "");
 /** A real number, such as 3, −2.5, or 1/3: digits, a decimal point, a fraction slash, and signs. */
 export const entryChars = (text: string) => text.replace(/[^0-9./+\-−–\s]/g, "");
+/** A count or other whole number of at least zero: digits only. */
+export const wholeNumberChars = (text: string) => text.replace(/[^0-9]/g, "");
+/** A decimal number of at least zero, such as a percentage: digits and a decimal point. */
+export const decimalChars = (text: string) => text.replace(/[^0-9.]/g, "");
 /** A list of real numbers, separated by commas, semicolons, or spaces. */
 export const numberListChars = (text: string) => text.replace(/[^0-9./+\-−–\s,;]/g, "");
 /** A complex number, such as 2 − i or (1 + 2i)/5: a real number's characters, i or j, parentheses, and products. */

@@ -8,13 +8,13 @@
 
 import { State, activeWeights } from "./generate";
 import { Block, esc } from "./markup";
-import { CUSTOM, QUESTION_BY_ID, RELATIVE_LINK_IDS } from "./questions";
+import { CUSTOM, QUESTION_BY_ID, RELATIVE_LINK_IDS, shownMulti } from "./questions";
 import { withCourseLinks } from "./links";
 import { reader as answers } from "./read";
 
 export function generateTeam(answered: State): Block[] {
   const s = withCourseLinks(answered, RELATIVE_LINK_IDS);
-  const { ch, has, raw, val, v, opt, pct, checked, rows, p, custom, andList, examAllowed, meetings } = answers(s);
+  const { ch, has, raw, val, v, opt, pct, checked, rows, p, custom, andList, plural, examAllowed, examBanned, meetings } = answers(s);
 
   const code = v("course.code", "Course number");
   const term = v("course.term", "Term");
@@ -25,14 +25,20 @@ export function generateTeam(answered: State): Block[] {
   const sections = ch("discussion") === "required" || ch("discussion") === "optional";
   const linkTo = (text: string, id: string) => (/^https?:\/\//i.test(raw(id)) && !/\]\(/.test(text) ? `[${text}](${raw(id)})` : text);
   const forum = has("contentQuestions", "forum") ? linkTo(opt("contact.forum"), "contact.forumLink") : "";
-  const roles = s.multi.teamRoles ?? [];
+  const roles = (s.multi.teamRoles ?? []).filter(r => r !== "none");
   const ta = roles.includes("ta");
   const tutor = roles.includes("tutor");
   const reader = roles.includes("reader");
-  // Whether a role must attend lectures: "required", "optional", or "" when the question isn't answered.
-  const lecture = (role: string) => (!(s.multi.teamLecture ?? []).length ? "" : has("teamLecture", role) ? "required" : "optional");
+  // What a role does to keep up with lectures (teamContent): "attend", "review", "unpaid", or "".
+  const lecture = (role: string) => ch(`teamContent.${role}`) ?? "";
+  // Where to review a lecture's content.
+  const reviewWhere = `read the lecture notes or slides on ${lms}${ch("recordings") === "posted" ? ", or watch the recording" : ""}`;
+  // Whether a multi-choice question has an answer other than "none".
+  const any = (q: string) => (s.multi[q] ?? []).some(x => x !== "none");
+  const timesheet = any("teamTimesheet");
+  const lectureDuty: Record<string, string> = { attend: "attend lectures", review: "review lecture content" };
   const graders = reader ? "readers" : ta ? "TAs" : "graders";
-  const hours = (id: string) => (raw(id) ? ` Your appointment is about ${esc(raw(id))} hours per week, including preparation and meetings. Keep track of your hours, and tell me early if the work is taking more time, so that we can adjust.` : "");
+  const hours = (id: string) => (raw(id) ? ` Your appointment is about ${esc(raw(id))} hours per week${timesheet ? " (see Hours and Timesheets, below)" : ", including preparation and meetings"}. Keep track of your hours, and tell me early if the work is taking more time, so that we can adjust.` : "");
   const chat = ch("teamChannel") === "chat" ? opt("team.chat") : "email";
   const logWhere = ({
     spreadsheet: `in ${opt("team.extensionSheet")}`,
@@ -61,7 +67,7 @@ export function generateTeam(answered: State): Block[] {
   const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
   // The main duties of each role, for the summary table.
   const duties: Record<string, string[]> = { ta: [], tutor: [], reader: [] };
-  const exams = !!ch("examSchedule") || (s.multi.proctoring ?? []).length > 0;
+  const exams = !!ch("examSchedule") || any("proctoring") || any("restroom");
 
   // Where students learn from the team, for the thank-you.
   const where: string[] = [];
@@ -168,15 +174,16 @@ export function generateTeam(answered: State): Block[] {
       duties.ta.push("grade assigned work");
     }
     if (exams) {
-      items.push(`**Proctor and grade exams** with the whole team${(s.multi.proctoring ?? []).length || ch("examEnd") ? ", following Proctoring Exams, below" : ""}.`);
+      items.push(`**Proctor and grade exams** with the whole team${any("proctoring") || any("restroom") || ch("examEnd") || any("suspectedCheating") ? ", following Proctoring Exams, below" : ""}.`);
       duties.ta.push("proctor and grade exams");
     }
     const lectureText: Record<string, string> = {
-      required: "**Attend lectures**, so that sections build on what was said in class and you hear the questions students ask there.",
-      optional: `**Lectures are optional for you.** Attend when it helps, such as before a section on new material. When you don't attend, read the lecture notes or slides on ${lms} before section, so that you use the same notation and methods as lecture.`,
+      attend: "**Attend lectures**, so that sections build on what was said in class and you hear the questions students ask there. Lecture time counts toward your hours.",
+      review: `**Review each lecture before section**: ${reviewWhere}, so that you use the same notation and methods as lecture. This time counts toward your hours, and so does attending lecture instead.`,
+      unpaid: "**Lectures aren't part of your duties.** Work from the section plans, solutions, and rubrics. You may attend lectures on your own time, but that time doesn't count toward your hours.",
     };
     if (lectureText[lecture("ta")]) items.push(lectureText[lecture("ta")]);
-    if (lecture("ta") === "required") duties.ta.push("attend lectures");
+    if (lectureDuty[lecture("ta")]) duties.ta.push(lectureDuty[lecture("ta")]);
     const turns = tasksFor("tas");
     if (turns.length) {
       items.push(`**Course tasks.** TAs take turns to ${andList(turns)}, on a schedule that we set at the first meeting (see Course Tasks, below).`);
@@ -200,12 +207,12 @@ export function generateTeam(answered: State): Block[] {
       duties.tutor.push("help students during class");
     }
     const tutorLecture: Record<string, string> = {
-      required: "**Attend lectures**, so that you know what students are working on and can help during class.",
-      // Tutors who help during class are there anyway.
-      optional: inClass ? "" : `**Lectures are optional for you**, but attending helps you tutor what students are learning. When you don't attend, read the lecture notes or slides on ${lms}, so that you use the same notation and methods as lecture.`,
+      attend: "**Attend lectures**, so that you know what students are working on and can help during class. Lecture time counts toward your hours.",
+      review: `**Review each lecture**: ${reviewWhere}, so that you tutor with the same notation and methods as lecture. This time counts toward your hours, and so does attending lecture instead.`,
+      unpaid: `**Lectures aren't part of your duties${inClass ? ", apart from helping during class" : ""}.** You may attend lectures on your own time, but that time doesn't count toward your hours.`,
     };
     if (tutorLecture[lecture("tutor")]) items.push(tutorLecture[lecture("tutor")]);
-    if (lecture("tutor") === "required") duties.tutor.push("attend lectures");
+    if (lectureDuty[lecture("tutor")]) duties.tutor.push(lectureDuty[lecture("tutor")]);
     items.push("**Hold drop-in tutoring hours.** Help students work through practice problems and homework, without doing the problems for them.");
     duties.tutor.push("hold drop-in tutoring hours");
     items.push(`**Send policy questions to me.** Tutors don't grade or decide on exceptions. If a student asks about grades, deadlines, or exceptions, point them to the syllabus or to me.`);
@@ -214,11 +221,12 @@ export function generateTeam(answered: State): Block[] {
   }
   if (reader) {
     const readerLecture: Record<string, string> = {
-      required: "**Attend lectures**, so that you grade with the same methods and notation that students were taught.",
-      optional: `**Lectures are optional for you.** Attend when it helps you grade, such as before grading a new topic, or read the lecture notes on ${lms} for the topics you grade.`,
+      attend: "**Attend lectures**, so that you grade with the same methods and notation that students were taught. Lecture time counts toward your hours.",
+      review: `**Review the lectures on the topics you grade**: ${reviewWhere}, so that you grade with the same methods and notation that students were taught. This time counts toward your hours.`,
+      unpaid: "**Lectures aren't part of your duties.** Grade from the rubric and solutions. You may attend or review lectures on your own time, but that time doesn't count toward your hours.",
     };
     duties.reader.push("grade assigned work");
-    if (lecture("reader") === "required") duties.reader.push("attend lectures");
+    if (lectureDuty[lecture("reader")]) duties.reader.push(lectureDuty[lecture("reader")]);
     duties.reader.push("report common mistakes");
     roleBlocks.push({ t: "h3", text: "Readers", src: "teamRoles" }, {
       t: "ul", src: "teamRoles", items: [
@@ -248,6 +256,21 @@ export function generateTeam(answered: State): Block[] {
       }),
     });
     push(...roleBlocks);
+    // What counts toward paid hours (teamTimesheet).
+    const timesheetText: Record<string, string> = {
+      meetings: "team meetings and training",
+      prep: "preparing for section and office hours, such as working through the section plan and the week's problems",
+      solve: "working the problems, and reading the solutions and rubric, before grading",
+      messages: "answering students' email, forum posts, and messages, including outside office hours",
+      admin: "entering grades, updating the course website, and filling in timesheets and other forms",
+    };
+    const counted = shownMulti(s, "teamTimesheet").filter(x => x in timesheetText).map(x => timesheetText[x]);
+    if (timesheet) {
+      push({ t: "h3", text: "Hours and Timesheets", src: "teamTimesheet" });
+      if (counted.length) push(p("Count the duties above toward your hours, and also:", "teamTimesheet"), { t: "ul", src: "teamTimesheet", items: counted.map(x => `${sentence(x)}.`) });
+      if (has("teamTimesheet", CUSTOM)) push(...custom("teamTimesheet"));
+      push(p(`${has("teamTimesheet", "extra") ? "Extra review sessions or office hours count only when we agree on them first. " : ""}If you aren't sure whether something counts, ask me before you do it.`, "teamTimesheet"));
+    }
   }
   if (tasks.length) {
     push(
@@ -295,11 +318,16 @@ export function generateTeam(answered: State): Block[] {
     if (ch("rubric") === "fourPart") items.push("**Rubric.** Grade with the four-part rubric in the syllabus: correctness, explanations, effort, and presentation. Award points for valid methods even when the final answer is wrong.");
     else if (ch("rubric") === "showWork") items.push("**Rubric.** Students must show their work: a correct answer with no work receives little credit, and valid methods with mistakes receive partial credit.");
     const platform = opt("regrade.platform");
+    if (ch("submitPlatform") === "gradescope" || ch("examGrading") === "gradescope" || ch("quizGrading") === "gradescope") items.push(`**${platform}.** Grade by question, using the shared rubric: change a rubric item rather than adjusting one student's score, so that the change applies to everyone with the same mistake. Don't post grades to students; I post them once grading is finished and checked.`);
+    const scanned = [ch("examGrading") === "gradescope" ? "exam" : "", ch("quizGrading") === "gradescope" ? "quiz" : ""].filter(Boolean);
+    if (scanned.length) {
+      const what = scanned.length === 2 ? "Exams and quizzes" : scanned[0] === "exam" ? "Exams" : "Quizzes";
+      items.push(`**${what} on ${platform}.** After each ${scanned.join(" and ")}, the papers are scanned and uploaded to ${platform}. Before grading, check that every paper is matched to its student and that no pages are missing.`);
+    }
     if (ch("submitPlatform") === "gradescope") {
-      items.push(`**${platform}.** Grade by question, using the shared rubric: change a rubric item rather than adjusting one student's score, so that the change applies to everyone with the same mistake. Don't post grades to students; I post them once grading is finished and checked.`);
+      if (ch("gsDueDates") === "platform") items.push(`**Due dates.** Due dates${ch("extensions") === "no" ? "" : " and extensions"} are kept on ${platform} only; the assignments on ${lms} have no due dates.`);
       const extensionText: Record<string, string> = {
-        noDates: `Due dates and extensions are kept on ${platform} only; the assignments on ${lms} have no due dates.`,
-        flags: `Extensions are entered on ${platform} only. ${lms} shows students with extensions as late or missing; ignore those flags.`,
+        platform: `Extensions are entered on ${platform} only. ${lms} shows students with extensions as late or missing; ignore those flags.`,
         both: `Every extension must be entered on both ${platform} and ${lms}, because they don't share due dates. If you grant an extension, enter it in both places, or tell me.`,
       };
       if (extensionText[ch("gsExtensions")]) items.push(`**Extensions.** ${extensionText[ch("gsExtensions")]}`);
@@ -333,7 +361,7 @@ export function generateTeam(answered: State): Block[] {
       if (ch("regradeHandler") === "custom") items.push(...custom("regradeHandler").map(b => ("text" in b ? b.text : "")).filter(Boolean));
     }
     const late: Record<string, string> = {
-      none: "**Late work.** Late work is not accepted unless I grant an extension.",
+      none: ch("extensions") === "no" ? "**Late work.** Late work is not accepted, and there are no extensions." : "**Late work.** Late work is not accepted unless I grant an extension.",
       penalty: `**Late work.** The late penalty (${pct("late.pct")} per day, for up to ${esc(val("late.days") || "{{days}}")} days) applies to all late work; don't waive it yourself.`,
       tokens: "**Late work.** Students use late days, which I track. Grade late work the same as on-time work.",
       flexible: "**Late work.** Late work is accepted without penalty, so expect submissions to arrive through the term.",
@@ -345,11 +373,12 @@ export function generateTeam(answered: State): Block[] {
 
   // ⋘──────── Proctoring ────────⋙
   const proctorText: Record<string, string> = {
-    allowed: `**What is allowed.** Students may use ${andList(examAllowed())}. Nothing else is allowed: no phones, smartwatches, earbuds, or other electronic devices${ch("examAids") === "sheet" ? ", and no notes beyond the allowed sheet. Check note sheets as you walk around" : ""}.`,
+    allowed: `**What is allowed.** Students may use ${andList(examAllowed())}. Nothing else is allowed: no ${examBanned().join(", ")}, or other electronic devices${ch("examAids") === "sheet" ? ", and no notes beyond the allowed sheet. Check note sheets as you walk around" : ""}.`,
     bags: "**Bags and phones.** Before the exam starts, students turn off their phones and leave them in their bags at the front or sides of the room. Students may keep wallets and keys.",
-    seating: "**Seating.** Students leave an empty seat between them, or sit in their assigned seats. Seat students before handing out exams.",
-    restroom: "**Restroom breaks.** One student at a time. Before leaving, the student hands you their phone, exam, and student ID. While the student is out, check the ID against the roster to confirm that they are enrolled, and note the time out and back. Return the items when they come back. This keeps exams from leaving the room, including with someone who isn't enrolled and doesn't return.",
-    incidents: "**Suspected cheating.** Don't confront the student or take their exam. Note the student, seat, time, and what you saw; if needed, quietly move the student to another seat. Tell me after the exam.",
+    seating: has("proctoring", "assigned")
+      ? "**Seating.** Students sit in their assigned seats, with an empty seat between them. Bring the seating chart, and seat students before handing out exams."
+      : "**Seating.** Students leave an empty seat between them. Seat students before handing out exams.",
+    assigned: "**Seating.** Students sit in their assigned seats. Bring the seating chart, and seat students before handing out exams.",
     accommodations: `**Accommodations.** Students with testing accommodations take the exam at the testing center, with the same instructions${ch("examVersions") === "three" ? " and version C of the exam" : ""}${({ same: ", at the same time as the main exam", window: `, starting any time from ${opt("accom.window")}`, either: ", at any time on the day of the exam" } as Record<string, string>)[ch("accommodationTiming")] ?? ""}. Send any correction announced during the exam to the testing center right away.${ch("accommodationTiming") === "window" || ch("accommodationTiming") === "either" ? " Don't discuss the exam with students until every student has taken it." : ""}`,
   };
   const idText: Record<string, string> = {
@@ -369,19 +398,58 @@ export function generateTeam(answered: State): Block[] {
   };
   const proctorItems: string[] = [];
   const rule = (x: string) => { if (has("proctoring", x)) proctorItems.push(proctorText[x]); };
-  ["allowed", "bags", "seating"].forEach(rule);
+  // What students may use, from the exam aids, calculator, and wearables answers.
+  if (ch("examAids") || ch("calculators") || (s.multi.examWearables ?? []).length) proctorItems.push(proctorText.allowed);
+  ["bags", "seating"].forEach(rule);
+  if (!has("proctoring", "seating")) rule("assigned");   // With spread-out seating, its text covers assigned seats.
   const versionText: Record<string, string> = {
     two: "**Versions.** Hand out the two versions in alternating seats, so that neighbors have different versions. Seat late arrivals where neither neighbor has their version, if a seat like that is left.",
     three: "**Versions.** Hand out versions A and B in alternating seats, so that neighbors have different versions. Give version C to students who arrive late, wherever they sit.",
   };
   if (versionText[ch("examVersions")]) proctorItems.push(versionText[ch("examVersions")]);
   if (idText[ch("examIds")]) proctorItems.push(idText[ch("examIds")]);
-  rule("restroom");
+  // Restroom breaks, from their own question.
+  const breakRules = (s.multi.restroom ?? []).filter(x => x !== "none");
+  if (breakRules.length) {
+    const left = [["phone", "phone"], ["exam", "exam"], ["id", "student ID"]].filter(([id]) => breakRules.includes(id)).map(([, what]) => what);
+    const parts = [
+      breakRules.includes("oneAtATime") ? "One student at a time." : "",
+      left.length ? `Before leaving, the student hands you their ${andList(left)}.` : "",
+      breakRules.includes("id") ? "While the student is out, check the ID against the roster to confirm that they are enrolled." : "",
+      breakRules.includes("log") ? "Note the time out and back." : "",
+      left.length ? `Return the ${left.length === 1 ? left[0] : "items"} when they come back.` : "",
+      breakRules.includes("exam") ? "This keeps exams from leaving the room, including with someone who isn't enrolled and doesn't return." : "",
+    ].filter(Boolean);
+    proctorItems.push(`**Restroom breaks.** ${parts.join(" ")}`);
+  }
   if (helpText[ch("examHelp")]) proctorItems.push(helpText[ch("examHelp")]);
   if (ch("examEnd")) proctorItems.push(`**Time.** Announce the time remaining at ${opt("exam.timeCalls")}.`);
-  if (endText[ch("examEnd")]) proctorItems.push(`${endText[ch("examEnd")]}${checked("exam.leaveEarly") ? " Students who finish early may turn in their exam and leave quietly, except in the last 10 minutes." : ""}`);
-  ["incidents", "accommodations"].forEach(rule);
-  const ownProctoring = [ch("examHelp") === CUSTOM ? custom("examHelp") : [], ch("examEnd") === CUSTOM ? custom("examEnd") : []].flat();
+  // Leaving early, and staying seated at the end (How do exams end?).
+  const leaveText = (leave: string, stay: string) => {
+    const minutes = plural(Number(val("exam.stayMinutes")) || 10, "minute");
+    if (checked("exam.mayLeave")) return `${leave}${checked("exam.stayLast") ? `, except in the last ${minutes}` : ""}.`;
+    return checked("exam.stayLast") ? `${stay} ${minutes}, so that they don't disturb students who are finishing.` : "";
+  };
+  if (endText[ch("examEnd")]) proctorItems.push(`${endText[ch("examEnd")]}${leaveText(" Students who finish early may turn in their exam and leave quietly", " Everyone stays seated in the last")}`);
+  // Suspected cheating, from the steps chosen.
+  const cheat = shownMulti(s, "suspectedCheating");
+  if (cheat.some(x => x !== CUSTOM && x !== "none")) {
+    const parts = [
+      cheat.includes("warn") ? "Quietly warn the student, for example: “Keep your eyes on your own exam.”" : "Don't confront the student.",
+      cheat.includes("move") ? "Ask the student to move to another seat, without accusing them: for example, “Please take this seat instead.”" : "",
+      "Don't take their exam.",
+      cheat.includes("nameId") ? "Get the student's name from their student ID." : "",
+      cheat.includes("nameMark") ? "Make a small mark on the cover of their exam, so that it can be found when exams are collected." : "",
+      cheat.includes("nameChart") ? "Find the student's name on the seating chart." : "",
+      cheat.includes("note") ? "Write down the student, seat, time, and what you saw." : "",
+      cheat.includes("photo") ? "If you can do so discreetly, photograph what you saw, such as notes or a phone, but not the student's face." : "",
+      cheat.includes("alert") ? "Alert me right away, by message or in person." : "Tell me after the exam.",
+    ].filter(Boolean);
+    proctorItems.push(`**Suspected cheating.** ${parts.join(" ")}`);
+  }
+  // Students with accommodations, when the class has them.
+  if (ch("accommodationTiming") || has("statements", "accommodations")) proctorItems.push(proctorText.accommodations);
+  const ownProctoring = [ch("examHelp") === CUSTOM ? custom("examHelp") : [], ch("examEnd") === CUSTOM ? custom("examEnd") : [], has("suspectedCheating", CUSTOM) ? custom("suspectedCheating") : []].flat();
   if (proctorItems.length || ownProctoring.length) {
     push({ t: "h2", text: "Proctoring Exams", src: "proctoring" });
     if (proctorItems.length) push({ t: "ul", src: "proctoring", items: proctorItems });
@@ -391,7 +459,8 @@ export function generateTeam(answered: State): Block[] {
   // ⋘──────── Working with students ────────⋙
   push({ t: "h2", text: "Working with Students", src: "teamExceptions" });
   const situations: string[] = [];
-  switch (ch("teamExceptions")) {
+  // With no extensions, TAs can't grant short ones, so only the instructor decides on exceptions.
+  switch (s.choice.teamExceptions === "taShort" && ch("extensions") === "no" ? "instructor" : ch("teamExceptions")) {
     case "instructor":
       situations.push("**Extensions and other exceptions.** Only I grant exceptions, so that students are treated consistently. If a student asks you for one, be kind, and send them to the exception process in the syllabus. Please don't promise anything.");
       break;
@@ -451,9 +520,11 @@ export function generateTeam(answered: State): Block[] {
     letters: "**Letters of recommendation.** I am happy to write letters for team members. Ask me at least a month before the deadline.",
   };
   const support = (s.multi.teamSupport ?? []).filter(x => x in supportText);
-  push({ t: "h2", text: "Support for the Team", src: "teamSupport" });
-  if (support.length) push({ t: "ul", src: "teamSupport", items: support.map(x => supportText[x]) });
-  push(p(`If anything is going wrong, whether with a student, with grading, or with your workload, please tell me early. Problems are much easier to fix in week 2 than in week 8. You can reach me at ${email}${ch("teamChannel") === "chat" ? ` or in ${chat}` : ""}.`, "teamSupport"));
+  if (!has("teamSupport", "none")) {
+    push({ t: "h2", text: "Support for the Team", src: "teamSupport" });
+    if (support.length) push({ t: "ul", src: "teamSupport", items: support.map(x => supportText[x]) });
+    push(p(`If anything is going wrong, whether with a student, with grading, or with your workload, please tell me early. Problems are much easier to fix in week 2 than in week 8. You can reach me at ${email}${ch("teamChannel") === "chat" ? ` or in ${chat}` : ""}.`, "teamSupport"));
+  }
 
   // ⋘──────── Opportunities ────────⋙
   const opportunityText: Record<string, string> = {

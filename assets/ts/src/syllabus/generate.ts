@@ -7,8 +7,8 @@
 // the AM 10 syllabus that the tool is modeled on: welcome, basics, expectations, grading,
 // schedule, resources, and FAQs.
 
-import { Block, Item, esc, textBlocks } from "./markup";
-import { CUSTOM, FIELD_BY_ID, RELATIVE_LINK_IDS, ScaleRow, WeightRow } from "./questions";
+import { Block, Item, esc, textBlocks, toPlain } from "./markup";
+import { CUSTOM, FIELD_BY_ID, QUESTION_BY_ID, optionHeadings, shownChoice, shownMulti, RELATIVE_LINK_IDS, ScaleRow, WeightRow } from "./questions";
 import { withCourseLinks } from "./links";
 import { dateKey, formatDate, formatDateSpec } from "./dates";
 import { WEEKDAYS, reader } from "./read";
@@ -47,7 +47,7 @@ export function generate(answered: State): Block[] {
   // Course links given as paths on the course website, such as /external_tools/6825, become full addresses.
   const s = withCourseLinks(answered, RELATIVE_LINK_IDS);
   // ⋘──────── Reading answers ────────⋙
-  const ch = (q: string) => s.choice[q];
+  const ch = (q: string) => shownChoice(s, q);
   const has = (q: string, o: string) => (s.multi[q] ?? []).includes(o);
   const raw = (id: string) => (s.field[id] ?? "").trim();
   const val = (id: string) => raw(id) || FIELD_BY_ID.get(id)?.defaultValue || "";
@@ -89,17 +89,21 @@ export function generate(answered: State): Block[] {
   // "Your lowest quiz score is" or "Your 2 lowest quiz scores are"
   const lowest = (n: number, noun: string) => (n === 1 ? `Your lowest ${noun} is` : `Your ${n} lowest ${noun}s are`);
   const orList = (items: string[]) => (items.length <= 2 ? items.join(" or ") : `${items.slice(0, -1).join(", ")}, or ${items[items.length - 1]}`);
-  const purposes = (s.multi.helpPurposes ?? []).filter(x => x !== "none");
+  // Kinds of help that don't apply, such as discussion sections in a class without them, drop out.
+  const purposes = shownMulti(s, "helpPurposes").filter(x => x !== "none");
   const sectionQuiz = ch("quizzes") === "section" || (ch("quizzes") === "highStakes" && /section/i.test(val("quiz.where")));
   const quizVersions = sectionQuiz && checked("team.quizVersions");
   const postNotes = sections && checked("team.postNotes");
   // Dates, in one format throughout ("Wednesday, October 21").
   const day = (spec: string) => formatDateSpec(spec) ?? esc(spec);
+  const noExtensions = ch("extensions") === "no";
   const finalExam = raw("course.finalDate")
     ? `${day(raw("course.finalDate"))}${raw("course.finalTime") ? `, ${esc(raw("course.finalTime"))}` : ""}`
     : raw("course.final") ? esc(raw("course.final")) : "";
   const midterms = raw("exam.dates").split(/[;\n]/).map(d => d.trim()).filter(Boolean);
   const midtermText = midterms.map(day).join(" and ");
+  // One midterm (from the exam schedule or the listed dates) makes the exam text singular.
+  const oneMidterm = ch("examSchedule") === "oneMidterm" || midterms.length === 1;
   const subjectCode = val("course.code") ? esc(val("course.code")) : "{{Course number}}";
 
   // Documentation is mentioned only when the course requires it (some universities don't allow it).
@@ -155,7 +159,7 @@ export function generate(answered: State): Block[] {
           purposes.length
             ? "**Resources to Help You Succeed**: Read the first part, which says what each kind of help is for, and skim the rest."
             : "**Resources to Help You Succeed**: Skim this section to see what resources are available.",
-          ...(s.multi.faqs?.length ? ["**Frequently Asked Questions**: Look here if you have a specific question."] : []),
+          ...(shownMulti(s, "faqs").some(x => x !== "none") ? ["**Frequently Asked Questions**: Look here if you have a specific question."] : []),
         ],
       },
     );
@@ -357,15 +361,15 @@ export function generate(answered: State): Block[] {
     case "lms": siteItems.push(`**Submitting work:** Submit written work on ${lms}.`); break;
     case "gradescope":
       siteItems.push(`**Submitting work:** Submit written work on ${platformRef}. When you upload, match each page to the question it answers; work on unmatched pages may not be graded. Scores are posted to ${lms} after grading.`);
-      if (ch("gsExtensions") === "noDates") siteItems.push(`**Due dates and extensions** for work submitted on ${platform} are listed on ${platform}.`);
-      if (ch("gsExtensions") === "flags") siteItems.push(`**Extensions** are recorded on ${platform}. ${lms} may show work that you submitted on ${platform} with an extension as late or missing; you can ignore those flags.`);
+      if (ch("gsDueDates") === "platform") siteItems.push(`**Due dates${noExtensions ? "" : " and extensions"}** for work submitted on ${platform} are listed on ${platform}.`);
+      if (ch("gsExtensions") === "platform") siteItems.push(`**Extensions** are recorded on ${platform}. ${lms} may show work that you submitted on ${platform} with an extension as late or missing; you can ignore those flags.`);
       if (late && ch("gsPenalty") === "copyDays") siteItems.push(`**Late penalties** are applied on ${lms} after scores are posted, so the score for a late submission may drop after it first appears on ${lms}.`);
       if (late && ch("gsPenalty") === "endOfTerm") siteItems.push("**Late penalties** are applied at the end of the term, so your scores during the term don't include them.");
       break;
     case "paper": siteItems.push("**Submitting work:** Turn in written work on paper at the start of class. Graded work is returned in class."); break;
   }
   const notApplied: string[] = [];
-  if (ch("passGate") === "kOfN" || ch("passGate") === "final") notApplied.push("the minimum exam scores needed to pass");
+  if (ch("passGate") === "kOfN" || ch("passGate") === "average" || ch("passGate") === "final") notApplied.push("the minimum exam scores needed to pass");
   if (ch("secondChance") === "replace") notApplied.push("the final exam replacing your lowest midterm");
   if (late && ch("submitPlatform") === "gradescope" && ch("gsPenalty") === "endOfTerm") notApplied.push("late penalties");
   if (ch("approach") === "curve") notApplied.push("the curve");
@@ -482,7 +486,7 @@ export function generate(answered: State): Block[] {
       case "lms": items.push(`**Personal or logistical matters:** Send me a message on ${lms}.${time}`); break;
     }
     if (ch("exceptions") && ch("exceptions") !== CUSTOM) {
-      items.push(`**Requests for exceptions** (extensions, excused absences, and makeup exams): ${exceptionHow.charAt(0).toUpperCase()}${exceptionHow.slice(1)}`);
+      items.push(`**Requests for exceptions** (${noExtensions ? "" : "extensions, "}excused absences, and makeup exams): ${exceptionHow.charAt(0).toUpperCase()}${exceptionHow.slice(1)}`);
     }
     if (items.length) push({ t: "ul", items, src: askWhere.length ? "contentQuestions" : askNot.length ? "contentNot" : ch("contact") ? "contact" : "exceptions" });
     if (ch("contact") === CUSTOM) push(...custom("contact"));
@@ -505,7 +509,7 @@ export function generate(answered: State): Block[] {
   ];
   if (ch("integrityStyle") || ch("collaboration")) {
     push({ t: "h3", text: "Academic Integrity", src: "integrityStyle" });
-    const gate = ch("passGate") === "kOfN" || ch("passGate") === "final";
+    const gate = ch("passGate") === "kOfN" || ch("passGate") === "average" || ch("passGate") === "final";
     switch (ch("integrityStyle")) {
       case "formal":
         push(p(`All work you submit must be your own. Cheating on an exam, quiz, or assignment results in no credit for that work and is reported to ${office}. Penalties for cheating can include failing the course, suspension, and expulsion.`, "integrityStyle"));
@@ -631,19 +635,34 @@ export function generate(answered: State): Block[] {
 
   // Descriptions of the grade components, written from other answers.
   const examScheduleText: Record<string, string> = {
-    twoMidterms: "Two midterm exams and a cumulative final exam.",
-    oneMidterm: "One midterm exam and a cumulative final exam.",
+    twoMidterms: "Two midterm exams and a final exam.",
+    oneMidterm: "One midterm exam and a final exam.",
     frequent: "Several shorter exams spread through the term.",
     project: "Midterm exams and a final project.",
   };
+  // What the final exam covers.
+  const lastExam = ch("examSchedule") === "frequent" ? "the previous exam" : "the last midterm";
+  const finalCoverage: Record<string, string> = {
+    cumulative: "Cumulative: covers the material from the whole term.",
+    emphasis: `Cumulative, with an emphasis on the material since ${lastExam}.`,
+    recent: `Not cumulative: covers the material since ${lastExam}.`,
+  };
+  const coverage = finalCoverage[shownChoice(s, "finalCumulative")] ?? "";
+  const finalSentence: Record<string, string> = {
+    cumulative: "The final exam is cumulative: it covers the material from the whole term.",
+    emphasis: `The final exam is cumulative, with an emphasis on the material since ${lastExam}.`,
+    recent: `The final exam is not cumulative: it covers only the material since ${lastExam}.`,
+  };
   const gateText = ch("passGate") === "kOfN"
     ? `**You must score ${pct("gate.pct")} or better on at least ${opt("gate.k")} of the ${opt("gate.n")} exams to pass the class.**`
+    : ch("passGate") === "average" ? `**You must average ${pct("gate.avgPct")} or better on the exams to pass the class**, with each exam counting equally in the average.`
     : ch("passGate") === "final" ? `**You must score ${pct("gate.finalPct")} or better on the final exam to pass the class.**` : "";
   const hwText: Record<string, string> = {
     problemSets: "Written problem sets, graded for correctness.",
     completion: "Problem sets graded for completion: full credit for a complete, honest attempt. Check your work against the posted solutions.",
     online: "Online homework, graded automatically, with several attempts per problem.",
     reports: "Reports in which you compute, plot, and explain results.",
+    quizzes: "Homework problems are assigned, with solutions posted, but not collected. Instead, after each assignment is due, you take a short quiz with a problem from the homework, or one like it. Work through every problem yourself before checking the solutions; that practice is what prepares you for the quiz.",
   };
   const quizText: Record<string, string> = {
     section: "Quizzes are given in discussion sections. Immediately after each quiz, you will have a chance to work together, get help from the TA, and revise your quiz before submitting it.",
@@ -663,12 +682,14 @@ export function generate(answered: State): Block[] {
       case "quizzes":
         out.push(ch("quizzes") && ch("quizzes") !== CUSTOM && ch("quizzes") !== "none" ? quizText[ch("quizzes")] : "{{How quizzes work}}");
         if (quizVersions) out.push("Each section takes a different version of the quiz.");
+        if (ch("quizGrading") === "gradescope") out.push(`Quizzes are scanned and graded on ${platformRef}, where you can see your graded quizzes.`);
         if (quizDrops) out.push(`${lowest(quizDrops, "quiz score")} dropped, so you can miss ${quizDrops === 1 ? "one quiz" : `${quizDrops} quizzes`} without penalty.`);
         break;
       case "homework": {
         const freq = val("hw.frequency");
         const submit = raw("hw.submit");
         out.push(ch("homework") && ch("homework") !== CUSTOM ? hwText[ch("homework")] : "{{Homework format}}");
+        if (ch("homework") === "quizzes" && ch("quizGrading") === "gradescope") out.push(`Homework quizzes are scanned and graded on ${platformRef}, where you can see your graded quizzes.`);
         if (freq || submit) out.push(`Assigned ${esc(freq || "regularly")}${submit ? ` and submitted on ${esc(submit)}` : ""}.`);
         if (hwDrops) out.push(`${lowest(hwDrops, "homework score")} dropped.`);
         break;
@@ -678,12 +699,12 @@ export function generate(answered: State): Block[] {
         if (gateText) out.push(gateText);
         break;
       case "midterms":
-        out.push(ch("examSchedule") === "twoMidterms" ? "Two midterm exams." : ch("examSchedule") === "oneMidterm" ? "One midterm exam." : "Midterm exams.");
+        out.push(ch("examSchedule") === "twoMidterms" ? "Two midterm exams." : oneMidterm ? "One midterm exam." : "Midterm exams.");
         if (midterms.length) out.push(`On ${midtermText}.`);
         if (gateText) out.push(gateText);
         break;
       case "final":
-        out.push(`Cumulative.${finalExam ? ` ${finalExam}.` : ""}`);
+        if (coverage || finalExam) out.push([coverage, finalExam ? `${finalExam}.` : ""].filter(Boolean).join(" "));
         if (gateText && !row.label.match(/midterm/i) && !activeWeights(s).some(w => w.kind === "midterms")) out.push(gateText);
         break;
       default:
@@ -701,15 +722,27 @@ export function generate(answered: State): Block[] {
       t: "table", src: "approach", head: ["Grade", "Requirements"],
       rows: specRows.length ? specRows.map(r => [esc(r[0] ?? ""), esc(r.slice(1).join(" | "))]) : [["{{Grade}}", "{{Requirements}}"]],
     });
-  } else {
+  }
+  // Extra credit: one row of the grade breakdown for each kind.
+  const extra = (s.multi.extraCredit ?? []).filter(x => x !== "none");
+  const extraRows: [string, Block[]][] = [];
+  if (extra.includes("small")) {
+    const each = raw("extra.each") ? ` Each is worth ${esc(raw("extra.each"))}.` : "";
+    const max = raw("extra.cap") ? ` Extra credit counts for at most ${esc(raw("extra.cap"))} in total.` : "";
+    extraRows.push(["Extra credit: optional activities", [p(`Occasional extra credit opportunities are announced to the whole class.${each}${max}${each || max ? "" : " Each is worth {{Value of each opportunity}}."}`, "extraCredit")]]);
+  }
+  if (extra.includes("bonus")) extraRows.push(["Extra credit: exam bonus questions", [p("Some exams include bonus questions, which can raise your exam score.", "extraCredit")]]);
+  if (extra.includes(CUSTOM)) extraRows.push(["Extra credit", custom("extraCredit")]);
+  if (!specs) {
     const weights = activeWeights(s);
-    if (weights.length) {
+    if (weights.length || extraRows.length) {
       push(p("Your final grade is calculated from the following components:", "weights"), {
         t: "kv", src: "weights",
-        rows: weights.map(w => [`${w.weight}% ${esc(w.label)}`, componentBlocks(w)]),
+        rows: [...weights.map((w): [string, Block[]] => [`${w.weight}% ${esc(w.label)}`, componentBlocks(w)]), ...extraRows],
       });
     }
-  }
+  } else if (extraRows.length) push({ t: "kv", src: "extraCredit", rows: extraRows });
+  if (has("extraCredit", "none")) push(p("There is no extra credit in this course.", "extraCredit"));
 
   // Thresholds
   if (!specs && (approach || ch("scale"))) {
@@ -736,16 +769,18 @@ export function generate(answered: State): Block[] {
       nearest: "Final percentages are rounded to the nearest whole percent before letter grades are assigned.",
       judgment: "If your final percentage is within 1% of a threshold, I may raise your grade based on your exam scores, participation, and improvement over the term.",
     };
-    if (ch("rounding")) push(p(roundText[ch("rounding")], "rounding"));
+    if (roundText[ch("rounding")]) push(p(roundText[ch("rounding")], "rounding"));
   }
 
   // Exams
   // Exam-day rules for students, from the proctoring guidance in the teaching team questions.
   const examDayText: Record<string, string> = {
-    allowed: `**What you may use:** ${reader(s).andList(reader(s).examAllowed())}. Nothing else is allowed, including phones, smartwatches, and earbuds.`,
-    bags: "**Bags and phones:** Before the exam starts, turn off your phone and put it in your bag at the front or side of the room. Smartwatches and earbuds are not allowed.",
-    seating: "**Seating:** Leave an empty seat between you and your neighbors, or sit in your assigned seat if there is one.",
-    restroom: "**Restroom breaks:** One student at a time. Before you leave, give the proctor your phone, your exam, and your student ID, and pick them up when you return. Bring your student ID to every exam.",
+    allowed: `**What you may use:** ${reader(s).andList(reader(s).examAllowed())}. Nothing else is allowed, including ${reader(s).andList(reader(s).examBanned())}.`,
+    bags: `**Bags and phones:** Before the exam starts, turn off your phone and put it in your bag at the front or side of the room.${reader(s).examBanned().length > 1 ? ` ${cap(reader(s).andList(reader(s).examBanned().slice(1)))} are not allowed.` : ""}`,
+    seating: has("proctoring", "assigned")
+      ? "**Seating:** Sit in your assigned seat, which leaves an empty seat between you and your neighbors. The seating chart is posted before the exam."
+      : "**Seating:** Leave an empty seat between you and your neighbors.",
+    assigned: "**Seating:** Sit in your assigned seat. The seating chart is posted before the exam.",
   };
   // IDs, help during the exam, and the end of the exam, from their own proctoring questions.
   const idText: Record<string, string> = {
@@ -759,32 +794,61 @@ export function generate(answered: State): Block[] {
   };
   const endText: Record<string, string> = {
     seated: "**When time is called,** stop writing and stay seated until the proctors have collected every exam.",
-    front: `**When time is called,** stop writing and bring your exam to the front${ch("examIds") === "turnIn" ? ", with your student ID" : ""}.`,
+    // Bringing the exam to the front is what students expect, so the syllabus doesn't say it.
+    front: "",
     rows: "**When time is called,** stop writing and pass your exam to the end of your row.",
   };
   const examDay: string[] = [];
   const rule = (x: string) => { if (has("proctoring", x)) examDay.push(examDayText[x]); };
-  ["allowed", "bags", "seating"].forEach(rule);
+  // What students may use, from the exam aids, calculator, and wearables answers.
+  if (ch("examAids") || ch("calculators") || (s.multi.examWearables ?? []).length) examDay.push(examDayText.allowed);
+  ["bags", "seating"].forEach(rule);
+  if (!has("proctoring", "seating")) rule("assigned");   // With spread-out seating, its text covers assigned seats.
   if (idText[ch("examIds")]) examDay.push(idText[ch("examIds")]);
-  rule("restroom");
+  // Restroom breaks, from their own proctoring question.
+  const breakRules = (s.multi.restroom ?? []).filter(x => x !== "none");
+  if (breakRules.length) {
+    const left = [["phone", "your phone"], ["exam", "your exam"], ["id", "your student ID"]].filter(([id]) => breakRules.includes(id)).map(([, what]) => what);
+    const parts = [
+      breakRules.includes("oneAtATime") ? "One student at a time." : "",
+      left.length ? `Before you leave, give the proctor ${reader(s).andList(left)}, and pick ${left.length === 1 ? "it" : "them"} up when you return.` : "",
+      breakRules.includes("log") ? "The proctor records when you leave and return." : "",
+      breakRules.includes("id") && !idText[ch("examIds")] ? "Bring your student ID to every exam." : "",
+    ].filter(Boolean);
+    examDay.push(`**Restroom breaks:** ${parts.join(" ")}`);
+  }
   if (helpText[ch("examHelp")]) examDay.push(helpText[ch("examHelp")]);
-  if (endText[ch("examEnd")]) examDay.push(`${endText[ch("examEnd")]}${checked("exam.leaveEarly") ? " If you finish early, you may turn in your exam and leave quietly, except in the last 10 minutes." : ""}`);
+  // Leaving early, and staying seated at the end (How do exams end?).
+  const leaveText = (leave: string, stay: string) => {
+    const minutes = plural(Number(val("exam.stayMinutes")) || 10, "minute");
+    if (checked("exam.mayLeave")) return `${leave}${checked("exam.stayLast") ? `, except in the last ${minutes}` : ""}.`;
+    return checked("exam.stayLast") ? `${stay} ${minutes}, so that you don't disturb students who are finishing.` : "";
+  };
+  if (endText[ch("examEnd")]) examDay.push(`${endText[ch("examEnd")]}${leaveText(" If you finish early, you may turn in your exam and leave quietly", " Stay seated in the last")}`);
+  else if (ch("examEnd") in endText) {
+    const leave = leaveText(" You may turn in your exam and leave quietly", " Stay seated in the last");
+    if (leave) examDay.push(`**Finishing early:**${leave}`);
+  }
   if (ch("examSchedule") || ch("examDay") || ch("examAids") || ch("accommodationTiming") || ch("missedExam") || ch("secondChance") || examDay.length) {
     push({ t: "h3", text: "Exams", src: "examSchedule" });
     const items: string[] = [];
     const whenText: Record<string, string> = {
-      ...Object.fromEntries(WEEKDAYS.map(([id, name]) => [id, `Midterm exams are held in class on ${name}s.`])),
-      section: "Midterm exams are held in discussion sections. Take the exam in the section you are enrolled in.",
-      evening: `Midterm exams are held in the evening (${opt("exam.evening")}), outside class time. If you have a conflict with another class or a job, tell me in the first two weeks, so that we can arrange a conflict exam.`,
+      ...Object.fromEntries(WEEKDAYS.map(([id, name]) => [id, oneMidterm ? `The midterm exam is held in class on a ${name}.` : `Midterm exams are held in class on ${name}s.`])),
+      section: `${oneMidterm ? "The midterm exam is" : "Midterm exams are"} held in discussion sections. Take the exam in the section you are enrolled in.`,
+      evening: `${oneMidterm ? "The midterm exam is" : "Midterm exams are"} held in the evening (${opt("exam.evening")}), outside class time. If you have a conflict with another class or a job, tell me in the first two weeks, so that we can arrange a conflict exam.`,
     };
-    if (ch("examSchedule") && ch("examSchedule") !== CUSTOM) items.push(examScheduleText[ch("examSchedule")] + (midterms.length ? ` The midterm exams are on ${midtermText}.` : "") + (finalExam ? ` The final exam is on ${finalExam}.` : ""));
-    if (whenText[ch("examDay")]) items.push(whenText[ch("examDay")]);
+    const datesListed = ch("examSchedule") && ch("examSchedule") !== CUSTOM && midterms.length > 0;
+    if (ch("examSchedule") && ch("examSchedule") !== CUSTOM) items.push(examScheduleText[ch("examSchedule")] + (midterms.length ? ` The midterm ${midterms.length === 1 ? "exam is" : "exams are"} on ${midtermText}.` : "") + (finalExam ? ` The final exam is on ${finalExam}.` : "") + (finalSentence[shownChoice(s, "finalCumulative")] ? ` ${finalSentence[shownChoice(s, "finalCumulative")]}` : ""));
+    // The listed dates already give the weekday, so the weekday sentence would repeat them.
+    const weekday = WEEKDAYS.some(([id]) => id === ch("examDay"));
+    if (whenText[ch("examDay")] && !(weekday && datesListed)) items.push(whenText[ch("examDay")]);
     const aidsText: Record<string, string> = {
       closed: "Exams are closed book and closed notes.",
       sheet: `You may bring handwritten notes to each exam (${opt("exam.sheet")}).`,
       open: "Exams are open book and open notes. Electronic devices other than calculators are not allowed.",
     };
     if (ch("examAids") && ch("examAids") !== CUSTOM) items.push(aidsText[ch("examAids")]);
+    if (ch("examGrading") === "gradescope") items.push(`Exams are scanned and graded on ${platformRef}, where you can see your graded exams.`);
     const missedText: Record<string, string> = {
       makeup: `If you miss an exam because of an illness or emergency, contact me as soon as possible (before the exam, if you can)${checked("exc.docs") ? " and provide documentation" : ""}, and you will take a makeup exam.`,
       shift: `If you miss an exam because of ${illness}, the weight of that exam is moved to the final exam.`,
@@ -799,16 +863,16 @@ export function generate(answered: State): Block[] {
     if (accText[ch("accommodationTiming")] && ch("accommodationTiming") !== "same") items.push("Don't discuss an exam with anyone until everyone has taken it, including students who take it at another time.");
     if (ch("missedExam") && ch("missedExam") !== CUSTOM) items.push(missedText[ch("missedExam")]);
     const secondText: Record<string, string> = {
-      replace: "If your percentage on the final exam is higher than your lowest midterm percentage, your final exam percentage replaces it.",
-      corrections: `After each midterm, you may submit corrections that explain and fix your mistakes to earn back ${opt("exam.correctionShare")} of the points you lost.`,
-      retake: "After each midterm, you may take a second version of the exam, and the higher of the two scores counts.",
+      replace: `If your percentage on the final exam is higher than your ${oneMidterm ? "" : "lowest "}midterm percentage, your final exam percentage replaces it.`,
+      corrections: `After ${oneMidterm ? "the" : "each"} midterm, you may submit corrections that explain and fix your mistakes to earn back ${opt("exam.correctionShare")} of the points you lost.`,
+      retake: `After ${oneMidterm ? "the" : "each"} midterm, you may take a second version of the exam, and the higher of the two scores counts.`,
     };
     if (ch("secondChance") && secondText[ch("secondChance")]) items.push(secondText[ch("secondChance")]);
     if (gateText) items.push(gateText);
     // How a second chance counts toward the pass requirement.
     if (ch("passGate") === "kOfN" && secondText[ch("secondChance")]) {
       const kind: Record<string, [string, string]> = {
-        replace: ["a final exam score that replaces your lowest midterm in your grade", "If your final exam score replaces a midterm score, it also replaces that midterm score for this requirement."],
+        replace: [`a final exam score that replaces your ${oneMidterm ? "" : "lowest "}midterm in your grade`, oneMidterm ? "If your final exam score replaces your midterm score, it also replaces it for this requirement." : "If your final exam score replaces a midterm score, it also replaces that midterm score for this requirement."],
         corrections: ["points earned back through exam corrections", "Points earned back through exam corrections count toward this requirement."],
         retake: ["the higher score from a retake", "The higher score from a retake counts toward this requirement."],
       };
@@ -869,7 +933,8 @@ export function generate(answered: State): Block[] {
       const where = ch("regrades") === "platform" ? `On ${opt("regrade.platform")}, submit a separate request for each problem.` : ch("regrades") === "person" ? "Bring your graded work, unchanged." : "Include a copy of your graded work, unchanged.";
       push(p("A regrade request should include:", "regrades"), {
         t: "ul", src: "regrades", items: [
-          "**Which work:** the assignment or exam, and the problem and part.",
+          // A request on the platform is already attached to its assignment and problem.
+          ...(ch("regrades") === "platform" ? [] : ["**Which work:** the assignment or exam, and the problem and part."]),
           "**What you think was graded incorrectly:** the rubric item or comment that you disagree with, and the part of your work that it applies to.",
           "**Why:** an explanation based on your work as you submitted it, such as a step that the grader missed or a correct method that received no credit. Requests that only ask for more points, or that explain what you meant to write, can't be considered.",
           ch("regrades") === "platform" ? `**One request per problem.** ${where}` : `**Your work.** ${where}`,
@@ -893,7 +958,9 @@ export function generate(answered: State): Block[] {
     const days = Number(val("late.days")) || 0;
     switch (ch("late")) {
       case "none":
-        return [p(`Late work is not accepted, because solutions are posted right after the deadline. If you have an illness or emergency, request an extension as soon as possible: ${exceptionHow}`, "late")];
+        return [p(noExtensions
+          ? "Late work is not accepted, and there are no extensions, because solutions are posted right after the deadline."
+          : `Late work is not accepted, because solutions are posted right after the deadline. If you have an illness or emergency, request an extension as soon as possible: ${exceptionHow}`, "late")];
       case "penalty": {
         const two = times(val("late.pct"), 2);
         const out: Block[] = [];
@@ -925,15 +992,8 @@ export function generate(answered: State): Block[] {
     }
   };
   if (ch("late")) push({ t: "h3", text: "Late Policy", src: "late" }, ...lateBlocks());
+  if (ch("late") && ch("late") !== "none" && noExtensions) push(p("There are no extensions: the late work policy covers illness, emergencies, and every other reason for late work.", "extensions"));
 
-  if (ch("extraCredit")) {
-    const extraText: Record<string, string> = {
-      none: "There is no extra credit in this course.",
-      small: `Occasional extra credit opportunities are announced to the whole class.${raw("extra.each") ? ` Each is worth ${esc(raw("extra.each"))}.` : ""}${raw("extra.cap") ? ` Extra credit counts for at most ${esc(raw("extra.cap"))} in total.` : ""}${raw("extra.each") || raw("extra.cap") ? "" : " Each is worth {{Value of each opportunity}}."}`,
-      bonus: "Some exams include bonus questions, which can raise your exam score.",
-    };
-    push({ t: "h3", text: "Extra Credit", src: "extraCredit" }, ...(ch("extraCredit") === CUSTOM ? custom("extraCredit") : [p(extraText[ch("extraCredit")], "extraCredit")]));
-  }
 
   // ⋘──────── Schedule ────────⋙
   if (ch("scheduleWhere")) {
@@ -966,7 +1026,9 @@ export function generate(answered: State): Block[] {
       officeHours: [OhLabel, `${OhLabel} are time that I set aside for you. Come to ask about the material, to get unstuck on a homework problem, to go over an exam, or to talk about the course, your major, or your plans. They are not only for students who are struggling; many students come to go deeper into the material. ${ch("officeHours") === "appointment" ? "Email me to set up a time." : "No appointment is needed, and you are welcome to come just to listen to other students' questions."} If you are stuck on a problem, bring your work so far, so that we can see where you got stuck.${raw("inst.ohLink") ? ` Times and places are on the ${linkTo(`${ohLabel} page`, "inst.ohLink")}.` : ""}`],
       taHours: [`TA ${ohLabel}`, `TA ${ohRef} work like mine, at other times during the week. The TAs know the assignments well and are often the fastest way to get unstuck on a problem.`],
       forum: ["Discussion forum", `${linkTo(cap(opt("contact.forum")), "contact.forumLink")} is for questions that other students might have too, about the material, assignments, or logistics. Search before posting, because your question may already be answered, and answer your classmates' questions when you can. Don't post solutions to homework problems; if your question needs your work, post it privately to the teaching team.`],
-      studyGroups: ["Classmates and study groups", ch("collaboration") === "individual"
+      studyGroups: ["Classmates and study groups", ch("homework") === "quizzes"
+        ? "Your classmates are one of your best resources. Working homework problems together, explaining ideas to each other, and comparing approaches are among the best ways to learn. Make sure that you can also solve each problem on your own, because the homework quizzes are individual work."
+        : ch("collaboration") === "individual"
         ? "Your classmates are one of your best resources for studying. Explaining ideas to each other and studying together for quizzes and exams are among the best ways to learn. Homework, however, must be done on your own (see Academic Integrity)."
         : ch("collaboration") === "groups"
           ? "Your homework group is the first place to get help. Beyond your group, studying with classmates for quizzes and exams, and explaining ideas to each other, are among the best ways to learn."
@@ -1035,29 +1097,29 @@ export function generate(answered: State): Block[] {
   }
 
   // ⋘──────── FAQs ────────⋙
-  // The questions, grouped by category, in this order.
-  const faqs = s.multi.faqs ?? [];
+  // The questions, in this order, under the headings that group them in the FAQ question.
+  const faqs = shownMulti(s, "faqs").filter(x => x !== "none");
   if (faqs.length) {
     push({ t: "h2", text: "Frequently Asked Questions (FAQs)", src: "faqs" });
     const a = (...texts: string[]) => push(...texts.map(t => p(t, "faqs")));
     const participation = activeWeights(s).find(w => w.kind === "participation");
     const { andList, examAllowed } = reader(s);
-    const entries: { id: string; category: string; question: string; answer: () => void }[] = [
+    const entries: { id: string; question: string; answer: () => void }[] = [
       {
-        id: "findX", category: "Help and Communication", question: "Where do I find “X”?",
+        id: "findX", question: "Where do I find “X”?",
         answer: () => {
           a(raw("faq.index") ? `See the [Course Index: Where to Find Things](${raw("faq.index")}).` : `Everything for the course is on ${lms}: announcements, assignments, notes, and the calendar.`);
         },
       },
       {
-        id: "help", category: "Help and Communication", question: "I'm struggling with “X”. Where can I get help?",
+        id: "help", question: "I'm struggling with “X”. Where can I get help?",
         answer: () => {
           const places = [`come to ${ohRef}`, ...(sections ? ["ask your TA in discussion section"] : []), ...(forum ? [`post on ${forum}`] : [])];
           a(`Start early, and don't wait until you are completely stuck: ${orList(places)}. See Resources to Help You Succeed, above, for more.`);
         },
       },
       {
-        id: "contact", category: "Help and Communication", question: "How should I contact you, and how quickly will you reply?",
+        id: "contact", question: "How should I contact you, and how quickly will you reply?",
         answer: () => {
           const time = ch("contact") ? ` I will reply ${opt("contact.time")}.` : "";
           const how: Record<string, string> = {
@@ -1066,34 +1128,35 @@ export function generate(answered: State): Block[] {
             lms: `For personal or logistical matters, send me a message on ${lms}.${time}`,
           };
           const content = forum ? ` Questions about the material are best asked on ${forum}, where everyone can benefit from the answer.` : "";
-          a(how[ch("contact")] ? how[ch("contact")] + content : "{{Answer from your contact policy}}");
+          a(how[ch("contact")] ? how[ch("contact")] + content : ch("contact") === CUSTOM ? `See Communication, above.${content}` : "{{Answer from your contact policy}}");
         },
       },
       {
-        id: "accommodations", category: "Help and Communication", question: "I have accommodations. What should I do?",
+        id: "accommodations", question: "I have accommodations. What should I do?",
         answer: () => {
           a(`If you haven't already, request accommodations through ${opt("support.drc")}. Then share your accommodation letter with me as early in the term as possible, and before the first exam at the latest, so that we have time to put them in place.`);
         },
       },
       {
-        id: "attend", category: "Attendance and Sections", question: "Am I required to attend class?",
+        id: "attend", question: "Am I required to attend class?",
         answer: () => {
           switch (ch("attendance")) {
             case "graded": a(`Attendance counts toward your participation grade, so if you regularly miss class, you will lose points. ${participation ? `Participation is only ${participation.weight}% of your final grade, so you could pass the class without consistently attending, but it will be much harder to get a good grade.` : ""}`); break;
             case "expected": a("Attendance is not graded, but you are expected to attend. Students who attend regularly learn much more and do better on exams."); break;
             case "penalty": a(`Yes. You may miss ${plural(Number(val("att.allowed")) || 0, "class")} without penalty; after that, each unexcused absence lowers your final grade.`); break;
+            case CUSTOM: a("See the Attendance Policy, above."); break;
             default: a("{{Answer from your attendance policy}}");
           }
         },
       },
       {
-        id: "miss", category: "Attendance and Sections", question: "What if I miss class?",
+        id: "miss", question: "What if I miss class?",
         answer: () => {
           const free: string[] = [];
           if (ch("attendance") === "graded" && attendanceDrops) free.push(plural(attendanceDrops, "participation score"));
           if (quizDrops) free.push(plural(quizDrops, "section quiz"));
           if (free.length) a(`Your lowest ${free.join(" and ")} ${free.length === 1 && (ch("attendance") === "graded" ? attendanceDrops : quizDrops) === 1 ? "is" : "are"} dropped automatically. Regularly attending class${sections ? " and discussion sections" : ""} is important for your success, but of course many things can cause you to miss class.`);
-          a(`If you miss more classes than that because of an illness, emergency, or other legitimate reason, ${exceptionHow} If you miss class for a reason that isn't excusable (for example, a vacation or a project for another class), you do not need to email me, since it will not make a difference.`);
+          a(`If you miss ${free.length ? "more classes than that" : "class"} because of an illness, emergency, or other legitimate reason, ${exceptionHow} If you miss class for a reason that isn't excusable (for example, a vacation or a project for another class), you do not need to email me, since it will not make a difference.`);
           a("**After you miss a class,** it is critical that you catch up on whatever you missed. It is your responsibility to do this using the resources provided.");
           a("**Do**");
           push({
@@ -1111,24 +1174,24 @@ export function generate(answered: State): Block[] {
         },
       },
       {
-        id: "recordings", category: "Attendance and Sections", question: "Are lectures recorded?",
+        id: "recordings", question: "Are lectures recorded?",
         answer: () => {
           a(recordingText[ch("recordings")] ?? "{{Answer from your recording policy}}");
         },
       },
       {
-        id: "switchSection", category: "Attendance and Sections", question: "Can I go to a different section?",
+        id: "switchSection", question: "Can I go to a different section?",
         answer: () => {
           const answers: Record<string, string> = {
             noSwitch: "No. You must attend the section you are enrolled in. You can switch permanently only through enrollment, and only if the other section has space.",
             oneTime: "In general, no: most sections are full, so you cannot switch without permission. If you have a one-time reason to attend a different section, email the TA who leads the section you want to attend; they decide on a case-by-case basis. You can transfer permanently only if the other section has space.",
             free: "Yes, you may attend any section that has space.",
           };
-          a(answers[ch("switchSection")] ?? "{{Answer from your section-switching policy}}");
+          a(answers[ch("switchSection")] ?? (ch("switchSection") === CUSTOM ? "See the Attendance Policy, above." : "{{Answer from your section-switching policy}}"));
         },
       },
       {
-        id: "dueDates", category: "Assignments", question: "Where can I find the due dates?",
+        id: "dueDates", question: "Where can I find the due dates?",
         answer: () => {
           const parts: string[] = [];
           if (DAYS[ch("hwDay")]) parts.push(`Homework is due every ${DAYS[ch("hwDay")]}${hwTime[ch("dueTime")] ?? ""}.`);
@@ -1139,25 +1202,26 @@ export function generate(answered: State): Block[] {
             page: `All due dates are on the ${raw("schedule.page") ? esc(raw("schedule.page")) : "{{Schedule page}}"} page on ${lms}.`,
           };
           if (where[ch("scheduleWhere")]) parts.push(where[ch("scheduleWhere")]);
-          if (ch("submitPlatform") === "gradescope" && ch("gsExtensions") === "noDates") parts.push(`Due dates for work submitted on ${platformRef} are listed there, not in the ${lms} calendar.`);
+          if (ch("submitPlatform") === "gradescope" && ch("gsDueDates") === "platform") parts.push(`Due dates for work submitted on ${platformRef} are listed there, not in the ${lms} calendar.`);
           if (rows("schedule.major").length) parts.push("The major assignment deadlines are also in Important Dates, above.");
           a(parts.length ? parts.join(" ") : "{{Answer from your schedule}}");
         },
       },
       {
-        id: "submit", category: "Assignments", question: "How do I submit my work, and what if the upload fails?",
+        id: "submit", question: "How do I submit my work, and what if the upload fails?",
         answer: () => {
           const fails = "If the upload fails, email me your work before the deadline, so that I know you finished on time, and then submit it as soon as you can.";
           switch (ch("submitPlatform")) {
             case "lms": a(`Submit written work on ${lms}. ${fails}`); break;
             case "gradescope": a(`Submit written work on ${platformRef}. When you upload, match each page to the question it answers; work on unmatched pages may not be graded. ${fails}`); break;
             case "paper": a("Turn in written work on paper at the start of class."); break;
+            case CUSTOM: a("See Course Website and Submitting Work, above."); break;
             default: a("{{Answer from your submission platform}}");
           }
         },
       },
       {
-        id: "deadline", category: "Assignments", question: "What if I can't finish an assignment by the deadline?",
+        id: "deadline", question: "What if I can't finish an assignment by the deadline?",
         answer: () => {
           const late = lateBlocks();
           if (late.length) push(...late.map(b => ({ ...b, src: "faqs" })));
@@ -1165,13 +1229,13 @@ export function generate(answered: State): Block[] {
         },
       },
       {
-        id: "collab", category: "Assignments", question: "Can I work with other students?",
+        id: "collab", question: "Can I work with other students?",
         answer: () => {
-          a(collabText[ch("collaboration")] ? `${collabText[ch("collaboration")]} On exams, all work must be your own.` : "{{Answer from your collaboration policy}}");
+          a(collabText[ch("collaboration")] ? `${collabText[ch("collaboration")]} On exams, all work must be your own.` : ch("collaboration") === CUSTOM ? "See Academic Integrity, above. On exams, all work must be your own." : "{{Answer from your collaboration policy}}");
         },
       },
       {
-        id: "ai", category: "Assignments", question: "Can I use ChatGPT or other AI tools?",
+        id: "ai", question: "Can I use ChatGPT or other AI tools?",
         answer: () => {
           const ai: Record<string, string> = {
             prohibited: "No. You may not use generative AI tools for any work in this course.",
@@ -1183,19 +1247,19 @@ export function generate(answered: State): Block[] {
         },
       },
       {
-        id: "examBring", category: "Exams", question: "What can I bring to exams?",
+        id: "examBring", question: "What can I bring to exams?",
         answer: () => {
-          a(`You may bring ${andList(examAllowed())}. Nothing else is allowed, including phones, smartwatches, and earbuds.`);
+          a(`You may bring ${andList(examAllowed())}. Nothing else is allowed, including ${andList(reader(s).examBanned())}.`);
         },
       },
       {
-        id: "quizTopics", category: "Exams", question: "What topics will be on this week's quiz?",
+        id: "quizTopics", question: "What topics will be on this week's quiz?",
         answer: () => {
           a("Each week's quiz covers the topics from the previous week's lectures. To prepare, complete the practice problems listed in the course schedule.");
         },
       },
       {
-        id: "currentGrade", category: "Grades", question: "What is my grade right now?",
+        id: "currentGrade", question: "What is my grade right now?",
         answer: () => {
           const text: Record<string, string> = {
             official: `The total on ${lms} is your current grade, calculated as described in the Grading Policy. If a score is missing or wrong, tell me within one week after it is posted.`,
@@ -1206,18 +1270,24 @@ export function generate(answered: State): Block[] {
         },
       },
       {
-        id: "extraCredit", category: "Grades", question: "Is there extra credit?",
+        id: "extraCredit", question: "Is there extra credit?",
         answer: () => {
-          const text: Record<string, string> = {
-            none: "No. There is no extra credit in this course, and none is offered to individual students. Your time is better spent on the regular assignments, which count for much more.",
-            small: "Occasionally. Extra credit opportunities are announced to the whole class. Extra credit isn't offered to individual students.",
-            bonus: "Some exams include bonus questions. There is no other extra credit.",
-          };
-          a(text[ch("extraCredit")] ?? (ch("extraCredit") === CUSTOM ? "See Extra Credit, above." : "{{Answer from your extra credit policy}}"));
+          const kinds = s.multi.extraCredit ?? [];
+          const small = kinds.includes("small"), bonus = kinds.includes("bonus"), own = kinds.includes(CUSTOM);
+          if (kinds.includes("none")) a("No. There is no extra credit in this course, and none is offered to individual students. Your time is better spent on the regular assignments, which count for much more.");
+          else if (small || bonus) {
+            const parts = [
+              small ? "Extra credit opportunities are occasionally announced to the whole class." : "",
+              bonus ? `Some exams include bonus questions.${small || own ? "" : " There is no other extra credit."}` : "",
+              small ? "Extra credit isn't offered to individual students." : "",
+              own ? "See the Grading Policy, above." : "",
+            ].filter(Boolean);
+            a(`Yes. ${parts.join(" ")}`);
+          } else a(own ? "See the Grading Policy, above." : "{{Answer from your extra credit policy}}");
         },
       },
       {
-        id: "curve", category: "Grades", question: "Is the class curved?",
+        id: "curve", question: "Is the class curved?",
         answer: () => {
           const text: Record<string, string> = {
             fixed: "No. Letter grades are assigned using the thresholds in the Grading Policy, so your grade doesn't depend on how other students do.",
@@ -1234,13 +1304,13 @@ export function generate(answered: State): Block[] {
         },
       },
       {
-        id: "regrade", category: "Grades", question: "What if I disagree with my grade?",
+        id: "regrade", question: "What if I disagree with my grade?",
         answer: () => {
-          a(ch("regrades") && regradeText[ch("regrades")] ? regradeText[ch("regrades")] : "{{Answer from your regrade policy}}");
+          a(ch("regrades") && regradeText[ch("regrades")] ? regradeText[ch("regrades")] : ch("regrades") === CUSTOM ? "See Feedback and Regrades, above." : "{{Answer from your regrade policy}}");
         },
       },
       {
-        id: "textbook", category: "Materials", question: "Do I need to buy the textbook?",
+        id: "textbook", question: "Do I need to buy the textbook?",
         answer: () => {
           const text: Record<string, string> = {
             oer: "No. The textbooks are free and openly licensed. See Required Materials, above.",
@@ -1248,11 +1318,11 @@ export function generate(answered: State): Block[] {
             commercial: `Yes. You can buy or rent it from ${opt("book.where")}. See Required Materials, above.`,
             notes: `No. There is no required textbook; course notes are posted on ${lms}.`,
           };
-          a(text[ch("textbook")] ?? "{{Answer from your textbook policy}}");
+          a(text[ch("textbook")] ?? (ch("textbook") === CUSTOM ? "See Required Materials, above." : "{{Answer from your textbook policy}}"));
         },
       },
       {
-        id: "calculator", category: "Materials", question: "Do I need to buy a calculator?",
+        id: "calculator", question: "Do I need to buy a calculator?",
         answer: () => {
           const text: Record<string, string> = {
             none: "No. Calculators are not allowed on exams, and exam problems are designed to be done by hand.",
@@ -1264,7 +1334,7 @@ export function generate(answered: State): Block[] {
         },
       },
       {
-        id: "lateAdd", category: "Enrollment", question: "I added the class late (or I'm on the waitlist). What should I do?",
+        id: "lateAdd", question: "I added the class late (or I'm on the waitlist). What should I do?",
         answer: () => {
           a(
             "Welcome! Read this syllabus first, and then catch up on what you missed using the steps under “What if I miss class?”",
@@ -1274,7 +1344,7 @@ export function generate(answered: State): Block[] {
         },
       },
       {
-        id: "incomplete", category: "Enrollment", question: "What if I don't think I will be able to complete the class?",
+        id: "incomplete", question: "What if I don't think I will be able to complete the class?",
         answer: () => {
           a(
             "In rare cases, students are unable to complete the class because of an emergency, illness, or other life circumstance.",
@@ -1284,17 +1354,41 @@ export function generate(answered: State): Block[] {
         },
       },
     ];
+    const headings = optionHeadings(QUESTION_BY_ID.get("faqs")!);
     let category = "";
     for (const e of entries) {
       if (!faqs.includes(e.id)) continue;
-      if (e.category !== category) {
-        category = e.category;
+      if (headings.get(e.id) && headings.get(e.id) !== category) {
+        category = headings.get(e.id)!;
         push({ t: "h3", text: category, src: "faqs" });
       }
-      push({ t: "h4", text: `Q: ${e.question}`, src: "faqs" });
+      push({ t: "h4", text: `Q: ${e.question}`, src: "faqs", faq: e.id });
       e.answer();
     }
   }
 
   return blocks;
+}
+
+// The start of each FAQ answer, as plain text, by FAQ option id, for notes beside the options.
+// Every FAQ is written, whether or not it is chosen.
+export function faqAnswerPreviews(s: State): Record<string, string> {
+  const ids = QUESTION_BY_ID.get("faqs")?.options?.map(o => o.id) ?? [];
+  const blocks = generate({ ...s, multi: { ...s.multi, faqs: ids } });
+  const out: Record<string, string> = {};
+  blocks.forEach((b, i) => {
+    if (b.t !== "h4" || !b.faq) return;
+    const next = blocks[i + 1];
+    const first = next && (next.t === "p" || next.t === "ul" || next.t === "ol") ? toPlain([next]).trim().split("\n")[0].replace(/^• /, "") : "";
+    // Whole sentences, until there are at least 60 characters (so that "Yes." gets its reason),
+    // cut at 200 characters.
+    let text = "";
+    for (const sentence of first.match(/[^.?!]+[.?!]*(\s+|$)/g) ?? []) {
+      if (text.length >= 60) break;
+      text += sentence;
+    }
+    text = text.trim();
+    out[b.faq] = text.length > 200 ? `${text.slice(0, 199)}…` : text;
+  });
+  return out;
 }
