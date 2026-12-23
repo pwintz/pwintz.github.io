@@ -11,13 +11,18 @@ import { setupHelp } from "./common/help";
 import { decimalChars, keepNumberChars, wholeNumberChars } from "./common/number_input";
 import { setupPanels } from "./common/panels";
 import { loadJSON, loadString, removeSaved, saveJSON, saveString } from "./common/storage";
-import { State, faqAnswerPreviews, generate } from "./syllabus/generate";
+import { State, faqAnswerPreviews, generate, setToolSchedule } from "./syllabus/generate";
+import { refreshCourseMenu, setupCourseMenu } from "./courses/menu";
+import { activeCourse, scheduleKey, syllabusKey, updateAutoName } from "./courses/store";
+import { compute, weeklySummary } from "./schedule/compute";
+import { validSchedule } from "./schedule/model";
 import { WEEKDAYS } from "./syllabus/read";
 import { Block, Item, esc, exportFileName, inlineHtml, toHtml, toMarkdown, toPlain } from "./syllabus/markup";
 import { PRESETS } from "./syllabus/presets";
 import { DATE_STYLES, formatDate, formatDateValue, setDateStyle } from "./syllabus/dates";
 import { DependencyKind, Dependent, questionDependents } from "./syllabus/dependencies";
 import { Holiday, approximateTerm, holidaysBetween } from "./syllabus/holidays";
+import { importantDateLine, parseImportantDate, parseImportantDates } from "./syllabus/important_dates";
 import { courseSiteUrl, isRelativePath, resolveLinkText } from "./syllabus/links";
 import { migrate } from "./syllabus/migrate";
 import { generatePlan } from "./syllabus/plan";
@@ -28,7 +33,11 @@ import {
   CONTEXT_NOTES, QUESTION_BY_ID, RELATIVE_LINK_IDS, hiddenQuestion, SCALE_PRESETS, SECTIONS, SIZE_FITS, SIZE_LABELS, Size, TERM_LABELS, TERM_NOTES, termOf,
 } from "./syllabus/questions";
 
-const STATE_KEY = "syllabus-designer-state";
+// The answers are saved for each course (see courses/store.ts); the Course menu chooses the course.
+const courseSelect = document.getElementById("syl-course") as HTMLSelectElement;
+const courseList = setupCourseMenu(courseSelect);
+const COURSE_ID = activeCourse(courseList).id;
+const STATE_KEY = syllabusKey(COURSE_ID);
 const PINNED_KEY = "syllabus-designer-pinned";            // Whether the toolbar is pinned (older versions)
 const PINNED_PANELS_KEY = "syllabus-designer-pinned-panels"; // Whether each panel is pinned
 const PROS_KEY = "syllabus-designer-pros-cons";
@@ -74,6 +83,20 @@ function validState(x: unknown): State | null {
 }
 
 let state: State = validState(loadJSON(STATE_KEY)) ?? emptyState();
+
+// Saves the answers, and keeps an automatic course name in step with the course number and term.
+function saveState(): void {
+  saveJSON(STATE_KEY, state);
+  if (updateAutoName(courseList, COURSE_ID, state.field)) refreshCourseMenu(courseSelect, courseList);
+}
+
+// The syllabus's schedule table can come from the Course Schedule tool (for the same course).
+function loadToolSchedule(): void {
+  const saved = loadJSON(scheduleKey(COURSE_ID));
+  const sched = saved ? validSchedule(saved) : null;
+  setToolSchedule(sched?.modules.length ? weeklySummary(sched, compute(sched, state.field)) : []);
+}
+loadToolSchedule();
 
 // ⋘──────── Elements ────────⋙
 
@@ -131,22 +154,25 @@ const WEEKDAY_OF: Record<string, number> = { sunday: 0, monday: 1, tuesday: 2, w
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const widgets: { id: string; el: HTMLElement; render: () => void }[] = [];
 
-interface DateRow { start: string; end: string; text: string }
+interface DateRow { start: string; end: string; text: string; holiday: boolean }
 
 function dateListEl(f: Field, labelText: HTMLElement): HTMLElement {
   const withText = f.kind === "dateList";
   // For assignments, the second date is when the assignment becomes available, stored first, as a
   // range ending at the deadline ("available..deadline"). Otherwise it ends a range of dates.
   const avail = !!f.availableFrom;
-  const list = el("div", { className: `syl-dates${withText ? " syl-dates-text" : ""}` });
+  // Important dates also say whether each is a holiday (see syllabus/important_dates.ts).
+  const holidays = !!f.holidays;
+  const list = el("div", { className: `syl-dates${withText ? " syl-dates-text" : ""}${holidays ? " syl-dates-holidays" : ""}` });
   const parse = (value: string): DateRow[] => withText
     ? value.split("\n").filter(l => l.trim()).map(l => {
       const [d, ...rest] = l.split("|");
-      const [a = "", b = ""] = d.trim().split("..");
+      const { spec, text, holiday } = holidays ? parseImportantDate(l) : { spec: d, text: rest.join("|").trim(), holiday: false };
+      const [a = "", b = ""] = spec.trim().split("..");
       const [start, end] = avail && b ? [b, a] : [a, b];
-      return { start, end, text: rest.join("|").trim() };
+      return { start, end, text, holiday };
     })
-    : value.split(/[;\n]/).map(t => t.trim()).filter(Boolean).map(start => ({ start, end: "", text: "" }));
+    : value.split(/[;\n]/).map(t => t.trim()).filter(Boolean).map(start => ({ start, end: "", text: "", holiday: false }));
   // Dates typed as text before the date pickers stay editable as text.
   const dateInput = (value: string, label: string, className: string) => {
     const input = el("input", { type: value && !ISO_DATE.test(value) ? "text" : "date", value, ariaLabel: label, className });
@@ -162,6 +188,8 @@ function dateListEl(f: Field, labelText: HTMLElement): HTMLElement {
         dateInput(r.end, avail ? "Available from (optional)" : "End date, for a range (optional)", avail ? "syl-date-end syl-date-avail" : "syl-date-end"),
         el("input", { type: "text", value: r.text, placeholder: f.placeholder ?? "", ariaLabel: "Event", className: "syl-date-text" }),
       ] : []),
+      // The column's heading says "Holiday"; on a narrow screen, without the headings, so does the box.
+      ...(holidays ? [el("label", { className: "syl-date-holiday", title: "A holiday: no class" }, el("input", { type: "checkbox", checked: r.holiday, ariaLabel: "Holiday (no class)" }), el("span", { className: "syl-date-holiday-word", textContent: "Holiday" }))] : []),
       remove);
     return row;
   };
@@ -171,18 +199,21 @@ function dateListEl(f: Field, labelText: HTMLElement): HTMLElement {
     const end = row.querySelector<HTMLInputElement>(".syl-date-end")!.value.trim();
     const text = row.querySelector<HTMLInputElement>(".syl-date-text")!.value.trim();
     const dates = !end ? start : avail ? `${end}..${start}` : `${start}..${end}`;
-    return start || text ? `${dates} | ${text}` : "";
+    if (!start && !text) return "";
+    return holidays ? importantDateLine({ spec: dates, text, holiday: row.querySelector<HTMLInputElement>(".syl-date-holiday input")!.checked }) : `${dates} | ${text}`;
   }).filter(Boolean).join(withText ? "\n" : "; ");
   const save = (source: Element) => setFieldValue(f.id, serialize(), source);
   const add = el("button", { type: "button", textContent: withText ? "Add date" : "Add exam date" });
   add.addEventListener("click", () => {
-    const row = rowEl({ start: "", end: "", text: "" });
+    const row = rowEl({ start: "", end: "", text: "", holiday: false });
     add.before(row);
     row.querySelector("input")!.focus();
   });
-  const head = withText ? el("div", { className: "syl-date-row syl-date-head" }, el("span", { textContent: avail ? "Deadline" : "Date" }), el("span", { textContent: avail ? "Available from" : "End (for a range)" }), el("span", { textContent: avail ? "Assignment" : "Event" }), el("span")) : null;
+  const head = withText ? el("div", { className: "syl-date-row syl-date-head" }, el("span", { textContent: avail ? "Deadline" : "Date" }), el("span", { textContent: avail ? "Available from" : "End (for a range)" }), el("span", { textContent: avail ? "Assignment" : "Event" }), ...(holidays ? [el("span", { textContent: "Holiday" })] : []), el("span")) : null;
   const render = () => list.replaceChildren(...(head ? [head] : []), ...parse(state.field[f.id] ?? "").map(rowEl), add);
   list.addEventListener("input", e => save(e.target as Element));
+  // A checkbox's change also comes as "input" in today's browsers, but not in every older one.
+  list.addEventListener("change", e => { if ((e.target as HTMLInputElement).type === "checkbox") save(e.target as Element); });
   widgets.push({ id: f.id, el: list, render });
   render();
   return el("div", { className: "syl-field syl-field-wide" }, el("span", { className: "syl-field-label" }, labelText), list);
@@ -335,6 +366,11 @@ function fieldEl(f: Field): HTMLElement {
     ? el("textarea", { rows: 3, placeholder: f.placeholder ?? "" })
     : el("input", { type: f.kind === "date" ? "date" : "text", placeholder: f.placeholder ?? "" });
   if (f.kind === "number" && input instanceof HTMLInputElement) numberBox(input, "whole");
+  if (f.placeholderFrom) {
+    input.dataset.placeholderFrom = f.placeholderFrom;
+    input.dataset.placeholder = f.placeholder ?? "";
+    input.placeholder = state.field[f.placeholderFrom]?.trim() || input.dataset.placeholder;
+  }
   if (f.pattern) {
     input.dataset.pattern = f.pattern;
     input.dataset.hint = f.patternHint ?? "a valid value";
@@ -718,6 +754,7 @@ function fillInputs(): void {
     else input.value = value;
   }
   for (const w of widgets) w.render();
+  updatePlaceholders();
   renderWeights();
   renderScale();
   updateSelections();
@@ -937,7 +974,7 @@ function updateExamCount(): void {
   state.field["gate.n"] = String(n);
   state.field[AUTO_N] = "1";
   for (const input of questionsEl.querySelectorAll<HTMLInputElement>('[data-field="gate.n"]')) input.value = String(n);
-  saveJSON(STATE_KEY, state);
+  saveState();
 }
 
 // The start of each FAQ's answer, beside its option.
@@ -979,7 +1016,7 @@ const longDate = (d: Date) => formatDateValue(d);
 const shortDate = (d: Date) => formatDateValue(d);
 
 // The holidays within the term, from the first and last days of instruction (or, if those aren't
-// entered, approximate dates for the term and year), plus holidays and breaks in Important dates.
+// entered, approximate dates for the term and year), plus the Important dates marked as holidays.
 function termHolidays(): { list: Holiday[]; approximate: boolean } | null {
   let start = isoDate(state.field["course.start"]);
   let end = isoDate(state.field["course.end"]);
@@ -993,11 +1030,9 @@ function termHolidays(): { list: Holiday[]; approximate: boolean } | null {
   }
   const list = holidaysBetween(start, end);
   const same = (a: Date, b: Date) => a.getTime() === b.getTime();
-  for (const line of (state.field["dates.list"] ?? "").split("\n")) {
-    const [spec = "", ...rest] = line.split("|");
-    const name = rest.join("|").trim();
-    if (!/holiday|break|no class|recess|closed|observ/i.test(name)) continue;
-    const [a, b] = spec.trim().split("..");
+  for (const { spec, text: name, holiday } of parseImportantDates(state.field["dates.list"] ?? "")) {
+    if (!holiday) continue;
+    const [a, b] = spec.split("..");
     const first = isoDate(a);
     if (!first) continue;
     const last = isoDate(b) ?? first;
@@ -1025,7 +1060,7 @@ function updateHolidayNotes(): void {
       found.list.length
         ? el("ul", {}, ...found.list.map(h => el("li", { textContent: `${longDate(h.date)}: ${h.name}${h.note ? ` (${h.note})` : ""}` })))
         : el("p", { textContent: "No common US holidays. Check your academic calendar for campus closures." }),
-      el("p", { textContent: "Add campus holidays and breaks to Important dates in Course basics, and they are included here." }),
+      el("p", { textContent: "Add campus holidays and breaks to Important dates in Course basics, with Holiday checked, and they are included here." }),
     ));
   }
   for (const note of questionsEl.querySelectorAll<HTMLElement>(".syl-holiday-opt")) {
@@ -1174,7 +1209,7 @@ function changed(q?: string): void {
   // Choosing "No teaching team" leaves the teaching team syllabus.
   if (doc === "team" && noTeam()) { doc = "student"; saveString(DOC_KEY, doc); previewWrap.scrollTop = 0; }
   showDocButtons(doc);
-  saveJSON(STATE_KEY, state);
+  saveState();
   updateSelections();
   if (!renderQueued) {
     renderQueued = true;
@@ -1708,6 +1743,13 @@ function setField(input: HTMLInputElement | HTMLTextAreaElement, value: string):
   setFieldValue(input.dataset.field!, value, input);
 }
 
+// Boxes whose placeholder is another field's value, as the final exam's location shows the lecture's.
+function updatePlaceholders(): void {
+  for (const input of questionsEl.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("[data-placeholder-from]")) {
+    input.placeholder = state.field[input.dataset.placeholderFrom!]?.trim() || input.dataset.placeholder || "";
+  }
+}
+
 // Sets a field from one of its inputs (source), and updates its other inputs.
 function setFieldValue(id: string, value: string, source: Element): void {
   if (id === "gate.n") delete state.field[AUTO_N];   // The instructor's own number
@@ -1726,6 +1768,7 @@ function setFieldValue(id: string, value: string, source: Element): void {
     else other.value = value;
   }
   for (const w of widgets) if (w.id === id && !w.el.contains(source)) w.render();
+  updatePlaceholders();
   changed(source.closest<HTMLElement>(".syl-q")?.dataset.q);
 }
 
@@ -1961,6 +2004,22 @@ panelEls.forEach(p => new ResizeObserver(updateStickyTop).observe(p));
 const pinned = loadJSON<boolean[]>(PINNED_PANELS_KEY) ?? [loadJSON<boolean>(PINNED_KEY) ?? false, true];
 panelEls.forEach((p, i) => { if (pinned[i]) panels.setPinned(p, true); });
 updateStickyTop();
+
+// ⋘──────── Other tabs ────────⋙
+// The Course Schedule page edits the same course's term answers and its schedule.
+window.addEventListener("storage", e => {
+  if (e.key === STATE_KEY) {
+    const fresh = validState(loadJSON(STATE_KEY));
+    if (!fresh) return;
+    state = fresh;
+    loadToolSchedule();
+    fillInputs();
+    changed();
+  } else if (e.key === scheduleKey(COURSE_ID)) {
+    loadToolSchedule();
+    changed();
+  }
+});
 
 // ⋘──────── Start ────────⋙
 requestAnimationFrame(updateHere);

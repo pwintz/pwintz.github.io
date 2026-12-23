@@ -15,6 +15,7 @@
 import { loadJSON, saveJSON } from "./common/storage";
 import { focusOnLoad } from "./common/focus";
 import { enableDragReorder } from "./common/drag_reorder";
+import { TRASH_ICON } from "./common/icons";
 import { convertUrl, emailProblem, trimTrailingBlanks } from "./gmail_link/convert";
 
 // ⋘──────── Constants ────────⋙
@@ -23,7 +24,6 @@ const STORAGE_KEY = "gmail-link-accounts";        // localStorage key for the ac
 
 // Icons for the account rows (static markup, styled by the page's CSS).
 const GRIP_ICON  = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>`;
-const TRASH_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>`;
 
 // ╭────────────────────────────────────────╮
 // │             Account storage            │

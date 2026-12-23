@@ -11,6 +11,7 @@ import { Block, Item, esc, textBlocks, toPlain } from "./markup";
 import { CUSTOM, FIELD_BY_ID, QUESTION_BY_ID, optionHeadings, shownChoice, shownMulti, RELATIVE_LINK_IDS, ScaleRow, WeightRow } from "./questions";
 import { withCourseLinks } from "./links";
 import { dateKey, formatDate, formatDateSpec } from "./dates";
+import { parseImportantDates } from "./important_dates";
 import { WEEKDAYS, reader } from "./read";
 
 export interface State {
@@ -19,6 +20,13 @@ export interface State {
   field: Record<string, string>;      // Field id → value ("1" for a checked checkbox)
   weights: WeightRow[];
   scale: ScaleRow[];
+}
+
+// The weekly schedule from the Course Schedule tool, for the same course ([week, topics, due]).
+// The syllabus uses it when the Schedule question's own rows are empty.
+let toolSchedule: string[][] = [];
+export function setToolSchedule(rows: string[][]): void {
+  toolSchedule = rows;
 }
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -100,6 +108,10 @@ export function generate(answered: State): Block[] {
   const finalExam = raw("course.finalDate")
     ? `${day(raw("course.finalDate"))}${raw("course.finalTime") ? `, ${esc(raw("course.finalTime"))}` : ""}`
     : raw("course.final") ? esc(raw("course.final")) : "";
+  // Where the final exam is: its own place, or else the lecture room.
+  const finalPlace = esc(raw("course.finalLocation") || raw("course.location"));
+  // "Tuesday, December 8, 8:00–11:00 am, in Science Hall 101"
+  const finalExamWhere = finalExam && finalPlace ? `${finalExam}, in ${finalPlace}` : finalExam;
   const midterms = raw("exam.dates").split(/[;\n]/).map(d => d.trim()).filter(Boolean);
   const midtermText = midterms.map(day).join(" and ");
   // One midterm (from the exam schedule or the listed dates) makes the exam text singular.
@@ -252,8 +264,9 @@ export function generate(answered: State): Block[] {
   }
 
   // Important dates
-  // Each row: [date as entered, date as written, event].
-  const entered: [string, string, string][] = rows("dates.list").map(r => [r[0] ?? "", day(r[0] ?? ""), esc(r.slice(1).join(" | "))]);
+  // Each row: [date as entered, date as written, event]. (Whether a date is a holiday matters to
+  // the class schedule, not to this list.)
+  const entered: [string, string, string][] = parseImportantDates(val("dates.list")).map(d => [d.spec, day(d.spec), esc(d.text)]);
   // The first and last days of instruction, unless the list already has an event about
   // instruction on that date.
   for (const [id, label] of [["course.start", "First day of instruction"], ["course.end", "Last day of instruction"]]) {
@@ -268,7 +281,7 @@ export function generate(answered: State): Block[] {
     const from = available ? formatDate(available) : null;
     entered.push([deadline, day(deadline), `${esc(r.slice(1).join(" | "))} due${from ? ` (available from ${from})` : ""}`]);
   }
-  if (finalExam) entered.push([raw("course.finalDate") || raw("course.final"), finalExam, "Final exam"]);
+  if (finalExam) entered.push([raw("course.finalDate") || raw("course.final"), finalExam, finalPlace ? `Final exam, in ${finalPlace}` : "Final exam"]);
   if (entered.every(r => dateKey(r[0]))) entered.sort((a, b) => dateKey(a[0])!.localeCompare(dateKey(b[0])!));
   const dateRows: string[][] = entered.map(r => [r[1], r[2]]);
   if (dateRows.length && !entered.every(r => dateKey(r[0]))) {
@@ -704,7 +717,7 @@ export function generate(answered: State): Block[] {
         if (gateText) out.push(gateText);
         break;
       case "final":
-        if (coverage || finalExam) out.push([coverage, finalExam ? `${finalExam}.` : ""].filter(Boolean).join(" "));
+        if (coverage || finalExam) out.push([coverage, finalExam ? `${finalExamWhere}.` : ""].filter(Boolean).join(" "));
         if (gateText && !row.label.match(/midterm/i) && !activeWeights(s).some(w => w.kind === "midterms")) out.push(gateText);
         break;
       default:
@@ -838,7 +851,7 @@ export function generate(answered: State): Block[] {
       evening: `${oneMidterm ? "The midterm exam is" : "Midterm exams are"} held in the evening (${opt("exam.evening")}), outside class time. If you have a conflict with another class or a job, tell me in the first two weeks, so that we can arrange a conflict exam.`,
     };
     const datesListed = ch("examSchedule") && ch("examSchedule") !== CUSTOM && midterms.length > 0;
-    if (ch("examSchedule") && ch("examSchedule") !== CUSTOM) items.push(examScheduleText[ch("examSchedule")] + (midterms.length ? ` The midterm ${midterms.length === 1 ? "exam is" : "exams are"} on ${midtermText}.` : "") + (finalExam ? ` The final exam is on ${finalExam}.` : "") + (finalSentence[shownChoice(s, "finalCumulative")] ? ` ${finalSentence[shownChoice(s, "finalCumulative")]}` : ""));
+    if (ch("examSchedule") && ch("examSchedule") !== CUSTOM) items.push(examScheduleText[ch("examSchedule")] + (midterms.length ? ` The midterm ${midterms.length === 1 ? "exam is" : "exams are"} on ${midtermText}.` : "") + (finalExam ? ` The final exam is on ${finalExamWhere}.` : "") + (finalSentence[shownChoice(s, "finalCumulative")] ? ` ${finalSentence[shownChoice(s, "finalCumulative")]}` : ""));
     // The listed dates already give the weekday, so the weekday sentence would repeat them.
     const weekday = WEEKDAYS.some(([id]) => id === ch("examDay"));
     if (whenText[ch("examDay")] && !(weekday && datesListed)) items.push(whenText[ch("examDay")]);
@@ -998,7 +1011,7 @@ export function generate(answered: State): Block[] {
   // ⋘──────── Schedule ────────⋙
   if (ch("scheduleWhere")) {
     push({ t: "h2", text: "Course Schedule", src: "scheduleWhere" });
-    const sched = rows("schedule.list");
+    const sched = rows("schedule.list").length ? rows("schedule.list") : toolSchedule;
     const table: Block = {
       t: "table", src: "scheduleWhere", head: ["Week", "Topics", "Due"],
       rows: sched.length ? sched.map(r => [esc(r[0] ?? ""), esc(r[1] ?? ""), esc(r.slice(2).join(" | "))]) : [["{{Week}}", "{{Topics}}", "{{Due}}"]],

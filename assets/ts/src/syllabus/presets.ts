@@ -58,7 +58,7 @@ export const PRESETS: Record<string, Preset> = {
         "inst.email": "jlee@example.edu",
         "inst.oh": "My office hours schedule is listed in the course Canvas calendar (also shown on the course home page)",
         "inst.website": "https://example.edu/~jlee",
-        "dates.list": "2026-10-14 | Last day to drop (without a grade)\n2026-11-04 | Last day to withdraw with a “W” grade\n2026-11-11 | Veterans Day\n2026-11-26..2026-11-27 | Thanksgiving holiday",
+        "dates.list": "2026-10-14 | Last day to drop (without a grade) | not a holiday\n2026-11-04 | Last day to withdraw with a “W” grade | not a holiday\n2026-11-11 | Veterans Day | holiday\n2026-11-26..2026-11-27 | Thanksgiving holiday | holiday",
         "att.method": "in-class polls",
         "att.drops": "3",
         "sec.when": "Weekly; see the Teaching Team page for times and TAs",

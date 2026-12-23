@@ -1,0 +1,562 @@
+---
+layout: single
+permalink: /tools/course_schedule/
+title: "Course Schedule"
+excerpt: "Plan a course class by class: list the topics in order with estimated hours, readings, practice problems, prerequisites, and skills, and get a schedule of dates, readings, and exam coverage that updates when the class falls behind."
+tool_categories: [Teaching]
+full_width: true
+published: false
+date_added: 2026-12-22
+---
+
+<style>
+  .cs input, .cs select, .cs textarea, .cs label, .cs button { margin: 0; }
+  /* Buttons, menus, and boxes have full-size text (1rem, the size of the page's text), wherever they are. */
+  .cs input[type=text], .cs input[type=date], .cs input[type=number], .cs select, .cs textarea {
+    font: inherit; font-size: 1rem; line-height: 1.3; padding: 0.25rem 0.45rem; width: auto; min-width: 0;
+    border: 1px solid var(--tool-border); border-radius: 6px; background: #fff; color: var(--tool-text); box-shadow: none;
+  }
+  .cs textarea { width: 100%; resize: vertical; box-sizing: border-box; }
+  .cs input[type=checkbox] { width: auto; }
+  .cs button, .cs a.cs-button {
+    font: inherit; font-size: 1rem; width: auto; padding: 0.25rem 0.6rem; cursor: pointer;
+    border: 1px solid var(--tool-border); border-radius: 6px; background: #fff; color: var(--tool-text);
+    text-decoration: none; white-space: nowrap;
+  }
+  .cs button:hover, .cs a.cs-button:hover { background: var(--tool-hover-bg); }
+  /* A button with nothing to do: dimmed, still focusable, and its title says why. */
+  .cs button[aria-disabled="true"], .cs button[aria-disabled="true"]:hover { color: var(--tool-secondary-text); background: #f2f2f2; border-color: #d6d6d6; cursor: not-allowed; }
+  .cs button.cs-primary { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
+  .cs button.cs-ok { background: var(--tool-success); border-color: var(--tool-success); color: #fff; }
+  .cs button.cs-confirm { background: var(--tool-error); border-color: var(--tool-error); color: #fff; }
+  .cs button.cs-icon { padding: 0.1rem 0.35rem; color: var(--tool-secondary-text); border-color: transparent; background: transparent; }
+  .cs button.cs-icon:hover { border-color: var(--tool-border); }
+  /* Square buttons with an icon: a trash can that removes a row (as in the Gmail link converter), and a + that adds one. */
+  .cs button.cs-square, .cs a.cs-square { flex: none; box-sizing: border-box; width: 1.9rem; height: 1.9rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--tool-border); border-radius: 6px; background: #fff; color: var(--tool-secondary-text); transition: background-color 150ms, border-color 150ms, color 150ms; }
+  .cs a.cs-square[hidden] { display: none; }
+  .cs a.cs-square:hover, .cs button.cs-link-toggle:hover { color: var(--tool-action); border-color: var(--tool-action); background: #fff; }
+  /* The link button of a reading or practice problem with a link. */
+  .cs button.cs-link-toggle[aria-expanded="true"] { color: var(--tool-action); background: var(--tool-selected-bg); }
+  .cs .cs-square svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .cs button.cs-remove:hover { color: var(--tool-error); border-color: var(--tool-error); background: #fff; }
+  .cs button.cs-plus:hover { color: var(--tool-action); border-color: var(--tool-action); background: #fff; }
+
+  /* Pinnable toolbar (see common/panels.ts) */
+  .cs-panel { position: relative; padding: 0.4rem 2.2rem 0.4rem 0; margin-bottom: 0.6rem; background: #fff; }
+  .cs-panel.cs-pinned { position: sticky; z-index: 9; border-bottom: 1px solid var(--tool-border); }
+  .cs .cs-pin { position: absolute; top: 0.5rem; right: 0.35rem; padding: 0.25rem; border: none; background: transparent; color: var(--tool-muted-icon); line-height: 0; opacity: 0.6; }
+  .cs .cs-pin:hover { opacity: 1; background: var(--tool-hover-bg); }
+  .cs .cs-pin svg { width: 18px; height: 18px; transform: rotate(45deg); transition: transform 150ms; }
+  .cs .cs-pin[aria-pressed="true"] { opacity: 1; color: var(--tool-action); }
+  .cs .cs-pin[aria-pressed="true"] svg { transform: none; }
+  .cs .cs-full { display: none; }
+  .cs-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+  .cs-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; max-width: 100%; min-width: 0; }
+  .cs-course-field { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 600; font-size: 0.9em; }
+  .cs-course-field { max-width: 100%; }
+  #cs-course { max-width: min(16rem, 100%); flex: 0 1 auto; }
+  .cs-status { font-size: 0.85em; color: var(--tool-secondary-text); }
+
+  /* "?" buttons (see common/help.ts) */
+  .cs .cs-help { width: 1.25rem; height: 1.25rem; padding: 0; border-radius: 50%; font-size: 0.75rem; font-weight: bold; line-height: 1; color: var(--tool-secondary-text); flex: none; margin: 0 0.15rem 0 0.2rem; }
+  /* A label and its "?", kept together (see pairHelp): the "?" is closer to its label than to what follows. */
+  .cs-helped { display: inline-flex; align-items: center; }
+  .cs-help-popup { position: absolute; z-index: 30; max-width: min(24rem, calc(100vw - 16px)); padding: 0.6rem 0.8rem; border: 1px solid rgba(0, 0, 0, 0.15); border-radius: 6px; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); font-size: 0.85em; line-height: 1.45; }
+  .cs-help-popup ul { margin: 0.3rem 0 0 1.1rem; padding: 0; }
+  .cs-help-popup li, .cs-help-popup p { margin: 0.15rem 0; font-size: 1em; }
+
+  /* Editor beside the preview (stacked on narrow screens) */
+  .cs-layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+  .cs-preview-wrap { position: sticky; top: var(--cs-top, 8px); max-height: calc(100vh - var(--cs-top, 8px) - 1rem); overflow: auto; border: 1px solid var(--tool-border); border-radius: 8px; background: #fff; }
+  @media (max-width: 1099px) { .cs-layout { grid-template-columns: minmax(0, 1fr); } .cs-preview-wrap { position: static; max-height: none; } }
+  .cs-preview-head { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; padding: 0.45rem 0.8rem; border-bottom: 1px solid var(--tool-border); background: #f8f9fa; font-size: 0.85em; }
+  .cs-preview-head label { display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
+  .cs-pages, #cs-schedule-options { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; }
+  .cs-pages { gap: 0.3rem; }
+  .cs-pages[hidden], #cs-schedule-options[hidden] { display: none; }
+  .cs .cs-pages button[aria-pressed="true"] { background: var(--tool-selected-bg); border-color: var(--tool-action); }
+  .cs-preview-head input[type=text] { width: 14rem; }
+  .cs-preview { padding: 0.4rem 1rem 1.2rem; font-size: 0.85em; line-height: 1.45; }
+  .cs-preview h2 { font-size: 1.4em; margin: 0.6rem 0 0.3rem; }
+  .cs-preview h3 { font-size: 1.15em; margin: 1.2rem 0 0.4rem; }
+  .cs-preview p, .cs-preview ul { margin: 0 0 0.6rem; font-size: 1em; }
+  .cs-preview table { display: table; font-size: 1em; margin: 0; }
+  .cs-preview tr[data-when] { cursor: pointer; }
+
+  /* Sections */
+  .cs-section { margin-bottom: 1rem; padding: 0.7rem 0.9rem; border: 1px solid var(--tool-border); border-radius: 8px; }
+  .cs-section > summary { cursor: pointer; font-weight: 700; font-size: 1.05em; }
+  .cs-section > summary .cs-summary-note { font-weight: normal; font-size: 0.85em; color: var(--tool-secondary-text); margin-left: 0.4rem; }
+  .cs-section[open] > summary { margin-bottom: 0.6rem; }
+  .cs-intro { font-size: 0.85em; color: var(--tool-secondary-text); margin: 0 0 0.6rem; }
+  .cs-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.5rem 0.8rem; }
+  .cs-field { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.85em; color: var(--tool-secondary-text); }
+  .cs-field-wide { grid-column: 1 / -1; }
+  .cs-field-label { display: flex; align-items: center; }
+  .cs-weekdays { display: inline-flex; flex-wrap: wrap; border: 1px solid #c3cbd6; border-radius: 6px; overflow: hidden; width: fit-content; }
+  .cs-weekday { position: relative; min-width: 3rem; padding: 0.3rem 0.5rem; text-align: center; cursor: pointer; font-size: 1rem; background: #fff; color: var(--tool-strong-text); user-select: none; }
+  .cs-weekday + .cs-weekday { border-left: 1px solid #c3cbd6; }
+  .cs-weekday input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .cs-weekday:has(input:checked) { background: #1a5fb4; color: #fff; }
+  .cs-weekday:has(input:focus-visible) { outline: 2px solid #1a5fb4; outline-offset: -3px; }
+  .cs-minutes { display: flex; flex-wrap: wrap; gap: 0.4rem 0.8rem; }
+  .cs-minutes label { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.9em; color: var(--tool-strong-text); }
+  .cs .cs-minutes input { width: 4.5rem; }
+  .cs-list { display: flex; flex-direction: column; gap: 0.3rem; margin: 0.3rem 0; padding: 0; list-style: none; }
+  .cs-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0; font-size: 1rem; }
+  .cs-list li.cs-off, .cs-list li.cs-off .cs-check { color: var(--tool-secondary-text); }
+  .cs-list li.cs-off .cs-day-text { text-decoration: line-through; }
+  .cs-tag { font-size: 0.8em; padding: 0.05rem 0.4rem; border-radius: 999px; background: var(--tool-panel-bg); color: var(--tool-secondary-text); }
+  .cs-add-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.4rem; font-size: 0.9em; }
+  .cs-add-row[hidden] { display: none; }
+  /* Midterms and the final exam: a label, then the boxes, lined up in one column. */
+  .cs-exam-grid { display: grid; grid-template-columns: max-content minmax(0, 17rem); gap: 0.35rem 0.7rem; align-items: center; margin-top: 0.2rem; }
+  .cs-exam-label { font-size: 1.05em; color: var(--tool-strong-text); }
+  .cs-exam-grid > button { justify-self: start; }
+  .cs-exam-cell { display: flex; align-items: center; gap: 0.35rem; }
+  .cs-exam-cell input[type=text] { flex: 1 1 auto; min-width: 0; }
+  .cs-replace-row input[type=text] { width: 9rem; }
+  .cs-replace-row select { max-width: 13rem; }
+
+  /* Status line above the content */
+  .cs-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; padding: 0.45rem 0.7rem; margin-bottom: 0.6rem; border-radius: 6px; background: var(--tool-panel-bg); font-size: 0.9em; }
+  .cs-summary.cs-over { background: rgba(213, 94, 0, 0.12); color: #8a3c00; }
+  .cs-summary.cs-fits { background: rgba(0, 158, 115, 0.12); color: #00593f; }
+  .cs-warnings { margin: 0 0 0.6rem; padding: 0; list-style: none; font-size: 0.85em; color: #8a3c00; }
+  .cs-warnings li { margin: 0.1rem 0; }
+  .cs-warnings li::before { content: "⚠ "; }
+  .cs-warnings button { padding: 0.05rem 0.4rem; margin-left: 0.3rem; }
+  .cs-warnings.cs-exam-dates-note { margin: 0.5rem 0 0; font-size: 1rem; }
+
+  /* Content editor. Each item (<li>) holds a body (.cs-body) with its look and contents: a dragged
+     item's body follows the pointer while the <li> marks its place (see common/drag_reorder.ts). */
+  .cs-modules, .cs-topics, .cs-subs { list-style: none; margin: 0; padding: 0; }
+  .cs-module { margin: 0 0 0.7rem; }
+  .cs-module > .cs-body { border: 1px solid #c9d7ee; border-radius: 8px; background: #f6f9fe; }
+  .cs-module > .cs-body > .cs-row { padding: 0.45rem 0.5rem; border-bottom: 1px solid #c9d7ee; font-weight: 600; grid-template-columns: 1.3rem 5rem minmax(8rem, 1fr) auto; }
+  .cs-module > .cs-body > .cs-topics { padding: 0.35rem 0.4rem 0.2rem; }
+  .cs .cs-module-foot { margin: 0; padding: 0 0.4rem 0.45rem; }
+  .cs-topic { margin: 0 0 0.35rem; }
+  .cs-topic > .cs-body { border: 1px solid #dde3ea; border-radius: 6px; background: #fff; }
+  .cs-topic.cs-activity > .cs-body { background: #fbfbfb; border-style: dashed; }
+  .cs-subs { margin: 0 0 0.3rem 1.7rem; }
+  .cs-sub > .cs-body { border-top: 1px solid #eef1f4; background: #fff; }
+  /* A topic's row: number, title, hours, "Skipped" (if it is), and buttons. The dates are in the schedule, not here. */
+  .cs-row { display: grid; gap: 0.3rem 0.35rem; align-items: center; padding: 0.3rem 0.4rem; }
+  .cs-unit-row { grid-template-columns: 1.3rem 3.6rem minmax(0, 1fr) 4.6rem auto auto; grid-template-areas: "handle num title hours note actions"; }
+  .cs-unit-row > .cs-handle { grid-area: handle; } .cs-unit-row > .cs-num { grid-area: num; }
+  .cs-unit-row > .cs-title-input { grid-area: title; } .cs-unit-row > .cs-row-note { grid-area: note; }
+  .cs-unit-row > .cs-row-actions { grid-area: actions; }
+  .cs-unit-row > .cs-hours-box, .cs-unit-row > .cs-total { grid-area: hours; }
+  .cs-row input[type=text], .cs-row input[type=number] { width: 100%; box-sizing: border-box; }
+  /* The hours box ends with "h", which stays when a number is in it (the box's hint, "hours", is gone then). */
+  .cs-hours-box { position: relative; display: block; }
+  .cs .cs-hours-box input[type=text] { text-align: right; padding-right: 1.35em; font-variant-numeric: tabular-nums; }
+  .cs-unit { position: absolute; right: 0.5em; top: 50%; transform: translateY(-50%); color: var(--tool-secondary-text); pointer-events: none; }
+  .cs-hours-box input:placeholder-shown + .cs-unit { display: none; }
+  .cs-row-note { font-size: 0.85em; font-weight: 600; color: var(--tool-secondary-text); }
+  .cs-row-note:empty { display: none; }
+  .cs-skipped > .cs-body > .cs-row .cs-title-input, .cs-topic.cs-skipped .cs-title-input { text-decoration: line-through; color: var(--tool-secondary-text); }
+  .cs-num { font-size: 0.85em; color: var(--tool-secondary-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cs-handle { cursor: grab; color: var(--tool-muted-icon); text-align: center; user-select: none; touch-action: none; font-size: 1.1em; line-height: 1; }
+  .cs-dragging > .cs-body { position: relative; z-index: 5; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22); }
+  .cs-dragging > .cs-body, .cs-dragging .cs-handle { cursor: grabbing; }
+  /* Under a topic's row: its readings, practice problems, skills, and prerequisites, each labeled. */
+  .cs-unit-lines { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: 0.35rem 0.4rem; align-items: start; margin: 0 0.4rem 0.4rem 2.05rem; }
+  .cs-line-label { padding-top: 0.45rem; font-size: 0.78em; color: var(--tool-secondary-text); }
+  /* An empty row: its source menu and its hint are dimmed, so the hint doesn't pass for a reading. */
+  .cs .cs-line input::placeholder { font-style: italic; }
+  .cs .cs-line:has(> .cs-line-text:placeholder-shown) > select { color: var(--tool-secondary-text); }
+  .cs-lines { display: flex; flex-direction: column; gap: 0.25rem; }
+  .cs-lines-practice { gap: 0.5rem; }
+  /* A row of a reading or practice problem: its source, its text, its link button, and its trash, in
+     columns that line up from row to row. Under it, its link (once it has one), and a practice
+     problem's skills and hint, each labeled, with their boxes under the row's text box. A skill's row
+     is its text and its trash. */
+  .cs-line { display: grid; grid-template-columns: 9rem minmax(0, 1fr) 1.9rem 1.9rem; gap: 0.25rem; align-items: center; }
+  .cs .cs-line > select { grid-column: 1; width: 100%; }
+  .cs .cs-line > input[type=text], .cs .cs-line-detail > input[type=text] { grid-column: 2; width: 100%; box-sizing: border-box; }
+  .cs .cs-line.cs-plain > input[type=text] { grid-column: 1 / 4; }
+  .cs-line > .cs-link-toggle, .cs-line-detail > .cs-open { grid-column: 3; }
+  .cs-line > .cs-remove, .cs-line-detail > .cs-remove { grid-column: 4; }
+  .cs-line-detail { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+  .cs-line-detail[hidden] { display: none; }
+  /* A detail's label, set in under the source menu, with a line that joins the details to their row. */
+  .cs-detail-label { grid-column: 1; align-self: stretch; display: flex; align-items: center; margin: -0.25rem 0 0 0.8rem; padding: 0.25rem 0 0 0.55rem; border-left: 2px solid #dde3ea; font-size: 0.78em; color: var(--tool-secondary-text); }
+  .cs-line-foot { display: flex; }
+  .cs-line-content .cs-chips { align-items: center; }
+  .cs-hide-reading .cs-kind-reading, .cs-hide-practice .cs-kind-practice, .cs-hide-skills .cs-kind-skills, .cs-hide-prereqs .cs-kind-prereqs { display: none; }
+  .cs-view-row { margin: 0 0 0.6rem; }
+  .cs-total { font-size: 0.85em; color: var(--tool-secondary-text); text-align: right; font-variant-numeric: tabular-nums; }
+  .cs-row-actions { display: flex; gap: 0.1rem; justify-content: flex-end; }
+  .cs-flag { color: #8a3c00; font-size: 0.85em; }
+  /* "More" at the bottom of a topic or sub-topic, directly above what it opens. */
+  .cs-more { margin: 0 0.4rem 0.35rem 2.05rem; }
+  .cs-more > summary { width: fit-content; padding: 0.1rem 0.4rem; border-radius: 6px; cursor: pointer; font-size: 1rem; color: var(--tool-secondary-text); }
+  .cs-more > summary:hover { background: var(--tool-hover-bg); color: var(--tool-text); }
+  .cs-more[open] > summary { margin-bottom: 0.3rem; }
+  /* The checkboxes, one under the other, then the buttons in a row. */
+  .cs-details { margin: 0 0 0.2rem; padding: 0.5rem 0.6rem; border-radius: 6px; background: #f6f8fb; display: flex; flex-direction: column; align-items: flex-start; gap: 0.45rem; }
+  .cs-detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+  /* A button that opens a menu under it (Change module). */
+  .cs-menu-wrap { position: relative; display: inline-block; }
+  .cs-menu { position: absolute; z-index: 20; left: 0; top: calc(100% + 2px); min-width: 100%; max-width: min(24rem, 80vw); max-height: 16rem; overflow: auto; margin: 0; padding: 0.2rem 0; list-style: none; background: #fff; border: 1px solid var(--tool-border); border-radius: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); }
+  .cs-menu[hidden] { display: none; }
+  .cs-menu li { margin: 0; padding: 0.3rem 0.7rem; font-size: 1rem; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cs-menu li:hover, .cs-menu li:focus { background: var(--tool-selected-bg); outline: none; }
+  .cs-menu li[aria-disabled="true"] { color: var(--tool-secondary-text); cursor: default; background: none; }
+  /* A box with a link that won't work: orange, and its title says how to fix it (so does a warning above the topics). */
+  .cs input[type=text].cs-bad-link, .cs textarea.cs-bad-link { border-color: #D55E00; background: #fff8f2; }
+  @media (max-width: 700px) {
+    .cs-unit-row { grid-template-columns: 1.3rem 3.2rem minmax(0, 1fr) 4.4rem auto auto; }
+    /* The source menu, the link button, and the trash; the text under them, as wide as the row. */
+    .cs-line { grid-template-columns: minmax(0, 1fr) 1.9rem 1.9rem; }
+    .cs .cs-line > input[type=text] { grid-column: 1 / -1; grid-row: 2; }
+    .cs .cs-line.cs-plain > input[type=text] { grid-column: 1 / 3; grid-row: auto; }
+    .cs-line > .cs-link-toggle, .cs-line-detail > .cs-open { grid-column: 2; }
+    .cs-line > .cs-remove, .cs-line-detail > .cs-remove { grid-column: 3; }
+    .cs-line > .cs-link-toggle, .cs-line > .cs-remove { grid-row: 1; }
+    .cs-line-detail { grid-template-columns: minmax(0, 1fr) 1.9rem 1.9rem; margin-left: 0.6rem; padding-left: 0.55rem; border-left: 2px solid #dde3ea; row-gap: 0.15rem; }
+    .cs .cs-line-detail > input[type=text] { grid-column: 1 / -1; }
+    .cs .cs-line-detail > input.cs-line-link { grid-column: 1; }
+    .cs-detail-label { grid-column: 1 / -1; margin: 0; padding: 0; border: none; }
+    .cs-pick { width: 100%; }
+    .cs-unit-lines { grid-template-columns: minmax(0, 1fr); margin-left: 0.5rem; }
+    .cs-more { margin-left: 0.5rem; }
+    .cs-exam-facts { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* Sources: a card each, with a line down its left side in the source's color (gray without one), its name
+     as the schedule shows it at the top, and its parts, each labeled, below. */
+  .cs-sources { display: flex; flex-direction: column; gap: 0.6rem; margin: 0 0 0.4rem; padding: 0; list-style: none; }
+  .cs-source { margin: 0; padding: 0.5rem 0.7rem 0.6rem; border: 1px solid #dde3ea; border-left: 5px solid #9aa5b1; border-radius: 6px; background: #fbfcfd; }
+  .cs-src-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.4rem; }
+  .cs-src-heading { font-size: 1.1em; font-weight: 700; }
+  .cs-src-heading a { text-decoration: underline; }
+  .cs-src-new { color: var(--tool-secondary-text); font-weight: normal; font-style: italic; }
+  .cs-src-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr) 1.9rem; gap: 0.35rem 0.6rem; align-items: center; }
+  .cs-src-grid > label { grid-column: 1; font-size: 0.9em; color: var(--tool-strong-text); }
+  .cs .cs-src-grid > input[type=text] { grid-column: 2; width: 100%; box-sizing: border-box; }
+  .cs-src-grid > select { grid-column: 2; justify-self: start; }
+  .cs-src-grid > .cs-open { grid-column: 3; }
+  .cs .cs-src-grid > input.cs-src-short { max-width: 16rem; }
+  /* Before removing a source that readings name: how many, and what happens to them. */
+  .cs-src-warning { margin-top: 0.5rem; padding: 0.4rem 0.6rem; border-radius: 6px; background: rgba(213, 94, 0, 0.1); color: #8a3c00; font-size: 0.9em; }
+  .cs-src-warning[hidden] { display: none; }
+  .cs-src-warning p { margin: 0 0 0.3rem; font-size: 1em; }
+  @media (max-width: 700px) {
+    .cs-src-grid { grid-template-columns: minmax(0, 1fr) 1.9rem; row-gap: 0.15rem; }
+    .cs-src-grid > label { grid-column: 1 / -1; margin-top: 0.2rem; }
+    .cs .cs-src-grid > input[type=text], .cs-src-grid > select { grid-column: 1; }
+    .cs-src-grid > .cs-open { grid-column: 2; }
+  }
+  /* The Replace row, under its own heading, closed until opened. */
+  .cs-replace { margin-top: 0.6rem; }
+  .cs-replace > summary { width: fit-content; cursor: pointer; font-size: 1rem; color: var(--tool-secondary-text); }
+  .cs-replace > summary:hover { color: var(--tool-text); }
+  /* Links: a label, the box, and a button that opens the link, lined up in columns. */
+  .cs-link-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr) 1.9rem; gap: 0.35rem 0.6rem; align-items: center; }
+  .cs-link-grid > h4 { grid-column: 1 / -1; margin: 0.5rem 0 0; font-size: 1em; }
+  .cs-link-grid > label { grid-column: 1; color: var(--tool-strong-text); }
+  .cs .cs-link-grid > input[type=text] { grid-column: 2; }
+  .cs-link-grid > .cs-open { grid-column: 3; }
+  .cs .cs-link-grid input[type=text] { width: 100%; box-sizing: border-box; }
+  .cs-link-grid > .cs-intro { grid-column: 1 / -1; margin: 0; }
+  @media (max-width: 700px) { .cs-link-grid { grid-template-columns: minmax(0, 1fr) 1.9rem; } .cs-link-grid > label { grid-column: 1 / -1; } .cs .cs-link-grid > input[type=text] { grid-column: 1; } .cs-link-grid > .cs-open { grid-column: 2; } }
+  .cs-chips { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  .cs-chip { display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.05rem 0.2rem 0.05rem 0.5rem; border: 1px solid #c9d7ee; border-radius: 999px; background: #fff; font-size: 0.85em; }
+  .cs-chip.cs-bad { border-color: #D55E00; color: #8a3c00; }
+  /* A chip's ×: a round button, red when pointed at. */
+  .cs .cs-chip button { width: 1.4em; height: 1.4em; padding: 0; border: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #e4ebf5; color: var(--tool-strong-text); font-size: 1em; line-height: 1; }
+  .cs .cs-chip button:hover { background: var(--tool-error); color: #fff; }
+  /* Prerequisites: the chips, then the box that finds a topic to add, with its matches in a list under it. */
+  .cs-prereqs { display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; }
+  /* As wide as the boxes above it (which leave room for their trash buttons), so that its hint fits. */
+  .cs-pick { position: relative; width: calc(100% - 2.15rem); }
+  .cs .cs-pick input.cs-pick-input { width: 100%; box-sizing: border-box; }
+  .cs .cs-pick-input::placeholder { font-style: italic; }
+  .cs-pick-list { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 2px); max-height: 16rem; overflow: auto; margin: 0; padding: 0.2rem 0; list-style: none; background: #fff; border: 1px solid var(--tool-border); border-radius: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); }
+  .cs-pick-list[hidden] { display: none; }
+  .cs-pick-list li { margin: 0; padding: 0.25rem 0.6rem; font-size: 1rem; cursor: pointer; }
+  .cs-pick-list li[role=option]:hover, .cs-pick-list li.cs-active { background: var(--tool-selected-bg); }
+  .cs-pick-list li.cs-pick-none { color: var(--tool-secondary-text); font-style: italic; cursor: default; }
+
+  /* Prerequisite diagram */
+  .cs-diagram { overflow-x: auto; }
+  .cs-diagram svg { display: block; font-size: 12px; }
+  .cs-diagram .cs-arc { fill: none; stroke: #0072B2; stroke-width: 1.4; opacity: 0.75; }
+  .cs-diagram .cs-arc.cs-bad { stroke: #D55E00; stroke-width: 2; stroke-dasharray: 5 3; opacity: 1; }
+  .cs-diagram .cs-dim { opacity: 0.12; }
+  .cs-diagram text { fill: #333; }
+  .cs-diagram text.cs-mod { font-weight: 700; fill: #1d3f66; }
+  .cs-diagram .cs-unit:hover text, .cs-diagram .cs-unit.cs-on text { font-weight: 700; }
+
+  /* Exams: the rule for every exam, then a card per exam with what the rule gives and its exceptions. */
+  .cs-rule { margin: 0 0 0.8rem; padding: 0.5rem 0.7rem; border-radius: 6px; background: var(--tool-panel-bg); }
+  .cs-rule h4 { margin: 0 0 0.2rem; font-size: 1em; }
+  .cs-rule p { margin: 0 0 0.3rem; font-size: 1em; line-height: 2.1; }
+  .cs-rule .cs-check { font-size: 1em; }
+  .cs-exam { margin: 0.6rem 0; padding: 0.5rem 0.7rem; border-left: 4px solid #E69F00; background: #fffaf0; border-radius: 4px; }
+  .cs-exam-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem; margin-bottom: 0.4rem; }
+  .cs-exam-head h4 { margin: 0; font-size: 1.05em; }
+  .cs-exam-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.45rem 0.8rem; align-items: baseline; }
+  .cs-exam-fact { font-size: 0.85em; color: var(--tool-secondary-text); }
+  .cs-exam-list > summary { width: fit-content; cursor: pointer; }
+  .cs-exam-list ul { margin: 0.3rem 0 0 1.2rem; padding: 0; font-size: 0.9em; }
+  .cs-exam-list li { margin: 0; }
+  .cs-exam-rule .cs-days { margin: 0 0.1rem; }
+  /* The rule's sentence, then its button, which goes under the sentence (at its left) when there isn't room beside it. */
+  .cs-exam-rule { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.5rem; }
+  .cs-exceptions { margin: 0 0 0.3rem; }
+  .cs .cs-exam select.cs-first { max-width: 100%; }
+  .cs-exam-note { margin-top: 0.3rem; font-size: 1rem; }
+  .cs-exception-note, .cs-pick-note { color: var(--tool-secondary-text); }
+  .cs-exam-adding .cs-pick { width: min(100%, 22rem); }
+  /* Checkboxes have full-size text, as buttons and menus do. */
+  .cs .cs-check { display: flex; align-items: center; gap: 0.35rem; font-size: 1rem; color: var(--tool-text); }
+  /* A list of options, one checkbox under the other. */
+  .cs-checks { display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; margin-top: 0.2rem; }
+  .cs-copy-holder { position: fixed; left: -9999px; top: 0; }
+</style>
+
+<div class="cs">
+  <p>
+    Plan a course class by class.
+    List the topics in the order you teach them, with the class time each needs in hours, its reading, the topics it builds on, and the skills it teaches.
+    The schedule fits the topics into the class meetings of the term, skips holidays and exam days, and lists what each exam covers.
+    When the class falls behind, record the lost class time or where the class really is, and the topics after it move.
+    The term's dates are shared with the <a href="/tools/syllabus_designer/">Syllabus Designer</a> for the same course, and everything is saved in this browser.
+  </p>
+
+  <div class="cs-panel" data-fullscreen="false">
+    <div class="cs-toolbar">
+      <span class="cs-group">
+        <label class="cs-course-field"><span data-help="The course this schedule is for. The Syllabus Designer uses the same list of courses, and its answers for the course (dates, meeting days, exams) are the ones edited under Term. Choose another course, or add, rename, duplicate, save, load, or delete courses.">Course</span> <select id="cs-course" aria-label="Course"></select></label>
+        <a class="cs-button" href="/tools/syllabus_designer/">Syllabus Designer</a>
+        <button type="button" id="cs-example" data-help="Adds an example course (a ten-week linear algebra course) to the Course menu and opens it. Your courses aren't changed.">Open the example course</button>
+        <button type="button" id="cs-reset">Clear the topics</button>
+      </span>
+      <span class="cs-group">
+        <select id="cs-export" aria-label="Export the schedule" data-help="#cs-export-help">
+          <option value="" selected>Export</option>
+          <option value="copy">Copy formatted</option>
+          <option value="source">Copy HTML source</option>
+          <option value="html">Download HTML</option>
+        </select>
+        <span id="cs-export-status" class="cs-status" role="status"></span>
+      </span>
+    </div>
+  </div>
+
+  <div class="cs-layout" id="cs-layout">
+    <div class="cs-editor">
+      <details class="cs-section" id="cs-term" open>
+        <summary>Term <span class="cs-summary-note" id="cs-term-note"></span></summary>
+        <p class="cs-intro">These are the Syllabus Designer's answers for this course: a change here changes the syllabus too.</p>
+        <div class="cs-fields" id="cs-term-fields"></div>
+      </details>
+
+      <details class="cs-section" id="cs-sources-section" open>
+        <summary>Books and other sources <span class="cs-summary-note" id="cs-sources-note"></span></summary>
+        <p class="cs-intro">
+          Give each book, website, or set of notes a short name, such as <q>Shores</q>; the readings and practice problems under each topic choose their source by this name.
+          The schedule shows the name (which can have an emoji in it, such as <q>Ford 🛻</q>) in the source's color, links it to the source, and lists the sources the readings use.
+          A new short name changes the readings that use the old one.
+        </p>
+        <ul class="cs-sources" id="cs-sources"></ul>
+        <div class="cs-add-row"><button type="button" id="cs-add-source">+ Source</button><span id="cs-sources-status" class="cs-status" role="status"></span></div>
+        <details class="cs-replace" id="cs-replace" hidden>
+          <summary>Replace text in the readings and practice problems</summary>
+          <div class="cs-add-row cs-replace-row">
+            <span data-help="Changes text in every reading and practice problem at once (or only in one module's), such as Section 2.8 to Section 4.2 for a new edition, or one book's short name to another's. Undo takes it back.">Replace</span>
+            <input type="text" id="cs-find" aria-label="Text to replace" placeholder="Section 2.8">
+            with
+            <input type="text" id="cs-replace-with" aria-label="Replacement" placeholder="Section 4.2">
+            in <select id="cs-replace-scope" aria-label="Where to replace"></select>
+            <button type="button" id="cs-replace-button">Replace all</button>
+            <span id="cs-replace-status" class="cs-status" role="status"></span>
+          </div>
+        </details>
+      </details>
+
+      <details class="cs-section" id="cs-content-section" open>
+        <summary>Topics</summary>
+        <p class="cs-intro">
+          Give each topic the class time it needs in hours; a topic split into sub-topics takes its time from them.
+          Under each topic are its reading, practice problems, skills, and prerequisites: for a reading, choose the book from the menu and type the section, and press Enter for another.
+          The link button beside a reading or practice problem links it to a page, such as the section's.
+          Drag <span aria-hidden="true">⠿</span> to reorder (or press Alt+↑ or Alt+↓ in a title), and open More at the bottom of a topic to skip, split, duplicate, or move it.
+          A review or a quiz takes class time too: add it as a topic, and check Not a topic under its More.
+          Undo (or Ctrl+Z) takes back a change to the topics.
+          In an hours box, ↑, ↓, and Enter go to the next topic's hours.
+        </p>
+        <div id="cs-summary" class="cs-summary" role="status"></div>
+        <ul id="cs-warnings" class="cs-warnings"></ul>
+        <div class="cs-add-row cs-view-row">
+          <span data-help="#cs-parts-help">Under each topic:</span>
+          <label class="cs-check"><input type="checkbox" id="cs-show-reading"> Reading</label>
+          <label class="cs-check"><input type="checkbox" id="cs-show-practice"> Practice problems</label>
+          <label class="cs-check"><input type="checkbox" id="cs-show-skills"> Skills</label>
+          <label class="cs-check"><input type="checkbox" id="cs-show-prereqs"> Prerequisites</label>
+        </div>
+        <ul id="cs-modules" class="cs-modules"></ul>
+        <div class="cs-add-row">
+          <button type="button" id="cs-add-module">+ Module</button>
+          <span id="cs-review-add"><button type="button" id="cs-add-review" data-help="Adds a module before Module A for reviewing what students should know already, such as topics from the prerequisite courses. It has no letter: its heading is Review, and its topics are numbered R1, R2, and so on. Like any module, it's scheduled, and its topics can be on exams.">+ Review module</button></span>
+        </div>
+      </details>
+
+      <details class="cs-section" id="cs-scheduling-section">
+        <summary>Scheduling <span class="cs-summary-note" id="cs-scheduling-note"></span></summary>
+        <p class="cs-intro">How the topics' hours fill the classes.</p>
+        <div class="cs-fields">
+          <div class="cs-field cs-field-wide">
+            <span class="cs-field-label"><span data-help="The minutes of each class, which the topics' hours fill. They come from the meeting times under Term; change a day whose classes are a different length (such as a longer Friday).">Class length (minutes)</span></span>
+            <div class="cs-minutes" id="cs-minutes"></div>
+          </div>
+          <label class="cs-field cs-field-wide"><span class="cs-field-label"><span data-help="#cs-rounding-help">Start each topic at</span></span>
+            <select id="cs-rounding">
+              <option value="none">the point where the last one ends</option>
+              <option value="half">the start or middle of a class</option>
+              <option value="whole">the start of a class</option>
+            </select></label>
+        </div>
+      </details>
+
+      <details class="cs-section" id="cs-progress-section" open>
+        <summary>Falling behind <span class="cs-summary-note" id="cs-progress-note"></span></summary>
+        <p class="cs-intro">Record what really happened, and the topics after it move. Exam dates stay put, so check what each exam covers afterward.</p>
+        <h4 class="cs-field-label"><span data-help="Class time that went to something other than the topics: a cancelled class, a fire drill, an extra review. Leave the minutes empty for the whole class.">Lost class time</span></h4>
+        <ul class="cs-list" id="cs-lost"></ul>
+        <div class="cs-add-row"><button type="button" id="cs-add-lost">+ Lost class time</button></div>
+        <h4 class="cs-field-label"><span data-help="Where the class really was at the end of a class meeting. The topics before an entry are spread over the classes up to it, and the topics after it are planned from the next class. Add an entry each week or so (it starts at the most recent class); older entries stay as a record.">Progress log</span></h4>
+        <ul class="cs-list" id="cs-checkpoints"></ul>
+        <div class="cs-add-row"><button type="button" id="cs-add-checkpoint">+ Where we are</button></div>
+      </details>
+
+      <details class="cs-section" id="cs-prereq-section">
+        <summary>Prerequisites <span class="cs-summary-note" id="cs-prereq-note"></span></summary>
+        <p class="cs-intro">
+          The topics in teaching order, with an arc from each prerequisite to the topic that needs it.
+          Dashed orange arcs point back up: the topic comes before its prerequisite.
+          Point to a topic to see only its arcs.
+        </p>
+        <div class="cs-add-row"><button type="button" id="cs-fix-order" data-help="Reorders the content so that every prerequisite comes first, changing the order as little as it can: modules move as a whole, topics move within their module, and sub-topics within their topic. If a topic must move to another module, move it yourself (Change module, under the topic's More).">Fix the order</button><span id="cs-fix-status" class="cs-status" role="status"></span></div>
+        <div class="cs-diagram" id="cs-diagram"></div>
+      </details>
+
+      <details class="cs-section" id="cs-output-section">
+        <summary>Schedule for students</summary>
+        <div class="cs-fields">
+          <label class="cs-field"><span class="cs-field-label">Numbers</span>
+            <select id="cs-numbering">
+              <option value="letters">Module A, topic A2, sub-topic A2(a)</option>
+              <option value="none">None</option>
+            </select></label>
+          <label class="cs-field"><span class="cs-field-label"><span data-help="Text before each topic number, such as LT (for learning target) to make LTA2 and LTA2(a).">Before topic numbers</span></span><input type="text" id="cs-prefix" placeholder="LT" maxlength="12"></label>
+          <div class="cs-field cs-field-wide"><label class="cs-check"><input type="checkbox" id="cs-keep-numbers"> <span data-help="Check once students know the numbers. A topic then keeps its number when it moves, so that F3 can come before F2, and a new topic takes the next number free in its module. Uncheck to number everything in teaching order again.">Keep numbers when topics move</span></label></div>
+          <label class="cs-field"><span class="cs-field-label"><span data-help="Some schools call the partial week before the first full week Week 0.">First week</span></span>
+            <select id="cs-first-week">
+              <option value="1">Week 1</option>
+              <option value="0">Week 0</option>
+            </select></label>
+          <div class="cs-field cs-field-wide">
+            <span class="cs-field-label">Show</span>
+            <div class="cs-checks">
+              <label class="cs-check"><input type="checkbox" id="cs-opt-readings"> Readings</label>
+              <label class="cs-check"><input type="checkbox" id="cs-opt-practice"> Practice problems</label>
+              <label class="cs-check"><input type="checkbox" id="cs-opt-skills"> Skills</label>
+              <label class="cs-check"><input type="checkbox" id="cs-opt-tentative"> <span>“Topics may move”</span></label>
+              <label class="cs-check"><input type="checkbox" id="cs-opt-updated"> <span>Today's date</span></label>
+            </div>
+          </div>
+          <label class="cs-field cs-field-wide"><span class="cs-field-label"><span data-help="Shown under the title: how to use the readings, how to check practice problems, and so on. Separate paragraphs with a blank line; start a line with a dash (-) for a bulleted list; write links as [text](https://…), or as [text](/path) for a page on the course website (see Links).">Introduction</span></span>
+            <textarea id="cs-intro" rows="3" placeholder="Read the sections before class, and work the practice problems after class."></textarea></label>
+        </div>
+      </details>
+
+      <details class="cs-section" id="cs-exam-section" open>
+        <summary>Exams <span class="cs-summary-note" id="cs-exam-note"></span></summary>
+        <p class="cs-intro">
+          The exam dates are under Term.
+          Every exam covers topics by the rule below, so its topics follow the schedule when it changes.
+          For one exam, include or exclude a topic as an exception, choose the topic it starts at, or give it an alternative cutoff.
+        </p>
+        <div class="cs-rule">
+          <h4>Rule for every exam</h4>
+          <p>An exam covers the topics
+            <select id="cs-partial" aria-label="Topics finished or started">
+              <option value="finished">finished</option>
+              <option value="started">started</option>
+            </select>
+            at least <select id="cs-cutoff" aria-label="Days before the exam"></select> days before it, except the topics on an earlier exam.</p>
+          <label class="cs-check"><input type="checkbox" id="cs-cumulative"> <span data-help="Checked: the final exam covers the topics of the whole course, those on the midterms too, and its page marks the topics that are new since the midterms. Unchecked: it covers only what the midterms don't.">The final exam is cumulative</span></label>
+        </div>
+        <div id="cs-exams"></div>
+      </details>
+
+      <details class="cs-section" id="cs-links-section">
+        <summary>Links <span class="cs-summary-note" id="cs-links-note"></span></summary>
+        <p class="cs-intro">
+          The schedule links each exam and major assignment to its page, such as a Canvas page or assignment.
+          A link can be a web address or a path on the course website, such as /assignments/12345, which is added to the end of the course website's address; so can the links of readings, practice problems, and books.
+        </p>
+        <div class="cs-link-grid" id="cs-links"></div>
+      </details>
+    </div>
+
+    <aside class="cs-preview-wrap" aria-label="Schedule for students">
+      <div class="cs-preview-head">
+        <span class="cs-pages" id="cs-pages" role="group" aria-label="Page" hidden><span data-help="The schedule, or the page of one exam: when it is and every topic it covers, by module, with their skills, to post for students before the exam. Export exports the page shown.">Page</span></span>
+        <span id="cs-schedule-options">
+          <label>Title <input type="text" id="cs-title" aria-label="Title"></label>
+          <label><span data-help="#cs-layout-help">Layout</span>
+            <select id="cs-layout-select" aria-label="Layout">
+              <option value="table">A table row per class</option>
+              <option value="days">A section per class</option>
+            </select></label>
+        </span>
+        <a href="#cs-output-section" id="cs-more-options">More options</a>
+      </div>
+      <div id="cs-preview" class="cs-preview"></div>
+    </aside>
+  </div>
+
+  <div id="cs-help-popup" class="cs-help-popup" role="note" hidden></div>
+  <template id="cs-export-help">
+    <p>Exports the page shown on the right: the schedule, or an exam's page (choose it above the preview).</p>
+    <ul>
+      <li><b>Copy formatted</b> Copy the page with its formatting, to paste into a Canvas page (or another course website's editor), Google Docs, or Word.</li>
+      <li><b>Copy HTML source</b> Copy the HTML, to paste into the HTML editor of a course website.</li>
+      <li><b>Download HTML</b> Save the page as a web page.</li>
+    </ul>
+    <p>The styles are written into the HTML, so the tables keep their look in Canvas.</p>
+  </template>
+  <template id="cs-layout-help">
+    <p>How the schedule is laid out for students:</p>
+    <ul>
+      <li><b>A table row per class</b> A compact table with a row for each class: its topics, readings, and exams. Good for seeing the whole term at a glance.</li>
+      <li><b>A section per class</b> A heading for each week and each class, with each topic's readings and practice problems under it. Use this layout for students who navigate by heading, as with a screen reader: they can jump from class to class.</li>
+    </ul>
+  </template>
+  <template id="cs-parts-help">
+    <p>Which parts show under each topic and sub-topic. Uncheck the ones you aren't working on to see more topics at once; nothing is lost.</p>
+    <ul>
+      <li><b>Reading</b> Choose the book (or other source) from the menu and type the section, such as Section 1.2. The menu lists the sources under Books and other sources; its last choice adds one. In the schedule, the source's name links to it. To link the section too, press the link button beside it and give the section's address: a web address, or a path on the course website (see Links).</li>
+      <li><b>Practice problems</b> Listed with the topic's reading on the day the topic starts. Like a reading, each starts with its source. Under each, say what skills the problems practice, and add a hint if you like; the schedule shows both under the problems.</li>
+      <li><b>Skills</b> What students can do after the topic. The exam that covers the whole topic lists the topic's skills; the exam that covers a sub-topic lists the sub-topic's skills.</li>
+      <li><b>Prerequisites</b> The topics this one builds on: type a topic's number (such as A2) or words of its title in the box, and choose it from the list. A prerequisite that comes later in the term is flagged ⚠; Fix the order, under Prerequisites, moves it earlier.</li>
+    </ul>
+    <p>In a reading, practice problem, or skill, Enter adds a row below, and Backspace in an empty row removes it; the + under the last row adds one at the end.</p>
+  </template>
+  <template id="cs-rounding-help">
+    <p>Where a topic starts when the one before it ends partway through a class:</p>
+    <ul>
+      <li><b>Where the last one ends</b> No class time is left over.</li>
+      <li><b>The start or middle of a class</b> The rest of the half class is slack, for questions or catching up.</li>
+      <li><b>The start of a class</b> Each topic starts a class; the rest of the class is slack.</li>
+    </ul>
+    <p>Sub-topics follow each other without gaps.</p>
+  </template>
+</div>
+
+<script src="/assets/ts/out/course_schedule.js" type="module"></script>

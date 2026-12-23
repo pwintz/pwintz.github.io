@@ -429,3 +429,24 @@ test("with no teaching team, the team's questions are hidden and the checklist h
   assert.equal(hiddenQuestion(answers({}), "teamTasks"), false);
   assert.equal(QUESTION_BY_ID.get("teamTasks")?.relevant?.(answers({})), false);
 });
+
+test("Important Dates list the events without their holiday marks, and the final exam says where it is", () => {
+  setDateStyle("long");
+  const s = answers({
+    choice: { examSchedule: "twoMidterms" },
+    field: {
+      "dates.list": "2026-11-26..2026-11-27 | Thanksgiving break | holiday\n2026-10-09 | Last day to drop | not a holiday\n2026-11-11 | Veterans Day",
+      "course.location": "Science Hall 101", "course.finalDate": "2026-12-08", "course.finalTime": "8:00–11:00 am",
+    },
+  });
+  const all = text(generate(s));
+  assert.match(all, /\| Thanksgiving break\n/);
+  assert.match(all, /\| Last day to drop\n/);
+  assert.doesNotMatch(all, /not a holiday|\| holiday/);
+  // The final exam is in the lecture room unless it has its own place.
+  assert.match(all, /Final exam, in Science Hall 101/);
+  assert.match(all, /The final exam is on Tuesday, December 8, 8:00–11:00 am, in Science Hall 101\./);
+  s.field["course.finalLocation"] = "Gym";
+  assert.match(text(generate(s)), /The final exam is on Tuesday, December 8, 8:00–11:00 am, in Gym\./);
+  setDateStyle(undefined);
+});

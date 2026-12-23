@@ -3,8 +3,10 @@
 // ╰───────────────────────────────────────────────────────────────╯
 // Lets the children of a list be reordered by dragging a handle. Pointer events cover mouse, pen,
 // and touch. The dragged item moves in the DOM as it passes its neighbors, and the neighbors slide
-// into their new slots. Only each item's `body` is transformed, never the item itself, so item
-// boxes always give the untransformed slot positions.
+// into their new slots. Only each item's `body` (an element inside it that holds everything it
+// shows) is transformed, never the item itself, so item boxes always give the untransformed slot
+// positions. If the item itself moved, its box would follow the pointer, and the next pointer move
+// would cancel the offset: the item would jump back and forth on every move.
 //
 // Each item must carry `data-index` with its original position; `onEnd` receives the new order as
 // a list of those original indices.
@@ -16,8 +18,8 @@ export interface DragReorderOptions {
   item: HTMLElement;
   /** The element that starts a drag when pressed. */
   handle: HTMLElement;
-  /** The part of an item that follows the pointer (defaults to the item itself). */
-  bodyOf?: (item: Element) => HTMLElement;
+  /** The part of an item that follows the pointer: an element inside it, never the item itself. */
+  bodyOf: (item: Element) => HTMLElement;
   /**
    * 'y' for a vertical list (the default), 'x' for a horizontal one, and 'wrap' for a list that
    * wraps onto several rows (such as a flex row with flex-wrap), where items move in both directions.
@@ -32,8 +34,7 @@ export interface DragReorderOptions {
 }
 
 export function enableDragReorder(options: DragReorderOptions): void {
-  const { list, item, handle, draggingClass, onMove, onEnd } = options;
-  const bodyOf = options.bodyOf ?? ((other: Element) => other as HTMLElement);
+  const { list, item, handle, bodyOf, draggingClass, onMove, onEnd } = options;
   const axis = options.axis ?? 'y';
   // Which directions the dragged body follows the pointer in.
   const followX = axis !== 'y', followY = axis !== 'x';

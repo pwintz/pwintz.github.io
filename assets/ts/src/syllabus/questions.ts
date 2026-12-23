@@ -50,6 +50,8 @@ export interface Field {
   open?: boolean;           // Shows an "Open" link to the address in the box, for checking it
   columns?: Column[];       // For a "rows" field
   availableFrom?: boolean;  // For a "dateList" field: the second date is when the item becomes available
+  holidays?: boolean;       // For a "dateList" field: each date is marked as a holiday (no class) or not
+  placeholderFrom?: string; // A field whose value, when it has one, is the placeholder (the default)
   addLabel?: string;        // For a "rows" field: the text of the button that adds a row
   pattern?: string;         // For a text field: a regular expression that a valid value matches
   patternHint?: string;     // Shown when the value doesn't match, as "Enter …"
@@ -189,6 +191,7 @@ export const SECTIONS: Section[] = [
           { id: "course.prereqs", label: "Prerequisites", placeholder: "MATH 20 or MATH 21" },
           { id: "course.finalDate", label: "Final exam date", kind: "date" },
           { id: "course.finalTime", label: "Final exam time", placeholder: "8:00–11:00 am" },
+          { id: "course.finalLocation", label: "Final exam location", placeholder: "Same as Location", placeholderFrom: "course.location", help: "Leave empty if the final exam is in the lecture room (Location)." },
           { id: "course.description", label: "Catalog description", kind: "textarea", wide: true, placeholder: "An applications-oriented introduction to linear algebra…" },
           { id: "course.outcomes", label: "Learning outcomes (one per line)", kind: "textarea", wide: true, help: "#syl-outcomes-help", placeholder: "Solve systems of linear equations by row reduction.\nCompute eigenvalues and eigenvectors and use them to analyze dynamical systems." },
         ],
@@ -233,7 +236,7 @@ export const SECTIONS: Section[] = [
         why: "Copy holidays and the add, drop, and withdrawal deadlines from your registrar's academic calendar. The first and last days of instruction, the final exam, the midterm dates (Exams section), and the major assignment dates (Schedule section) are added automatically.",
         kind: "fields",
         fields: [
-          { id: "dates.list", label: "Dates", kind: "dateList", wide: true, placeholder: "Last day to drop (without a grade)", help: "Holidays and deadlines. For a range, such as a break, also give an end date." },
+          { id: "dates.list", label: "Dates", kind: "dateList", holidays: true, wide: true, placeholder: "Last day to drop (without a grade)", help: "Holidays and deadlines. For a range, such as a break, also give an end date. Check Holiday for a day or break without class: the Course Schedule skips it, and the questions about due days and exam days list it." },
         ],
       },
     ],
@@ -2457,6 +2460,7 @@ export const SECTIONS: Section[] = [
           { id: "schedule.major", label: "Major assignment dates", kind: "dateList", availableFrom: true, wide: true, placeholder: "Report 1", help: "Each major assignment's deadline and, optionally, the date it becomes available. The deadlines are added to the Important Dates." },
           {
             id: "schedule.list", label: "Schedule", kind: "rows", wide: true, addLabel: "Add a week",
+            help: "Leave this list empty to use a weekly summary of the schedule made with the Course Schedule tool (/tools/course_schedule/) for this course: the topics that start each week, the exams, and the major assignment deadlines.",
             columns: [
               { label: "Week", placeholder: "1" },
               { label: "Topics", placeholder: "Vectors and linear combinations", span: 2 },
