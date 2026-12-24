@@ -1,0 +1,533 @@
+---
+published: false
+layout: single
+permalink: /tools/spyrotechnics/
+title: Spyrotechnics
+excerpt: "Draw the curves traced by a pen on a chain of rolling circles, color them with formulas of the pen's speed and direction, and animate them into loops."
+tool_categories: [Art, Math]
+date_added: 2026-12-24
+full_width: true
+---
+
+<style>
+  .sp button,
+  .sp select {
+    font: inherit;
+    width: auto;
+    margin: 0;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--tool-border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--tool-text);
+    cursor: pointer;
+  }
+  .sp button:hover { background: var(--tool-hover-bg); }
+  .sp button[aria-pressed="true"] { background: var(--tool-selected-bg); border-color: var(--tool-action); }
+  .sp button:disabled { opacity: 0.5; cursor: default; }
+  .sp label, .sp input, .sp output { margin: 0; }
+  .sp input[type="checkbox"] { width: auto; }
+  .sp [hidden] { display: none !important; }
+  .sp-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* A pinned panel stays at the top of the window while scrolling (see common/panels.ts). */
+  .sp-panel { position: relative; }
+  .sp-panel.sp-pinned { position: sticky; z-index: 9; }
+  .sp .sp-pin,
+  .sp .sp-full {
+    position: absolute;
+    top: 0.35rem;
+    right: 0.35rem;
+    padding: 0.25rem;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--tool-muted-icon);
+    line-height: 0;
+    opacity: 0.7;
+  }
+  .sp .sp-pin:hover,
+  .sp .sp-full:hover { background: var(--tool-hover-bg); opacity: 1; }
+  .sp .sp-full { right: 2.2rem; }
+  .sp .sp-pin svg, .sp .sp-full svg { width: 18px; height: 18px; }
+  .sp .sp-pin svg { transform: rotate(45deg); transition: transform 150ms; }
+  .sp .sp-pinned .sp-pin { color: var(--tool-action); opacity: 1; }
+  .sp .sp-pinned .sp-pin svg { transform: none; }
+  /* On the dark stage, the buttons are light. */
+  .sp .sp-stage .sp-pin, .sp .sp-stage .sp-full { color: #dfe4ea; background: rgba(0, 0, 0, 0.35); }
+  .sp .sp-stage .sp-pin:hover, .sp .sp-stage .sp-full:hover { background: rgba(0, 0, 0, 0.6); }
+
+  /* The toolbar: examples and random circles on the left, playback and saving on the right. */
+  .sp-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    padding: 0.5rem 2.2rem 0.5rem 0;
+    background: #fff;
+  }
+  .sp-toolbar.sp-pinned { border-bottom: 1px solid var(--tool-border); }
+  .sp-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-width: 0; }
+  .sp #sp-examples { max-width: 100%; }
+  .sp .sp-primary { border-color: var(--tool-action); background: var(--tool-action); color: #fff; min-width: 5.2rem; }
+  .sp .sp-primary:hover { background: var(--tool-action-hover); }
+  .sp .sp-recording { border-color: #b2182b; background: #b2182b; color: #fff; }
+  .sp .sp-recording:hover { background: #8e1322; }
+
+  /* Controls on the left, the drawing on the right, staying in view while scrolling. */
+  .sp-layout {
+    display: grid;
+    grid-template-columns: minmax(19rem, 25rem) minmax(0, 1fr);
+    gap: 1.2rem;
+    align-items: start;
+  }
+  .sp-controls { display: flex; flex-direction: column; gap: 0.8rem; font-size: 0.9em; }
+  .sp-stage {
+    position: sticky;
+    top: 0.5rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0.5rem;
+    border-radius: 8px;
+    background: #15181c;
+  }
+  .sp-stage:fullscreen { border-radius: 0; padding: 0; }
+  /* The canvases keep the picture's shape (--sp-ratio, width / height, set by the script) and fit in the window. */
+  .sp-canvases { position: relative; aspect-ratio: var(--sp-ratio, 1); width: min(100%, calc((100vh - 3rem) * var(--sp-ratio, 1))); }
+  .sp-stage:fullscreen .sp-canvases { width: min(100vw, calc(100vh * var(--sp-ratio, 1))); }
+  .sp-canvases canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  @media (max-width: 900px) {
+    .sp-layout { grid-template-columns: minmax(0, 1fr); }
+    .sp-stage { order: -1; position: relative; top: 0; }
+  }
+
+  /* Boxes of settings. */
+  .sp-box { padding: 0.6rem 0.75rem; border: 1px solid var(--tool-border); border-radius: 8px; background: var(--tool-panel-bg); }
+  .sp-box > summary { cursor: pointer; font-weight: bold; font-size: 1.05em; }
+  .sp-box[open] > summary { margin-bottom: 0.5rem; }
+  .sp .sp-box-title { margin: 0 0 0.5rem; font-weight: bold; font-size: 1.05em; }
+  .sp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; margin: 0.45rem 0 0; }
+  .sp-row:first-child { margin-top: 0; }
+  .sp-row-label { display: inline-flex; align-items: center; gap: 0.3rem; min-width: 6.2rem; font-weight: 600; color: var(--tool-secondary-text); }
+  .sp-status [data-help] + .sp-help { margin-left: 0.3rem; }
+  .sp-field { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; max-width: 100%; }
+  .sp-field select { max-width: 100%; }
+  .sp-field.sp-nowrap { flex-wrap: nowrap; }
+  .sp-field input[type="range"] { width: 8.5rem; }
+  .sp-field output { min-width: 3.2rem; font-variant-numeric: tabular-nums; }
+  .sp #sp-draw-speed-out { min-width: 5.8em; }
+  .sp-choice { display: inline-flex; gap: 0.3rem; }
+
+  /* Text boxes: numbers and formulas. */
+  .sp input[type="text"] {
+    width: 100%;
+    padding: 0.2rem 0.4rem;
+    border: 1px solid var(--tool-border);
+    border-radius: 4px;
+    font: inherit;
+    font-family: SFMono-Regular, Consolas, "Liberation Mono", monospace;
+    font-size: 0.95em;
+    background: #fff;
+  }
+  .sp input[type="text"][aria-invalid="true"] { border-color: var(--tool-error); background: #fff4f4; }
+  .sp-formula { display: flex; flex-direction: column; gap: 0.15rem; flex: 1 1 10rem; min-width: 0; }
+  .sp-formula-row { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); align-items: start; gap: 0.5rem; margin: 0.45rem 0 0; }
+  .sp-formula-row > :first-child { padding-top: 0.2rem; }
+  .sp-error { min-height: 0; font-size: 0.85em; color: var(--tool-error); }
+  .sp-error:empty { display: none; }
+
+  /* The circles. */
+  .sp-circles { width: 100%; margin: 0; border-collapse: collapse; font-size: 1em; display: table; }
+  .sp-circles th { padding: 0 0.25rem 0.25rem; font-weight: 600; text-align: left; color: var(--tool-secondary-text); border: none; white-space: nowrap; }
+  .sp-circles td { padding: 0.15rem 0.25rem; border: none; vertical-align: top; }
+  .sp-circles td:first-child { width: 1.6rem; padding-top: 0.35rem; color: var(--tool-secondary-text); font-variant-numeric: tabular-nums; }
+  .sp-circles .sp-number { width: 3.6rem; text-align: right; }
+  .sp-circles th span[data-help] + .sp-help { margin-left: 0.2rem; }
+  .sp-circles th { display: table-cell; }
+  .sp-circle-buttons { display: flex; gap: 0.4rem; margin: 0.4rem 0 0; }
+  .sp .sp-status { margin: 0.4rem 0 0; font-size: 0.85em; color: var(--tool-secondary-text); }
+  .sp-status.sp-bad { color: var(--tool-error); }
+
+  /* "?" buttons that explain a setting (see common/help.ts), as in the other tools. */
+  .sp .sp-help {
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0;
+    border: 1px solid var(--tool-border);
+    border-radius: 50%;
+    font-size: 0.75rem;
+    font-weight: bold;
+    line-height: 1;
+    color: var(--tool-secondary-text);
+    background: #fff;
+    flex: none;
+  }
+  .sp .sp-help[aria-expanded="true"] { background: var(--tool-action); border-color: var(--tool-action); color: #fff; }
+  .sp-help-popup {
+    position: absolute;
+    z-index: 30;
+    max-width: min(24rem, calc(100vw - 16px));
+    padding: 0.6rem 0.8rem;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    font-size: 0.85em;
+    line-height: 1.45;
+  }
+  .sp-help-popup p { margin: 0 0 0.4rem; font-size: 1em; }
+  .sp-help-popup ul { margin: 0 0 0.4rem; padding-left: 1.1rem; }
+  .sp-help-popup li { margin: 0.1rem 0; font-size: 1em; }
+  .sp-help-popup code { font-size: 0.95em; }
+
+  .sp-equations { overflow-x: auto; }
+  /* Wide equations scroll instead of widening the page on a phone. */
+  .sp mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+  /* On the narrowest phones, shorter sliders keep each row on the screen. */
+  @media (max-width: 400px) {
+    .sp-field input[type="range"] { width: 6.5rem; }
+  }
+</style>
+
+<div class="sp">
+  <p>
+    A pen rides on the last of a chain of circles, and each circle rolls around the one before it.
+    Change the circles, or pick an example, and the pen draws the curve.
+    Open Style, Animation, and Canvas to color the curve with formulas and to make looping animations.
+  </p>
+
+  <div class="sp-toolbar sp-panel" data-fullscreen="false">
+    <div class="sp-group">
+      <select id="sp-examples" aria-label="Load an example">
+        <option value="" selected>Examples</option>
+      </select>
+      <button type="button" id="sp-randomize">Randomize</button>
+    </div>
+    <div class="sp-group">
+      <button type="button" id="sp-play" class="sp-primary">Pause</button>
+      <button type="button" id="sp-restart">Restart</button>
+      <button type="button" id="sp-save">Save picture</button>
+      <button type="button" id="sp-record" hidden>Record video</button>
+    </div>
+  </div>
+
+  <div class="sp-layout">
+    <div class="sp-controls">
+      <section class="sp-box" aria-labelledby="sp-circles-title">
+        <p class="sp-box-title" id="sp-circles-title">Circles</p>
+        <table class="sp-circles">
+          <thead>
+            <tr>
+              <th scope="col"><span class="sp-visually-hidden">Circle</span></th>
+              <th scope="col"><span data-help="#sp-help-radius">Radius</span></th>
+              <th scope="col"><span data-help="#sp-help-speed">Speed</span></th>
+              <th scope="col"><span data-help="#sp-help-offset">Offset</span></th>
+            </tr>
+          </thead>
+          <tbody id="sp-circle-rows"></tbody>
+        </table>
+        <div class="sp-circle-buttons">
+          <button type="button" id="sp-add-circle">Add a circle</button>
+          <button type="button" id="sp-remove-circle">Remove the last</button>
+        </div>
+        <p class="sp-status" id="sp-circles-status" role="status"></p>
+
+        <div class="sp-formula-row">
+          <span class="sp-field"><span data-help="#sp-help-pen">Pen</span></span>
+          <div class="sp-formula">
+            <div class="sp-field sp-nowrap">
+              <input type="text" id="sp-tracer" spellcheck="false" autocomplete="off" aria-label="Pen's distance from the last center, as a multiple of its radius">
+              <input type="range" id="sp-tracer-slider" min="0" max="2" step="0.01" aria-label="Pen's distance from the last center">
+            </div>
+            <span class="sp-error" id="sp-tracer-error" role="status"></span>
+          </div>
+        </div>
+
+        <div class="sp-row">
+          <span class="sp-row-label"><span data-help="#sp-help-mode">Mode</span></span>
+          <span class="sp-choice" role="group" aria-label="Mode">
+            <button type="button" data-mode="trace" aria-pressed="true">Trace</button>
+            <button type="button" data-mode="animate" aria-pressed="false">Animate</button>
+          </span>
+        </div>
+        <div class="sp-row">
+          <label class="sp-field"><span class="sp-row-label"><span data-help="How many steps of the curve Trace mode draws for each frame on the screen. Slow it down to watch the circles roll; speed it up to see the whole curve sooner.">Drawing speed</span></span>
+            <input type="range" id="sp-draw-speed" min="0" max="1" step="0.001">
+            <output id="sp-draw-speed-out" for="sp-draw-speed"></output>
+          </label>
+        </div>
+        <div class="sp-row">
+          <span class="sp-row-label">Show</span>
+          <label class="sp-field"><input type="checkbox" id="sp-show-circles"> Circles</label>
+          <label class="sp-field"><input type="checkbox" id="sp-show-radius"> Pen's arm</label>
+          <label class="sp-field"><input type="checkbox" id="sp-show-centers"> <span data-help="The lines from the center of each circle to the center of the next. Each one turns at the speed set for its circle, as seen from the circle before it.">Center lines</span></label>
+        </div>
+      </section>
+
+      <details class="sp-box" id="sp-style-box">
+        <summary>Style</summary>
+        <div class="sp-row">
+          <span class="sp-row-label"><span data-help="#sp-help-stroke">Stroke</span></span>
+          <span class="sp-choice" role="group" aria-label="Stroke">
+            <button type="button" data-stroke="ribbon" aria-pressed="true">Ribbon</button>
+            <button type="button" data-stroke="dots" aria-pressed="false">Dots</button>
+          </span>
+        </div>
+        <div class="sp-formula-row">
+          <span class="sp-field"><span data-help="#sp-help-width">Width</span></span>
+          <div class="sp-formula">
+            <input type="text" id="sp-width" spellcheck="false" autocomplete="off" aria-label="Width formula">
+            <span class="sp-error" id="sp-width-error" role="status"></span>
+          </div>
+        </div>
+        <div class="sp-row">
+          <span class="sp-row-label"><span data-help="#sp-help-color">Color</span></span>
+          <span class="sp-choice" role="group" aria-label="Color channels">
+            <button type="button" data-color-mode="hsb" aria-pressed="true">HSB</button>
+            <button type="button" data-color-mode="rgb" aria-pressed="false">RGB</button>
+          </span>
+        </div>
+        <div class="sp-formula-row">
+          <span class="sp-field"><span id="sp-channel-1-label">Hue</span></span>
+          <div class="sp-formula">
+            <input type="text" id="sp-channel-1" spellcheck="false" autocomplete="off" aria-labelledby="sp-channel-1-label">
+            <span class="sp-error" id="sp-channel-1-error" role="status"></span>
+          </div>
+        </div>
+        <div class="sp-formula-row">
+          <span class="sp-field"><span id="sp-channel-2-label">Saturation</span></span>
+          <div class="sp-formula">
+            <input type="text" id="sp-channel-2" spellcheck="false" autocomplete="off" aria-labelledby="sp-channel-2-label">
+            <span class="sp-error" id="sp-channel-2-error" role="status"></span>
+          </div>
+        </div>
+        <div class="sp-formula-row">
+          <span class="sp-field"><span id="sp-channel-3-label">Brightness</span></span>
+          <div class="sp-formula">
+            <input type="text" id="sp-channel-3" spellcheck="false" autocomplete="off" aria-labelledby="sp-channel-3-label">
+            <span class="sp-error" id="sp-channel-3-error" role="status"></span>
+          </div>
+        </div>
+        <div class="sp-formula-row">
+          <span class="sp-field"><span data-help="How opaque the stroke is, from 0 (invisible) to 1 (opaque). Where the curve crosses itself, see-through strokes build up.">Opacity</span></span>
+          <div class="sp-formula">
+            <input type="text" id="sp-alpha" spellcheck="false" autocomplete="off" aria-label="Opacity formula">
+            <span class="sp-error" id="sp-alpha-error" role="status"></span>
+          </div>
+        </div>
+        <p class="sp-status"><span data-help="#sp-help-variables">What can a formula use?</span></p>
+      </details>
+
+      <details class="sp-box" id="sp-animation-box">
+        <summary>Animation</summary>
+        <div class="sp-row">
+          <label class="sp-field"><span class="sp-row-label"><span data-help="How many frames the animation has before it repeats. The variable frame goes from 0 to 1 over them, so a formula of frame changes smoothly through the loop and comes back to where it started.">Frames per loop</span></span>
+            <input type="text" id="sp-frames" inputmode="numeric" style="width: 4.5rem" aria-label="Frames per loop">
+          </label>
+        </div>
+        <div class="sp-row">
+          <label class="sp-field"><span class="sp-row-label"><span data-help="How many frames Animate mode shows each second, and the frame rate of recorded videos. A loop lasts the frames per loop divided by this; the app's standard was 30 frames per second.">Frames per second</span></span>
+            <input type="range" id="sp-fps" min="5" max="60" step="1">
+            <output id="sp-fps-out" for="sp-fps"></output>
+          </label>
+        </div>
+        <div class="sp-row">
+          <label class="sp-field"><input type="checkbox" id="sp-keep-frames"> <span data-help="Draws each frame of Animate mode over the ones before it instead of on a clear canvas, so moving curves leave trails.">Keep previous frames</span></label>
+        </div>
+      </details>
+
+      <details class="sp-box" id="sp-canvas-box">
+        <summary>Canvas</summary>
+        <div class="sp-row">
+          <label class="sp-field"><span class="sp-row-label"><span data-help="The size of saved pictures and recorded videos, in pixels, and the shape of the canvas.">Picture size</span></span>
+            <select id="sp-size">
+              <option value="1080x1080">1080 × 1080 (square)</option>
+              <option value="1080x1350">1080 × 1350 (portrait, 4:5)</option>
+              <option value="1080x1920">1080 × 1920 (tall, 9:16)</option>
+              <option value="1920x1080">1920 × 1080 (wide, 16:9)</option>
+              <option value="540x540">540 × 540 (small square)</option>
+            </select>
+          </label>
+        </div>
+        <div class="sp-row">
+          <label class="sp-field"><span class="sp-row-label"><span data-help="At zoom 1, the largest possible reach of the circles and the pen just touches the nearest edge of the canvas. The standard zoom is 0.95.">Zoom</span></span>
+            <input type="range" id="sp-zoom" min="0.5" max="2" step="0.01">
+            <output id="sp-zoom-out" for="sp-zoom"></output>
+          </label>
+        </div>
+        <div class="sp-row">
+          <label class="sp-field"><span class="sp-row-label"><span data-help="Where the center of the circles is on the canvas, as a fraction of its width from the left edge. The standard is 0.5, the middle.">Center x</span></span>
+            <input type="range" id="sp-center-x" min="0" max="1" step="0.01">
+            <output id="sp-center-x-out" for="sp-center-x"></output>
+          </label>
+        </div>
+        <div class="sp-row">
+          <label class="sp-field"><span class="sp-row-label"><span data-help="Where the center of the circles is on the canvas, as a fraction of its height from the top edge. The standard is 0.5, the middle.">Center y</span></span>
+            <input type="range" id="sp-center-y" min="0" max="1" step="0.01">
+            <output id="sp-center-y-out" for="sp-center-y"></output>
+          </label>
+        </div>
+        <div class="sp-formula-row">
+          <span class="sp-field"><span data-help="Turns the whole picture, in turns (0.25 is a quarter turn clockwise). It can be a formula of frame, such as frame/4, to spin an animation a quarter turn per loop. At 0, circle 0's starting point is at the bottom.">Rotation</span></span>
+          <div class="sp-formula">
+            <input type="text" id="sp-rotation" spellcheck="false" autocomplete="off" aria-label="Rotation formula, in turns">
+            <span class="sp-error" id="sp-rotation-error" role="status"></span>
+          </div>
+        </div>
+        <div class="sp-row">
+          <label class="sp-field"><span class="sp-row-label">Background</span>
+            <input type="color" id="sp-background" style="width: 3rem; height: 1.8rem; padding: 0; border: none; background: none">
+          </label>
+        </div>
+      </details>
+    </div>
+
+    <div class="sp-stage sp-panel" id="sp-stage">
+      <div class="sp-canvases" id="sp-canvases">
+        <canvas id="sp-drawing" role="img" aria-label="The curve traced by the pen on the last rolling circle"></canvas>
+        <canvas id="sp-overlay" aria-hidden="true"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div id="sp-help-popup" class="sp-help-popup" role="note" hidden></div>
+
+  <template id="sp-help-pen">
+    <p>Where the pen sits on the last circle, as a multiple of its radius:</p>
+    <ul>
+      <li>1 puts it on the edge.</li>
+      <li>0 puts it at the center.</li>
+      <li>More than 1 puts it outside the circle, as if on an arm fixed to it.</li>
+    </ul>
+    <p>It can be a formula of <code>frame</code> (see Animation).</p>
+  </template>
+  <template id="sp-help-radius">
+    <p>The radius of each circle, a whole number other than 0.</p>
+    <ul>
+      <li>Circle 0 stays fixed at the center of the canvas.</li>
+      <li>Each later circle rolls around the inside of the circle before it, or around its outside when the two radii have opposite signs.</li>
+      <li>Neighboring circles can't have the same radius.</li>
+    </ul>
+    <p>In a box, press ↑ or ↓ to change the number by 1.</p>
+  </template>
+  <template id="sp-help-speed">
+    <p>How fast each circle goes around the circle before it: the number of radians per unit of time that the line between their centers turns, as seen by someone riding on the circle before it.</p>
+    <p>
+      A negative speed goes the other way.
+      Speeds are whole numbers other than 0, so that the curve closes.
+    </p>
+  </template>
+  <template id="sp-help-offset">
+    <p>
+      Turns where each circle starts around the circle before it, in turns: 0.25 is a quarter turn.
+      For the last circle, it also turns where the pen starts on it.
+    </p>
+    <p>
+      An offset can be a formula of <code>frame</code>, which goes from 0 to 1 over each loop of frames.
+      For example, <code>frame</code> moves a circle's start once around the circle before it during each loop, which is how the animations move.
+    </p>
+  </template>
+  <template id="sp-help-mode">
+    <ul>
+      <li>
+        <strong>Trace</strong> draws the curve gradually, as the pen would.
+        It stops when the curve closes, unless a formula uses <code>frame</code> or <code>random</code>, which change the curve as it is drawn.
+      </li>
+      <li><strong>Animate</strong> draws the whole curve in every frame, so formulas of <code>frame</code> (such as the offsets) make it move, and it loops.</li>
+    </ul>
+  </template>
+  <template id="sp-help-stroke">
+    <ul>
+      <li><strong>Ribbon</strong> draws a band along the curve, as wide as the width formula says at each point.</li>
+      <li><strong>Dots</strong> draws dots at equal steps of time along the curve, so they spread apart where the pen moves fast.</li>
+    </ul>
+  </template>
+  <template id="sp-help-width">
+    <p>
+      The width of the ribbon or the dots: at 1, it is 2% of the reach of the circles and the pen.
+      It can be a formula, such as <code>0.2 + 3*speed</code> for a stroke that is wide where the pen moves fast.
+    </p>
+  </template>
+  <template id="sp-help-color">
+    <p>Each channel is a number from 0 to 1, or a formula.</p>
+    <ul>
+      <li><strong>HSB:</strong> hue, saturation, and brightness.
+        <ul>
+          <li>Hue: 0 is red, 1/3 green, 2/3 blue, and 1 red again, so it wraps around.</li>
+          <li>Saturation: 0 is white or gray, and 1 is the full color.</li>
+          <li>Brightness: 0 is black, and 1 is the brightest.</li>
+        </ul>
+      </li>
+      <li><strong>RGB:</strong> red, green, and blue.</li>
+    </ul>
+  </template>
+  <template id="sp-help-variables">
+    <p>Formulas for the width, the color, and the opacity can use these values of the pen at each step (short names in parentheses):</p>
+    <ul>
+      <li><strong><code>speed</code></strong> (<code>s</code>): from 0 to 1, its largest.</li>
+      <li><strong><code>direction</code></strong> (<code>d</code>): the direction it moves, in turns, from −0.5 to 0.5.</li>
+      <li><strong><code>acceleration</code></strong> (<code>a</code>): from 0 to 1.</li>
+      <li><strong><code>accelerationDirection</code></strong>: in turns.</li>
+      <li><strong><code>radius</code></strong> (<code>r</code>): its distance from the center, from 0 to about 1.</li>
+      <li><strong><code>polarAngle</code></strong> (<code>theta</code>): its angle around the center, in turns.</li>
+      <li><strong><code>curvature</code></strong> (<code>c</code>): <code>acceleration</code> divided by <code>speed</code>, large where the curve turns sharply.</li>
+      <li><strong><code>time</code></strong> (<code>t</code>): how far along the curve the pen is, from 0 to 1.</li>
+      <li><strong><code>frame</code></strong> (<code>f</code>): how far along the loop of frames, from 0 to 1.</li>
+      <li><strong><code>random</code></strong> (<code>rand</code>): a new random number from 0 to 1 at each step.</li>
+    </ul>
+    <p>The offsets, the pen, and the rotation can use only <code>frame</code>.</p>
+    <p>Formulas can use <code>+ − * / ^</code>, <code>%</code> (remainder), parentheses, <code>pi</code>, <code>e</code>, the usual functions (<code>sin</code>, <code>cos</code>, <code>sqrt</code>, <code>abs</code>, <code>exp</code>, <code>log</code>, <code>floor</code>, <code>min</code>, <code>max</code>, …), and these:</p>
+    <ul>
+      <li><strong><code>ncos(x)</code></strong>, <strong><code>nsin(x)</code></strong>: a cosine or sine that runs from 0 to 1 and repeats each time <code>x</code> grows by 1.</li>
+      <li><strong><code>steps(x, n)</code></strong>: rises from 0 to 1 in <code>n</code> equal steps as <code>x</code> goes from 0 to 1.</li>
+      <li><strong><code>square(x, n)</code></strong>: switches between 0 and 1, <code>n</code> times each as <code>x</code> goes from 0 to 1.</li>
+      <li><strong><code>round(x)</code></strong>: the nearest whole number.</li>
+    </ul>
+  </template>
+
+  <h2 id="how-it-works">How it works</h2>
+  <p>
+    Circle 0 stays fixed, centered at the origin, and each circle \(n\) rolls without slipping around circle \(n - 1\).
+    So the distance between their centers is \(r_{n-1} - r_n\): circle \(n\) rolls inside circle \(n - 1\) when their radii have the same sign, and outside it when their radii have opposite signs.
+  </p>
+  <p>
+    The speed \(v_n\) of circle \(n\) is how fast the line from center \(n - 1\) to center \(n\) turns, as seen from circle \(n - 1\), which may be turning itself.
+    Seen from the page, that line turns at the angular velocity \(\theta_n\), and circle \(n\) spins at the angular velocity \(\varphi_n\), where \(\varphi_0 = 0\) and
+    $$
+      \theta_n = \varphi_{n-1} + v_n,
+      \qquad
+      \varphi_n = \varphi_{n-1} + v_n \left( 1 - \frac{r_{n-1}}{r_n} \right).
+    $$
+    The second formula is the rule of rolling without slipping: as the line between the centers turns through an angle \(\psi\) on circle \(n - 1\), the two circles touch along arcs of the same length, so circle \(n\) turns by \(\psi (1 - r_{n-1} / r_n)\) relative to circle \(n - 1\).
+  </p>
+  <p>
+    The pen sits at the distance \(k r_N\) from the center of the last circle \(N\).
+    Adding up the arms from center to center and then to the pen gives the curve.
+    For the circles above, the pen is at
+  </p>
+  <div class="sp-equations" id="sp-equations"></div>
+  <p id="sp-period-text"></p>
+  <p>
+    Each offset \(\alpha_n\) rotates circle \(n\)'s start by \(2\pi\alpha_n\).
+    The radii and the speeds are whole numbers, so every angular velocity is a fraction.
+    The curve closes after the time \(T = 2\pi / g\), where \(g\) is the largest number that divides every angular velocity in the equations a whole number of times.
+  </p>
+
+  <h2 id="saving-and-sharing">Saving and sharing</h2>
+  <p>
+    "Save picture" saves the canvas, with the circles if they are shown, as a PNG image at the picture size set under Canvas.
+    "Record video" starts the drawing over and records one loop of frames in Animate mode, or one trip around the curve in Trace mode, as a video file.
+    The address of this page holds the picture's settings, so copying it shares the drawing.
+    Your settings are also remembered in this browser for your next visit.
+  </p>
+
+  <h2 id="about">About Spyrotechnics</h2>
+  <p>
+    Spyrotechnics began as a desktop app, written in Java, for making these drawings and animations.
+    This page brings its drawing to the browser: its circles, its rule for rolling, its formulas for the stroke, and its looping animations.
+  </p>
+</div>
+
+<script src="/assets/ts/out/spyrotechnics.js" type="module"></script>
