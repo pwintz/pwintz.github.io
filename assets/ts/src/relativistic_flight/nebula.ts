@@ -153,6 +153,10 @@ export function blur(grid: Float32Array, w: number, h: number, radius: number): 
  *  shades from one color into the next instead of breaking into patches of single colors. */
 const COLOR_BLEND = 250;
 
+/** How brightly the faint haze glows in the cavities of a NebulaCloud that the cool glow leaves
+ *  empty, as a fraction of the glow. */
+const HAZE = 0.35;
+
 /** How far a NebulaCloud looks toward its central star cluster to decide whether a point on a cloud
  *  faces the cluster (lit) or faces away (in shadow). */
 const LIGHT_REACH = 220;
@@ -187,6 +191,25 @@ interface DetailLevel {
   value: Float32Array;
 }
 
+/**
+ * How much of each of the GAS_KINDS kinds of gas mixed into a NebulaCloud's cool glow there is, over
+ * the cloud, on a grid with texels `texel` world units across: `GAS_KINDS` values per texel. Each
+ * is from 0 to 2, and 1 on average, and each kind is spread out on its own, so the kinds overlap in
+ * different proportions from place to place.
+ */
+export interface GasMix {
+  w: number;
+  h: number;
+  texel: number;
+  data: Float32Array;
+}
+
+/** The number of kinds of gas in a NebulaCloud's GasMix. */
+export const GAS_KINDS = 4;
+/** Texel size, in world units, of a cloud's GasMix. The proportions change over hundreds of units,
+ *  so a coarse grid holds them. */
+const MIX_TEXEL = 64;
+
 /** Side, in texels, and texel size, in world units, of the finest level of a cloud's fine detail. */
 const DETAIL_SIZE = 256;
 const DETAIL_TEXEL = 4;
@@ -202,6 +225,7 @@ const DETAIL_TEXEL = 4;
 export class NebulaCloud {
   readonly levels: CloudLevel[] = [];
   private readonly detail: DetailLevel[] = [];
+  readonly mix: GasMix;
 
   /**
    * Makes the cloud over `bounds`, with texels `texel` units across. The gas is brightest over
@@ -284,10 +308,12 @@ export class NebulaCloud {
         const lane = smoothstep(0.55, 0.78, dust[n]);
         const body = 0.5 * c ** 1.5 + 0.3 * rim * Math.sqrt(c) + 0.4 * wisps[n] * (0.2 + c);
         warm[n] = envelope * body * (0.25 + 1.3 * lit * lit) * (1 - 0.85 * lane);
-        // The cool glow fills some of the cavities, fading where the clouds cover them.
+        // The cool glow fills most of the cavities, fading where the clouds cover them, and a faint
+        // haze (HAZE) fills the rest, so few patches of the nebula are empty.
         // Within it, brighter knots and veils and fine filaments, between darker gaps.
         const veil = 0.15 + 1.1 * smoothstep(0.35, 0.85, veils[n]) ** 2 + 0.6 * wisps[n];
-        cool[n] = envelope * 0.85 * (1 - c) ** 1.5 * smoothstep(0.4, 0.75, cavities[n]) * veil * (1 - 0.6 * lane);
+        const filled = HAZE + (1 - HAZE) * smoothstep(0.25, 0.6, cavities[n]);
+        cool[n] = envelope * 0.85 * (1 - c) ** 1.5 * filled * veil * (1 - 0.6 * lane);
         // The lit sides are gold, and the rest of the clouds range from orange to a dim red-brown.
         warmTone[n] = Math.min(1, 0.6 * smoothstep(0.25, 0.75, warmHue[n]) + 0.6 * (1 - lit));
         // The glow turns green toward the edges of its cavities.
@@ -338,6 +364,39 @@ export class NebulaCloud {
     while (this.detail[this.detail.length - 1].w > 4) {
       const prev = this.detail[this.detail.length - 1];
       this.detail.push({ w: prev.w / 2, texel: prev.texel * 2, value: halve(prev.value, prev.w, prev.w) });
+    }
+    // The kinds of gas, each spread out by its own noise. They have their own random numbers, so the
+    // rest of the cloud is the same as without them.
+    const mixRandom = seededRandom(seed + 2);
+    const mw = Math.ceil((bounds.maxX - bounds.minX) / MIX_TEXEL);
+    const mh = Math.ceil((bounds.maxY - bounds.minY) / MIX_TEXEL);
+    const data = new Float32Array(mw * mh * GAS_KINDS);
+    for (let kind = 0; kind < GAS_KINDS; kind++) {
+      const amount = fractalNoise(mw, mh, [2400, 1200, 600, 300].map(u => u / MIX_TEXEL), 0.6, mixRandom);
+      // Centered on the noise's own average, so each kind is 1 on average.
+      let mean = 0;
+      for (let n = 0; n < mw * mh; n++) mean += amount[n] / (mw * mh);
+      for (let n = 0; n < mw * mh; n++) data[n * GAS_KINDS + kind] = 2 * smoothstep(mean - 0.2, mean + 0.2, amount[n]);
+    }
+    this.mix = { w: mw, h: mh, texel: MIX_TEXEL, data };
+  }
+
+  /** How much of each kind of gas there is at (x, y) (see GasMix), blended between the texels
+   *  around it, into out. Outside the grid, the nearest texels are used. */
+  sampleMix(x: number, y: number, out: number[]): void {
+    const { w, h, texel, data } = this.mix;
+    const u = Math.min(w - 1, Math.max(0, (x - this.bounds.minX) / texel - 0.5));
+    const v = Math.min(h - 1, Math.max(0, (y - this.bounds.minY) / texel - 0.5));
+    const i = Math.min(w - 2, Math.floor(u));
+    const j = Math.min(h - 2, Math.floor(v));
+    const fu = u - i;
+    const fv = v - j;
+    const k = (j * w + i) * GAS_KINDS;
+    const k2 = k + w * GAS_KINDS;
+    for (let c = 0; c < GAS_KINDS; c++) {
+      const top = data[k + c] + (data[k + GAS_KINDS + c] - data[k + c]) * fu;
+      const bottom = data[k2 + c] + (data[k2 + GAS_KINDS + c] - data[k2 + c]) * fu;
+      out[c] = top + (bottom - top) * fv;
     }
   }
 
@@ -488,6 +547,17 @@ export class AmbientFlow {
     }
   }
 
+  /** The currents' angular frequency, 2π/period. */
+  get rate(): number {
+    return (2 * Math.PI) / this.period;
+  }
+
+  /** The velocity of the gas at (x, y), with ca and sb as in `driftAt`: the rate of change of the
+   *  drift, rate·(−sb·A(x) + ca·B(x)). Written into out. */
+  velocityAt(x: number, y: number, ca: number, sb: number, out: { x: number; y: number }): void {
+    this.driftAt(x, y, -this.rate * sb, this.rate * ca, out);
+  }
+
   /** How far the gas at (x, y) has drifted from its resting place at time t: written into out. */
   drift(x: number, y: number, t: number, out: { x: number; y: number }): void {
     const phase = (2 * Math.PI * t) / this.period;
@@ -567,6 +637,122 @@ export function vortexSpin(v: Vortex): number {
 }
 
 /**
+ * The velocity, in world units per second, of the gas that a nebula's eddies move, on a grid with a
+ * point at the center of each cell. Adding up every eddy at every pixel would take too long, so the
+ * velocity is worked out here once a frame (see `update`) and then looked up (see `sample`). The grid
+ * is split into square tiles WAKE_TILE cells across, and a tile is marked in `dirty` when its values
+ * change, so that a copy of the grid (such as a texture on the GPU) can update only those tiles.
+ */
+export class WakeMotion {
+  readonly w: number;
+  readonly h: number;
+  readonly vx: Float32Array;
+  readonly vy: Float32Array;
+  readonly tilesW: number;
+  readonly tilesH: number;
+  readonly dirty: Uint8Array;
+  /** The tiles that may hold velocities other than 0. */
+  private readonly used: Uint8Array;
+  /** Scratch space for `update`. */
+  private columnFactor = new Float64Array(0);
+
+  constructor(readonly bounds: Bounds, readonly cell: number) {
+    this.w = Math.ceil((bounds.maxX - bounds.minX) / cell);
+    this.h = Math.ceil((bounds.maxY - bounds.minY) / cell);
+    this.vx = new Float32Array(this.w * this.h);
+    this.vy = new Float32Array(this.w * this.h);
+    this.tilesW = Math.ceil(this.w / WAKE_TILE);
+    this.tilesH = Math.ceil(this.h / WAKE_TILE);
+    this.dirty = new Uint8Array(this.tilesW * this.tilesH).fill(1);
+    this.used = new Uint8Array(this.tilesW * this.tilesH);
+  }
+
+  /**
+   * Works out the velocity of the gas from the eddies, as NebulaWake.velocity does at each grid
+   * point. An eddy whose gas moves at most `minSpeed` is left out: its gas is too slow to matter.
+   */
+  update(vortices: readonly Vortex[], minSpeed = 0): void {
+    const { w, tilesW } = this;
+    for (let t = 0; t < this.used.length; t++) {
+      if (!this.used[t]) continue;
+      const ti = t % tilesW;
+      const tj = (t - ti) / tilesW;
+      const i1 = Math.min(w, (ti + 1) * WAKE_TILE);
+      const j1 = Math.min(this.h, (tj + 1) * WAKE_TILE);
+      for (let j = tj * WAKE_TILE; j < j1; j++) {
+        this.vx.fill(0, j * w + ti * WAKE_TILE, j * w + i1);
+        this.vy.fill(0, j * w + ti * WAKE_TILE, j * w + i1);
+      }
+      this.used[t] = 0;
+      this.dirty[t] = 1;
+    }
+    for (const v of vortices) {
+      const s = vortexSigma(v);
+      const spin = vortexSpin(v);
+      // The gas moves fastest at s/√2 from the center, at spin·s·e^(−1/2)/√2.
+      if (Math.abs(spin) * s * 0.4289 <= minSpeed) continue;
+      const reach = 3 * s;
+      const i0 = Math.max(0, Math.floor((v.x - reach - this.bounds.minX) / this.cell));
+      const i1 = Math.min(w - 1, Math.floor((v.x + reach - this.bounds.minX) / this.cell));
+      const j0 = Math.max(0, Math.floor((v.y - reach - this.bounds.minY) / this.cell));
+      const j1 = Math.min(this.h - 1, Math.floor((v.y + reach - this.bounds.minY) / this.cell));
+      if (i1 < i0 || j1 < j0) continue;
+      for (let tj = Math.floor(j0 / WAKE_TILE); tj <= Math.floor(j1 / WAKE_TILE); tj++) {
+        for (let ti = Math.floor(i0 / WAKE_TILE); ti <= Math.floor(i1 / WAKE_TILE); ti++) {
+          this.used[tj * tilesW + ti] = 1;
+          this.dirty[tj * tilesW + ti] = 1;
+        }
+      }
+      const s2 = s * s;
+      // exp(−(rx² + ry²)/s²) = exp(−rx²/s²)·exp(−ry²/s²), so the columns' factors are worked out
+      // once and each row's once, rather than an exponential at every grid point.
+      const n = i1 - i0 + 1;
+      if (this.columnFactor.length < n) this.columnFactor = new Float64Array(n);
+      const ex = this.columnFactor;
+      for (let i = i0; i <= i1; i++) {
+        const rx = this.bounds.minX + (i + 0.5) * this.cell - v.x;
+        ex[i - i0] = Math.exp(-(rx * rx) / s2);
+      }
+      for (let j = j0; j <= j1; j++) {
+        const ry = this.bounds.minY + (j + 0.5) * this.cell - v.y;
+        const ry2 = (ry * ry) / s2;
+        if (ry2 > 9) continue;
+        const fy = spin * Math.exp(-ry2);
+        for (let i = i0; i <= i1; i++) {
+          const rx = this.bounds.minX + (i + 0.5) * this.cell - v.x;
+          if ((rx * rx) / s2 + ry2 > 9) continue;
+          const f = fy * ex[i - i0];
+          this.vx[j * w + i] -= f * ry;
+          this.vy[j * w + i] += f * rx;
+        }
+      }
+    }
+  }
+
+  /** The velocity at (x, y), blended between the grid points around it, into out; outside the
+   *  grid, 0. */
+  sample(x: number, y: number, out: { x: number; y: number }): void {
+    out.x = 0;
+    out.y = 0;
+    const u = (x - this.bounds.minX) / this.cell - 0.5;
+    const v = (y - this.bounds.minY) / this.cell - 0.5;
+    if (!(u >= 0 && v >= 0 && u < this.w - 1 && v < this.h - 1)) return;
+    const i = Math.floor(u);
+    const j = Math.floor(v);
+    const fu = u - i;
+    const fv = v - j;
+    const k = j * this.w + i;
+    const k2 = k + this.w;
+    const w00 = (1 - fu) * (1 - fv);
+    const w10 = fu * (1 - fv);
+    const w01 = (1 - fu) * fv;
+    const w11 = fu * fv;
+    out.x = w00 * this.vx[k] + w10 * this.vx[k + 1] + w01 * this.vx[k2] + w11 * this.vx[k2 + 1];
+    out.y = w00 * this.vy[k] + w10 * this.vy[k + 1] + w01 * this.vy[k2] + w11 * this.vy[k2 + 1];
+  }
+}
+
+/**
  * The wake that ships stir up in a nebula. It holds, on a grid, how far the gas has been carried
  * from where it was (D), and how brightly the gas glows from being disturbed. Eddies left behind a
  * ship turn the gas around their centers, carrying both along, so the wake curls into spirals. The
@@ -589,7 +775,13 @@ export class NebulaWake {
    *  stay put and the scale they are divided by grows. */
   private glowScale = 1;
 
+  /** The velocity of the gas the eddies move, on the same grid (see `updateMotion`). It changes
+   *  over an eddy's core as finely as the gas the eddy turns, so a coarser grid would show blocky
+   *  shifts of color. */
+  readonly motion: WakeMotion;
+
   constructor(readonly bounds: Bounds, readonly cell: number, readonly glowLife: number, readonly maxVortices = 240) {
+    this.motion = new WakeMotion(bounds, cell);
     this.w = Math.ceil((bounds.maxX - bounds.minX) / cell);
     this.h = Math.ceil((bounds.maxY - bounds.minY) / cell);
     this.dx = new Float32Array(this.w * this.h);
@@ -607,6 +799,7 @@ export class NebulaWake {
     this.glowScale = 1;
     this.vortices = [];
     this.dirty.fill(1);
+    this.motion.update(this.vortices);
   }
 
   /** Marks the tiles that hold cells i0…i1 across and j0…j1 down as changed. */
@@ -705,6 +898,12 @@ export class NebulaWake {
     this.vortices.push({ x: px, y: py, sigma0: sigma, turn: (forward < 0 ? -1 : 1) * turn, age: 0, life, wait: 0 });
     // Too many eddies at once take too long to work out: the oldest, which are the weakest, go first.
     if (this.vortices.length > this.maxVortices) this.vortices.splice(0, this.vortices.length - this.maxVortices);
+  }
+
+  /** Works out `motion` from the eddies as they are now, leaving out those whose gas moves at most
+   *  `minSpeed`. */
+  updateMotion(minSpeed = 0): void {
+    this.motion.update(this.vortices, minSpeed);
   }
 
   /** Velocity of the gas at (x, y) from the eddies, except eddy `skip`, into out. */

@@ -173,3 +173,91 @@ test("vortexSpin is strongest at birth and stops at the end of the eddy's life",
   v.age = 4;
   assert.equal(vortexSpin(v), 0);
 });
+
+test("AmbientFlow.velocityAt is the rate of change of the drift", () => {
+  const flow = new AmbientFlow(bounds, 100, 90, 40);
+  const t = 7;
+  const h = 1e-4;
+  const a = { x: 0, y: 0 };
+  const b = { x: 0, y: 0 };
+  flow.drift(300, -200, t - h, a);
+  flow.drift(300, -200, t + h, b);
+  const phase = (2 * Math.PI * t) / 40;
+  const v = { x: 0, y: 0 };
+  flow.velocityAt(300, -200, 90 * Math.cos(phase), 90 * Math.sin(phase), v);
+  assertClose(v.x, (b.x - a.x) / (2 * h), 1e-4);
+  assertClose(v.y, (b.y - a.y) / (2 * h), 1e-4);
+  assert.ok(Math.hypot(v.x, v.y) > 0, "the gas moves");
+});
+
+test("NebulaWake.motion holds the eddies' velocity at its grid points and clears when they die", () => {
+  const wake = new NebulaWake(bounds, 10, 2);
+  wake.shed(0, 0, 1, 0, 1, 20, 40, 3, 1);
+  wake.shed(200, 0, 1, 0, -1, 20, 40, 3, 1);
+  wake.updateMotion();
+  const motion = wake.motion;
+  const got = { x: 0, y: 0 };
+  const want = { x: 0, y: 0 };
+  let fastest = 0;
+  // At grid points (cell centers) the grid matches NebulaWake.velocity.
+  const i0 = Math.floor((-200 - bounds.minX) / motion.cell);
+  const j0 = Math.floor((-200 - bounds.minY) / motion.cell);
+  for (let i = i0; i < i0 + 500 / motion.cell; i++) {
+    for (let j = j0; j < j0 + 400 / motion.cell; j++) {
+      const x = bounds.minX + (i + 0.5) * motion.cell;
+      const y = bounds.minY + (j + 0.5) * motion.cell;
+      motion.sample(x, y, got);
+      wake.velocity(x, y, want);
+      assertClose(got.x, want.x, 1e-3);
+      assertClose(got.y, want.y, 1e-3);
+      fastest = Math.max(fastest, Math.hypot(want.x, want.y));
+    }
+  }
+  assert.ok(fastest > 1, `the eddies move the gas: ${fastest}`);
+  // Between grid points the velocity is close to the eddies' too.
+  motion.sample(13, 27, got);
+  wake.velocity(13, 27, want);
+  assert.ok(Math.hypot(got.x - want.x, got.y - want.y) < 0.15 * fastest);
+  // The changed tiles are marked.
+  assert.ok(motion.dirty.some(d => d === 1));
+  motion.dirty.fill(0);
+  // An eddy too slow to matter is left out.
+  wake.updateMotion(1e9);
+  motion.sample(0, 20, got);
+  assert.equal(Math.hypot(got.x, got.y), 0);
+  assert.ok(motion.dirty.some(d => d === 1), "the tiles cleared are marked");
+  wake.updateMotion();
+  for (let i = 0; i < 40; i++) wake.advance(0.05);
+  wake.updateMotion();
+  motion.sample(0, 20, got);
+  assert.equal(Math.hypot(got.x, got.y), 0, "once the eddies die, the gas is still");
+});
+
+test("NebulaCloud mixes kinds of gas that each vary over the cloud on their own", () => {
+  const core = { minX: -500, minY: -500, maxX: 500, maxY: 500 };
+  const cloud = new NebulaCloud(bounds, 20, core, 1500);
+  const out = [0, 0, 0, 0];
+  const sums = [0, 0, 0, 0];
+  const lows = [0, 0, 0, 0];
+  const highs = [0, 0, 0, 0];
+  let count = 0;
+  let differ = 0;
+  for (let x = -1900; x <= 1900; x += 100) {
+    for (let y = -1900; y <= 1900; y += 100) {
+      cloud.sampleMix(x, y, out);
+      for (let k = 0; k < 4; k++) {
+        assert.ok(out[k] >= 0 && out[k] <= 2, `amount ${out[k]}`);
+        sums[k] += out[k];
+        if (out[k] < 0.5) lows[k]++;
+        if (out[k] > 1.5) highs[k]++;
+      }
+      if (Math.abs(out[0] - out[1]) > 0.8) differ++;
+      count++;
+    }
+  }
+  for (let k = 0; k < 4; k++) {
+    assert.ok(Math.abs(sums[k] / count - 1) < 0.35, `kind ${k} averages about 1: ${sums[k] / count}`);
+    assert.ok(lows[k] > 0 && highs[k] > 0, `kind ${k} is scarce in some places and plentiful in others`);
+  }
+  assert.ok(differ > count / 20, "the kinds are spread out differently");
+});

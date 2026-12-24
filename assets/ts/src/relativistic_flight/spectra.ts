@@ -178,12 +178,17 @@ export class SpectrumTable {
   /** Row by row, r, g, b, brightness for each D. */
   readonly data: Float32Array;
 
+  /** `references`, where given for a row, is a spectrum that the row's light is drawn on top of, such
+   *  as lines that can barely be seen at rest on top of a glow: the row's brightness is compared
+   *  with the reference's brightness at rest, and limited as if it were part of the reference, as
+   *  lines on top of the reference's continuous glow. */
   constructor(readonly rows: Spectrum[], readonly logMin: number, readonly logMax: number, readonly size: number,
-              readonly glowLimit: number, readonly maxBrightness: number) {
+              readonly glowLimit: number, readonly maxBrightness: number, references: (Spectrum | undefined)[] = []) {
     this.data = new Float32Array(rows.length * size * 4);
     rows.forEach((spectrum, row) => {
-      const rest = observedXYZ(spectrum, 1)[1];
-      const glowOnly = { lines: [], continua: spectrum.continua };
+      const base = references[row] ?? spectrum;
+      const rest = observedXYZ(base, 1)[1];
+      const glowOnly = { lines: [], continua: base.continua };
       for (let i = 0; i < size; i++) {
         const D = 10 ** (logMin + ((logMax - logMin) * i) / (size - 1));
         const xyz = observedXYZ(spectrum, D);

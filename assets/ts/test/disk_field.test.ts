@@ -157,3 +157,34 @@ test("stirStepScale stirs small disks less often, within limits", () => {
   assert.equal(stirStepScale(10, 300, 8), 8);
   assert.equal(stirStepScale(0, 300, 8), 8);
 });
+
+test("swirl carries gas past the edge of the disk, keeping the total", () => {
+  // A grid reaching past a disk whose gas ends sharply at r = 6.
+  const f = new DiskField(3, 9, 120, 720);
+  for (let i = 0; i < f.nr; i++) f.base[i] = f.rowRadius(i) < 6 ? 1 : 0;
+  const total = () => {
+    let sum = 0;
+    for (let i = 0; i < f.nr; i++) {
+      for (let j = 0; j < f.nphi; j++) sum += f.rowRadius(i) * (f.base[i] + f.dens[i * f.nphi + j]);
+    }
+    return sum;
+  };
+  const before = total();
+  // An eddy on the edge, turned a quarter of the way around, takes gas from inside the edge out past it.
+  f.swirl(6, 0, zeros(120), 0.6, Math.PI / 2);
+  let outside = 0;
+  for (let i = 0; i < f.nr; i++) {
+    if (f.rowRadius(i) < 6) continue;
+    for (let j = 0; j < f.nphi; j++) outside = Math.max(outside, f.base[i] + f.dens[i * f.nphi + j]);
+  }
+  assert.ok(outside > 0.5, `gas past the edge: ${outside}`);
+  assertClose(total(), before, 1e-3 * before);
+});
+
+test("DiskField.baseAt blends the rows and is 0 outside the grid", () => {
+  const f = new DiskField(3, 8, 50, 36);
+  f.base.fill(0.5);
+  assertClose(f.baseAt(5), 0.5, 1e-9);
+  assert.equal(f.baseAt(2), 0);
+  assert.equal(f.baseAt(9), 0);
+});

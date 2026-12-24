@@ -1,10 +1,11 @@
 // Draws a nebula on the GPU with WebGL 2, one pixel at a time, with the same steps as the slower
 // drawing on the CPU in relativistic_flight.ts: each pixel is turned into a point in the rest frame,
 // carried by the gentle currents and the wake to the gas it shows, and colored by that gas's light,
-// Doppler shifted. The still cloud, the currents, and the wake are kept on the GPU as textures; only
-// the parts of the wake that change are sent again each frame.
+// Doppler shifted by the motion of both the ship and the gas. The still cloud, the currents, the wake,
+// and the velocity of the gas the wake's eddies move are kept on the GPU as textures; only the parts
+// of the wake and of that velocity that change are sent again each frame.
 
-import { AmbientFlow, NebulaCloud, NebulaWake, WAKE_TILE } from "./nebula";
+import { AmbientFlow, GAS_KINDS, NebulaCloud, NebulaWake, WAKE_TILE } from "./nebula";
 import { SpectrumTable } from "./spectra";
 
 /** One level of a texture's mipmap chain, with `channels` values per texel. */
@@ -90,11 +91,16 @@ export interface NebulaFrame {
   sb: number;
   /** Factor that turns the wake's stored glow into glow (see NebulaWake.glowFactor). */
   glowFactor: number;
-  /** Doppler shift: whether colors shift, the ship's γ, and its velocity as a fraction of c. */
+  /** Doppler shift: whether colors shift, the ship's γ, its velocity as a fraction of c, and c, in
+   *  world units per second (to turn the gas's velocity into a fraction of c). */
   doppler: boolean;
   gamma: number;
   betaX: number;
   betaY: number;
+  c: number;
+  /** The factor the eddies' velocity is scaled by for the Doppler shift (see WAKE_DOPPLER_SCALE in
+   *  relativistic_flight.ts). */
+  wakeDopplerScale: number;
   /** Wavelengths, in nm, of the warm clouds and the cool glow (each from tone 0 to tone 1), and of
    *  the glow of gas lit up by passing ships. */
   warmLambda: number[];
@@ -110,7 +116,8 @@ export interface NebulaFrame {
   warmWeight: number;
   /** For the Realistic color mode, the colors of the gas's whole spectra (see nebulaSpectra in
    *  relativistic_flight.ts): `toneRows` rows for the warm clouds' tones, as many for the cool
-   *  glow's, and one for the glow of lit-up gas. Without it, each gas glows at a single wavelength. */
+   *  glow's, one for the glow of lit-up gas, and one for the lines of each kind of gas in the cool
+   *  glow (see GasMix in nebula.ts). Without it, each gas glows at a single wavelength. */
   spectra: SpectrumTable | null;
   toneRows: number;
   maxAlpha: number;
@@ -127,6 +134,8 @@ uniform sampler2D uCloud;
 uniform sampler2D uDetail;
 uniform sampler2D uFlow;
 uniform sampler2D uWake;
+uniform sampler2D uMotion;
+uniform sampler2D uMix;
 uniform sampler2D uSpectrum;
 uniform vec2 uCanvas;
 uniform float uDpr;
@@ -139,6 +148,7 @@ uniform float uFootprint;
 uniform vec2 uCloudMin;
 uniform vec2 uCloudSpan;
 uniform float uCloudTexel;
+uniform vec2 uMixSpan;
 uniform float uDetailSpan;
 uniform float uDetailTexel;
 uniform float uDetailTop;
@@ -147,13 +157,18 @@ uniform float uFlowCell;
 uniform vec2 uFlowSize;
 uniform float uCa;
 uniform float uSb;
+uniform float uFlowRate;
 uniform vec2 uWakeMin;
 uniform float uWakeCell;
 uniform vec2 uWakeSize;
+uniform float uMotionCell;
+uniform vec2 uMotionSize;
 uniform float uGlowFactor;
 uniform float uDoppler;
 uniform float uGamma;
 uniform vec2 uBeta;
+uniform float uInvC;
+uniform float uWakeDopplerScale;
 uniform vec2 uWarmLambda;
 uniform vec2 uCoolLambda;
 uniform float uGlowLambda;
@@ -166,6 +181,7 @@ uniform sampler2D uSpectra;
 uniform float uRealistic;
 uniform vec3 uSpectraGrid;
 uniform float uToneRows;
+uniform float uSpectraRows;
 uniform float uMaxAlpha;
 out vec4 outColor;
 
@@ -184,7 +200,7 @@ vec4 lineLight(float lambda, float D) {
 vec4 spectrumLight(float row, float D) {
   // uSpectraGrid: log10 of the lowest D, log10 of the highest D, and the number of values of D.
   float x = clamp((log2(D) * 0.30103 - uSpectraGrid.x) / (uSpectraGrid.y - uSpectraGrid.x), 0.0, 1.0) * (uSpectraGrid.z - 1.0);
-  vec4 c = texture(uSpectra, vec2((x + 0.5) / uSpectraGrid.z, (row + 0.5) / (2.0 * uToneRows + 1.0)));
+  vec4 c = texture(uSpectra, vec2((x + 0.5) / uSpectraGrid.z, (row + 0.5) / uSpectraRows));
   return vec4(c.rgb / 255.0, c.a);
 }
 
@@ -203,10 +219,12 @@ void main() {
   vec2 w = uShip + r;
   // Carried by the gentle currents.
   vec2 drift = vec2(0.0);
+  vec2 gasVel = vec2(0.0);
   vec2 fu = (w - uFlowMin) / uFlowCell;
   if (fu.x >= 0.0 && fu.y >= 0.0 && fu.x < uFlowSize.x - 1.0 && fu.y < uFlowSize.y - 1.0) {
     vec4 ab = texture(uFlow, (fu + 0.5) / uFlowSize);
     drift = uCa * ab.xy + uSb * ab.zw;
+    gasVel = uFlowRate * (uCa * ab.zw - uSb * ab.xy);
   }
   vec2 q = w - drift;
   // Carried by the wake, which also glows.
@@ -236,8 +254,20 @@ void main() {
     outColor = vec4(0.0);
     return;
   }
+  // The Doppler factor, as View.dopplerFactor works it out, for gas moving with the currents and
+  // the eddies.
   float dist = length(r);
-  float D = uDoppler > 0.5 && dist > 0.0 ? uGamma * (1.0 + dot(uBeta, r / dist)) : 1.0;
+  float D = 1.0;
+  if (uDoppler > 0.5 && dist > 0.0) {
+    vec2 mu = (q - uWakeMin) / uMotionCell;
+    if (mu.x >= 0.5 && mu.y >= 0.5 && mu.x < uMotionSize.x - 0.5 && mu.y < uMotionSize.y - 0.5) {
+      gasVel += uWakeDopplerScale * texture(uMotion, mu / uMotionSize).xy;
+    }
+    vec2 gasBeta = gasVel * uInvC;
+    float b2 = min(dot(gasBeta, gasBeta), 0.98);
+    vec2 n = r / dist;
+    D = uGamma * (1.0 + dot(uBeta, n)) * sqrt(1.0 - b2) / (1.0 + dot(gasBeta, n));
+  }
   bool realistic = uRealistic > 0.5;
   float last = uToneRows - 1.0;
   vec4 warmLight = realistic ? spectrumLight(warmTone * last, D) : lineLight(mix(uWarmLambda.x, uWarmLambda.y, warmTone), D);
@@ -251,12 +281,24 @@ void main() {
     glowLight = realistic ? spectrumLight(2.0 * uToneRows, D) : lineLight(uGlowLambda, D);
     wg = uWakeGlowLight * glow * glowLight.a;
   }
-  float total = ww + wc + wg;
+  // The lines of each kind of gas in the cool glow, in the amounts there.
+  float wk = 0.0;
+  vec3 kindRgb = vec3(0.0);
+  if (realistic && cool > 0.0) {
+    vec4 mixes = texture(uMix, (m - uCloudMin) / uMixSpan);
+    for (int kind = 0; kind < ${GAS_KINDS}; kind++) {
+      vec4 kindLight = spectrumLight(2.0 * uToneRows + 1.0 + float(kind), D);
+      float w = cool * stirred * mixes[kind] * kindLight.a;
+      wk += w;
+      kindRgb += w * kindLight.rgb;
+    }
+  }
+  float total = ww + wc + wk + wg;
   if (total <= 0.0) {
     outColor = vec4(0.0);
     return;
   }
-  vec3 rgb = (ww * warmLight.rgb + wc * coolLight.rgb + wg * glowLight.rgb) / total;
+  vec3 rgb = (ww * warmLight.rgb + wc * coolLight.rgb + kindRgb + wg * glowLight.rgb) / total;
   float gray = (rgb.r + rgb.g + rgb.b) / 3.0;
   rgb = rgb * (1.0 - uSoften) + uSoften * gray;
   float alpha = uMaxAlpha * toneMap(uBrightness * pow(total, uContrast));
@@ -273,8 +315,11 @@ interface Uploaded {
   detailTex: WebGLTexture;
   flowTex: WebGLTexture;
   wakeTex: WebGLTexture;
+  motionTex: WebGLTexture;
+  mixTex: WebGLTexture;
   detailLevels: number;
   scratch: Float32Array;
+  motionScratch: Float32Array;
 }
 
 /** Draws nebulas with WebGL 2. Use `create`, which gives null where WebGL 2 isn't available. */
@@ -361,7 +406,7 @@ export class NebulaRenderer {
     const gl = this.gl;
     if (this.uploaded) {
       const old = this.uploaded;
-      for (const tex of [old.cloudTex, old.detailTex, old.flowTex, old.wakeTex]) gl.deleteTexture(tex);
+      for (const tex of [old.cloudTex, old.detailTex, old.flowTex, old.wakeTex, old.motionTex, old.mixTex]) gl.deleteTexture(tex);
     }
     // The cloud: warm and cool brightness, and each times its tone, so that blending texels (and
     // averaging them into coarser levels) weights each tone by its brightness.
@@ -378,18 +423,24 @@ export class NebulaRenderer {
     const tile = cloud.detailTile;
     const detailTex = this.texture(gl.REPEAT, true);
     this.sendMips(mipChain(tile.value, tile.w, tile.w, 1), 1);
+    const mixTex = this.texture(gl.CLAMP_TO_EDGE, true);
+    this.sendMips(mipChain(cloud.mix.data, cloud.mix.w, cloud.mix.h, GAS_KINDS), GAS_KINDS);
     const flowTex = this.texture(gl.CLAMP_TO_EDGE, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, flow.w, flow.h, 0, gl.RGBA, gl.FLOAT, flow.field);
     const wakeTex = this.texture(gl.CLAMP_TO_EDGE, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, wake.w, wake.h, 0, gl.RGBA, gl.HALF_FLOAT, null);
     wake.dirty.fill(1);
+    const motion = wake.motion;
+    const motionTex = this.texture(gl.CLAMP_TO_EDGE, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, motion.w, motion.h, 0, gl.RG, gl.HALF_FLOAT, null);
+    motion.dirty.fill(1);
     return {
-      cloud, flow, wake, cloudTex, detailTex, flowTex, wakeTex, detailLevels: tile.levels,
-      scratch: new Float32Array(wake.w * WAKE_TILE * 4),
+      cloud, flow, wake, cloudTex, detailTex, flowTex, wakeTex, motionTex, mixTex, detailLevels: tile.levels,
+      scratch: new Float32Array(wake.w * WAKE_TILE * 4), motionScratch: new Float32Array(motion.w * WAKE_TILE * 2),
     };
   }
 
-  /** Sends the tiles of the wake that changed since the last frame. */
+  /** Sends the tiles of the wake, and of the velocity of its gas, that changed since the last frame. */
   private sendWake(up: Uploaded): void {
     const gl = this.gl;
     const wake = up.wake;
@@ -411,6 +462,23 @@ export class NebulaRenderer {
         }
       }
       gl.texSubImage2D(gl.TEXTURE_2D, 0, i0, j0, rw, rh, gl.RGBA, gl.FLOAT, out.subarray(0, rw * rh * 4));
+    }
+    const motion = wake.motion;
+    gl.bindTexture(gl.TEXTURE_2D, up.motionTex);
+    for (const run of takeDirtyRuns(motion.dirty, motion.tilesW, motion.tilesH)) {
+      const i0 = run.ti0 * WAKE_TILE;
+      const j0 = run.tj * WAKE_TILE;
+      const rw = Math.min(motion.w, (run.ti1 + 1) * WAKE_TILE) - i0;
+      const rh = Math.min(motion.h, j0 + WAKE_TILE) - j0;
+      const out = up.motionScratch;
+      for (let j = 0; j < rh; j++) {
+        for (let i = 0; i < rw; i++) {
+          const k = (j0 + j) * motion.w + i0 + i;
+          out[2 * (j * rw + i)] = motion.vx[k];
+          out[2 * (j * rw + i) + 1] = motion.vy[k];
+        }
+      }
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, i0, j0, rw, rh, gl.RG, gl.FLOAT, out.subarray(0, rw * rh * 2));
     }
   }
 
@@ -456,6 +524,7 @@ export class NebulaRenderer {
     gl.useProgram(this.program);
     const textures: [string, WebGLTexture][] = [
       ["uCloud", up.cloudTex], ["uDetail", up.detailTex], ["uFlow", up.flowTex], ["uWake", up.wakeTex],
+      ["uMotion", up.motionTex], ["uMix", up.mixTex],
       ["uSpectrum", this.spectrumTex], ["uSpectra", this.spectraTex],
     ];
     textures.forEach(([name, tex], unit) => {
@@ -477,6 +546,7 @@ export class NebulaRenderer {
     this.set2("uCloudMin", cloud.bounds.minX, cloud.bounds.minY);
     this.set2("uCloudSpan", base.w * base.texel, base.h * base.texel);
     this.set1("uCloudTexel", base.texel);
+    this.set2("uMixSpan", cloud.mix.w * cloud.mix.texel, cloud.mix.h * cloud.mix.texel);
     this.set1("uDetailSpan", tile.w * tile.texel);
     this.set1("uDetailTexel", tile.texel);
     this.set1("uDetailTop", up.detailLevels - 1);
@@ -485,13 +555,18 @@ export class NebulaRenderer {
     this.set2("uFlowSize", flow.w, flow.h);
     this.set1("uCa", f.ca);
     this.set1("uSb", f.sb);
+    this.set1("uFlowRate", flow.rate);
     this.set2("uWakeMin", wake.bounds.minX, wake.bounds.minY);
     this.set1("uWakeCell", wake.cell);
     this.set2("uWakeSize", wake.w, wake.h);
+    this.set1("uMotionCell", wake.motion.cell);
+    this.set2("uMotionSize", wake.motion.w, wake.motion.h);
     this.set1("uGlowFactor", f.glowFactor);
     this.set1("uDoppler", f.doppler ? 1 : 0);
     this.set1("uGamma", f.gamma);
     this.set2("uBeta", f.betaX, f.betaY);
+    this.set1("uInvC", 1 / f.c);
+    this.set1("uWakeDopplerScale", f.wakeDopplerScale);
     this.set2("uWarmLambda", f.warmLambda[0], f.warmLambda[1]);
     this.set2("uCoolLambda", f.coolLambda[0], f.coolLambda[1]);
     this.set1("uGlowLambda", f.glowLambda);
@@ -502,6 +577,7 @@ export class NebulaRenderer {
     this.set1("uWarmWeight", f.warmWeight);
     this.set1("uRealistic", f.spectra ? 1 : 0);
     this.set1("uToneRows", f.toneRows);
+    this.set1("uSpectraRows", f.spectra ? f.spectra.rows.length : 1);
     const spectra = f.spectra ?? this.noSpectra;
     this.set3("uSpectraGrid", spectra.logMin, spectra.logMax, spectra.size);
     this.set1("uMaxAlpha", f.maxAlpha);

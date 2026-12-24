@@ -133,3 +133,25 @@ test("SpectrumTable: a line on a bright glow is drawn brighter than the glow alo
   assert.ok(without[3] > 1 && without[3] <= 1.5);
   assert.ok(withLine[3] > without[3] * 1.2);
 });
+
+test("SpectrumTable: a row drawn on top of a reference is compared with the reference's brightness", () => {
+  const glow = { T: 300, strength: 1 };
+  const reference = { lines: [{ lambda: 550, strength: 1 }], continua: [glow] };
+  const lines = { lines: [{ lambda: 5500, strength: 2e-5 }], continua: [] };
+  const table = new SpectrumTable([reference, lines], -1, 1.5, 251, 1.5, 2.5, [undefined, reference]);
+  const out = [0, 0, 0, 0];
+  // At rest the 5500 nm line is infrared, so it adds nothing.
+  table.light(1, 1, out);
+  assertClose(out[3], 0, 1e-6);
+  // With D = 10 it is at 550 nm. Drawn alone, it is as bright as the reference's line would be,
+  // times its strength, compared with the reference at rest, and limited along with the glow under
+  // it, as the same line would be within the reference's spectrum.
+  const both = new SpectrumTable([{ lines: [...reference.lines, ...lines.lines], continua: [glow] }, reference],
+    -1, 1.5, 251, 1.5, 2.5);
+  const whole = [0, 0, 0, 0];
+  const alone = [0, 0, 0, 0];
+  both.light(0, 10, whole);
+  both.light(1, 10, alone);
+  table.light(1, 10, out);
+  assertClose(out[3], whole[3] - alone[3], 1e-6);
+});

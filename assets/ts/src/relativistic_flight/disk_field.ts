@@ -7,18 +7,24 @@
  * angle a at time t has material angle φ = a + Ω(r)·t (the gas orbits with the angle decreasing).
  * Each row of the grid has its own offset Ω(r)·t, so the inner gas, which orbits faster, pulls
  * ahead of the outer gas, and a disturbance shears into a spiral that winds tighter with time.
- * The gas starts out unheated and uniform, apart from any small random ripples that `roughen` adds.
+ * The gas starts out unheated, with the density `base` gives each row, apart from any small random
+ * ripples that `roughen` adds. The grid can reach past the edges of the disk, where `base` is 0, so
+ * gas stirred past an edge has somewhere to go.
  */
 export class DiskField {
   readonly heat: Float32Array;
-  /** Change in density from uniform, as a fraction of the uniform density. */
+  /** Change in density from `base`, as a fraction of the density of the body of the disk. */
   readonly dens: Float32Array;
+  /** The density of each row when the gas is undisturbed, as a fraction of the density of the body
+   *  of the disk: 1 everywhere unless set, and falling to 0 past the edges of the disk. */
+  readonly base: Float32Array;
   readonly dr: number;
   readonly dphi: number;
 
   constructor(readonly rIn: number, readonly rOut: number, readonly nr: number, readonly nphi: number) {
     this.heat = new Float32Array(nr * nphi);
     this.dens = new Float32Array(nr * nphi);
+    this.base = new Float32Array(nr).fill(1);
     this.dr = (rOut - rIn) / nr;
     this.dphi = (Math.PI * 2) / nphi;
   }
@@ -50,12 +56,21 @@ export class DiskField {
       }
       for (let i = 0; i < this.nr; i++) {
         const p = phase + k * this.rowRadius(i);
-        const c = a * Math.cos(p);
-        const s = a * Math.sin(p);
+        const c = a * this.base[i] * Math.cos(p);
+        const s = a * this.base[i] * Math.sin(p);
         const base = i * this.nphi;
         for (let j = 0; j < this.nphi; j++) this.dens[base + j] += cm[j] * c - sm[j] * s;
       }
     }
+  }
+
+  /** The undisturbed density at radius r, blended between the rows around it; 0 outside the grid. */
+  baseAt(r: number): number {
+    if (r < this.rIn || r > this.rOut) return 0;
+    const x = Math.min(this.nr - 1, Math.max(0, (r - this.rIn) / this.dr - 0.5));
+    const i = Math.min(this.nr - 2, Math.floor(x));
+    const f = x - i;
+    return this.base[i] * (1 - f) + this.base[i + 1] * f;
   }
 
   /** Radius at the middle of row i. */
@@ -115,8 +130,10 @@ export class DiskField {
    * Swirls the gas around the point at radius r and angle a (physical), like an eddy: each point
    * within 2σ of it turns around it by `angle`·exp(-d²/σ²) radians, where d is its distance from the
    * point, carrying its heat and density change along. (Past 2σ the turn is under 2% of `angle`.)
-   * Reading the turned field between grid points blurs it a little, so the total heat (weighted by
-   * the area of each cell) is put back to what it was before, and so is the total density change.
+   * The density turned is the whole density, `base` and change together, so gas turned across an
+   * edge of the disk carries its density with it. Reading the turned field between grid points
+   * blurs it a little, so the total heat (weighted by the area of each cell) is put back to what it
+   * was before, and so is the total density.
    */
   swirl(r: number, a: number, offsets: ArrayLike<number>, sigma: number, angle: number): void {
     if (angle === 0) return;
@@ -164,14 +181,15 @@ export class DiskField {
         const rs = r + xs;
         this.sample(rs, a + ys / rs, offsets, got);
         const cell = base + ((((jc + k) % this.nphi) + this.nphi) % this.nphi);
+        const density = this.baseAt(rs) + got.dens;
         cells[count] = cell;
         heats[count] = got.heat;
-        denss[count] = got.dens;
+        denss[count] = density - this.base[i];
         count++;
         heatBefore += ri * this.heat[cell];
-        densBefore += ri * this.dens[cell];
+        densBefore += ri * (this.base[i] + this.dens[cell]);
         heatAfter += ri * got.heat;
-        densAfter += ri * got.dens;
+        densAfter += ri * density;
         weightSum += ri;
       }
     }

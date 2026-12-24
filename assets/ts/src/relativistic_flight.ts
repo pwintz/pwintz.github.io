@@ -20,8 +20,9 @@ import {
   speedDigits, timeRateColor, wavelengthRGB,
 } from "./relativistic_flight/physics";
 import { DiskField, diskCellSize, stirStepScale, toneMap } from "./relativistic_flight/disk_field";
-import { AmbientFlow, Bounds, CloudSample, NebulaCloud, NebulaWake } from "./relativistic_flight/nebula";
+import { AmbientFlow, Bounds, CloudSample, GAS_KINDS, NebulaCloud, NebulaWake } from "./relativistic_flight/nebula";
 import { NebulaRenderer } from "./relativistic_flight/nebula_gl";
+import { DiskRenderer } from "./relativistic_flight/disk_gl";
 import { Continuum, Line, Spectrum, SpectrumTable } from "./relativistic_flight/spectra";
 import { smoothLoop } from "./relativistic_flight/course";
 import {
@@ -213,16 +214,24 @@ const GM_KM3: Record<string, number> = {
  *  the innermost stable circular orbit. */
 const DISK_INNER = 3;
 const DISK_OUTER = 8;
-/** Brightness of an accretion disk at radius r (in Schwarzschild radii), up to 1. A thin disk gives
- *  off light per area like r^(-3) (1 - √(r_in / r)), which is brightest at r = (49/36) r_in. The edges
- *  fade out softly, over at least `edge` Schwarzschild radii at the inner edge, and a floor keeps the
- *  dim outer gas visible. */
-function diskGlow(r: number, edge = 0.25): number {
+/** The gas of a disk is kept on a grid that reaches from DISK_GAS_INNER to DISK_GAS_OUTER
+ *  Schwarzschild radii, past both edges of the disk, so the eddies can carry gas past the edges. */
+const DISK_GAS_INNER = 2;
+const DISK_GAS_OUTER = 11;
+/** The undisturbed amount of gas in a disk at radius r (in Schwarzschild radii), from 0 to 1: 1 in
+ *  the body of the disk, fading out softly over at least `edge` Schwarzschild radii at the inner
+ *  edge and over 1.5 at the outer edge, and 0 past the edges. */
+function diskGas(r: number, edge = 0.25): number {
   if (r <= DISK_INNER || r >= DISK_OUTER) return 0;
-  const e = diskEmission(r) / DISK_PEAK_EMISSION;
   const innerFade = Math.min(1, (r - DISK_INNER) / edge);
   const outerFade = Math.min(1, (DISK_OUTER - r) / 1.5);
-  return (0.2 + 0.8 * e) * innerFade * outerFade * outerFade;
+  return innerFade * outerFade * outerFade;
+}
+/** How brightly each unit of a disk's gas glows at radius r (in Schwarzschild radii), up to 1. A
+ *  thin disk gives off light per area like r^(-3) (1 - √(r_in / r)), which is brightest at
+ *  r = (49/36) r_in, and a floor keeps the dim outer gas, and gas stirred past the edges, visible. */
+function diskBrightness(r: number): number {
+  return 0.2 + 0.8 * diskEmission(Math.max(DISK_INNER, r)) / DISK_PEAK_EMISSION;
 }
 
 const diskEmission = (r: number) => Math.pow(r, -3) * (1 - Math.sqrt(DISK_INNER / r));
@@ -260,6 +269,9 @@ const diskFields = new Map<Body, {
   eddies: Eddy[];
   /** The young parts of wakes, which are still widening. */
   wake: WakeBit[];
+  /** Where the ship's wake and each ghost's leave their next eddies (see disturbDisk). */
+  shipTrail: WakeTrail;
+  ghostTrails: Map<GhostSample[], WakeTrail>;
 }>();
 /** Seconds the disks have spun while the ship waits at the start line, where ship time stands still. */
 let diskIdleTime = 0;
@@ -1578,8 +1590,10 @@ function diskOffsets(hole: Body, field: DiskField, t: number): Float64Array {
 /** Orbital speed, as a fraction of c, of the gas at r Schwarzschild radii from a black hole,
  *  measured by an observer at rest there. */
 function diskBeta(hole: Body, r: number): number {
-  return Math.min(0.7, Math.sqrt(hole.GM / ((r - 1) * hole.r)) / C);
+  return Math.min(DISK_MAX_BETA, Math.sqrt(hole.GM / ((r - 1) * hole.r)) / C);
 }
+/** The fastest the gas of a disk orbits, as a fraction of c (see diskBeta). */
+const DISK_MAX_BETA = 0.7;
 
 /** Angular speed of the gas at r Schwarzschild radii from a black hole, in radians per second. */
 function diskOmega(hole: Body, r: number): number {
@@ -1602,8 +1616,8 @@ function updateDiskField(hole: Body, ship: Ship, view: { vx: number; vy: number 
   for (const key of diskFields.keys()) if (!currentBodies.includes(key)) diskFields.delete(key);
   let entry = diskFields.get(hole);
   if (!entry) {
-    entry = { field: new DiskField(DISK_INNER, DISK_OUTER, 100, 720), t: ship.t, idle: diskIdleTime, clock: 0, last: null,
-              ghostT: new Map(), eddies: [], wake: [] };
+    entry = { field: newDiskField(), t: ship.t, idle: diskIdleTime, clock: 0, last: null,
+              ghostT: new Map(), eddies: [], wake: [], shipTrail: { toNext: 0, side: 1 }, ghostTrails: new Map() };
     entry.clock = settleDisk(hole, entry.field, entry.eddies);
     diskFields.set(hole, entry);
   }
@@ -1618,6 +1632,8 @@ function updateDiskField(hole: Body, ship: Ship, view: { vx: number; vy: number 
     entry.wake.length = 0;
     entry.last = null;
     entry.ghostT.clear();
+    entry.shipTrail.toNext = 0;
+    entry.ghostTrails.clear();
   } else {
     dt += t - tPrev;
   }
@@ -1633,7 +1649,7 @@ function updateDiskField(hole: Body, ship: Ship, view: { vx: number; vy: number 
   const here = { x: ship.x, y: ship.y, t };
   const from = entry.last && t - entry.last.t < 1 ? entry.last : here;
   entry.last = here;
-  if (shipDisturbs) disturbDisk(hole, entry, offsets, from.x, from.y, here.x, here.y, view.vx, view.vy);
+  if (shipDisturbs) disturbDisk(hole, entry, offsets, from.x, from.y, here.x, here.y, view.vx, view.vy, entry.shipTrail);
   // Each ghost disturbs the gas along its path up to where it is drawn: the event on its worldline
   // that the ship considers simultaneous with now. With the Lorentz transformation on, that event
   // isn't at the ship's rest-frame time; a ghost ahead of a moving ship is drawn later in its run,
@@ -1647,11 +1663,21 @@ function updateDiskField(hole: Body, ship: Ship, view: { vx: number; vy: number 
     } else if (tg > prev) {
       const a = sampleRunAt(samples, prev);
       const b = sampleRunAt(samples, tg);
-      disturbDisk(hole, entry, offsets, a.x, a.y, b.x, b.y, b.vx, b.vy);
+      let trail = entry.ghostTrails.get(samples);
+      if (!trail) entry.ghostTrails.set(samples, trail = { toNext: 0, side: 1 });
+      disturbDisk(hole, entry, offsets, a.x, a.y, b.x, b.y, b.vx, b.vy, trail);
       entry.ghostT.set(samples, tg);
     }
   }
   return { field, offsets };
+}
+
+/** A disk's grid, from DISK_GAS_INNER to DISK_GAS_OUTER, with rows 0.05 Schwarzschild radii apart,
+ *  and the undisturbed gas of the disk (diskGas). */
+function newDiskField(): DiskField {
+  const field = new DiskField(DISK_GAS_INNER, DISK_GAS_OUTER, Math.round((DISK_GAS_OUTER - DISK_GAS_INNER) / 0.05), 720);
+  for (let i = 0; i < field.nr; i++) field.base[i] = diskGas(field.rowRadius(i));
+  return field;
 }
 
 /** Cools the heated gas of a black hole's disk and lets its displaced gas spread back, over dt seconds. */
@@ -1681,6 +1707,9 @@ interface Eddy {
   /** Stirring steps until it next stirs the gas: 1, except that it starts at a random fraction, so
    *  the eddies of a disk take turns instead of all stirring in the same frame. */
   due: number;
+  /** Whether a ship or ghost left it in its wake: such an eddy stirs hardest when it is born and
+   *  weakens over its life, rather than swelling and fading like the disk's own eddies. */
+  wake?: boolean;
 }
 
 /**
@@ -1759,15 +1788,18 @@ function stirDisk(hole: Body, entry: { field: DiskField; eddies: Eddy[] }, offse
   let kept = 0;
   for (const e of eddies) {
     e.wait += dt;
-    // An eddy at the end of its life finishes its stirring now.
-    if (e.wait >= e.due * step || e.age + e.wait >= e.life) {
+    // An eddy at the end of its life finishes its stirring now. An eddy in a wake stirs every frame,
+    // since it turns the gas fast enough that stirring in steps would make the gas jump.
+    if (e.wake || e.wait >= e.due * step || e.age + e.wait >= e.life) {
       const a0 = e.age / e.life;
       e.age += e.wait;
       e.wait = 0;
       e.due = 1;
       const a1 = Math.min(1, e.age / e.life);
-      // The fraction of the eddy's stirring done over this step: the integral of 2·sin²(π·u) from a0 to a1.
-      const share = a1 - a0 - (Math.sin(2 * Math.PI * a1) - Math.sin(2 * Math.PI * a0)) / (2 * Math.PI);
+      // The fraction of the eddy's stirring done over this step: the integral of 2·sin²(π·u) from a0
+      // to a1, or for an eddy in a wake, of 3(1 − u)².
+      const share = e.wake ? (1 - a0) ** 3 - (1 - a1) ** 3
+        : a1 - a0 - (Math.sin(2 * Math.PI * a1) - Math.sin(2 * Math.PI * a0)) / (2 * Math.PI);
       // The eddy's material angle, turned into a physical angle at its radius.
       const a = e.phi - offsets[fieldRow(field, e.r)];
       field.swirl(e.r, a, offsets, e.sigma, e.turn * share);
@@ -1800,15 +1832,32 @@ function fieldRow(field: DiskField, r: number): number {
   return Math.min(field.nr - 1, Math.max(0, Math.floor((r - field.rIn) / field.dr)));
 }
 
+/** The eddies a ship or ghost leaves in a disk's gas, as in a nebula (see WAKE_SPIN): their width as
+ *  a multiple of the wake's starting width, the distance between them along the path and from the
+ *  path, as multiples of their width, the most each turns the gas at its center over its life (in
+ *  radians), reached at speeds relative to the gas of c/2 and above, and their life, in orbits of
+ *  the gas where they are. */
+const DISK_WAKE_EDDY_SIZE = 2.5;
+/** How hard a ship or ghost pushes the gas aside along its path through a disk: the middle of the
+ *  path loses about half this share of the gas there (see disturbDisk). */
+const DISK_WAKE_PUSH = 1;
+const DISK_WAKE_EDDY_SPACING = 1.8;
+const DISK_WAKE_EDDY_OFFSET = 0.5;
+const DISK_WAKE_EDDY_TURN = 4;
+const DISK_WAKE_EDDY_LIFE = 0.4;
+
 /**
  * Disturbs a black hole's disk along the straight path from (x0, y0) to (x1, y1) of something the
  * size of the ship moving at (vx, vy). It heats the gas and pushes it aside, more the faster it moves
  * relative to the gas, so something orbiting along with the gas barely disturbs it. The wake starts
- * about as wide as the ship and widens a little behind it (see `spreadWake`).
+ * about as wide as the ship and widens a little behind it (see `spreadWake`). It also leaves eddies
+ * on alternating sides of its path, going on from where `trail` left off, which spin the way that
+ * drags the gas on the path along with it, so the wake curls into swirls as in a nebula.
  */
-function disturbDisk(hole: Body, entry: { field: DiskField; clock: number; wake: WakeBit[] }, offsets: Float64Array,
-                     x0: number, y0: number, x1: number, y1: number, vx: number, vy: number): void {
-  const { field } = entry;
+function disturbDisk(hole: Body, entry: { field: DiskField; clock: number; wake: WakeBit[]; eddies: Eddy[] },
+                     offsets: Float64Array, x0: number, y0: number, x1: number, y1: number, vx: number, vy: number,
+                     trail: WakeTrail): void {
+  const { field, eddies } = entry;
   const rs = hole.r;
   const fx = (x0 - hole.x) / rs;
   const fy = (y0 - hole.y) / rs;
@@ -1842,10 +1891,44 @@ function disturbDisk(hole: Body, entry: { field: DiskField; clock: number; wake:
     if (pr > DISK_OUTER + reach || pr < DISK_INNER - reach) continue;
     const pa = Math.atan2(py, px);
     const heat = strength * w;
-    const push = 1.2 * Math.min(1, strength) * w;
+    // The push spreads a share of the gas that is there out to the sides of the path, so a path
+    // crossed again and again thins out more each time but is never cleared, and the ship pushes
+    // little where there is little gas, such as past the edges of the disk.
+    field.sample(pr, pa, offsets, gasState);
+    const there = Math.min(1, Math.max(0, field.baseAt(pr) + gasState.dens));
+    const push = DISK_WAKE_PUSH * Math.min(1, strength) * there * w;
     field.splat(pr, pa, offsets, sigma, heat, push);
     entry.wake.push({ r: pr, phi: pa + offsets[fieldRow(field, pr)], sigma, heat, push, born: entry.clock, stage: 0 });
   }
+  // The eddies, every DISK_WAKE_EDDY_SPACING widths along the path, beside it. The direction of motion
+  // through the gas sets which way each spins.
+  const ux = vx - beta * C * Math.sin(a);
+  const uy = vy + beta * C * Math.cos(a);
+  const u = Math.hypot(ux, uy);
+  const eddySigma = DISK_WAKE_EDDY_SIZE * sigma;
+  const spacing = DISK_WAKE_EDDY_SPACING * eddySigma;
+  let s = trail.toNext;
+  for (; s <= len; s += spacing) {
+    if (u === 0 || strength < 0.05) continue;
+    const nx = ux / u;
+    const ny = uy / u;
+    const x = fx + ((hx - fx) * s) / len;
+    const y = fy + ((hy - fy) * s) / len;
+    const offset = DISK_WAKE_EDDY_OFFSET * eddySigma;
+    const px = x - trail.side * ny * offset;
+    const py = y + trail.side * nx * offset;
+    const pr = Math.hypot(px, py);
+    trail.side = -trail.side;
+    if (pr > DISK_GAS_OUTER || pr < DISK_GAS_INNER) continue;
+    // Velocity at (x, y) from an eddy at p turning positively: ω·(−(y − py), x − px).
+    const forward = -(y - py) * nx + (x - px) * ny;
+    eddies.push({
+      r: pr, phi: Math.atan2(py, px) + offsets[fieldRow(field, pr)], sigma: eddySigma * (0.8 + 0.4 * Math.random()),
+      turn: (forward < 0 ? -1 : 1) * DISK_WAKE_EDDY_TURN * Math.min(1, strength) * (0.7 + 0.6 * Math.random()),
+      push: 0, age: 0, life: (DISK_WAKE_EDDY_LIFE * Math.PI * 2) / diskOmega(hole, pr), wait: 0, due: 0, wake: true,
+    });
+  }
+  trail.toNext = s - len;
 }
 
 /**
@@ -1898,6 +1981,16 @@ const WAKE_LIFE = 6;
 const WAKE_SPACING = 100;
 const WAKE_OFFSET = 0.5;
 const WAKE_SPIN = 0.8;
+/** The eddies spin far faster than real gas could be stirred, because their swirls look good. Their
+ *  Doppler shift would then turn the wake into rainbow bands, so the shift takes the gas to move
+ *  only WAKE_DOPPLER_SCALE times as fast as the eddies move it. (The gentle currents' velocity is
+ *  used in full.) */
+const WAKE_DOPPLER_SCALE = 0.2;
+/** The Doppler shift of the gas leaves out eddies whose gas moves at most this fraction of c (after
+ *  WAKE_DOPPLER_SCALE), which shift its colors by less than about 0.2%, and takes the gas to move at
+ *  most NEBULA_MAX_GAS_BETA·c (√0.98, as on the GPU), which it reaches only with c turned far down. */
+const WAKE_MOTION_MIN_BETA = 0.002;
+const NEBULA_MAX_GAS_BETA = Math.sqrt(0.98);
 /** Width and brightness of the glowing streak the ship leaves in the gas. */
 const WAKE_GLOW_SIGMA = 18;
 const WAKE_GLOW = 1.5;
@@ -1912,24 +2005,44 @@ const NEBULA_COOL_LAMBDA = [486, 522];
  * In the Realistic color mode, the gas's whole spectrum is shifted, from the ultraviolet to the far
  * infrared, so light from beyond the visible range shifts into view: infrared ahead of the ship and
  * ultraviolet behind it. Besides its brightest line, the glowing gas has the other lines of
- * hydrogen, oxygen, helium, and sulfur, the glow of hot ionized gas, and the faint X-ray glow of very
+ * hydrogen, helium, oxygen, and sulfur (NEBULA_GAS_KINDS), each kind spread out on its own over the
+ * nebula (see GasMix in nebula.ts), the glow of hot ionized gas, and the faint X-ray glow of very
  * hot gas; the dust in the clouds scatters starlight and glows in the infrared, both warm (150 K)
  * and cold (35 K), with the infrared bands of carbon-rich molecules (PAHs). Hot dust, from 100 K to
  * 800 K (NEBULA_HOT_DUST_GLOWS), is mixed into both.
  */
-const NEBULA_GAS_LINES: Line[] = [
-  { lambda: 102.6, strength: 0.4 }, // Lyman β
-  { lambda: 121.6, strength: 3 }, // Lyman α
-  { lambda: 372.7, strength: 0.5 }, // [O II]
-  { lambda: 410.2, strength: 0.03 }, // Hδ
-  { lambda: 434.0, strength: 0.05 }, // Hγ
-  { lambda: 656.3, strength: 0.1 }, // Hα
-  { lambda: 671.6, strength: 0.04 }, // [S II]
-  { lambda: 1083, strength: 0.3 }, // He I
-  { lambda: 1282, strength: 0.15 }, // Paschen β
-  { lambda: 1875, strength: 0.35 }, // Paschen α
-  { lambda: 4051, strength: 0.1 }, // Brackett α
+const NEBULA_GAS_KINDS: Line[][] = [
+  [ // Hydrogen
+    { lambda: 102.6, strength: 0.4 }, // Lyman β
+    { lambda: 121.6, strength: 3 }, // Lyman α
+    { lambda: 410.2, strength: 0.03 }, // Hδ
+    { lambda: 434.0, strength: 0.05 }, // Hγ
+    { lambda: 656.3, strength: 0.1 }, // Hα
+    { lambda: 1282, strength: 0.15 }, // Paschen β
+    { lambda: 1875, strength: 0.35 }, // Paschen α
+    { lambda: 4051, strength: 0.1 }, // Brackett α
+  ],
+  [ // Helium
+    { lambda: 30.4, strength: 0.15 }, // He II
+    { lambda: 58.4, strength: 0.3 }, // He I
+    { lambda: 587.6, strength: 0.02 }, // He I
+    { lambda: 1083, strength: 0.3 }, // He I
+  ],
+  [ // Oxygen
+    { lambda: 372.7, strength: 0.5 }, // [O II]
+    { lambda: 630.0, strength: 0.02 }, // [O I]
+    { lambda: 51810, strength: 0.4 }, // [O III] 52 µm
+    { lambda: 88360, strength: 0.3 }, // [O III] 88 µm
+  ],
+  [ // Sulfur
+    { lambda: 671.6, strength: 0.04 }, // [S II]
+    { lambda: 906.9, strength: 0.1 }, // [S III]
+    { lambda: 953.1, strength: 0.25 }, // [S III]
+    { lambda: 10510, strength: 0.15 }, // [S IV]
+  ],
 ];
+/** The lines of all the kinds of gas, each kind in its average amount. */
+const NEBULA_GAS_LINES: Line[] = NEBULA_GAS_KINDS.flat();
 /**
  * The glow of hot dust: grains heated by nearby stars, at temperatures spread from 100 K to 800 K.
  * At rest it is infrared and can't be seen, but ahead of the ship it shifts into view as an even
@@ -1987,8 +2100,10 @@ let nebulaSpectraTable: SpectrumTable | null = null;
 
 /**
  * The colors of the nebula's gas in the Realistic color mode, worked out the first time they are
- * needed: NEBULA_TONE_ROWS rows of the warm clouds' tones, the same of the cool glow's, and one row
- * of the glow of gas lit up by passing ships, each for Doppler factors from 10^−2.5 to 10^2.5.
+ * needed, each for Doppler factors from 10^−2.5 to 10^2.5: NEBULA_TONE_ROWS rows of the warm clouds'
+ * tones, the same of the cool glow's (its brightest line and its glows), one row of the glow of gas
+ * lit up by passing ships, and one row for the lines of each kind of gas in the cool glow
+ * (NEBULA_GAS_KINDS), drawn on top of the cool glow at its middle tone (see SpectrumTable).
  */
 function nebulaSpectra(): SpectrumTable {
   if (!nebulaSpectraTable) {
@@ -1996,12 +2111,17 @@ function nebulaSpectra(): SpectrumTable {
       range[0] + ((range[1] - range[0]) * k) / (NEBULA_TONE_ROWS - 1));
     const dustLines = toneDownInfrared(NEBULA_DUST_LINES);
     const gasLines = toneDownInfrared(NEBULA_GAS_LINES);
+    const coolRows = tones(NEBULA_COOL_LINE).map(lambda => ({ lines: [{ lambda, strength: 1 }], continua: NEBULA_GAS_GLOWS }));
+    const kindRows = NEBULA_GAS_KINDS.map(lines => ({ lines: toneDownInfrared(lines), continua: [] }));
     const rows: Spectrum[] = [
       ...tones(NEBULA_WARM_LINE).map(lambda => ({ lines: [{ lambda, strength: 1 }, ...dustLines], continua: NEBULA_DUST_GLOWS })),
-      ...tones(NEBULA_COOL_LINE).map(lambda => ({ lines: [{ lambda, strength: 1 }, ...gasLines], continua: NEBULA_GAS_GLOWS })),
+      ...coolRows,
       { lines: [{ lambda: NEBULA_GLOW.lambda, strength: 1 }, ...gasLines], continua: NEBULA_GAS_GLOWS },
+      ...kindRows,
     ];
-    nebulaSpectraTable = new SpectrumTable(rows, -2.5, 2.5, 400, NEBULA_GLOW_LIMIT, NEBULA_MAX_LIGHT);
+    const middleCool = coolRows[(NEBULA_TONE_ROWS - 1) / 2];
+    const references = rows.map((_, row) => row > 2 * NEBULA_TONE_ROWS ? middleCool : undefined);
+    nebulaSpectraTable = new SpectrumTable(rows, -2.5, 2.5, 400, NEBULA_GLOW_LIMIT, NEBULA_MAX_LIGHT, references);
   }
   return nebulaSpectraTable;
 }
@@ -2034,6 +2154,9 @@ let nebulaMsPerCell = 3e-4;
 let nebulaCanvas: HTMLCanvasElement | null = null;
 /** Draws the nebula on the GPU; false where WebGL 2 isn't available or stopped working. */
 let nebulaRenderer: NebulaRenderer | null | false = null;
+/** Draws the accretion disks on the GPU: null until first needed, and false where WebGL 2 isn't
+ *  available, where the disks are drawn on the CPU. */
+let diskRenderer: DiskRenderer | null | false = null;
 
 /**
  * A map's nebula: its still cloud, its gentle currents, and the wake the ship stirs up. The gas keeps
@@ -2134,6 +2257,8 @@ function updateNebula(neb: Nebula, ship: Ship, view: View, ghosts: { samples: Gh
       trail.t = tg;
     }
   }
+  // The velocity of the gas the eddies move, for its Doppler shift.
+  neb.wake.updateMotion((WAKE_MOTION_MIN_BETA * C) / WAKE_DOPPLER_SCALE);
 }
 
 /**
@@ -2193,15 +2318,20 @@ const nebulaCoolSrc: Source = { T: 0, lambda: 0 };
 const nebulaWarm = [0, 0, 0, 0];
 const nebulaCool = [0, 0, 0, 0];
 const nebulaGlow = [0, 0, 0, 0];
+const nebulaKind = [0, 0, 0, 0];
+const nebulaMix = new Array<number>(GAS_KINDS).fill(1);
 const nebulaGas: CloudSample = { warm: 0, cool: 0, warmTone: 0, coolTone: 0 };
 const nebulaStir = { dx: 0, dy: 0, glow: 0 };
 const nebulaDrift = { x: 0, y: 0 };
+const nebulaFlowVel = { x: 0, y: 0 };
+const nebulaWakeVel = { x: 0, y: 0 };
 
 /**
  * Draws the nebula, which glows behind everything else. Like an accretion disk, it is drawn one cell
  * at a time on a low-resolution offscreen canvas, then scaled up smoothly. Each cell shows the gas at
  * the rest-frame point it covers (so the nebula is length contracted along the ship's velocity), in
- * its own colors, Doppler shifted by the ship's motion.
+ * its own colors, Doppler shifted by the motion of the ship and of the gas (which the gentle
+ * currents and the ship's eddies move).
  */
 function drawNebula(ctx: CanvasRenderingContext2D, neb: Nebula, ship: Ship, view: View, scale: number,
                     width: number, height: number, dpr: number): void {
@@ -2213,7 +2343,8 @@ function drawNebula(ctx: CanvasRenderingContext2D, neb: Nebula, ship: Ship, view
     if (nebulaRenderer && nebulaRenderer.draw(neb.cloud, neb.flow, neb.wake, {
       width, height, dpr, scale, shipX: ship.x, shipY: ship.y, dirX: view.nx, dirY: view.ny, k: view.k,
       ca: NEBULA_DRIFT * Math.cos(phase), sb: NEBULA_DRIFT * Math.sin(phase), glowFactor: neb.wake.glowFactor,
-      doppler: view.doppler, gamma: view.g, betaX: view.vx / C, betaY: view.vy / C,
+      doppler: view.doppler, gamma: view.g, betaX: view.vx / C, betaY: view.vy / C, c: C,
+      wakeDopplerScale: WAKE_DOPPLER_SCALE,
       warmLambda: NEBULA_WARM_LAMBDA, coolLambda: NEBULA_COOL_LAMBDA, glowLambda: NEBULA_GLOW.lambda,
       wakeGlowLight: WAKE_GLOW_LIGHT, brightness: NEBULA_BRIGHTNESS, contrast: NEBULA_CONTRAST,
       soften: NEBULA_SOFTEN, warmWeight: NEBULA_WARM_WEIGHT, maxAlpha: NEBULA_MAX_ALPHA,
@@ -2272,7 +2403,18 @@ function drawNebula(ctx: CanvasRenderingContext2D, neb: Nebula, ship: Ship, view
       neb.cloud.sample(qx - nebulaStir.dx, qy - nebulaStir.dy, footprint, nebulaGas);
       const glow = Math.max(0, nebulaStir.glow * glowFactor);
       if (nebulaGas.warm + nebulaGas.cool + glow < 0.004) continue;
-      const D = view.dopplerFactor(rx, ry);
+      // The gas moves with the gentle currents and the eddies (whose part is scaled down by
+      // WAKE_DOPPLER_SCALE), at most NEBULA_MAX_GAS_BETA·c.
+      neb.flow.velocityAt(wx, wy, ca, sb, nebulaFlowVel);
+      neb.wake.motion.sample(qx, qy, nebulaWakeVel);
+      let gvx = nebulaFlowVel.x + WAKE_DOPPLER_SCALE * nebulaWakeVel.x;
+      let gvy = nebulaFlowVel.y + WAKE_DOPPLER_SCALE * nebulaWakeVel.y;
+      const gasSpeed = Math.hypot(gvx, gvy);
+      if (gasSpeed > NEBULA_MAX_GAS_BETA * C) {
+        gvx *= (NEBULA_MAX_GAS_BETA * C) / gasSpeed;
+        gvy *= (NEBULA_MAX_GAS_BETA * C) / gasSpeed;
+      }
+      const D = view.dopplerFactor(rx, ry, gvx, gvy);
       const tw = nebulaGas.warmTone;
       const tc = nebulaGas.coolTone;
       if (spectra) {
@@ -2289,19 +2431,35 @@ function drawNebula(ctx: CanvasRenderingContext2D, neb: Nebula, ship: Ship, view
       const stir = 1 + 1.5 * glow;
       const ww = NEBULA_WARM_WEIGHT * nebulaGas.warm * stir * nebulaWarm[3];
       const wc = nebulaGas.cool * stir * nebulaCool[3];
+      // The lines of each kind of gas in the cool glow, in the amounts there.
+      let wk = 0;
+      let kr = 0;
+      let kg = 0;
+      let kb = 0;
+      if (spectra && nebulaGas.cool > 0) {
+        neb.cloud.sampleMix(qx - nebulaStir.dx, qy - nebulaStir.dy, nebulaMix);
+        for (let kind = 0; kind < GAS_KINDS; kind++) {
+          spectra.light(2 * NEBULA_TONE_ROWS + 1 + kind, D, nebulaKind);
+          const w = nebulaGas.cool * stir * nebulaMix[kind] * nebulaKind[3];
+          wk += w;
+          kr += w * nebulaKind[0];
+          kg += w * nebulaKind[1];
+          kb += w * nebulaKind[2];
+        }
+      }
       let wg = 0;
       if (glow > 0.001) {
         if (spectra) spectra.light(2 * NEBULA_TONE_ROWS, D, nebulaGlow);
         else smoothShiftedLight(NEBULA_GLOW, D, nebulaGlow);
         wg = WAKE_GLOW_LIGHT * glow * nebulaGlow[3];
       }
-      const total = ww + wc + wg;
+      const total = ww + wc + wk + wg;
       if (total <= 0) continue;
       const light = NEBULA_BRIGHTNESS * Math.pow(total, NEBULA_CONTRAST);
       const p = (j * nx + i) * 4;
-      const r = (ww * nebulaWarm[0] + wc * nebulaCool[0] + wg * nebulaGlow[0]) / total;
-      const g = (ww * nebulaWarm[1] + wc * nebulaCool[1] + wg * nebulaGlow[1]) / total;
-      const b = (ww * nebulaWarm[2] + wc * nebulaCool[2] + wg * nebulaGlow[2]) / total;
+      const r = (ww * nebulaWarm[0] + wc * nebulaCool[0] + kr + wg * nebulaGlow[0]) / total;
+      const g = (ww * nebulaWarm[1] + wc * nebulaCool[1] + kg + wg * nebulaGlow[1]) / total;
+      const b = (ww * nebulaWarm[2] + wc * nebulaCool[2] + kb + wg * nebulaGlow[2]) / total;
       // Softened a little toward gray, like the gas in photographs of nebulae.
       const gray = NEBULA_SOFTEN * (r + g + b) / 3;
       data[p] = r * (1 - NEBULA_SOFTEN) + gray;
@@ -2867,7 +3025,8 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
   const drawDisk = (b: Body) => {
     const rs = b.r;
     const ghostPaths = shownGhostPaths();
-    const diskR = DISK_OUTER * rs;
+    // Gas can be stirred out to DISK_GAS_OUTER.
+    const diskR = DISK_GAS_OUTER * rs;
     const { field: gas, offsets } = updateDiskField(b, ship, view, ghostPaths, state.crashTimer === 0, diskR * scale);
     // The disk is drawn one cell at a time on a low-resolution offscreen canvas, then scaled up
     // smoothly. Each cell takes the color of the gas it shows: its temperature, its Doppler shift
@@ -2881,6 +3040,26 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
     const x1 = Math.min(width, Math.ceil(toX(center.x) + ex));
     const y0 = Math.max(0, Math.floor(toY(center.y) - ey));
     const y1 = Math.min(height, Math.ceil(toY(center.y) + ey));
+    // On the GPU, where WebGL 2 is available, every pixel is worked out.
+    if (x1 > x0 && y1 > y0 && diskRenderer !== false && blackbodyColors()) {
+      diskRenderer ??= DiskRenderer.create(BB_TABLE, BB_MIN_LOG, BB_MAX_LOG) ?? false;
+      const masses = activeMasses();
+      if (diskRenderer && diskRenderer.draw(gas, offsets, {
+        width, height, dpr, scale, x0, y0, x1, y1, dirX: view.nx, dirY: view.ny, k: view.k,
+        holeX: b.x - ship.x, holeY: b.y - ship.y, rs, GM: b.GM, c: C,
+        inner: DISK_INNER, outer: DISK_OUTER, peakEmission: DISK_PEAK_EMISSION, maxBeta: DISK_MAX_BETA,
+        doppler: view.doppler, gamma: view.g, betaX: view.vx / C, betaY: view.vy / C,
+        gravity: gravityOn, masses: masses.map(m => ({ x: m.x - ship.x, y: m.y - ship.y, r: m.r, GM: m.GM })),
+        fShip: view.fShip,
+      })) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const d = diskRenderer.canvas.width / width;
+        ctx.drawImage(diskRenderer.canvas, x0 * d, y0 * d, (x1 - x0) * d, (y1 - y0) * d, x0, y0, x1 - x0, y1 - y0);
+        ctx.restore();
+        return;
+      }
+    }
     if (x1 > x0 && y1 > y0) {
       // As many cells as this disk's share of the drawing time allows (see DISK_DRAW_MS).
       const area = (x1 - x0) * (y1 - y0);
@@ -2910,24 +3089,29 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
           const gx = rest.x + ship.x - b.x;
           const gy = rest.y + ship.y - b.y;
           const r = Math.hypot(gx, gy) / rs;
-          const glow = diskGlow(r, edge);
-          if (glow === 0) continue;
+          if (r <= DISK_GAS_INNER || r >= DISK_GAS_OUTER) continue;
           const a = Math.atan2(gy, gx);
+          // The gas's state here: heated gas is hotter and brighter, and thinner gas is dimmer.
+          // Gas stirred past the edges of the disk glows there too.
+          gas.sample(r, a, offsets, gasState);
+          const undisturbed = diskGas(r, edge);
+          const glow = diskBrightness(r) * Math.max(0, undisturbed + gasState.dens);
+          // Heated gas glows as brightly as the body of the disk would there, even where the ship
+          // pushed the gas aside, so a hot wake shows as a bright streak rather than a dark gap.
+          const heatGlow = diskBrightness(r) * Math.max(undisturbed, undisturbed + gasState.dens);
+          if (glow === 0 && (heatGlow === 0 || gasState.heat <= 0)) continue;
           // Orbital speed of the gas, measured by an observer at rest there.
           const beta = diskBeta(b, r);
-          // The gas's state here: heated gas is hotter and brighter, and thinner gas is dimmer.
-          gas.sample(r, a, offsets, gasState);
           // Heat raises the temperature less and less as it piles up, so the hottest gas still
           // shows a gradient instead of a flat patch of the hottest color.
           const heat = 1 - Math.exp(-Math.max(0, gasState.heat));
-          const density = Math.max(0, 1 + gasState.dens);
           // In a thin disk the temperature falls like r^(-3/4).
           const f = Math.pow(r / DISK_INNER, -0.75);
           diskSrc.T = 7500 * f * (1 + 1.6 * heat);
           diskSrc.lambda = (560 + 80 * (1 - f)) / (1 + 0.5 * heat);
           const D = view.dopplerFactor(rest.x, rest.y, beta * C * Math.sin(a), -beta * C * Math.cos(a));
           smoothShiftedLight(diskSrc, D, diskLight);
-          const light = 0.8 * (glow * density + 1.8 * heat * Math.min(1, glow * 4)) * diskLight[3];
+          const light = 0.8 * (glow + 1.8 * heat * Math.min(1, heatGlow * 4)) * diskLight[3];
           // Light too bright to show turns the color toward white, as in an overexposed photo,
           // and the brightness bends smoothly toward its limit instead of clipping.
           const white = Math.min(0.7, 0.5 * Math.max(0, light - 1));
@@ -3002,7 +3186,7 @@ function render(ctx: CanvasRenderingContext2D, state: State, track: Track, bodie
     const dx = b.x - ship.x;
     const dy = b.y - ship.y;
     const p = view.contract(dx, dy);
-    if (!onScreen(p.x, p.y, b.r * (b.kind === "blackhole" ? DISK_OUTER : 1) + 40 / scale)) continue;
+    if (!onScreen(p.x, p.y, b.r * (b.kind === "blackhole" ? DISK_GAS_OUTER : 1) + 40 / scale)) continue;
     const rPx = b.r * scale;
     if (b.kind === "blackhole") {
       drawBlackHole(b);
