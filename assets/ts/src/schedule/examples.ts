@@ -25,13 +25,15 @@ export const EXAMPLE_TERM_FIELDS: Record<string, string> = {
   "exam.dates": "2026-10-21\n2026-11-16",
   "dates.list": "2026-11-26..2026-11-27 | Thanksgiving break | holiday\n2026-10-09 | Last day to drop | not a holiday",
   "schedule.major": "2026-11-06 | Project 1",
+  // The listed sources of exampleSchedule (see books.ts).
+  "book.list": "Required | Linear Algebra and Its Applications, 6th edition | David C. Lay, Steven R. Lay, and Judi J. McDonald\nOptional | Essence of Linear Algebra (videos) | | https://www.3blue1brown.com/topics/linear-algebra | Short videos that show the geometry behind the topics.",
 };
 
 export function exampleSchedule(): ScheduleState {
   const s = emptySchedule();
   s.sources = [
-    { id: "lay", short: "Lay", full: "Linear Algebra and Its Applications, 6th edition, by David C. Lay, Steven R. Lay, and Judi J. McDonald", url: "", color: "#c71f23" },
-    { id: "3b1b", short: "3Blue1Brown", full: "Essence of Linear Algebra (videos)", url: "https://www.3blue1brown.com/topics/linear-algebra", color: "#0e68b3" },
+    { id: "lay", short: "Lay", title: "Linear Algebra and Its Applications, 6th edition", author: "David C. Lay, Steven R. Lay, and Judi J. McDonald", url: "", color: "#c71f23", syllabus: "Required" },
+    { id: "3b1b", short: "3Blue1Brown", title: "Essence of Linear Algebra (videos)", author: "", url: "https://www.3blue1brown.com/topics/linear-algebra", color: "#0e68b3", syllabus: "Optional", note: "Short videos that show the geometry behind the topics." },
   ];
   s.output.intro = "Read the sections before class, and work the practice problems after class. Practice problems aren't collected; the answers to the odd exercises are at the back of the book.";
   s.modules = [

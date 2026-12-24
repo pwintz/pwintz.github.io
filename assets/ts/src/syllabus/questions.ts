@@ -37,6 +37,7 @@ export interface Column {
   options?: string[];       // A drop-down with these choices
   span?: 1 | 2 | 3;         // Width in the card's three-column grid (default 1)
   long?: boolean;           // A text area
+  relative?: boolean;       // A link that may be a path on the course website, such as /files/12345
 }
 
 export interface Field {
@@ -2010,11 +2011,12 @@ export const SECTIONS: Section[] = [
         fields: [
           {
             id: "book.list", label: "Books", kind: "rows", wide: true, addLabel: "Add a book",
+            help: "These are the Course Schedule's sources whose Syllabus is Required or Optional (under Books and other sources). A change on either page shows on the other; a book deleted here stays in the Course Schedule as a source that isn't listed. A link may be a path on the course website, such as /files/12345.",
             columns: [
               { label: "Required or optional", options: ["Required", "Optional"] },
               { label: "Title", placeholder: "Applied Linear Algebra and Matrix Analysis", span: 2 },
               { label: "Author and year", placeholder: "Thomas S. Shores (2018)" },
-              { label: "Link", placeholder: "https://…", span: 2 },
+              { label: "Link", placeholder: "https://… or /path", span: 2, relative: true },
               { label: "Note (optional)", placeholder: "The main textbook for our class.", span: 3, long: true },
             ],
           },

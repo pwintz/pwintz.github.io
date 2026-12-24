@@ -138,6 +138,56 @@ export function moveItem(s: ScheduleState, id: string, dir: -1 | 1): boolean {
   return true;
 }
 
+// Where a dragged topic or sub-topic goes: a place among a module's topics, or among a topic's
+// sub-topics, counted without the item itself.
+export type DropTarget = { module: string; index: number } | { topic: string; index: number };
+
+// Whether a topic or sub-topic can go to the target: a topic with sub-topics, or one that isn't a
+// topic (a review or a quiz), can't become a sub-topic, and a topic can't go into its own
+// sub-topics.
+export function canDropItem(s: ScheduleState, id: string, target: DropTarget): boolean {
+  const f = findItem(s, id);
+  if (!f?.topic) return false;
+  if ("module" in target) return s.modules.some(m => m.id === target.module);
+  const into = findItem(s, target.topic);
+  if (!into?.topic || into.sub || !into.topic.subtopics.length) return false;
+  if (f.sub) return true;
+  return f.topic !== into.topic && !f.topic.subtopics.length && !f.topic.activity;
+}
+
+// Moves a topic or sub-topic to the target, and says whether it moved. A sub-topic dragged among
+// the topics becomes a topic, and a topic dragged among a topic's sub-topics becomes one of them.
+// An item that changes its topic or module takes the next number free. A topic doesn't need its
+// own sub-topics: a prerequisite between a topic and its new sub-topic is dropped.
+export function dropItem(s: ScheduleState, id: string, target: DropTarget): boolean {
+  if (!canDropItem(s, id, target)) return false;
+  const f = findItem(s, id)!;
+  const unit: Unit = f.sub ?? f.topic!;
+  const from = f.sub ? f.topic!.subtopics : f.module.topics as Unit[];
+  const i = from.indexOf(unit);
+  if ("module" in target) {
+    const m = s.modules.find(x => x.id === target.module)!;
+    const index = Math.max(0, Math.min(target.index, m.topics.length - (f.sub ? 0 : m === f.module ? 1 : 0)));
+    if (!f.sub && m === f.module && index === i) return false;
+    from.splice(i, 1);
+    const topic: Topic = f.sub ? { ...unit, activity: false, subtopics: [] } : f.topic!;
+    if (f.sub || m !== f.module) delete topic.n;
+    m.topics.splice(index, 0, topic);
+    return true;
+  }
+  const into = findItem(s, target.topic)!.topic!;
+  const index = Math.max(0, Math.min(target.index, into.subtopics.length - (f.sub && f.topic === into ? 1 : 0)));
+  if (f.sub && f.topic === into && index === i) return false;
+  from.splice(i, 1);
+  const { activity: _a, subtopics: _s, ...rest } = unit as Topic;
+  const sub: Unit = { ...rest };
+  if (!(f.sub && f.topic === into)) delete sub.n;
+  sub.prereqs = sub.prereqs.filter(p => p !== into.id);
+  into.prereqs = into.prereqs.filter(p => p !== sub.id);
+  into.subtopics.splice(index, 0, sub);
+  return true;
+}
+
 // Replaces text in every reading and practice problem (its skills and hint too), and returns how
 // many lines changed.
 export function replaceInReadings(s: ScheduleState, find: string, replacement: string): number {

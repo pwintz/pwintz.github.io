@@ -31,7 +31,7 @@
 import { formatDateValue } from "../syllabus/dates";
 import { ExamCoverage } from "./exams";
 import { LINK, hrefOf } from "./links";
-import { Layout, Module, Placed, Practice, ScheduleState, Source, Topic, Unit, itemNumbers, lines, moduleName, skipped, splitSource, units as unitList } from "./model";
+import { Layout, Module, Placed, Practice, ScheduleState, Source, Topic, Unit, fullName, itemNumbers, lines, moduleName, skipped, splitSource, units as unitList } from "./model";
 import { Packing, meetingContents } from "./pack";
 import { Meeting, Term, WEEKDAY_IDS, datesOf, isNoClass, noClassCandidates, parseISO, weekOf } from "./term";
 
@@ -71,7 +71,8 @@ export function sourceNameHtml(source: Source, site = ""): string {
   const name = escapeHtml(source.short.trim());
   const href = hrefOf(source.url, site);
   const color = source.color ? ` style="color:${source.color}"` : "";
-  if (href) return `<a href="${escapeHtml(href)}"${source.full.trim() ? ` title="${escapeHtml(source.full.trim())}"` : ""}${color}>${name}</a>`;
+  const full = fullName(source);
+  if (href) return `<a href="${escapeHtml(href)}"${full ? ` title="${escapeHtml(full)}"` : ""}${color}>${name}</a>`;
   return color ? `<span${color}>${name}</span>` : name;
 }
 
@@ -336,7 +337,8 @@ export function scheduleHtml(s: ScheduleState, term: Term, meetings: Meeting[], 
     // The name as the readings show it, then the title, both linked to the source.
     for (const x of used) {
       const href = hrefOf(x.url, site);
-      const full = x.full.trim() ? (href ? escapeHtml(x.full.trim()) : linked(x.full.trim(), site)) : "";
+      const name = fullName(x);
+      const full = name ? (href ? escapeHtml(name) : linked(name, site)) : "";
       const body = href ? `<a href="${escapeHtml(href)}">${full || escapeHtml(href)}</a>` : full;
       out.push(`<li><strong>${sourceNameHtml(x, site)}</strong>${body ? `: ${body}` : ""}</li>`);
     }

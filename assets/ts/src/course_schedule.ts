@@ -19,7 +19,8 @@ import { loadJSON, saveJSON } from "./common/storage";
 import { refreshCourseMenu, setupCourseMenu } from "./courses/menu";
 import { activeCourse, addCourse, saveCourseList, scheduleKey, syllabusKey, updateAutoName } from "./courses/store";
 import { Computed, compute } from "./schedule/compute";
-import { canMoveItem, duplicateItem, mergeSubtopics, moveExamDate, moveItem, renameSource, replaceInReadings, sourceUses } from "./schedule/edit";
+import { exportBooks, importBooks } from "./schedule/books";
+import { DropTarget, canMoveItem, dropItem, canDropItem, duplicateItem, mergeSubtopics, moveExamDate, moveItem, renameSource, replaceInReadings, sourceUses } from "./schedule/edit";
 import { EXAMPLE_TERM_FIELDS, exampleSchedule } from "./schedule/examples";
 import { ExamCoverage, cutoffDays } from "./schedule/exams";
 import { dueText, escapeHtml, examPageHtml, examPageTitle, fmtHours, scheduleHtml, sourceNameHtml } from "./schedule/html";
@@ -72,6 +73,7 @@ function saveSyl(): void {
 }
 function save(): void {
   saveJSON(SCHED_KEY, s);
+  pushBooks();
 }
 const field = (id: string) => (syl.field[id] ?? "").trim();
 function setField(id: string, value: string): void {
@@ -80,6 +82,30 @@ function setField(id: string, value: string): void {
   saveSyl();
 }
 setDateStyle(field("doc.dateFormat") || "long");
+
+// ⋘──────── Books shared with the syllabus ────────⋙
+// Listed sources are the rows of the Syllabus Designer's book list (see schedule/books.ts).
+// `synced` is the sources as they were when the two were last the same.
+let synced = JSON.stringify(s.sources);
+// The sources' changes, written into the book list.
+function pushBooks(): void {
+  const now = JSON.stringify(s.sources);
+  if (now === synced) return;
+  const before = JSON.parse(synced) as Source[];
+  synced = now;
+  const text = syl.field["book.list"] ?? "";
+  const next = exportBooks(text, before, s.sources);
+  if (next !== text) setField("book.list", next);
+}
+// The book list's rows, read into the sources. True if a source changed.
+function pullBooks(): boolean {
+  const next = importBooks(s.sources, syl.field["book.list"] ?? "");
+  const changed = JSON.stringify(next) !== JSON.stringify(s.sources);
+  synced = JSON.stringify(next);
+  if (changed) { s.sources = next; saveJSON(SCHED_KEY, s); }
+  return changed;
+}
+pullBooks();
 
 // Days without class once added on this page alone go into the syllabus's Important Dates, as
 // holidays, where the days added now go.
@@ -597,7 +623,7 @@ function addSource(): void {
   $<HTMLDetailsElement>("cs-sources-section").open = true;
   structural(() => {
     const id = newId(new Set(s.sources.map(x => x.id)));
-    s.sources.push({ id, short: "", full: "", url: "" });
+    s.sources.push({ id, short: "", title: "", author: "", url: "" });
     focusId = id;
   });
 }
@@ -658,6 +684,9 @@ function linesEditor(u: Unit, key: LineKey): HTMLElement {
     const sources = kind.sources ? namedSources() : [];
     const split = line === null ? { source: null, rest: "" } : kind.sources ? splitSource(line, s.sources) : { source: null, rest: line };
     const row = el("div", { className: `cs-line${kind.sources ? "" : " cs-plain"}${isPractice ? " cs-practice-line" : ""}` });
+    const handle = el("span", { className: "cs-handle cs-line-handle", textContent: "⠿", title: `Drag to reorder (or press Alt+↑ or Alt+↓ in the ${kind.one})`, "aria-hidden": "true" });
+    handle.addEventListener("pointerdown", e => dragRow(row, e));
+    row.append(handle);
     // What joins the source's name to the rest, such as the ": " of "3Blue1Brown: [Vectors](…)":
     // kept out of the box, and put back when the line is saved.
     const sep = split.source ? /^\s*[:,;.]?\s*/.exec(split.rest)![0] : "";
@@ -689,6 +718,12 @@ function linesEditor(u: Unit, key: LineKey): HTMLElement {
     input.addEventListener("input", changed);
     enterAdds(input, row);
     input.addEventListener("keydown", e => {
+      if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+        e.preventDefault();
+        const all = rows(), j = all.indexOf(row) + (e.key === "ArrowUp" ? -1 : 1);
+        if (j >= 0 && j < all.length) { moveRow(row, e.key === "ArrowUp" ? all[j] : all[j].nextElementSibling); input.focus(); }
+        return;
+      }
       // A row with a link, skills, or a hint isn't removed this way (its trash button removes it).
       if (e.key === "Backspace" && !input.value && rows().length > 1 && isEmpty(row)) {
         e.preventDefault();
@@ -760,11 +795,63 @@ function linesEditor(u: Unit, key: LineKey): HTMLElement {
       // Removing a saved line can be undone (Ctrl+Z); removing an empty row changes nothing.
       if (saved) pushUndo();
       row.remove();
-      if (!next) box.prepend(next = rowEl(null, sourceBefore(u, key)));
       if (saved) store();
+      // Without rows, readings and practice problems show only their +, and skills an empty row.
+      if (!next && kind.sources) { foot.querySelector("button")?.focus(); return; }
+      if (!next) box.prepend(next = rowEl(null, sourceBefore(u, key)));
       focusText(next);
     }), ...details);
     return row;
+  };
+  // A row moved before another row (or the +), as one change that can be undone.
+  const moveRow = (row: HTMLElement, before: Element | null) => {
+    if (before === row || before === row.nextElementSibling) return;
+    const wasEmpty = isEmpty(row);
+    if (!wasEmpty) pushUndo();
+    box.insertBefore(row, before ?? foot);
+    if (!wasEmpty) store();
+  };
+  // Dragging a row by its handle: the row follows the pointer up and down, a line shows where it
+  // will go among the other rows, and it moves there when let go (Escape cancels).
+  const dragRow = (row: HTMLElement, down: PointerEvent) => {
+    if (down.button !== 0) return;
+    down.preventDefault();
+    const others = rows().filter(r => r !== row);
+    if (!others.length) return;
+    row.classList.add("cs-line-dragging");
+    const line = el("div", { className: "cs-drop-line" });
+    document.body.append(line);
+    const startY = down.clientY, startScroll = scrollY;
+    let before: Element | null = null;
+    const move = (e: PointerEvent) => {
+      row.style.transform = `translateY(${e.clientY - startY + scrollY - startScroll}px)`;
+      const top = row.getBoundingClientRect().top;
+      // The gap nearest the dragged row's top: above a row, or after the last one.
+      const gaps = others.map((r, i) => ({ y: i ? (others[i - 1].getBoundingClientRect().bottom + r.getBoundingClientRect().top) / 2 : r.getBoundingClientRect().top - 2, before: r as Element }));
+      gaps.push({ y: others[others.length - 1].getBoundingClientRect().bottom + 2, before: foot });
+      const best = gaps.reduce((a, g) => (Math.abs(g.y - top) < Math.abs(a.y - top) ? g : a));
+      before = best.before;
+      const box2 = box.getBoundingClientRect();
+      Object.assign(line.style, { left: `${box2.left}px`, top: `${best.y - 2}px`, width: `${box2.width}px` });
+    };
+    const end = (drop: boolean) => {
+      removeEventListener("pointermove", move);
+      removeEventListener("pointerup", up);
+      removeEventListener("pointercancel", cancel);
+      removeEventListener("keydown", key, true);
+      line.remove();
+      row.style.transform = "";
+      row.classList.remove("cs-line-dragging");
+      if (drop && before) moveRow(row, before);
+    };
+    const up = () => end(true);
+    const cancel = () => end(false);
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); end(false); } };
+    addEventListener("pointermove", move);
+    addEventListener("pointerup", up);
+    addEventListener("pointercancel", cancel);
+    addEventListener("keydown", key, true);
+    move(down);
   };
   // The + under the last row adds a row at the end, with the last row's source.
   const foot = el("div", { className: "cs-line-foot" }, plusButton(`Add a ${kind.one}`, () => {
@@ -774,7 +861,8 @@ function linesEditor(u: Unit, key: LineKey): HTMLElement {
   }));
   const render = () => {
     const saved = isPractice ? u.practice.map(p => rowEl(p.text, "", p)) : getLines(u, key).map(l => rowEl(l, ""));
-    box.replaceChildren(...(saved.length ? saved : [rowEl(null, sourceBefore(u, key))]), foot);
+    // No readings or practice problems: only the +, as for a new topic. No skills: an empty row.
+    box.replaceChildren(...(saved.length || kind.sources ? saved : [rowEl(null, sourceBefore(u, key))]), foot);
   };
   render();
   lineEditors.push({ el: box, render });
@@ -929,14 +1017,19 @@ function details(u: Unit, topic: Topic | null, module: Module | null): HTMLDetai
   // Splitting, merging, copying, and moving, in a row
   const actions = el("div", { className: "cs-detail-actions" });
   if (topic && u === topic) {
-    actions.append(addSubButton(topic));
+    // A topic with sub-topics has "+ Sub-topic" under them instead.
+    if (!topic.subtopics.length) actions.append(addSubButton(topic));
     if (topic.subtopics.length) {
       actions.append(actionButton("Merge the sub-topics", `${u.id}:merge`, () => structural(() => mergeSubtopics(s, topic)),
         "Makes the sub-topics part of the topic again: their hours add up, and their readings, practice problems, skills, and prerequisites join the topic's."));
     }
   }
   actions.append(
-    actionButton("Duplicate", `${u.id}:copy`, () => structural(() => { focusId = duplicateItem(s, u.id); })),
+    actionButton("Duplicate", `${u.id}:copy`, () => structural(() => {
+      focusId = duplicateItem(s, u.id);
+      // A copy of a collapsed topic, right under it, is collapsed too.
+      if (focusId && collapsed.has(u.id)) { collapsed.add(focusId); saveCollapsed(); }
+    })),
     unavailable(actionButton("↑ Move up", `${u.id}:up`, () => structural(() => moveItem(s, u.id, -1))),
       canMoveItem(s, u.id, -1) ? "" : isTopic ? "It's the first topic" : "It's the first sub-topic of its topic"),
     unavailable(actionButton("↓ Move down", `${u.id}:down`, () => structural(() => moveItem(s, u.id, 1))),
@@ -1012,10 +1105,31 @@ function menuButton(text: string, key: string, choices: { label: string; current
   return wrap;
 }
 
-// "Split into sub-topics", or "+ Sub-topic" for a topic that has them.
+// "Split into sub-topics" (under More), or "+ Sub-topic" under the sub-topics of a topic that has them.
 function addSubButton(topic: Topic): HTMLButtonElement {
-  const b = el("button", { type: "button", textContent: topic.subtopics.length ? "+ Sub-topic" : "Split into sub-topics" });
-  b.addEventListener("click", () => structural(() => {
+  const split = !topic.subtopics.length;
+  const b = el("button", { type: "button", textContent: split ? "Split into sub-topics" : "+ Sub-topic" });
+  b.addEventListener("click", () => addSubtopic(topic));
+  return b;
+}
+
+// A new topic at the end of a module, with the focus in its title. It is collapsed if the topic
+// above it is; its title still shows.
+function addTopicTo(m: Module): void {
+  structural(() => {
+    const t: Topic = { id: newId(allIds(s)), title: "", hours: null, reading: "", practice: [], prereqs: [], skills: [], subtopics: [] };
+    const above = m.topics.at(-1);
+    m.topics.push(t);
+    if (above && collapsed.has(above.id)) { collapsed.add(t.id); saveCollapsed(); }
+    focusId = t.id;
+  });
+}
+
+// A new sub-topic at the end of a topic's, with the focus in its title. A topic without sub-topics
+// is split: its hours, practice problems, and skills go to its first sub-topic.
+function addSubtopic(topic: Topic): void {
+  const split = !topic.subtopics.length;
+  structural(() => {
     const ids = allIds(s);
     if (!topic.subtopics.length) {
       // The topic's hours, practice problems, and skills move to its first sub-topic.
@@ -1026,16 +1140,44 @@ function addSubButton(topic: Topic): HTMLButtonElement {
     }
     const sub: Unit = { id: newId(ids), title: "", hours: null, reading: "", practice: [], prereqs: [], skills: [] };
     topic.subtopics.push(sub);
-    openDetails.add(topic.id);
+    if (split) openDetails.add(topic.id);
     focusId = sub.id;
-  }));
-  return b;
+  });
 }
 
 let focusId: string | null = null;
 
 // An item of the editor: an <li> holding a body (.cs-body) with everything it shows. Dragging moves
 // the body, never the <li>, whose box marks the item's place (see common/drag_reorder.ts).
+// Collapsed modules show only their rows, and collapsed topics only their rows and their
+// sub-topics' rows. Which are collapsed is saved for each course.
+const COLLAPSED_KEY = `course-schedule-collapsed:${COURSE_ID}`;
+const collapsed = new Set(loadJSON<string[]>(COLLAPSED_KEY) ?? []);
+function saveCollapsed(): void {
+  const ids = allIds(s);
+  for (const id of collapsed) if (!ids.has(id)) collapsed.delete(id);
+  saveJSON(COLLAPSED_KEY, [...collapsed]);
+}
+// The ▾ before a module's or topic's number, which collapses it (▸ expands it again).
+function collapseButton(id: string, what: string): HTMLButtonElement {
+  const b = el("button", { type: "button", className: "cs-collapse" });
+  const show = () => {
+    const on = collapsed.has(id);
+    b.textContent = on ? "▸" : "▾";
+    b.setAttribute("aria-expanded", String(!on));
+    b.setAttribute("aria-label", `${on ? "Expand" : "Collapse"} ${what}`);
+    b.title = on ? `Expand ${what}` : `Collapse ${what}`;
+  };
+  b.addEventListener("click", () => {
+    if (collapsed.has(id)) collapsed.delete(id); else collapsed.add(id);
+    saveCollapsed();
+    show();
+    b.closest("li")?.classList.toggle("cs-collapsed", collapsed.has(id));
+  });
+  show();
+  return b;
+}
+
 function itemEl(className: string, ...children: Node[]): HTMLLIElement {
   return el("li", { className }, el("div", { className: "cs-body" }, ...children));
 }
@@ -1056,51 +1198,67 @@ function unitRow(u: Unit, num: string, extra: { topic: Topic; module: Module; is
   }));
   const title = titleInput(u, isTopic ? (topic.activity ? "Review, quiz…" : "Topic") : "Sub-topic", isTopic ? "Topic title" : "Sub-topic title");
   title.classList.add("cs-title-input");
+  // Enter in a title goes to the next topic's title (in the same module), or the next sub-topic's
+  // (in the same topic). In the last one's, it adds a topic or sub-topic below it.
+  title.addEventListener("keydown", e => {
+    if (e.key !== "Enter" || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    const siblings: Unit[] = isTopic ? module.topics : topic.subtopics;
+    const next = siblings[siblings.indexOf(u) + 1];
+    if (next) {
+      const box = document.querySelector<HTMLInputElement>(`#cs-modules li[data-id="${next.id}"] > .cs-body > .cs-row .cs-title-input`);
+      box?.focus();
+      box?.select();
+    } else if (isTopic) addTopicTo(module);
+    else addSubtopic(topic);
+  });
   if (focusId === u.id) requestAnimationFrame(() => title.focus());
   // The editor doesn't show dates (the schedule does), only whether the unit is skipped.
   const skipped = !!u.skip || !!topic.skip;
   const note = el("span", { className: "cs-row-note", textContent: skipped ? "Skipped" : "" });
   // Not a topic (a review or a quiz): no number.
-  const numEl = el("span", { className: "cs-num", textContent: num });
+  const numEl = el("span", { className: "cs-num" }, isTopic ? collapseButton(u.id, "this topic") : null, num);
   if (isTopic && topic.activity) numEl.title = "Not a topic, so it has no number";
   const row = el("div", { className: "cs-row cs-unit-row" },
     el("span", { className: "cs-handle", textContent: "⠿", title: "Drag to reorder (or press Alt+↑ or Alt+↓ in the title)", "aria-hidden": "true" }),
     numEl, title, hours, note,
     el("span", { className: "cs-row-actions" }, flag, remove));
   // "More" at the bottom, directly above what it opens.
-  return itemEl(`${isTopic ? `cs-topic${topic.activity ? " cs-activity" : ""}` : "cs-sub"}${u.skip ? " cs-skipped" : ""}`, row, unitLines(u, topic), details(u, topic, module));
+  return itemEl(`${isTopic ? `cs-topic${topic.activity ? " cs-activity" : ""}` : "cs-sub"}${u.skip ? " cs-skipped" : ""}${isTopic && collapsed.has(u.id) ? " cs-collapsed" : ""}`, row, unitLines(u, topic), details(u, topic, module));
 }
 
 function renderContent(): void {
   const nums = itemNumbers(s);
+  // A new, moved, or copied topic or sub-topic to focus is shown: its module expands. Its topic
+  // stays as it is, since a collapsed topic still shows its sub-topics' rows.
+  if (focusId) for (const m of s.modules) {
+    if (m.topics.some(t => [t, ...t.subtopics].some(u => u.id === focusId))) collapsed.delete(m.id);
+  }
   const ul = $("cs-modules");
   ul.replaceChildren();
   totalEls.clear();
   lineEditors = [];
   s.modules.forEach((m, mi) => {
     const topics = el("ul", { className: "cs-topics" });
-    m.topics.forEach((t, ti) => {
+    m.topics.forEach(t => {
       const li = unitRow(t, t.activity ? "—" : nums.get(t.id) ?? "", { topic: t, module: m, isTopic: true });
-      li.dataset.index = String(ti);
+      li.dataset.id = t.id;
       if (t.subtopics.length) {
         const subs = el("ul", { className: "cs-subs" });
-        t.subtopics.forEach((u, ui) => {
+        t.subtopics.forEach(u => {
           const sli = unitRow(u, nums.get(u.id) ?? "", { topic: t, module: m, isTopic: false });
-          sli.dataset.index = String(ui);
+          sli.dataset.id = u.id;
           subs.append(sli);
         });
-        bodyOf(li).append(subs);
-        for (const sli of subs.children) dragList(subs, sli as HTMLElement, order => { t.subtopics = order.map(i => t.subtopics[i]); });
+        // "+ Sub-topic" ends the sub-topics, where the new sub-topic goes.
+        bodyOf(li).append(subs, el("div", { className: "cs-add-row cs-sub-foot" }, addSubButton(t)));
+        for (const sli of subs.children) dragUnit(sli as HTMLElement);
       }
       topics.append(li);
     });
     // "+ Topic" ends the module, where the new topic goes.
     const name = moduleName(m, nums);
-    const addTopic = button("+ Topic", () => structural(() => {
-      const t: Topic = { id: newId(allIds(s)), title: "", hours: null, reading: "", practice: [], prereqs: [], skills: [], subtopics: [] };
-      m.topics.push(t);
-      focusId = t.id;
-    }), { "aria-label": `Add a topic to ${m.review ? "the review module" : name}` });
+    const addTopic = button("+ Topic", () => addTopicTo(m), { "aria-label": `Add a topic to ${m.review ? "the review module" : name}` });
     const removeModule = removeButton(m.review ? "Delete the review module and its topics" : "Delete this module and its topics", () => {
       if (m.topics.length && !confirm(`Delete ${itemLabels(s).get(m.id)} and its ${m.topics.length} topics? (Undo or Ctrl+Z brings them back.)`)) return;
       structural(() => { s.modules = s.modules.filter(x => x !== m); });
@@ -1112,13 +1270,14 @@ function renderContent(): void {
     if (focusId === m.id) requestAnimationFrame(() => title.focus());
     const row = el("div", { className: "cs-row" },
       m.review ? el("span") : el("span", { className: "cs-handle", textContent: "⠿", title: "Drag to reorder (or press Alt+↑ or Alt+↓ in the title)", "aria-hidden": "true" }),
-      el("span", { className: "cs-num", textContent: name }),
+      el("span", { className: "cs-num" }, collapseButton(m.id, m.review ? "the review module" : name), name),
       title,
       el("span", { className: "cs-row-actions" }, total, removeModule));
-    const li = itemEl(`cs-module${m.review ? " cs-review" : ""}`, row, topics, el("div", { className: "cs-add-row cs-module-foot" }, addTopic));
+    const li = itemEl(`cs-module${m.review ? " cs-review" : ""}${collapsed.has(m.id) ? " cs-collapsed" : ""}`, row, topics, el("div", { className: "cs-add-row cs-module-foot" }, addTopic));
     li.dataset.index = String(mi);
+    li.dataset.id = m.id;
     ul.append(li);
-    for (const tli of topics.children) dragList(topics, tli as HTMLElement, order => { m.topics = order.map(i => m.topics[i]); });
+    for (const tli of topics.children) dragUnit(tli as HTMLElement);
   });
   for (const mli of ul.children) dragList(ul, mli as HTMLElement, order => { s.modules = order.map(i => s.modules[i]); });
   if (!s.modules.length) ul.append(el("li", { className: "cs-intro", textContent: "No topics yet. Add a module, or open the example course to see how a finished schedule looks." }));
@@ -1126,6 +1285,84 @@ function renderContent(): void {
   $("cs-review-add").hidden = s.modules.some(m => m.review);
   focusId = null;
   setupHelpIn(ul);
+}
+
+// Dragging a topic or sub-topic: its row follows the pointer, and a line shows where it will go,
+// among a module's topics or among a topic's sub-topics: the place nearest the dragged row's top
+// left corner, so that how far the row is indented picks between a topic and a sub-topic. A sub-topic dragged among the topics becomes a topic,
+// and a topic dragged among a topic's sub-topics becomes a sub-topic (see dropItem). The page
+// scrolls near the window's top and bottom edges; Escape cancels.
+function dragUnit(item: HTMLElement): void {
+  const handle = item.querySelector<HTMLElement>(":scope > .cs-body > .cs-row > .cs-handle");
+  const id = item.dataset.id!;
+  if (!handle) return;
+  handle.addEventListener("pointerdown", down => {
+    if (down.button !== 0) return;
+    down.preventDefault();
+    const body = bodyOf(item);
+    item.classList.add("cs-dragging");
+    const line = el("div", { className: "cs-drop-line", hidden: true });
+    document.body.append(line);
+    const startX = down.clientX, startY = down.clientY, startScroll = scrollY;
+    let pointer = { x: down.clientX, y: down.clientY };
+    let target: DropTarget | null = null;
+
+    // The places it can go: between the items of each topic list and sub-topic list on screen.
+    const places = () => {
+      const out: { target: DropTarget; x: number; y: number; width: number }[] = [];
+      for (const ul of $("cs-modules").querySelectorAll<HTMLElement>(".cs-topics, .cs-subs")) {
+        if (!ul.offsetParent || item.contains(ul)) continue;
+        const owner = ul.closest<HTMLElement>("li")!.dataset.id!;
+        const kids = [...ul.children].filter(c => c !== item).map(c => c.getBoundingClientRect());
+        const box = ul.getBoundingClientRect();
+        const ys = kids.length ? [kids[0].top - 3, ...kids.slice(1).map((r, k) => (kids[k].bottom + r.top) / 2), kids[kids.length - 1].bottom + 3] : [box.top];
+        ys.forEach((y, index) => {
+          const t: DropTarget = ul.classList.contains("cs-topics") ? { module: owner, index } : { topic: owner, index };
+          if (canDropItem(s, id, t)) out.push({ target: t, x: box.left, y, width: box.width });
+        });
+      }
+      return out;
+    };
+    const update = () => {
+      body.style.transform = `translate(${pointer.x - startX}px, ${pointer.y - startY + scrollY - startScroll}px)`;
+      const r = body.getBoundingClientRect();
+      let best: ReturnType<typeof places>[number] | null = null, bestDist = Infinity;
+      for (const p of places()) {
+        const d = Math.abs(r.top - p.y) + Math.abs(r.left - p.x);
+        if (d < bestDist) { best = p; bestDist = d; }
+      }
+      target = best?.target ?? null;
+      line.hidden = !best;
+      if (best) Object.assign(line.style, { left: `${best.x}px`, top: `${best.y - 2}px`, width: `${best.width}px` });
+    };
+    // Scrolling near the edges, while the pointer is held there.
+    let frame = requestAnimationFrame(function scroll() {
+      const edge = 70, top = parseFloat(getComputedStyle($("cs-layout")).getPropertyValue("--cs-top")) || 0;
+      const dy = pointer.y < top + edge ? -12 : pointer.y > innerHeight - edge ? 12 : 0;
+      if (dy) { scrollBy(0, dy); update(); }
+      frame = requestAnimationFrame(scroll);
+    });
+    const move = (e: PointerEvent) => { pointer = { x: e.clientX, y: e.clientY }; update(); };
+    const end = (drop: boolean) => {
+      removeEventListener("pointermove", move);
+      removeEventListener("pointerup", up);
+      removeEventListener("pointercancel", cancel);
+      removeEventListener("keydown", key, true);
+      cancelAnimationFrame(frame);
+      line.remove();
+      body.style.transform = "";
+      item.classList.remove("cs-dragging");
+      if (drop && target) { const to = target; structural(() => dropItem(s, id, to)); }
+    };
+    const up = () => end(true);
+    const cancel = () => end(false);
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); end(false); } };
+    addEventListener("pointermove", move);
+    addEventListener("pointerup", up);
+    addEventListener("pointercancel", cancel);
+    addEventListener("keydown", key, true);
+    update();
+  });
 }
 
 function dragList(list: HTMLElement, item: HTMLElement, apply: (order: number[]) => void): void {
@@ -1151,6 +1388,20 @@ for (const [part, id] of VIEW_PARTS) {
 }
 applyView();
 
+// Collapse all: every module (and topic) shows only its row. Expand all: everything shows.
+$("cs-collapse-all").addEventListener("click", () => {
+  for (const m of s.modules) { collapsed.add(m.id); for (const t of m.topics) collapsed.add(t.id); }
+  saveCollapsed();
+  renderContent();
+  refresh();
+});
+$("cs-expand-all").addEventListener("click", () => {
+  collapsed.clear();
+  saveCollapsed();
+  renderContent();
+  refresh();
+});
+
 $("cs-add-module").addEventListener("click", () => structural(() => {
   const m: Module = { id: newId(allIds(s)), title: "", topics: [] };
   s.modules.push(m);
@@ -1165,6 +1416,9 @@ $("cs-add-review").addEventListener("click", () => structural(() => {
 
 // ⋘──────── Sources ────────⋙
 
+// The Syllabus menu's choice for a source the syllabus doesn't list (never a kind of book).
+const NOT_LISTED = "\u0000";
+
 // Each source is a card: its name as the schedule shows it (in its color, with a line of that color
 // down the card's left side), its trash, and its parts, each labeled.
 function renderSources(): void {
@@ -1172,8 +1426,8 @@ function renderSources(): void {
   list.replaceChildren();
   s.sources.forEach((src, i) => {
     const boxId = (key: string) => `cs-src-${src.id}-${key}`;
-    const input = (key: "short" | "full" | "url", placeholder: string, onInput: () => void) => {
-      const x = el("input", { type: "text", id: boxId(key), value: src[key], placeholder, className: `cs-src-${key}` });
+    const input = (key: "short" | "title" | "author" | "url" | "note", placeholder: string, onInput: () => void) => {
+      const x = el("input", { type: "text", id: boxId(key), value: src[key] ?? "", placeholder, className: `cs-src-${key}` });
       x.addEventListener("input", () => { src[key] = x.value; save(); onInput(); });
       return x;
     };
@@ -1219,6 +1473,22 @@ function renderSources(): void {
       showName();
       refresh();
     });
+    const label = (key: string, text: string, help?: string) =>
+      el("label", { htmlFor: boxId(key) }, help ? el("span", { "data-help": help, textContent: text }) : text);
+    // Whether the syllabus lists the source, and its note there, shown once it does.
+    const note = input("note", "The main textbook for our class.", () => {});
+    const listed = el("select", { id: boxId("syllabus"), className: "cs-src-syllabus" });
+    const kinds = ["Required", "Optional"];
+    if (src.syllabus !== undefined && !kinds.includes(src.syllabus)) kinds.push(src.syllabus);
+    listed.append(...kinds.map(k => new Option(k || "Listed", k)), new Option("Not listed", NOT_LISTED));
+    listed.value = src.syllabus ?? NOT_LISTED;
+    const noteRow = [label("note", "Note", "A sentence about the book, such as what it's for. Only the syllabus shows it."), note];
+    const showNote = () => { for (const x of noteRow) x.hidden = src.syllabus === undefined; };
+    listed.addEventListener("change", () => {
+      if (listed.value === NOT_LISTED) delete src.syllabus; else src.syllabus = listed.value;
+      save();
+      showNote();
+    });
 
     // Removing a source that readings or practice problems name asks first, and says how many.
     const name = () => src.short.trim() || "this source";
@@ -1237,18 +1507,20 @@ function renderSources(): void {
       warning.hidden = false;
       yes.focus();
     });
-    const label = (key: string, text: string, help?: string) =>
-      el("label", { htmlFor: boxId(key) }, help ? el("span", { "data-help": help, textContent: text }) : text);
     card.append(
       el("div", { className: "cs-src-head" }, heading, trash),
       el("div", { className: "cs-src-grid" },
         label("short", "Short name", "The name the readings and practice problems use, such as Shores. It can have an emoji in it, such as Ford 🛻. A new name changes the readings and practice problems that use the old one."),
         short,
-        label("full", "Title and author"), input("full", "", () => refresh()),
+        label("title", "Title"), input("title", "Such as Applied Linear Algebra and Matrix Analysis", () => refresh()),
+        label("author", "Author"), input("author", "Such as Thomas S. Shores (2018)", () => refresh()),
         label("url", "Link", "Where the name links in the schedule: a web address, or a path on the course website, such as /assignments/12345 (see Links)."), url, openButton(url),
-        label("color", "Color", "The color of the name in the schedule. Each is dark enough to read."), color),
+        label("color", "Color", "The color of the name in the schedule. Each is dark enough to read."), color,
+        label("syllabus", "Syllabus", "Whether the syllabus lists the source under Required Materials, as required or optional, with its title, author, link, and note. The Syllabus Designer's Books (under Materials) are the listed sources: a change on either page shows on the other."), listed,
+        ...noteRow),
       warning);
     showName();
+    showNote();
     list.append(card);
   });
   $("cs-sources-note").textContent = s.sources.length ? s.sources.map(x => x.short.trim()).filter(Boolean).join(", ") : "";
@@ -1371,24 +1643,38 @@ function renderDiagram(): void {
   $("cs-prereq-note").textContent = ps.length ? `${ps.length} to fix` : "";
   unavailable($("cs-fix-order"), order ? "" : "Every prerequisite already comes first");
   if (!c.list.length) return;
-  // Rows: a module heading, then its units.
-  const rows: { y: number; unit?: number; text: string; module?: boolean }[] = [];
-  const ROW = 18;
-  let y = 14, lastModule = "";
+  // Rows: a module heading, then its topics, with sub-topics indented.
+  const ROW = 20, GAP = 12, TOPIC_X = 10, SUB_X = 26, MAX_CHARS = 52;
+  const rows: { y: number; x: number; unit?: number; text: string; module?: boolean }[] = [];
+  let y = 16, lastModule = "";
   const unitY: number[] = [];
+  const clip = (t: string) => t.length > MAX_CHARS ? `${t.slice(0, MAX_CHARS - 1).trimEnd()}…` : t;
   c.list.forEach((pl, i) => {
-    if (pl.module.id !== lastModule) { if (lastModule) y += 6; rows.push({ y, text: labels.get(pl.module.id) ?? "", module: true }); y += ROW; lastModule = pl.module.id; }
-    const text = pl.isSub ? `${labels.get(pl.unit.id)}` : labels.get(pl.unit.id) ?? "";
-    rows.push({ y, unit: i, text: `${pl.isSub ? "   " : ""}${text}`.slice(0, 48) });
+    if (pl.module.id !== lastModule) {
+      if (lastModule) y += GAP;
+      rows.push({ y, x: 0, text: clip(labels.get(pl.module.id) ?? ""), module: true });
+      y += ROW;
+      lastModule = pl.module.id;
+    }
+    rows.push({ y, x: pl.isSub ? SUB_X : TOPIC_X, unit: i, text: clip(labels.get(pl.unit.id) ?? "") });
     unitY[i] = y;
     y += ROW;
   });
+  // The arcs start just right of the longest label (measured in the diagram's font, which works
+  // while the section is closed).
+  const font = getComputedStyle(box).fontFamily;
+  const ctx = document.createElement("canvas").getContext("2d");
+  const textWidth = (t: string, bold: boolean) => {
+    if (!ctx) return t.length * 7.5;
+    ctx.font = `${bold ? "700 " : ""}14px ${font}`;
+    return ctx.measureText(t).width;
+  };
+  const LABEL = Math.ceil(Math.max(120, ...rows.map(r => r.x + textWidth(r.text, true)))) + 12;
   // Each item's first and last unit.
   const span = new Map<string, [number, number]>();
   c.list.forEach((pl, i) => {
     for (const id of [pl.unit.id, pl.topic.id]) { const o = span.get(id); span.set(id, o ? [o[0], i] : [i, i]); }
   });
-  const LABEL = 290;
   const arcs: { from: number; to: number; bad: boolean; ids: string[] }[] = [];
   for (const m of s.modules) for (const t of m.topics) for (const item of [t as Unit, ...t.subtopics]) {
     for (const p of item.prereqs) {
@@ -1397,12 +1683,12 @@ function renderDiagram(): void {
       arcs.push({ from: a[1], to: b[0], bad: a[1] >= b[0], ids: [p, item.id] });
     }
   }
-  const width = (from: number, to: number) => 14 + 9 * Math.sqrt(Math.abs(unitY[to] - unitY[from]) / ROW) * 3;
+  const width = (from: number, to: number) => 14 + 27 * Math.sqrt(Math.abs(unitY[to] - unitY[from]) / ROW);
   const maxW = arcs.reduce((w, a) => Math.max(w, width(a.from, a.to)), 0);
   const root = svg("svg", { width: LABEL + maxW + 20, height: y + 4, role: "img", "aria-label": `Prerequisite diagram: ${arcs.length} prerequisites, ${order} out of order` });
   const arcEls: { el: SVGPathElement; units: number[] }[] = [];
   for (const a of arcs) {
-    const y1 = unitY[a.from] - 4, y2 = unitY[a.to] - 4, w = width(a.from, a.to);
+    const y1 = unitY[a.from] - 5, y2 = unitY[a.to] - 5, w = width(a.from, a.to);
     const x = LABEL;
     const path = svg("path", { d: `M ${x} ${y1} C ${x + w} ${y1}, ${x + w} ${y2}, ${x + 4} ${y2}`, class: `cs-arc${a.bad ? " cs-bad" : ""}` });
     path.append(svg("title", {}, `${labels.get(a.ids[0])} → ${labels.get(a.ids[1])}${a.bad ? " (out of order)" : ""}`));
@@ -1413,11 +1699,11 @@ function renderDiagram(): void {
     arcEls.push({ el: path, units: span1 }, { el: head as SVGPathElement, units: span1 });
   }
   for (const r of rows) {
-    const g = svg("g", { class: r.module ? "" : "cs-unit" });
-    g.append(svg("text", { x: r.module ? 0 : 8, y: r.y, class: r.module ? "cs-mod" : "" }, r.text));
+    const g = svg("g", { class: r.module ? "" : "cs-dg-row" });
+    g.append(svg("text", { x: r.x, y: r.y, class: r.module ? "cs-mod" : "" }, r.text));
     if (r.unit !== undefined) {
       const i = r.unit;
-      g.append(svg("rect", { x: 0, y: r.y - ROW + 5, width: LABEL, height: ROW, fill: "transparent" }));
+      g.prepend(svg("rect", { x: 0, y: r.y - ROW + 5, width: LABEL, height: ROW, fill: "transparent" }));
       g.addEventListener("pointerenter", () => { for (const a of arcEls) a.el.classList.toggle("cs-dim", !a.units.includes(i)); });
       g.addEventListener("pointerleave", () => { for (const a of arcEls) a.el.classList.remove("cs-dim"); });
     }
@@ -2069,12 +2355,15 @@ window.addEventListener("storage", e => {
     setDateStyle(field("doc.dateFormat") || "long");
     renderTerm();
     renderProgress();
+    // The books may have changed.
+    if (pullBooks()) { renderSources(); syncLines(); }
     // The course website may have changed.
     linksKey = "";
     recheckLinks();
     refresh();
   } else if (e.key === SCHED_KEY) {
     s = validSchedule(loadJSON(SCHED_KEY));
+    synced = JSON.stringify(s.sources);
     renderAll();
   }
 });

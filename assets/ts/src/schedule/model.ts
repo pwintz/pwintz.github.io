@@ -61,7 +61,19 @@ export interface Checkpoint { date: string; unit: string; fraction: number }
 // A book, website, or set of notes that readings refer to by its short name, which may have an
 // emoji in it ("Ford 🛻"). The schedule shows the name in the source's color (one of SOURCE_COLORS),
 // when it has one. Its link is a web address or a path on the course website (see links.ts).
-export interface Source { id: string; short: string; full: string; url: string; color?: string }
+// A source with `syllabus` (usually "Required" or "Optional") is also a row of the Syllabus
+// Designer's book list, with its title, author, link, and note (see books.ts).
+export interface Source { id: string; short: string; title: string; author: string; url: string; color?: string; syllabus?: string; note?: string }
+
+// "Title, by Author", or the title alone.
+export const fullName = (x: Source): string =>
+  [x.title.trim(), x.author.trim()].filter(Boolean).join(x.title.trim() ? ", by " : "");
+
+// Older versions saved the title and author together: "Title, by Author".
+function titleAndAuthor(full: string): { title: string; author: string } {
+  const m = /^(.+?),\s+by\s+(.+)$/.exec(full.trim());
+  return m ? { title: m[1].trim(), author: m[2].trim() } : { title: full.trim(), author: "" };
+}
 
 // The colors a source's name can have, each dark enough to read as text on white and on the
 // schedule's light backgrounds (a contrast of at least 4.5:1).
@@ -180,7 +192,12 @@ export function validSchedule(x: unknown): ScheduleState {
       if (ids.has(id)) id = newId(ids);
       ids.add(id);
       const color = SOURCE_COLORS.find(([, c]) => c === str(x.color).toLowerCase())?.[1];
-      return { id, short: str(x.short), full: str(x.full), url: str(x.url), ...(color ? { color } : {}) };
+      const old = x as Partial<Source> & { full?: unknown };
+      const { title, author } = "title" in old || "author" in old ? { title: str(old.title), author: str(old.author) } : titleAndAuthor(str(old.full));
+      return {
+        id, short: str(x.short), title, author, url: str(x.url), ...(color ? { color } : {}),
+        ...(typeof old.syllabus === "string" ? { syllabus: old.syllabus } : {}), ...(str(old.note) ? { note: str(old.note) } : {}),
+      };
     }),
     classMinutes: Object.fromEntries(Object.entries(obj<unknown>(s.classMinutes)).filter(([, v]) => num(v) !== null && (v as number) > 0)) as Record<string, number>,
     rounding: s.rounding === "half" || s.rounding === "whole" ? s.rounding : "none",

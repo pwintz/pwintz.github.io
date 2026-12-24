@@ -238,6 +238,7 @@ function rowsEl(f: Field, labelText: HTMLElement): HTMLElement {
       } else if (c.long) input = el("textarea", { rows: 2, value, placeholder: c.placeholder ?? "" });
       else input = el("input", { type: "text", value, placeholder: c.placeholder ?? "" });
       if (c.label === "Link") input.dataset.url = "1";
+      if (c.relative) input.dataset.relative = "1";
       input.classList.add("syl-row-value");
       return el("label", { className: `syl-row-box syl-span-${c.span ?? 1}` }, el("span", { className: "syl-field-label", textContent: c.label }), input);
     });
@@ -1661,7 +1662,7 @@ function linkError(value: string, urlOnly: boolean, relativeOk = false): string 
 function entryError(input: HTMLInputElement | HTMLTextAreaElement): string {
   const value = input.value.trim();
   if (input instanceof HTMLTextAreaElement || input.type === "text") {
-    const link = linkError(value, !!input.dataset.url, RELATIVE_OK.has(input.dataset.field ?? ""));
+    const link = linkError(value, !!input.dataset.url, RELATIVE_OK.has(input.dataset.field ?? "") || !!input.dataset.relative);
     if (link) return link;
   }
   if (input instanceof HTMLTextAreaElement) return "";

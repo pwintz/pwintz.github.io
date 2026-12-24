@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { emptySchedule, units, validSchedule, topicHours, itemNumbers, itemLabels, keepNumbers, forgetNumbers, moduleName, practiceOf, reviewFirst, splitSource, Practice, ScheduleState } from "../src/schedule/model";
-import { canMoveItem, duplicateItem, findItem, mergeSubtopics, moveExamDate, moveItem, renameSource, replaceInReadings, sourceUses } from "../src/schedule/edit";
+import { canDropItem, canMoveItem, dropItem, duplicateItem, findItem, mergeSubtopics, moveExamDate, moveItem, renameSource, replaceInReadings, sourceUses } from "../src/schedule/edit";
 import { examDateProblems, meetings, minutesFromTimes, readTerm, weekOf, noClassCandidates, datesOf, parseISO } from "../src/schedule/term";
 import { pack } from "../src/schedule/pack";
 import { problems, fixOrder, stableTopoSort } from "../src/schedule/prereqs";
@@ -352,9 +352,9 @@ test("linked turns Markdown links into links and escapes the rest", () => {
 
 test("readings that start with a source's short name link to the source", () => {
   const sources = [
-    { id: "a", short: "Lay", full: "Linear Algebra", url: "https://x.edu/lay" },
-    { id: "b", short: "Lay notes", full: "", url: "/notes" },
-    { id: "c", short: "Bad", full: "", url: "javascript:alert(1)" },
+    { id: "a", short: "Lay", title: "Linear Algebra", author: "", url: "https://x.edu/lay" },
+    { id: "b", short: "Lay notes", title: "", author: "", url: "/notes" },
+    { id: "c", short: "Bad", title: "", author: "", url: "javascript:alert(1)" },
   ];
   assert.equal(readingHtml("Lay §1.2", sources), '<a href="https://x.edu/lay" title="Linear Algebra">Lay</a> §1.2');
   assert.equal(readingHtml("Lay notes, part 2", sources), '<a href="/notes">Lay notes</a>, part 2');
@@ -524,6 +524,53 @@ test("moveItem moves within lists and topics across modules", () => {
   assert.deepEqual(s.modules.map(m => m.id), ["m2", "m1", "m3", "m4"]);
 });
 
+test("dropItem moves topics and sub-topics, into and out of sub-topics", () => {
+  const s = exampleSchedule();
+  const ids = () => s.modules[0].topics.map(t => t.id);
+  const subs = (i: number) => s.modules[0].topics[i].subtopics.map(u => u.id);
+  // Its own place: no change.
+  assert.equal(dropItem(s, "t13", { module: "m1", index: 2 }), false);
+  assert.equal(dropItem(s, "t12a", { topic: "t12", index: 0 }), false);
+  // Among the topics of the same module.
+  assert.ok(dropItem(s, "t13", { module: "m1", index: 0 }));
+  assert.deepEqual(ids(), ["t13", "t11", "t12", "t14", "t15"]);
+  // A topic into another topic's sub-topics: it becomes a sub-topic, with no number to keep, and
+  // without a prerequisite on its new topic.
+  s.modules[0].topics[0].n = 3;
+  s.modules[0].topics[0].prereqs = ["t12", "t11"];
+  s.modules[0].topics[2].prereqs.push("t13");
+  assert.ok(dropItem(s, "t13", { topic: "t12", index: 1 }));
+  assert.deepEqual(ids(), ["t11", "t12", "t14", "t15"]);
+  assert.deepEqual(subs(1), ["t12a", "t13", "t12b"]);
+  const sub = s.modules[0].topics[1].subtopics[1];
+  assert.equal(sub.n, undefined);
+  assert.deepEqual(sub.prereqs, ["t11"]);
+  assert.ok(!s.modules[0].topics[1].prereqs.includes("t13"));
+  assert.ok(!("subtopics" in sub) && !("activity" in sub));
+  // A sub-topic out among the topics, in another module: it becomes a topic.
+  assert.ok(dropItem(s, "t12a", { module: "m2", index: 0 }));
+  assert.deepEqual(subs(1), ["t13", "t12b"]);
+  assert.equal(s.modules[1].topics[0].id, "t12a");
+  assert.deepEqual(s.modules[1].topics[0].subtopics, []);
+  // Within its topic.
+  assert.ok(dropItem(s, "t12b", { topic: "t12", index: 0 }));
+  assert.deepEqual(subs(1), ["t12b", "t13"]);
+  // A sub-topic into another topic's sub-topics.
+  assert.ok(dropItem(s, "t12b", { topic: "t22", index: 2 }));
+  assert.deepEqual(s.modules[1].topics.find(t => t.id === "t22")!.subtopics.map(u => u.id), ["t22a", "t22b", "t12b"]);
+});
+
+test("canDropItem keeps sub-topics one level deep", () => {
+  const s = exampleSchedule();
+  assert.equal(canDropItem(s, "t22", { topic: "t12", index: 0 }), false, "a topic with sub-topics");
+  assert.equal(canDropItem(s, "t12a", { topic: "t11", index: 0 }), false, "a topic without sub-topics");
+  assert.equal(canDropItem(s, "m1", { module: "m2", index: 0 }), false, "a module");
+  assert.ok(canDropItem(s, "t11", { topic: "t12", index: 0 }));
+  s.modules[0].topics[0].activity = true;
+  assert.equal(canDropItem(s, "t11", { topic: "t12", index: 0 }), false, "not a topic");
+  assert.equal(canDropItem(s, "t12", { topic: "t12", index: 0 }), false, "into itself");
+});
+
 test("duplicateItem copies a topic with its sub-topics after it", () => {
   const s = exampleSchedule();
   const id = duplicateItem(s, "t12")!;
@@ -566,7 +613,7 @@ test("replacing text in readings, and renaming a source, change the lines that u
   assert.equal(replaceInReadings(s, "Section 1.2", "Section 1.3"), 2);
   assert.equal(s.modules[0].topics[1].reading, "Lay Section 1.3");
   assert.equal(replaceInReadings(s, "nowhere", "x"), 0);
-  s.sources.push({ id: "n", short: "Lay notes", full: "", url: "" });
+  s.sources.push({ id: "n", short: "Lay notes", title: "", author: "", url: "" });
   s.modules[0].topics[0].reading += "\nLay notes, part 1\nLayout of a proof";
   assert.equal(renameSource(s, "Lay", "Lay 6e"), 21);
   assert.equal(s.modules[0].topics[0].reading.split("\n")[0], "Lay 6e Section 1.1");
@@ -583,7 +630,7 @@ test("a practice problem can say what skills it practices and give a hint", () =
   assert.deepEqual(now.modules[0].topics[0].practice, [{ text: "A", hint: "B" }]);
   assert.deepEqual(practiceOf("x", "", ""), { text: "x" });
 
-  const sources = [{ id: "lay", short: "Lay", full: "", url: "" }];
+  const sources = [{ id: "lay", short: "Lay", title: "", author: "", url: "" }];
   const list = (...items: string[]) => `<ul style="margin:0.1em 0 0.2em;padding-left:1.2em">${items.map(x => `<li>${x}</li>`).join("")}</ul>`;
   assert.equal(practiceHtml(practiceOf("Lay Section 1.1: 1–17", "Row <reduction>", "See [the video](https://example.com/v)."), sources),
     `Lay Section 1.1: 1–17${list("Skills practiced: Row &lt;reduction&gt;", 'Hint: See <a href="https://example.com/v">the video</a>.')}`);
@@ -672,9 +719,9 @@ test("the final exam is in the lecture room unless it has its own place", () => 
 
 test("splitSource finds the source a line starts with", () => {
   const sources = [
-    { id: "a", short: "Lay", full: "", url: "" },
-    { id: "b", short: "Lay notes", full: "", url: "" },
-    { id: "c", short: " ", full: "", url: "" },
+    { id: "a", short: "Lay", title: "", author: "", url: "" },
+    { id: "b", short: "Lay notes", title: "", author: "", url: "" },
+    { id: "c", short: " ", title: "", author: "", url: "" },
   ];
   assert.deepEqual(splitSource("Lay Section 1.2", sources), { source: sources[0], rest: " Section 1.2" });
   assert.deepEqual(splitSource("Lay notes, part 2", sources), { source: sources[1], rest: ", part 2" }, "the longest name");
@@ -855,18 +902,18 @@ test("links: web addresses, paths on the course website, and the fixes for links
 });
 
 test("a source's name has its color, and the schedule links it wherever it appears", () => {
-  const ford = { id: "f", short: "Ford 🛻", full: "Numerical Linear Algebra", url: "/assignments/897309", color: "#c71f23" };
+  const ford = { id: "f", short: "Ford 🛻", title: "Numerical Linear Algebra", author: "", url: "/assignments/897309", color: "#c71f23" };
   const site = "https://canvas.example.edu/courses/1";
   assert.equal(sourceNameHtml(ford, site), `<a href="${site}/assignments/897309" title="Numerical Linear Algebra" style="color:#c71f23">Ford 🛻</a>`);
   assert.equal(sourceNameHtml({ ...ford, url: "" }), '<span style="color:#c71f23">Ford 🛻</span>');
-  assert.equal(sourceNameHtml({ id: "s", short: "Shores", full: "", url: "" }), "Shores");
+  assert.equal(sourceNameHtml({ id: "s", short: "Shores", title: "", author: "", url: "" }), "Shores");
   assert.equal(readingHtml("Ford 🛻, Section 1.1", [ford], site), `${sourceNameHtml(ford, site)}, Section 1.1`);
   // A section of its own, by a path on the course website.
   assert.equal(readingHtml("Ford 🛻 [Section 1.1](/pages/ford-1-1)", [ford], site), `${sourceNameHtml(ford, site)} <a href="${site}/pages/ford-1-1">Section 1.1</a>`);
 
   // Saved colors must be in the palette.
-  const v = validSchedule({ sources: [{ id: "a", short: "A", full: "", url: "", color: "#C71F23" }, { id: "b", short: "B", full: "", url: "", color: "red" }] });
-  assert.deepEqual(v.sources, [{ id: "a", short: "A", full: "", url: "", color: "#c71f23" }, { id: "b", short: "B", full: "", url: "" }]);
+  const v = validSchedule({ sources: [{ id: "a", short: "A", title: "", author: "", url: "", color: "#C71F23" }, { id: "b", short: "B", title: "", author: "", url: "", color: "red" }] });
+  assert.deepEqual(v.sources, [{ id: "a", short: "A", title: "", author: "", url: "", color: "#c71f23" }, { id: "b", short: "B", title: "", author: "", url: "" }]);
 
   // In the list of sources, the name (as the readings show it) and the title both link to the source.
   const html = exampleHtml({ site }, s => { s.sources[0].url = "/files/lay"; });
@@ -902,7 +949,7 @@ test("sourceUses counts the readings and practice problems that name a source, f
   assert.ok(uses.readings > 5 && uses.practice > 2, JSON.stringify(uses));
   assert.deepEqual(sourceUses(s, b3), { readings: 3, practice: 0 });
   // A longer name that starts with this one ("Lay notes") is another source's.
-  s.sources.push({ id: "ln", short: "Lay notes", full: "", url: "" });
+  s.sources.push({ id: "ln", short: "Lay notes", title: "", author: "", url: "" });
   s.modules[0].topics[0].reading = "Lay notes 1\nLay Section 1.1";
   assert.equal(sourceUses(s, lay).readings, uses.readings);
   assert.deepEqual(sourceUses(emptySchedule(), lay), { readings: 0, practice: 0 });

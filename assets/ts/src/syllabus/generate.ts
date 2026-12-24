@@ -9,7 +9,7 @@
 
 import { Block, Item, esc, textBlocks, toPlain } from "./markup";
 import { CUSTOM, FIELD_BY_ID, QUESTION_BY_ID, optionHeadings, shownChoice, shownMulti, RELATIVE_LINK_IDS, ScaleRow, WeightRow } from "./questions";
-import { withCourseLinks } from "./links";
+import { courseSiteUrl, resolveLink, withCourseLinks } from "./links";
 import { dateKey, formatDate, formatDateSpec } from "./dates";
 import { parseImportantDates } from "./important_dates";
 import { WEEKDAYS, reader } from "./read";
@@ -607,7 +607,9 @@ export function generate(answered: State): Block[] {
     } else if (instructions) book.push(p(instructions, "textbook"));
     const books: Item[] = rows("book.list").map(r => {
       const [kind = "", bookTitle = "", author = "", url = "", note = ""] = r;
-      const t = url ? `[*${esc(bookTitle)}*](${url})` : `*${esc(bookTitle)}*`;
+      // A link may be a path on the course website, as the Course Schedule's sources' links may be.
+      const href = resolveLink(url, courseSiteUrl(raw("course.lms")));
+      const t = url ? `[*${esc(bookTitle)}*](${href})` : `*${esc(bookTitle)}*`;
       const text = `${kind ? `**${esc(kind)}:** ` : ""}${t}${author ? `, by ${esc(author)}` : ""}.`;
       return note ? { text, items: [esc(note)] } : text;
     });
