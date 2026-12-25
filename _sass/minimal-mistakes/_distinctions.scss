@@ -175,6 +175,7 @@ $figure-ink: #2f3542;
     cursor: pointer;
 
     &:hover { background: color-mix(in srgb, var(--choice-color) 12%, transparent); }
+    &:focus-visible { outline: 2px solid var(--choice-color); outline-offset: 2px; }
 
     &[aria-pressed="true"] {
       background: var(--choice-color);
@@ -182,6 +183,10 @@ $figure-ink: #2f3542;
       font-weight: bold;
     }
   }
+
+  // A figure's button keeps its own colors when it is pressed: the site's focus ring (button:focus in _base.scss), which
+  // a browser may draw in the system's accent color (such as orange), shows only for focus from the keyboard.
+  .dict-figure button:focus:not(:focus-visible) { outline: none; }
 
   // A panel along the right side of a figure's canvas, for its controls, calculations, and key (set_map.ts), so that the
   // reader sees them beside the drawing. It scrolls if they don't fit, and goes below the canvas on a narrow screen.
@@ -804,10 +809,11 @@ $figure-ink: #2f3542;
     cursor: pointer;
 
     &:hover { background: $tool-hover-background; }
+    &:focus-visible { outline: 2px solid $figure-blue; outline-offset: 2px; }
   }
 
   // A truth table (truth_table.ts): a rule after the letters' columns, and the formula's values in the last column,
-  // "true" in color. A row that a sentence below the table names is tinted.
+  // "true" in dark green and "false" in dark red, equally bold and dark, so neither looks more important. A row that a sentence below the table names is tinted.
   .dict-figure__table-scroll { overflow-x: auto; }
   .dict-figure__truth-table {
     display: table;
@@ -822,8 +828,49 @@ $figure-ink: #2f3542;
     .is-last-letter { border-right: 2px solid $light-gray; }
     .is-result { font-weight: bold; }
     .is-result.is-true { color: var(--true-color); }
-    .is-result.is-false { color: $muted-text-color; }
+    .is-result.is-false { color: var(--false-color); }
     tr.is-named td { background: $tool-hover-background; }
+    // With `pick`: the row of the letters' picked values, and every row can be clicked to pick it.
+    tr[data-values] { cursor: pointer; }
+    tr[data-values]:not(.is-picked):hover td { background: $tool-hover-background; }
+    tr.is-picked td { background: color-mix(in srgb, #{$primary-color} 16%, transparent); }
+    // The heading "Truth Table", with `pick`, as large as the text around it.
+    caption { padding: 0 0 0.4em; font-weight: bold; }
+  }
+
+  // With `pick`: above a truth table, a menu for the value of each letter ("Value of p:"), and the formula's value for
+  // them. A rule separates them from the table.
+  .dict-figure__pick {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5em;
+    margin: 0.2em 0 0;
+
+    &[hidden] { display: none; }
+  }
+  .dict-figure__pick-menus {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4em 1.5em;
+  }
+  .dict-figure__pick-letter {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    margin: 0;
+  }
+  .dict-figure__pick-result {
+    margin: 0;
+    font-size: 1em;
+    .is-true { color: var(--true-color); }
+    .is-false { color: var(--false-color); }
+  }
+  .dict-figure__pick:not([hidden]) + .dict-figure__worked-body {
+    margin-top: 0.9em;
+    padding-top: 0.9em;
+    border-top: 1px solid $light-gray;
   }
 
   // The table of an operation (operation_table.ts): the elements along the top and down the left, each entry a ∗ b.
@@ -946,6 +993,7 @@ $figure-ink: #2f3542;
       opacity: 0.4;
       cursor: not-allowed;
     }
+    &:focus-visible { outline: 2px solid $figure-blue; outline-offset: 2px; }
   }
 
   // A button over a corner of a figure's canvas, such as the pause button of an animation (addAnimation in
@@ -1772,5 +1820,83 @@ a.dictionary-broken-link {
 
   &:hover {
     color: color.mix(#000, $danger-color, 25%);
+  }
+}
+
+/* Lean sections of definitions and examples (_includes/dictionary-lean.html): collapsed, under a quiet heading (muted,
+   as large as the text), so that readers who don't know Lean are not drawn to it. The whole section is in a box, so
+   that it is clear where it ends when it is open. */
+.distinctions .dictionary-lean {
+  margin: 2em 0 1em;
+  padding: 0.6em 1em;
+  border: 1px solid $light-gray;
+  border-radius: 4px;
+
+  &[open] { padding-bottom: 1em; }
+  /* No space below the last part of the section, so the box's padding alone is below it. */
+  &[open] > :last-child,
+  &[open] > :last-child > :last-child { margin-bottom: 0; }
+
+  > .dictionary-lean__summary {
+    cursor: pointer;
+    color: $muted-text-color;
+
+    h2 {
+      display: inline;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      font-size: 1em;
+      font-weight: normal;
+      color: inherit;
+    }
+
+    &:hover { color: $text-color; }
+  }
+
+  &[open] > .dictionary-lean__summary { margin-bottom: 1em; }
+
+  /* Smaller than the site's other code, so that a statement line of up to 66 characters (lean/README.md) fits
+     the column of a desktop browser without scrolling. */
+  $lean-code-size: 0.85em;
+
+  div.highlighter-rouge {
+    font-size: $lean-code-size;
+  }
+
+  .dictionary-lean__notation {
+    display: grid;
+    grid-template-columns: minmax(5em, max-content) 1fr;
+    gap: 0.3em 1em;
+    font-size: $type-size-5;
+
+    dt {
+      margin: 0;
+      font-weight: normal;
+
+      code {
+        font-size: $lean-code-size;
+      }
+    }
+
+    /* The page's descriptions are small ($type-size-6), but the notation guide is read with the statements. */
+    dd {
+      margin: 0;
+      font-size: inherit;
+    }
+  }
+
+  .dictionary-lean__entry {
+    margin-bottom: 1.5em;
+
+    div.highlighter-rouge {
+      margin-bottom: 0.5em;
+    }
+  }
+
+  .dictionary-lean__mathlib,
+  .dictionary-lean__source {
+    font-size: $type-size-6;
+    color: $muted-text-color;
   }
 }

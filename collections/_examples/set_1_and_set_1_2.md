@@ -25,4 +25,14 @@ why:
     $\setdef{1}$ is a subset of $\setdef{1, 2}$, because the only element of $\setdef{1}$, which is $1$, is in $\setdef{1, 2}$.
   proper_subset: >-
     $\setdef{1}$ is a proper subset of $\setdef{1, 2}$, because $\setdef{1}$ is a subset of $\setdef{1, 2}$ and $2$ is in $\setdef{1, 2}$ but not in $\setdef{1}$.
+lean_file: Examples/Set_1_AndSet_1_2
+lean:
+  subset:
+    - name: set_1_subset_set_1_2
+      text: |-
+        The theorem says that $\setdef{1} \subseteq \setdef{1, 2}$, for sets of natural numbers.
+  proper_subset:
+    - name: set_1_ssubset_set_1_2
+      text: |-
+        The theorem says that $\setdef{1}$ is a proper subset of $\setdef{1, 2}$, because `⊂` means "proper subset" in Lean.
 ---

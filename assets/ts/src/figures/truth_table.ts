@@ -13,15 +13,19 @@
 //
 // Params:
 //   formula:   the formula at the start (default "p ∧ ¬q").
+//   pick:      true to put a menu for the value of each letter ("Value of p:") above the table, and say the formula's
+//              value for them; the table follows, below a rule, under the heading "Truth Table". The row of the picked
+//              values is marked, and clicking a row picks it too (default false).
+//   editable:  false to show only the table of `formula`, with no box to change it (default true).
 //   steps:     false to leave out the columns for the parts of the formula (default true).
 //   checks:    sentences below the table: any of tautology, satisfiable (default none).
 //   noun:      what to call the formula in the figure's text: "formula" or "statement" (default "formula").
 //   max_vars:  the most letters the figure takes (default 4, for 16 rows).
 
-import { OKABE_ITO } from "../common/scene3d";
 import { mathHTML } from "../common/mathjax";
+import { DARK_RED } from "../common/scene3d";
 import { Widget } from "./widget";
-import { fillTex, headLabel, setHTML, textField, workedBox } from "./worked";
+import { fillTex, headLabel, setHTML, texSpan, textField, workedBox } from "./worked";
 
 // ⋘──────── Formulas ────────⋙
 
@@ -194,6 +198,11 @@ export function assignments(vars: string[]): Record<string, boolean>[] {
     Object.fromEntries(vars.map((v, j) => [v, ((row >> (vars.length - 1 - j)) & 1) === 0])));
 }
 
+/** The row of `assignments(vars)` that gives the letters these values. */
+export function rowOf(vars: string[], values: Record<string, boolean>): number {
+  return vars.reduce((row, v) => 2 * row + (values[v] ? 0 : 1), 0);
+}
+
 /** "p is true and q is false", or "p is true, q is false, and r is true", in HTML. */
 export function rowWords(vars: string[], values: Record<string, boolean>): string {
   const items = vars.map(v => `<i>${v}</i> is ${values[v] ? "true" : "false"}`);
@@ -226,8 +235,11 @@ function describeRow(values: Record<string, boolean>, vars: string[]): string {
 
 // ⋘──────── The figure ────────⋙
 
-/** The color of "true" in the formula's column. */
-const TRUE_COLOR = OKABE_ITO.bluishGreen;
+/** The colors of "true" and "false" in the formula's column: equally dark, so neither looks more important. Red beside
+ * green is fine here: the words say which value it is, so readers who can't tell the colors apart lose nothing. */
+// Okabe–Ito bluish green (#009E73) darkened to the relative luminance of DARK_RED (about 0.10), keeping its hue.
+const TRUE_COLOR = '#00674A';
+const FALSE_COLOR = DARK_RED;
 
 export const truthTable: Widget = env => {
   const p = env.params;
@@ -235,10 +247,40 @@ export const truthTable: Widget = env => {
   const steps = p.steps !== false;
   const checks = (Array.isArray(p.checks) ? p.checks : p.checks ? [p.checks] : []).filter((c): c is Check => c === "tautology" || c === "satisfiable");
   const noun = p.noun === "statement" ? "statement" : "formula";
+  const formula = String(p.formula ?? "p ∧ ¬q");
+  const pick = p.pick === true;
+  // The values the reader picked, kept for each letter while the formula changes.
+  const picked: Record<string, boolean> = {};
   const { box, head, body, note } = workedBox(env);
   box.classList.add("dict-figure__worked--table");
   box.style.setProperty("--true-color", TRUE_COLOR);
-  const field = textField(`The ${noun}`, String(p.formula ?? "p ∧ ¬q"), render, { width: "min(13em, 50vw)" });
+  box.style.setProperty("--false-color", FALSE_COLOR);
+  // With `pick`: above the table, a menu for the value of each letter, then the formula's value for those values.
+  const picker = document.createElement("div");
+  picker.className = "dict-figure__pick";
+  picker.hidden = true;
+  const menus = document.createElement("div");
+  menus.className = "dict-figure__pick-menus";
+  const result = document.createElement("p");
+  result.className = "dict-figure__pick-result";
+  result.setAttribute("aria-live", "polite");
+  picker.append(menus, result);
+  head.after(picker);
+  let rerender = () => {};
+  // Clicking a row of the table picks its values.
+  box.addEventListener("click", e => {
+    const row = pick ? (e.target as HTMLElement).closest<HTMLElement>("tr[data-values]") : null;
+    if (!row) return;
+    Object.assign(picked, JSON.parse(row.dataset.values!));
+    rerender();
+  });
+  if (p.editable === false) {
+    // The table's last column is headed by the formula, so the figure needs no row above the table.
+    head.remove();
+    render(() => formula);
+    return () => {};
+  }
+  const field = textField(`The ${noun}`, formula, () => render(() => field.value), { width: "min(13em, 50vw)" });
   // Buttons that type the symbols of the connectives where the cursor is.
   const keys = document.createElement("span");
   keys.className = "dict-figure__keys";
@@ -246,7 +288,7 @@ export const truthTable: Widget = env => {
     const start = field.selectionStart ?? field.value.length, end = field.selectionEnd ?? start;
     field.setRangeText(text, start, end, "end");
     field.focus();
-    render();
+    render(() => field.value);
   };
   for (const [kind, words] of [["not", "not"], ["and", "and"], ["or", "or"], ["implies", "implies"], ["iff", "if and only if"]] as const) {
     const button = document.createElement("button");
@@ -269,38 +311,79 @@ export const truthTable: Widget = env => {
   }
   head.append(headLabel(`${noun[0].toUpperCase()}${noun.slice(1)}:`), field, keys);
 
-  function render() {
-    fillTex(head, render);
-    const f = parseFormula(field.value);
+  /** Writes the table of the formula that `text` gives; `text` is read again when MathJax is ready. */
+  function render(text: () => string) {
+    const again = () => render(text);
+    rerender = again;
+    fillTex(head, again);
+    const f = parseFormula(text());
     if ("error" in f) {
       setHTML(body, "");
       setHTML(note, f.error);
+      picker.hidden = true;
       return;
     }
     const vars = variables(f);
     if (vars.length > maxVars) {
       setHTML(body, "");
       setHTML(note, `This figure writes truth tables with up to ${maxVars} letters (${2 ** maxVars} rows).`);
+      picker.hidden = true;
       return;
     }
     const rows = assignments(vars);
     const columns: Formula[] = [...vars.map(name => ({ kind: "var", name }) as Formula), ...(steps ? parts(f) : [f]).filter(g => g.kind !== "var")];
     const results = rows.map(values => evaluate(f, values));
-    const name = mathHTML(formulaTex(f), render);
+    const name = mathHTML(formulaTex(f), again);
     const sentences = checks.map(c => checkSentence(c, results, rows, vars, name));
     const named = new Set(sentences.map(s => s.row).filter(r => r !== null));
-    const th = columns.map((g, j) => `<th scope="col"${j === vars.length - 1 ? ' class="is-last-letter"' : ""}>${mathHTML(formulaTex(g), render)}</th>`).join("");
+    for (const v of vars) picked[v] ??= true;
+    const chosen = pick && vars.length > 0 ? rowOf(vars, picked) : -1;
+    const th = columns.map((g, j) => `<th scope="col"${j === vars.length - 1 ? ' class="is-last-letter"' : ""}>${mathHTML(formulaTex(g), again)}</th>`).join("");
     const tr = rows.map((values, r) => {
       const cells = columns.map((g, j) => {
         const v = evaluate(g, values);
         const classes = [j === vars.length - 1 ? "is-last-letter" : "", j === columns.length - 1 ? `is-result is-${v}` : ""].filter(Boolean).join(" ");
         return `<td${classes ? ` class="${classes}"` : ""}>${v ? "true" : "false"}</td>`;
       }).join("");
-      return `<tr${named.has(r) ? ' class="is-named"' : ""}>${cells}</tr>`;
+      const classes = [named.has(r) ? "is-named" : "", r === chosen ? "is-picked" : ""].filter(Boolean).join(" ");
+      const data = pick ? ` data-values='${JSON.stringify(values)}'` : "";
+      return `<tr${classes ? ` class="${classes}"` : ""}${data}>${cells}</tr>`;
     }).join("");
-    setHTML(body, `<div class="dict-figure__table-scroll"><table class="dict-figure__truth-table"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div>`);
+    // Below the menus, the table gets a heading, so that the two parts are clearly apart.
+    const title = chosen < 0 ? "" : "<caption>Truth Table</caption>";
+    setHTML(body, `<div class="dict-figure__table-scroll"><table class="dict-figure__truth-table">${title}<thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div>`);
     setHTML(note, sentences.map(s => s.html).join(" "));
+    if (chosen < 0) picker.hidden = true;
+    else showPicker(vars, f, again);
   }
-  render();
+
+  /** Shows a menu for the value of each letter, set to its picked value, then the formula's value for those values. */
+  function showPicker(vars: string[], f: Formula, again: () => void) {
+    // The menus are made again only when the letters change, so that a menu keeps the keyboard's focus.
+    if (menus.dataset.letters !== vars.join(" ")) {
+      menus.dataset.letters = vars.join(" ");
+      menus.replaceChildren(...vars.map(v => {
+        const label = document.createElement("label");
+        label.className = "dict-figure__pick-letter";
+        const words = document.createElement("span");
+        words.append("Value of ", texSpan(v), ":");
+        const select = document.createElement("select");
+        select.className = "dict-figure__field";
+        select.dataset.letter = v;
+        select.setAttribute("aria-label", `Value of ${v}`);
+        select.add(new Option("true", "true"));
+        select.add(new Option("false", "false"));
+        select.addEventListener("change", () => { picked[v] = select.value === "true"; rerender(); });
+        label.append(words, select);
+        return label;
+      }));
+    }
+    fillTex(menus, again);
+    for (const select of menus.querySelectorAll<HTMLSelectElement>("select[data-letter]")) select.value = String(picked[select.dataset.letter!]);
+    const value = evaluate(f, picked);
+    setHTML(result, `${mathHTML(formulaTex(f), again)} is <b class="is-${value}">${value ? "true" : "false"}</b>`);
+    picker.hidden = false;
+  }
+  render(() => field.value);
   return () => {};
 };

@@ -25,4 +25,14 @@ why:
     $\setdef{1, 2}$ is not a proper subset of itself, because a proper subset must leave out some element.
   element_of: >-
     $\setdef{1, 2}$ is not an element of itself, because its elements are $1$ and $2$.
+lean_file: Examples/Set_1_2_AndSet_1_2
+lean:
+  subset:
+    - name: set_1_2_subset_set_1_2
+      text: |-
+        The theorem says that $\setdef{1, 2} \subseteq \setdef{1, 2}$, for the set of natural numbers $\setdef{1, 2}$.
+  proper_subset:
+    - name: set_1_2_not_ssubset_set_1_2
+      text: |-
+        The theorem says that $\setdef{1, 2}$ is not a proper subset of itself, because `⊂` means "proper subset" in Lean.
 ---

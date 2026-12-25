@@ -111,4 +111,12 @@ why:
     The function $f(x) = x^2$ on $\reals$ is not an open map, because the image of the open interval $(-1, 1)$ is $[0, 1)$, which is not open.
   monotonic_function: >-
     The function $f(x) = x^2$ on $\reals$ is not monotonic, because it decreases from $f(-1) = 1$ to $f(0) = 0$ and then increases to $f(1) = 1$.
+lean_file: Examples/XSquaredOnReals
+lean:
+  continuous:
+    - name: square_is_continuous
+      text: |-
+        The function $f$ is `fun x : ℝ ↦ x ^ 2`, from $\reals$ to $\reals$.
+        The theorem says that $f$ is continuous in the sense of Mathlib's `Continuous`, the graduate definition.
+        By the theorems on the [continuous](/dictionary/definitions/continuous#lean) page, the high school and undergraduate definitions give the same verdict.
 ---

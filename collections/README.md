@@ -332,6 +332,34 @@ Use a literal block scalar (`|-`), not a folded one (`>-`), for a value that con
 Write `f^{\prime}` instead of `f'` (smart quotes would change the apostrophe), and `\lvert x \rvert` instead of `|x|`.
 Write `\ast` instead of `*` in math, such as `$T^{\ast}$` for an adjoint, because kramdown reads two asterisks in a paragraph as emphasis before MathJax sees the math, which deletes the asterisks and italicizes the text between them.
 
+#### Lean
+
+A definition or an example can end with a Lean section: statements in [Lean](https://lean-lang.org/), each followed by why it says the same thing as the text.
+The Lean files are in `lean/PwintzLean/Dictionary/`, and `lean/README.md` describes how to build them and the rules for writing them.
+`_plugins/dictionary_lean.rb` copies each statement out of its Lean file (a definition in full, a theorem without its proof), so the page shows exactly what Lean checks; `_includes/dictionary-lean.html` renders the section, collapsed under a quiet heading ("Lean Formalization of Subset", or "… of This Example") so that it does not draw novice readers, after the notes of a definition and at the end of an example; a link to `#lean` opens it.
+
+```yaml
+lean_file: Definitions/Subset     # lean/PwintzLean/Dictionary/Definitions/Subset.lean
+lean:
+  elementary:                     # A definition's level id, or an example's term slug or `example`.
+    - name: IsSubsetOf            # (Optional) A top-level declaration in the Lean file.
+      mathlib: [Set.Subset]       # (Optional) Declarations to link to their documentation.
+      text: |-                    # Why the statement says the same thing as the text (Markdown).
+        `IsSubsetOf A B` says that every element `x` of `A` is an element of `B`, ...
+```
+
+- **Definitions:** Each level id is a group, shown in level order under the level's name.
+- **Examples:** Each term in `values`, `is`, and `is_not` is a group, shown in that order under the term, linked to its definition.
+  The optional group `example`, shown first under "The example", holds Lean definitions of the example's objects, such as `def stepFunction (x : ℝ) : ℝ := …`, so that the statements can name them.
+- An entry without `name` is only text, for a level or a verdict that Lean cannot state.
+- **Notation:** The section starts with the entries of `_data/lean_notation.yml` whose `match` finds notation in the page's statements.
+  When a statement uses notation that the list does not explain, add an entry.
+- **Warnings:** The build warns ("Dictionary Lean:") about a missing Lean file or name, `sorry`, a file that `lean/PwintzLean.lean` does not import (so `lake build` does not check it), a group that is not one of the page's levels or terms, and an entry without `text`.
+- `lean_source_url` in `_config.yml` sets where the link to the Lean file at the end of the section points.
+- `npm run test:lean-plugin` tests the plugin, and `npm run build:lean` checks the proofs.
+
+What to write is described in the Lean sections of the [Definitions Style Guide](/style-guide/definitions/#lean) and the [Examples Style Guide](/style-guide/examples/#lean).
+
 ### Figures
 
 A definition level or an example can have one figure, drawn on a canvas by a _widget_ in `assets/ts/src/figures/` (registered in `WIDGETS` in `assets/ts/src/dictionary_figures.ts`).
@@ -450,7 +478,7 @@ Each widget's file starts with a comment that lists all of its params.
 | `arens-fort` (`arens_fort.ts`) | The Arens–Fort space $\nats^2$ with a chosen set and its columns | Choose the set | — | `the_arens_fort_space` |
 | `data-summary` (`data_summary.ts`) | No drawing (`worked.ts`): statistics of a typed list of numbers, worked out exactly from the formula to the value, one block each (under a heading naming it, when there are several): mean, median, mode, range (each of these three sorts the list and marks the numbers it uses), variance, sample variance, standard deviation, geometric mean | Type the numbers | `data`, `show`, `words` (`mean(…)` instead of $\bar{x}$), `colors` (data blue, mean orange, in the mean and the variances), `label`, `max` | `arithmetic_mean`, `median`, `standard_deviation` (definitions), `types_of_statistical_middles` |
 | `mean-points` (`mean_points.ts`) | Numbers as points over their places in the list (1, 2, 3, …), with their mean as a dotted line across the plot; a box works out the mean, as `data-summary` with `words` does | Drag the points up and down (they snap to whole numbers) | `data`, `max`, `snap` | `arithmetic_mean` (definition) |
-| `truth-table` (`truth_table.ts`) | No drawing: the truth table of a typed formula, with a column for each letter and each part of the formula, the formula's values in color, and sentences that say whether it is a tautology or satisfiable, naming a row that shows it | Type a formula in words, symbols, ASCII, or TeX (buttons type ¬ ∧ ∨ ⟹ ⟺ and parentheses) | `formula`, `steps`, `checks` (`tautology`, `satisfiable`), `noun` (`formula` or `statement`), `max_vars` | `truth_table`, `tautology`, `satisfiable`, `logical_connective` (definitions) |
+| `truth-table` (`truth_table.ts`) | No drawing: the truth table of a typed formula, with a column for each letter and each part of the formula, the formula's values in color (true dark green, false dark red), and sentences that say whether it is a tautology or satisfiable, naming a row that shows it | Type a formula in words, symbols, ASCII, or TeX (buttons type ¬ ∧ ∨ ⟹ ⟺ and parentheses) | `formula`, `editable` (`false` for a fixed formula, with no box), `pick` (`true` for a menu for each letter's value ("Value of p:") above the table and the formula's value for them, then, below a rule, the table under the heading "Truth Table"; clicking a row also picks it), `steps`, `checks` (`tautology`, `satisfiable`), `noun` (`formula` or `statement`), `max_vars` | `truth_table`, `tautology`, `satisfiable`, `logical_connective` (definitions) |
 | `determinant` (`determinant.ts`) | No drawing: a typed 2 × 2 or 3 × 3 matrix and its determinant (ad − bc with the diagonals in color, or the expansion along the first row with each term in color), or its minor $M_{ij}$ with row $i$ and column $j$ crossed out, or its cofactor $C_{ij}$ (and, with `expand`, the expansion along row $i$) | Type the entries; choose $i$ and $j$ in menus | `matrix`, `mode` (`det`, `minor`, `cofactor`), `i`, `j`, `expand` | `determinant`, `minor`, `cofactor` (definitions), `determinant_vs_minor_vs_cofactor` |
 | `discrete-distribution` (`discrete_distribution.ts`) | Bars of $P(X = k)$ for a binomial, Bernoulli, geometric, or Poisson distribution, one bar in color with its probability worked out in a box; optionally the mean, as a dashed line; with `summary`, a sentence that says what the chosen probability means ("The probability that the event happens twice in one unit of time is …") | Set the parameters with sliders; click or drag over the bars (or use a slider) to choose $k$ | `dist`, `n`, `p`, `lambda`, `k`, `mean`, `summary` | `binomial_distribution`, `poisson_distribution`, `expected_value` (definitions) |
 | `operation-table` (`operation_table.ts`) | No drawing: the table of addition, subtraction, or multiplication modulo $n$ on $\setdef{0, …, n − 1}$ or its nonzero elements, with the identity's entries tinted, and sentences that check closure, associativity, commutativity, the identity, inverses, and whether it is a group, each with the entries that show it | Choose the set, the operation, and $n$ in menus in a sentence | `n`, `op` (`add`, `subtract`, `multiply`), `set` (`all`, `nonzero`), `checks`, `fixed` (menus to leave out: `set`, `op`, `n`, or true for all), `ops` (the operations in the menu) | `addition_modulo_5`, `multiplication_modulo_6_on_1_to_5`, `integers_mod_6` (examples) |

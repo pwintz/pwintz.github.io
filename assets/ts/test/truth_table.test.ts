@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  Formula, assignments, checkSentence, evaluate, formulaTex, parseFormula, parts, rowWords, variables,
+  Formula, assignments, checkSentence, evaluate, formulaTex, parseFormula, parts, rowOf, rowWords, variables,
 } from "../src/figures/truth_table";
 
 const parse = (text: string) => {
@@ -80,4 +80,11 @@ test("sentences about tautologies and satisfiable formulas", () => {
   assert.deepEqual(checkSentence("tautology", always, assignments(["p"]), ["p"], "φ"), { html: "Every row gives true, so φ is a tautology.", row: null });
   const never = assignments(["p"]).map(v => evaluate(parse("p ∧ ¬p"), v));
   assert.deepEqual(checkSentence("satisfiable", never, assignments(["p"]), ["p"], "φ"), { html: "Every row gives false, so φ is not satisfiable.", row: null });
+});
+
+test("rowOf finds the row of assignments that gives the letters their values", () => {
+  for (const vars of [[], ["p"], ["p", "q"], ["p", "q", "r"]]) {
+    assignments(vars).forEach((values, row) => assert.equal(rowOf(vars, values), row));
+  }
+  assert.equal(rowOf(["p", "q"], { p: false, q: true }), 2);
 });

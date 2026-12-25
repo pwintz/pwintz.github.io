@@ -97,6 +97,26 @@ A `why` for a value explains the value without repeating it in other words, such
 If the value has a helpful name in words, put that name in the value (see [Show what is calculated](#show-what-is-calculated)), and start the `why` with the reason: "Each point $(x, y)$ such that $y \geq 0$ is the conic combination $(x, 0) + y (0, 1)$ of points of $S$, and …," not "The conical hull of $S$ is the closed upper half-plane of the points $(x, y)$ such that $y \geq 0$. Each such point …."
 Otherwise, leave the restatement out.
 
+## Lean
+
+An example may end with a Lean section, which proves its verdicts and values in [Lean](https://lean-lang.org/).
+The front matter is described in `collections/README.md`, and the rules for the Lean code in `lean/README.md`.
+
+### Name the example's objects
+
+When several statements use the same object, such as the example's function, define the object once in the `example` group, say how it matches the example, and name it in the statements: `¬ Continuous stepFunction`, not `¬ Continuous (fun x : ℝ ↦ if x < 0 then (0 : ℝ) else 1)`.
+
+### Prove every verdict and value
+
+Prove the `is_not` verdicts as well as the `is` verdicts and the values.
+Where a verdict's `why` uses particular numbers or objects, use them in the proof too, and say so: "Its proof uses the numbers in the verdict above."
+When Lean cannot state a verdict, give the term an entry with only a `text` that says why, as for a number that is not a subset of a set (Lean gives numbers and sets different types).
+
+### Point out where Lean differs
+
+Follow each statement with why it says the same thing as the verdict or value, and name every difference.
+When Lean's version of the example differs from the example, as when Lean's division gives $\sin(0)/0 = 0$, say how, and whether it changes the verdict.
+
 ## Checklist for a new example
 
 1. Do the title and description make sense on their own, without a distinction?
@@ -106,3 +126,4 @@ Otherwise, leave the restatement out.
 5. Does each value name what is calculated and give only the answer?
 6. Does each verdict's `why` open with the example's name and the verdict, and does each value's `why` explain the value without restating it?
 7. Can a title, value, or `why` be made more concise or clearer?
+8. If the page has a Lean section, is every verdict and value proved or explained, with every difference from the example named?

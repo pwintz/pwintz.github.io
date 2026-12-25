@@ -118,6 +118,25 @@ Do not link a term when it is used in an everyday sense (e.g., "a group of objec
 `python3 scripts/link_dictionary_terms.py` lists the first unlinked mentions of defined terms in definitions and distinctions, and `--write` links them.
 It skips math, existing links, italics, terms inside longer terms, and words that are often used in an everyday sense (its `AMBIGUOUS` list), so link those by hand.
 
+## Lean
+
+A definition may end with a Lean section, which states each level in [Lean](https://lean-lang.org/), a language in which a computer checks every proof.
+The front matter is described in `collections/README.md`, and the rules for the Lean code in `lean/README.md`.
+
+### Use Mathlib's definition when it exists
+
+When Mathlib defines the term at some level, use Mathlib's definition at that level, and prove that each simpler level agrees with it or is a special case of it.
+A theorem that links two levels goes under the more general level, as `isCommutativeOperationOnReals_iff` does under the undergraduate level of [commutative](/dictionary/definitions/commutative#lean).
+
+### Explain why each statement matches the text
+
+Follow each statement with why it says the same thing as the level's text, and name every difference, such as a function that Lean defines on all of $\reals$ or a set that Lean makes a type.
+Do not explain the proof: the page shows the statements only.
+
+### Say why a level has no statement
+
+When a level cannot be stated in Lean, such as a picture ("draw the graph without lifting your pencil") or an idea without a precise meaning ("gets close to"), give the level an entry with only a `text` that says why and names the level that states the idea precisely.
+
 ## Checklist for a new definition
 
 1. Does each level's `text` name the term in italics in a complete sentence?
@@ -127,3 +146,4 @@ It skips math, existing links, italics, terms inside longer terms, and words tha
 5. Do the levels agree with each other, and does each fit its reader as described in `collections/LEVELS.md`?
 6. Are instances in example files, basic facts in the properties, and everything else in the notes?
 7. Is the first mention of each other defined term linked, in the background and in each level?
+8. If the page has a Lean section, is each statement followed by why it matches its level, with every difference named?

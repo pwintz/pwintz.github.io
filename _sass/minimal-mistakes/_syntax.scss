@@ -362,3 +362,8 @@ figure.highlight {
     border-bottom: 0;
   }
 }
+/* Rouge's Lean lexer targets Lean 3 and marks valid Lean 4 / Mathlib symbols
+   (ℝ, ^, ∑, …) as errors; show them as plain code instead. */
+.language-lean .highlight .err {
+  color: inherit;
+}

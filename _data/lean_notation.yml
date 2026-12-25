@@ -1,0 +1,118 @@
+# Lean notation explained at the start of each Lean section of the Dictionary of Fine Distinctions.
+# _plugins/dictionary_lean.rb lists an entry when its `match` (a Ruby regular expression) matches one of the
+# statements shown on the page. Entries are listed in this order, from general to specific.
+#   code:  The notation, shown as code.
+#   match: A regular expression that finds the notation in a statement.
+#   text:  What the notation means, in Markdown.
+
+- code: 'def Name … : T := e'
+  match: '\Adef '
+  text: A definition. `Name`, applied to the arguments `…`, means the expression `e` after `:=`, which has type `T`.
+- code: 'theorem name … : P'
+  match: '\Atheorem '
+  text: A theorem that states `P`. Lean checks its proof, which is in the Lean file linked at the end of this section.
+- code: '(x : T)'
+  match: '\((?!fun )(?:[A-Za-zα-ωΑ-Ω][\w'']*\s?)+ : '
+  text: An argument `x` of type `T`. In Lean, every object has a type, such as `ℝ` for a real number or `Set ℕ` for a set of natural numbers.
+- code: '{α : Type}'
+  match: '\{[^{}|]+ : Type\}'
+  text: '`α` is a type, such as `ℕ` or `ℝ`. The braces mean that Lean finds `α` from the other arguments.'
+- code: '[MetricSpace X]'
+  match: '\[MetricSpace '
+  text: '`X` is a [metric space](/dictionary/definitions/metric-space), with the distance `dist x y`.'
+- code: '[TopologicalSpace X]'
+  match: '\[TopologicalSpace '
+  text: '`X` is a [topological space](/dictionary/definitions/topological-space), with its collection of open sets.'
+- code: 'Prop'
+  match: '\bProp\b'
+  text: The type of statements, which are true or false. A definition of type `Prop` is a condition.
+- code: 'Set α'
+  match: '\bSet\b'
+  text: The type of sets whose elements have type `α`.
+- code: 'ℕ'
+  match: 'ℕ'
+  text: The natural numbers $0, 1, 2, \dots$, starting at $0$.
+- code: 'ℝ'
+  match: 'ℝ'
+  text: The real numbers.
+- code: 'Matrix (Fin 2) (Fin 2) ℝ'
+  match: 'Matrix \(Fin 2\) \(Fin 2\)'
+  text: The type of $2 \times 2$ matrices of real numbers. The rows and the columns are numbered by `Fin 2`, which has the elements $0$ and $1$.
+- code: '∀ x ∈ A, P'
+  match: '∀ [^,:]+ ∈'
+  text: For every element `x` of `A`, `P`.
+- code: '∀ x : T, P'
+  match: '∀ [^,∈]+ : '
+  text: For every `x` of type `T`, `P`.
+- code: '∃ x ∈ A, P'
+  match: '∃ [^,:]+ ∈'
+  text: There is an element `x` of `A` such that `P`.
+- code: '∃ x : T, P'
+  match: '∃ [^,∈]+ : '
+  text: There is an `x` of type `T` such that `P`.
+- code: 'P → Q'
+  match: '→'
+  text: 'If `P`, then `Q`. Between two types, the arrow makes a type of functions: `f : ℝ → ℝ` is a function from `ℝ` to `ℝ`.'
+- code: 'P ↔ Q'
+  match: '↔'
+  text: '`P` if and only if `Q`.'
+- code: 'P ∧ Q'
+  match: '∧'
+  text: '`P` and `Q`.'
+- code: '¬ P'
+  match: '¬'
+  text: '`P` is false.'
+- code: 'x ∈ A'
+  match: '∈|∉'
+  text: '`x` is an element of `A`. `x ∉ A` says that `x` is not an element of `A`.'
+- code: 'a ≠ b'
+  match: '≠'
+  text: '`a` is not equal to `b`.'
+- code: 'A ⊆ B'
+  match: '⊆'
+  text: '`A` is a [subset](/dictionary/definitions/subset) of `B`.'
+- code: 'A ⊂ B'
+  match: '⊂'
+  text: '`A` is a [proper subset](/dictionary/definitions/proper-subset) of `B`. Lean uses `⊂` only for proper subsets.'
+- code: '∅'
+  match: '∅'
+  text: The [empty set](/dictionary/definitions/empty-set).
+- code: '{1, 2}'
+  match: '\{\d+(?:, \d+)*\}'
+  text: The set whose elements are $1$ and $2$.
+- code: '{x : X | P}'
+  match: '\{[^{}|]+ \| '
+  text: The set of the elements `x` of `X` such that `P`.
+- code: '(e : T)'
+  match: '\((?:∅|\{|\d)[^()]* : '
+  text: 'The object `e`, as an object of type `T`. Lean needs to know what type the elements have: `(∅ : Set ℕ)` is the empty set of natural numbers, and `(0 : ℝ)` is the real number $0$.'
+- code: 'fun x ↦ e'
+  match: '\bfun\b'
+  text: 'The function that sends `x` to `e`. For example, `fun x : ℝ ↦ x ^ 2` is the function $x \mapsto x^2$ on $\reals$.'
+- code: 'f (x)'
+  match: '\w \([^()\s]+\)'
+  text: The value $f(x)$ of the function `f` at `x`.
+- code: 'op a b'
+  match: '\bop \w \w\b'
+  text: The operation `op` applied to `a` and `b`, which the dictionary writes as $a \ast b$.
+- code: '|x|'
+  match: '\|[^|\n]+\|'
+  text: The absolute value of `x`.
+- code: 'dist x y'
+  match: '\bdist\b'
+  text: The distance $d(x, y)$ between `x` and `y` in a metric space.
+- code: 'x ^ 2'
+  match: '\^'
+  text: The square of `x`.
+- code: 'a / b'
+  match: ' / '
+  text: '`a` divided by `b`. In Lean, division by $0$ gives $0$: `1 / 0 = 0`.'
+- code: 'if c then a else b'
+  match: '\bif\b'
+  text: '`a` if `c` is true, and `b` if `c` is false.'
+- code: '!![a, b; c, d]'
+  match: '!!\['
+  text: The $2 \times 2$ matrix with the rows $(a, b)$ and $(c, d)$.
+- code: 'Real.sin (x)'
+  match: 'Real\.sin'
+  text: The sine of the real number `x`.

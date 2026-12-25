@@ -62,4 +62,18 @@ why:
     The step function is not continuous at $0$, because its left limit $0$ at $0$ differs from its value $f(0) = 1$.
   left_limit: >-
     The left limit of the step function at $0$ is $0$, because $f(x) = 0$ for every $x < 0$.
+lean_file: Examples/StepFunction
+lean:
+  example:
+    - name: stepFunction
+      text: |-
+        `stepFunction` is the step function $f$: `stepFunction (x)` is $0$ if $x < 0$, and $1$ otherwise, that is, if $x \geq 0$.
+  limit_of_function:
+    - name: step_function_has_no_limit_at_0
+      text: |-
+        The theorem says that no number $L$ is the limit of the step function at $0$, which is what "$\lim_{x \to 0} f(x)$ does not exist" means.
+  continuous:
+    - name: step_function_is_not_continuous
+      text: |-
+        The theorem says that the step function is not continuous in the sense of Mathlib's `Continuous`, the graduate definition.
 ---

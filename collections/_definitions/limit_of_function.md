@@ -36,4 +36,24 @@ properties:
   - |-
     The value $f(a)$, and whether it is defined, does not affect the limit at $a$.
     The function $f$ is [continuous](/dictionary/definitions/continuous) at $a$ when the limit equals $f(a)$.
+lean_file: Definitions/LimitOfFunction
+lean:
+  high-school:
+    - text: |-
+        The high school level describes the limit as the number that $f(x)$ gets close to.
+        It does not say how close, so it has no statement in Lean.
+        The undergraduate level makes "close" precise with $\varepsilon$ and $\delta$.
+  undergraduate:
+    - name: HasLimitAt
+      text: |-
+        `HasLimitAt f L a` says that $\lim_{x \to a} f(x) = L$: for every $\varepsilon > 0$, there is a $\delta > 0$ such that $\abs{f(x) - L} < \varepsilon$ whenever $0 < \abs{x - a} < \delta$.
+        The two inequalities $0 < \abs{x - a} < \delta$ become `0 < |x - a| ∧ |x - a| < δ`, and "whenever" becomes `→`.
+        The text allows $f$ to be defined only near $a$, and possibly not at $a$, but in Lean, a function `f : ℝ → ℝ` has a value at every real number.
+        This does not change the limit, which depends only on the values $f(x)$ for $x$ near $a$ with $x \neq a$.
+    - name: hasLimitAt_iff_tendsto
+      mathlib: [Filter.Tendsto, nhdsWithin, nhds]
+      text: |-
+        Mathlib states limits with filters, which describe what happens near a point.
+        `Filter.Tendsto f (nhdsWithin a {x : ℝ | x ≠ a}) (nhds L)` says that $f(x)$ approaches $L$ as $x$ approaches $a$ with $x \neq a$.
+        The theorem says that Mathlib's limit is the same as the undergraduate definition.
 ---

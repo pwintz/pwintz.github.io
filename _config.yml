@@ -181,6 +181,7 @@ include:
   - _pages
 # Files to ignore when building the site.
 exclude:
+  - lean
   - "*.sublime-project"
   - "dev/*"
   - "*.sublime-workspace"
@@ -341,6 +342,10 @@ collections:
   examples:
     output: true
     permalink: /dictionary/examples/:name
+
+# Where readers can see each Lean file of the Dictionary of Fine Distinctions in full, with its proofs
+# (_plugins/dictionary_lean.rb).
+lean_source_url: https://github.com/pwintz/pwintz.github.io/blob/main/lean
 
 
 # HTML Compression

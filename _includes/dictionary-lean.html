@@ -1,0 +1,58 @@
+{% comment %}
+  The Lean section of a definition or an example in the Dictionary of Fine Distinctions: Lean statements,
+  each followed by why it says the same thing as the text. It is collapsed, with a quiet heading, so that it does not
+  draw the attention of readers who don't know Lean; a link to #lean (or to a heading inside it) opens it. _plugins/dictionary_lean.rb prepares the
+  statements (copied from the Lean file), their highlighting, and the notation guide from the page's
+  `lean_file` and `lean` front matter (see collections/README.md).
+
+  Parameters:
+    item:    A definition or an example, with `lean_view` set by the plugin.
+    heading: The section's heading, such as "Lean Formalization of Subset" (default "Lean").
+    intro:   The sentence that opens the section, in Markdown.
+{% endcomment %}
+{% assign lean = include.item.lean_view %}
+{% if lean %}
+  <details class="dictionary-lean" id="lean">
+    <summary class="dictionary-lean__summary"><h2>{{ include.heading | default: "Lean" }}</h2></summary>
+    <div class="dictionary-lean__intro">{{ include.intro | markdownify }}</div>
+    {% if lean.notation.size > 0 %}
+      <h3 id="lean-notation">Notation</h3>
+      <dl class="dictionary-lean__notation">
+        {% for entry in lean.notation %}
+          <dt><code>{{ entry.code | xml_escape }}</code></dt>
+          <dd>{{ entry.text | markdownify | remove: '<p>' | remove: '</p>' }}</dd>
+        {% endfor %}
+      </dl>
+    {% endif %}
+    {% for group in lean.groups %}
+      <h3 id="lean-{{ group.key | slugify }}">{% if group.url %}<a href="{{ group.url | relative_url }}">{{ group.heading }}</a>{% else %}{{ group.heading }}{% endif %}</h3>
+      {% for entry in group.entries %}
+        <div class="dictionary-lean__entry">
+          {{ entry.code_html }}
+          {% if entry.mathlib.size > 0 %}
+            <p class="dictionary-lean__mathlib">Documentation: {% for m in entry.mathlib %}<a href="{{ m.url }}"><code>{{ m.name }}</code></a>{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
+          {% endif %}
+          {{ entry.text | markdownify }}
+        </div>
+      {% endfor %}
+    {% endfor %}
+    {% if lean.source_url %}
+      <p class="dictionary-lean__source">The Lean file, with the proofs: <a href="{{ lean.source_url }}"><code>{{ lean.file }}</code></a>{% if lean.toolchain %} (Lean {{ lean.toolchain }}, with Mathlib){% endif %}.</p>
+    {% endif %}
+  </details>
+  <script>
+    // Opens the Lean section when the address points into it, such as /dictionary/definitions/subset#lean.
+    (() => {
+      const openTarget = () => {
+        const id = decodeURIComponent(location.hash.slice(1));
+        const target = id && document.getElementById(id);
+        const details = target && target.closest("details.dictionary-lean");
+        if (!details || details.open) return;
+        details.open = true;
+        target.scrollIntoView();
+      };
+      openTarget();
+      addEventListener("hashchange", openTarget);
+    })();
+  </script>
+{% endif %}

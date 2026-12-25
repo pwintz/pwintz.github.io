@@ -50,6 +50,10 @@ layout: single
     {{ content }}
   {% endif %}
 
+  {% comment %} Lean statements of the levels, from `lean_file` and `lean` (see _plugins/dictionary_lean.rb). {% endcomment %}
+  {% capture lean_heading %}Lean Formalization of {{ page.title }}{% endcapture %}
+  {% include dictionary-lean.html item=page heading=lean_heading intro="Each level of this definition is stated below in [Lean](https://lean-lang.org/), a language in which a computer checks every proof. Each statement is shown without its proof and is followed by why it says the same thing as the text of its level." %}
+
   {% if related.size > 0 %}
     <h2>Distinctions involving this term</h2>
     <ul>

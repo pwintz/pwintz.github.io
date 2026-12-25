@@ -25,4 +25,15 @@ why:
     $\emptyset$ is a proper subset of $\setdef{1, 2}$ because the empty set is a subset and $\emptyset \neq \setdef{1, 2}$.
   subset: >-
     $\emptyset$ is a subset of $\setdef{1, 2}$ because the empty set is a subset of every set.
+lean_file: Examples/EmptySetAndSet_1_2
+lean:
+  subset:
+    - name: emptySet_subset_set_1_2
+      text: |-
+        The theorem says that $\emptyset \subseteq \setdef{1, 2}$.
+        Lean needs to know what type the elements have, so `(∅ : Set ℕ)` is the empty set of natural numbers, and $\setdef{1, 2}$ is a set of natural numbers.
+  proper_subset:
+    - name: emptySet_ssubset_set_1_2
+      text: |-
+        The theorem says that $\emptyset$ is a proper subset of $\setdef{1, 2}$, because `⊂` means "proper subset" in Lean.
 ---

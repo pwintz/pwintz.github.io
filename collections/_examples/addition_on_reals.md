@@ -16,4 +16,12 @@ why:
     Addition on $\reals$ is associative: for example, $(2 + 3) + 4 = 2 + (3 + 4) = 9$.
   commutative: >-
     Addition on $\reals$ is commutative: for example, $2 + 3 = 3 + 2 = 5$.
+lean_file: Examples/AdditionOnReals
+lean:
+  commutative:
+    - name: addition_is_commutative
+      text: |-
+        Addition on $\reals$ is the function `fun a b : ℝ ↦ a + b`, which sends two real numbers $a$ and $b$ to $a + b$.
+        The theorem says that addition is commutative in the sense of `Std.Commutative`, the undergraduate definition.
+        By the theorems on the [commutative](/dictionary/definitions/commutative#lean) page, the elementary definition gives the same verdict.
 ---

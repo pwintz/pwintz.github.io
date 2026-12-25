@@ -23,6 +23,10 @@ layout: single
                  where it has {% raw %}{% include dictionary-figure.html %}{% endraw %} (with blank lines around it).
     figures:     (Optional) A map from names to more figures, each shown in the body where it has
                  {% raw %}{% include dictionary-figure.html name="..." %}{% endraw %}.
+    lean_file:   (Optional) A Lean file in lean/PwintzLean/Dictionary/, without ".lean", e.g., "Examples/StepFunction".
+    lean:        (Optional) A map from definition slugs to Lean statements of the verdicts and values, each followed by
+                 why it matches, and from `example` to Lean definitions of the example's objects (see
+                 collections/README.md). Shown in a Lean section after the discussion.
   The Markdown body is for a longer discussion.
 {% endcomment %}
 {% assign level = site.data.definition_levels | where: "id", page.level | first %}
@@ -75,6 +79,9 @@ layout: single
     <h2 id="discussion">Discussion</h2>
     {{ content }}
   {% endif %}
+
+  {% comment %} Lean statements of the verdicts and values, from `lean_file` and `lean` (see _plugins/dictionary_lean.rb). {% endcomment %}
+  {% include dictionary-lean.html item=page heading="Lean Formalization of This Example" intro="The verdicts and values of this example are stated below in [Lean](https://lean-lang.org/), a language in which a computer checks every proof. Each statement is shown without its proof and is followed by why it says the same thing as the verdict or value above." %}
 
   {% assign used_in = "" | split: "" %}
   {% for d in site.distinctions %}

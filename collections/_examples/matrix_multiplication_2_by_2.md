@@ -41,4 +41,12 @@ why:
     \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}
     = \begin{bmatrix} 1 & 1 \\ 1 & 2 \end{bmatrix}.
     $$
+lean_file: Examples/MatrixMultiplication_2_by_2
+lean:
+  commutative:
+    - name: matrix_multiplication_is_not_commutative
+      text: |-
+        `Matrix (Fin 2) (Fin 2) ℝ` is the type of $2 \times 2$ real matrices, and `fun A B ↦ A * B` sends two matrices $A$ and $B$ to their product $A B$.
+        The theorem says that this multiplication is not commutative.
+        Its proof uses the two matrices in the verdict above, whose products in the two orders have different top-left entries, $2$ and $1$.
 ---
