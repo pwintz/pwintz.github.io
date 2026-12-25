@@ -35,4 +35,12 @@ why:
     $\rationals \cap [0, 1]$ is not uncountable, because it is countable.
   bounded: >-
     $\rationals \cap [0, 1]$ is bounded, because all of its elements are between $0$ and $1$.
+lean_file: Examples/RationalsIntersect_0_1
+lean:
+  bounded:
+    - name: rationals_in_0_1_are_bounded
+      text: |-
+        `{x : ℝ | (∃ q : ℚ, x = q) ∧ 0 ≤ x ∧ x ≤ 1}` is $\rationals \cap [0, 1]$, as a set of real numbers, and `IsBoundedSetOfReals` is the high school definition in the [Lean formalization of bounded](/dictionary/definitions/bounded#lean).
+        The theorem says that $\rationals \cap [0, 1]$ is bounded.
+        Its proof uses $M = 1$.
 ---

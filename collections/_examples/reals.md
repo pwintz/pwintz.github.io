@@ -50,4 +50,12 @@ why:
     The set of real numbers $\reals$ is not finite, because $\reals$ contains the infinitely many integers.
   countably_infinite: >-
     The set of real numbers $\reals$ is not countably infinite, because $\reals$ is uncountable.
+lean_file: Examples/Reals
+lean:
+  open_set:
+    - name: reals_is_open
+      text: |-
+        `Set.univ : Set ℝ` is the set of all real numbers, $\reals$, and `IsOpenInMetricSpace` is the undergraduate definition in the [Lean formalization of open set](/dictionary/definitions/open-set#lean), for the metric space $\reals$.
+        The theorem says that $\reals$ is open as a subset of itself.
+        Its proof uses $\varepsilon = 1$ for every point: every interval around a real number is inside $\reals$.
 ---

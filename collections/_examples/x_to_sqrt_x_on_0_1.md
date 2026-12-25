@@ -37,4 +37,13 @@ why:
     $x \mapsto \sqrt{x}$ on $[0, 1]$ is not locally Lipschitz continuous, because every neighborhood of $0$ contains points $x$ where the slope $\sqrt{x} / x = 1 / \sqrt{x}$ of the line from $(0, 0)$ is arbitrarily large.
   Holder_continuous: >-
     $x \mapsto \sqrt{x}$ on $[0, 1]$ is Hölder continuous with $\alpha = 1/2$, because $\abs{\sqrt{x} - \sqrt{y}} \leq \abs{x - y}^{1/2}$.
+lean_file: Examples/SqrtOn_0_1
+lean:
+  continuous:
+    - name: sqrt_on_0_1_is_continuous
+      text: |-
+        The domain $[0, 1]$ is the type `{t : ℝ // 0 ≤ t ∧ t ≤ 1}`, with the distance $\abs{x - y}$ of $\reals$, and `(x : ℝ)` is the point $x$ of $[0, 1]$ as a real number.
+        `IsContinuousBetweenMetricSpaces` is the undergraduate definition in the [Lean formalization of continuous](/dictionary/definitions/continuous#lean), for the metric spaces $[0, 1]$ and $\reals$.
+        The theorem says that $x \mapsto \sqrt{x}$ is continuous on $[0, 1]$.
+        Its proof uses Mathlib's theorem that the square root function is continuous, not uniform continuity as in the verdict above.
 ---

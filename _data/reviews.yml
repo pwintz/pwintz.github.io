@@ -1,0 +1,4 @@
+# Fingerprints of the Lean entries of dictionary pages that Paul has reviewed, by page and entry.
+# Written by scripts/review_lean.rb (npm run review:lean); see "Reviews" in _plugins/dictionary_lean.rb.
+# An entry whose fingerprint does not match (because it changed after its review) counts as unreviewed.
+{}

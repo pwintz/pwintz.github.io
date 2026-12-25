@@ -35,4 +35,13 @@ why:
     $\rationals$ does not have full measure in $\reals$, because its complement $\reals \setdiff \rationals$ does not have measure zero.
   interior: >-
     The interior of $\rationals$, as a subset of $\reals$, is empty, because every interval contains irrational numbers, so no interval fits inside $\rationals$.
+lean_file: Examples/RationalsAsSubsetOfReals
+lean:
+  open_set:
+    - name: rationals_are_not_open
+      text: |-
+        `{x : ℝ | ∃ q : ℚ, x = q}` is $\rationals$ as a subset of $\reals$: the real numbers that equal a rational number.
+        `IsOpenInMetricSpace` is the undergraduate definition in the [Lean formalization of open set](/dictionary/definitions/open-set#lean), for the metric space $\reals$.
+        The theorem says that $\rationals$ is not open in $\reals$.
+        Its proof uses the rational number $0$: every interval $(-\varepsilon, \varepsilon)$ contains an irrational number, which Mathlib's `exists_irrational_btwn` provides.
 ---

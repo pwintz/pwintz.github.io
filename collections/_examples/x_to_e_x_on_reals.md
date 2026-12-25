@@ -37,4 +37,12 @@ why:
     The function $x \mapsto e^x$ on $\reals$ is not uniformly continuous, because its graph gets steeper without bound as $x$ increases.
   taylor_series: >-
     The Taylor series of $e^x$ at $0$ is $1 + x + x^2/2! + x^3/3! + \dots$, because every derivative of $e^x$ is $e^x$, which is $1$ at $0$, so the coefficients are $1/n!$.
+lean_file: Examples/ExpOnReals
+lean:
+  continuous:
+    - name: exp_is_continuous
+      text: |-
+        `Real.exp (x)` is $e^x$, and `IsContinuousRealFunction` is the high school definition in the [Lean formalization of continuous](/dictionary/definitions/continuous#lean).
+        The theorem says that $x \mapsto e^x$ is continuous on $\reals$.
+        Its proof uses Mathlib's theorem that $x \mapsto e^x$ is continuous, not differentiability as in the verdict above.
 ---

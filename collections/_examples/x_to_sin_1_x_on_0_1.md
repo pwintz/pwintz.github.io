@@ -45,4 +45,13 @@ why:
     $x \mapsto \sin(1/x)$ on $(0, 1]$ is locally Lipschitz continuous, because each point $x_0 \in (0, 1]$ has a neighborhood $[x_0 / 2, 1]$ on which the derivative $-\cos(1/x) / x^2$ is bounded by $4 / x_0^2$.
   absolutely_continuous: >-
     $x \mapsto \sin(1/x)$ on $(0, 1]$ is not absolutely continuous, because every absolutely continuous function is uniformly continuous, but $x \mapsto \sin(1/x)$ on $(0, 1]$ is not uniformly continuous.
+lean_file: Examples/SinOneOverXOn_0_1
+lean:
+  continuous:
+    - name: sin_one_over_x_on_0_1_is_continuous
+      text: |-
+        The domain $(0, 1]$ is the type `{t : ℝ // 0 < t ∧ t ≤ 1}`, with the distance $\abs{x - y}$ of $\reals$, and `(x : ℝ)` is the point $x$ of $(0, 1]$ as a real number.
+        `IsContinuousBetweenMetricSpaces` is the undergraduate definition in the [Lean formalization of continuous](/dictionary/definitions/continuous#lean), for the metric spaces $(0, 1]$ and $\reals$.
+        The theorem says that $x \mapsto \sin(1/x)$ is continuous on $(0, 1]$.
+        Its proof is the verdict above: $x \mapsto 1/x$ is continuous where $x \neq 0$, and $\sin$ is continuous.
 ---

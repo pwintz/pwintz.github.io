@@ -59,4 +59,12 @@ why:
     The function $x \mapsto \sin x$ on $\reals$ is not a closed map, because the closed set $\setdef{2 \pi n + 1/n \suchthat n \geq 2}$ maps to $\setdef{\sin(1/n) \suchthat n \geq 2}$, which does not contain its limit $0$.
   taylor_series: >-
     The Taylor series of $\sin x$ at $0$ has only odd powers, with alternating signs, because the derivatives of $\sin x$ at $0$ repeat $0, 1, 0, -1$.
+lean_file: Examples/SinOnReals
+lean:
+  continuous:
+    - name: sin_is_continuous
+      text: |-
+        `IsContinuousRealFunction` is the high school definition in the [Lean formalization of continuous](/dictionary/definitions/continuous#lean).
+        The theorem says that $x \mapsto \sin x$ is continuous on $\reals$.
+        Its proof uses Mathlib's theorem that $\sin$ is continuous, not differentiability as in the verdict above.
 ---

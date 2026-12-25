@@ -26,4 +26,12 @@ why:
     The empty set is countable, because the empty set is finite.
   countably_infinite: >-
     The empty set is not countably infinite, because the empty set is finite.
+lean_file: Examples/EmptySetIsOpen
+lean:
+  open_set:
+    - name: empty_set_is_open
+      text: |-
+        `IsOpenInMetricSpace` is the undergraduate definition in the [Lean formalization of open set](/dictionary/definitions/open-set#lean), here for the metric space $\reals$; for $\reals = \reals^1$, it is the same as the high school definition.
+        The theorem says that the empty set is open in $\reals$.
+        Its proof is the verdict above: the empty set has no points, so the condition on its points holds.
 ---

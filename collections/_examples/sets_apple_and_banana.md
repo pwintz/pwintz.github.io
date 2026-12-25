@@ -26,4 +26,15 @@ why:
     The tagged disjoint union of $A$ and $B$ is usually identified with this union.
   set_union: >-
     The union of $A = \setdef{\text{apple}}$ and $B = \setdef{\text{banana}}$ is $\setdef{\text{apple}, \text{banana}}$, because the union contains each element of either set.
+lean_file: Examples/SetsAppleAndBanana
+lean:
+  example:
+    - name: Fruit
+      text: |-
+        `Fruit` is a type with exactly three elements, `apple`, `orange`, and `banana`, which are different from each other.
+        The sets $A$ and $B$ are sets of fruit, so in Lean their elements have the type `Fruit`.
+  set_union:
+    - name: union_of_set_apple_and_set_banana
+      text: |-
+        The theorem says that $A \cup B = \setdef{\text{apple}, \text{banana}}$ for $A = \setdef{\text{apple}}$ and $B = \setdef{\text{banana}}$.
 ---

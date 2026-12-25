@@ -19,14 +19,16 @@ levels:
         formula: "¬p"
         noun: formula
         steps: false
-      alt: "The truth table of not p: when p is true, not p is false, and when p is false, not p is true."
+        editable: false
+      alt: "The truth table of not p: when p is true, not p is false, and when p is false, not p is true. The reader can set p to true or false and see the value of not p."
 properties:
   - |-
     The negation of the negation of $p$ is equivalent to $p$: $\neg \neg p \iff p$.
   - |-
     De Morgan's laws: $\neg (p \land q) \iff (\neg p \lor \neg q)$ and $\neg (p \lor q) \iff (\neg p \land \neg q)$.
-  - |-
-    The negation of the conditional $p \implies q$ is equivalent to $p \land \neg q$.
+  # !! This property is worded in a confusing way. The mixture of words and math make it sound like "$p \implies q$ is equivalent to $p \land \neg q$" because it's not clear that the words are qualifying the mathematical statement.
+  # - |-
+  #   The negation of the conditional $p \implies q$ is equivalent to $p \land \neg q$.
   - |-
     The negation of $\forall x \, P(x)$ is equivalent to $\exists x \, \neg P(x)$, and the negation of $\exists x \, P(x)$ is equivalent to $\forall x \, \neg P(x)$.
 ---

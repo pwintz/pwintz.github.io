@@ -6,11 +6,23 @@
 #   text:  What the notation means, in Markdown.
 
 - code: 'def Name … : T := e'
-  match: '\Adef '
+  match: '\A(?:noncomputable )?def '
   text: A definition. `Name`, applied to the arguments `…`, means the expression `e` after `:=`, which has type `T`.
 - code: 'theorem name … : P'
   match: '\Atheorem '
   text: A theorem that states `P`. Lean checks its proof, which is in the Lean file linked at the end of this section.
+- code: 'noncomputable def'
+  match: '\Anoncomputable '
+  text: A definition whose values Lean cannot compute exactly, such as values that are real numbers or that depend on whether two points are equal. It means the same as `def` in statements and proofs.
+- code: 'inductive Name where | a | b'
+  match: '\Ainductive '
+  text: 'A new type whose elements are exactly the ones listed after `|`, all different from each other.'
+- code: '| (x, y) => e'
+  match: '^\s*\| \('
+  text: 'The function''s value at the pair `(x, y)` is `e`.'
+- code: 'structure Name where …'
+  match: '\Astructure '
+  text: 'A structure: an object `M` of type `Name` has the parts listed after `where`, each with its type. The part `p` of `M` is written `M.p`.'
 - code: '(x : T)'
   match: '\((?!fun )(?:[A-Za-zα-ωΑ-Ω][\w'']*\s?)+ : '
   text: An argument `x` of type `T`. In Lean, every object has a type, such as `ℝ` for a real number or `Set ℕ` for a set of natural numbers.
@@ -23,6 +35,12 @@
 - code: '[TopologicalSpace X]'
   match: '\[TopologicalSpace '
   text: '`X` is a [topological space](/dictionary/definitions/topological-space), with its collection of open sets.'
+- code: '[Nonempty X]'
+  match: '\[Nonempty '
+  text: '`X` has at least one element.'
+- code: '[IsEmpty X]'
+  match: '\[IsEmpty '
+  text: '`X` has no elements.'
 - code: 'Prop'
   match: '\bProp\b'
   text: The type of statements, which are true or false. A definition of type `Prop` is a condition.
@@ -32,9 +50,27 @@
 - code: 'ℕ'
   match: 'ℕ'
   text: The natural numbers $0, 1, 2, \dots$, starting at $0$.
+- code: 'ℚ'
+  match: 'ℚ'
+  text: 'The rational numbers. In `x = q`, with `x` in `ℝ` and `q` in `ℚ`, Lean reads `q` as a real number.'
 - code: 'ℝ'
   match: 'ℝ'
   text: The real numbers.
+- code: 'ℝ≥0'
+  match: 'ℝ≥0'
+  text: The real numbers in $[0, \infty)$.
+- code: 'X × X'
+  match: ' × '
+  text: 'The type of pairs `(x, y)` of elements of `X`. A function `d : X × X → ℝ` gives a number `d (x, y)` for each pair.'
+- code: '{t : ℝ // P}'
+  match: '\{[^{}]+ // '
+  text: 'The type of the real numbers `t` such that `P`, such as an interval used as the domain of a function. For an element `x` of this type, `(x : ℝ)` is `x` as a real number.'
+- code: 'EuclideanSpace ℝ (Fin n)'
+  match: 'EuclideanSpace ℝ \(Fin n\)'
+  text: '$\reals^n$, the points with $n$ real coordinates, with the usual distance.'
+- code: 'Bool'
+  match: '\bBool\b'
+  text: The type with two elements, `true` and `false`.
 - code: 'Matrix (Fin 2) (Fin 2) ℝ'
   match: 'Matrix \(Fin 2\) \(Fin 2\)'
   text: The type of $2 \times 2$ matrices of real numbers. The rows and the columns are numbered by `Fin 2`, which has the elements $0$ and $1$.
@@ -59,6 +95,9 @@
 - code: 'P ∧ Q'
   match: '∧'
   text: '`P` and `Q`.'
+- code: 'P ∨ Q'
+  match: '∨'
+  text: '`P` or `Q`, or both.'
 - code: '¬ P'
   match: '¬'
   text: '`P` is false.'
@@ -74,18 +113,33 @@
 - code: 'A ⊂ B'
   match: '⊂'
   text: '`A` is a [proper subset](/dictionary/definitions/proper-subset) of `B`. Lean uses `⊂` only for proper subsets.'
+- code: 'A ∪ B'
+  match: '∪'
+  text: 'The [union](/dictionary/definitions/set-union) of `A` and `B`.'
+- code: 'A ∩ B'
+  match: '∩'
+  text: 'The [intersection](/dictionary/definitions/set-intersection) of `A` and `B`.'
+- code: '⋃ i : I, A (i)'
+  match: '⋃'
+  text: 'The union of the sets `A (i)` for all `i` of type `I`.'
 - code: '∅'
   match: '∅'
   text: The [empty set](/dictionary/definitions/empty-set).
 - code: '{1, 2}'
-  match: '\{\d+(?:, \d+)*\}'
-  text: The set whose elements are $1$ and $2$.
+  match: '\{\w+(?:, \w+)*\}'
+  text: The set whose elements are $1$ and $2$; in general, the set of the elements listed between the braces.
+- code: 'Set.univ'
+  match: '\bSet\.univ\b'
+  text: 'The set of all elements of a type: `(Set.univ : Set ℝ)` is $\reals$, as a set.'
 - code: '{x : X | P}'
   match: '\{[^{}|]+ \| '
   text: The set of the elements `x` of `X` such that `P`.
 - code: '(e : T)'
   match: '\((?:∅|\{|\d)[^()]* : '
   text: 'The object `e`, as an object of type `T`. Lean needs to know what type the elements have: `(∅ : Set ℕ)` is the empty set of natural numbers, and `(0 : ℝ)` is the real number $0$.'
+- code: '(d (xy) : ℝ)'
+  match: '\(\w+ \(\w+\) : ℝ\)'
+  text: 'The number `d (xy)`, which is in `ℝ≥0`, as a real number.'
 - code: 'fun x ↦ e'
   match: '\bfun\b'
   text: 'The function that sends `x` to `e`. For example, `fun x : ℝ ↦ x ^ 2` is the function $x \mapsto x^2$ on $\reals$.'
@@ -101,9 +155,15 @@
 - code: 'dist x y'
   match: '\bdist\b'
   text: The distance $d(x, y)$ between `x` and `y` in a metric space.
-- code: 'x ^ 2'
+- code: 'nnDist x y'
+  match: '\bnnDist\b'
+  text: 'The distance between `x` and `y` in a metric space, as a number in `ℝ≥0`.'
+- code: 'x ^ n'
   match: '\^'
-  text: The square of `x`.
+  text: '`x` to the power `n`, such as the square `x ^ 2`.'
+- code: '√x'
+  match: '√'
+  text: The square root of `x`.
 - code: 'a / b'
   match: ' / '
   text: '`a` divided by `b`. In Lean, division by $0$ gives $0$: `1 / 0 = 0`.'
@@ -116,3 +176,12 @@
 - code: 'Real.sin (x)'
   match: 'Real\.sin'
   text: The sine of the real number `x`.
+- code: 'tan (x)'
+  match: '\btan\b'
+  text: The tangent of the real number `x`.
+- code: 'π'
+  match: 'π'
+  text: The number $\pi$.
+- code: 'Real.exp (x)'
+  match: 'Real\.exp'
+  text: The number $e^x$.

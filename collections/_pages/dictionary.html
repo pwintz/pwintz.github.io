@@ -18,9 +18,11 @@ excerpt: "The differences between mathematical terms that are easily confused."
   <li><a href="{{ '/dictionary/distinctions/' | relative_url }}">Distinctions</a>: groups of easily confused terms, with the differences between them.</li>
   <li><a href="{{ '/dictionary/definitions/' | relative_url }}">Definitions</a>: definitions of each term at several levels, from elementary to graduate.</li>
   <li><a href="{{ '/dictionary/examples/' | relative_url }}">Examples</a>: examples and non-examples of the terms.</li>
-  {% comment %} Listed only while the figures page is built (it is unpublished for now), so the live site has no broken link. {% endcomment %}
+  {% comment %} The figures and Lean pages are listed only while they are built (they are unpublished for now), so the live site has no broken link. {% endcomment %}
   {% assign figures_page = site.pages | where: "permalink", "/dictionary/figures/" | first %}
   {% if figures_page %}<li><a href="{{ figures_page.url | relative_url }}">Figures</a>: the definitions and examples that have figures.</li>{% endif %}
+  {% assign lean_page = site.pages | where: "permalink", "/dictionary/lean/" | first %}
+  {% if lean_page %}<li><a href="{{ lean_page.url | relative_url }}">Lean Formalizations</a>: the definitions and examples that are formalized in Lean.</li>{% endif %}
   <li><a href="{{ '/settings/notation/' | relative_url }}">Notation</a>: choose how the math is written, such as $\operatorname{im} T$ or $\mathcal{R}(T)$ for the range.</li>
 </ul>
 

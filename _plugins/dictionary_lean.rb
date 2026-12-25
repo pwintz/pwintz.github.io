@@ -15,11 +15,14 @@
 # checks: a definition in full, and a theorem without its proof. It highlights the code, picks the entries of
 # _data/lean_notation.yml that the statements use, and stores everything in the page's `lean_view` for
 # _includes/dictionary-lean.html. It warns when a file or a name is missing, when a file contains `sorry`, and
-# when a file is not imported by lean/PwintzLean.lean (so `lake build` would not check it).
+# when a file is not imported by lean/PwintzLean.lean (so `lake build` would not check it). Entries that Paul
+# has not reviewed (see "Reviews" below and scripts/review_lean.rb) are left out of the live site.
 #
 # The rules for writing the Lean files are in lean/README.md, and the front matter is described in
 # collections/README.md.
 
+require "digest"
+require "json"
 require "uri"
 
 module DictionaryLean
@@ -126,6 +129,29 @@ module DictionaryLean
     %(<div class="language-lean highlighter-rouge"><div class="highlight"><pre class="highlight"><code>#{html}</code></pre></div></div>)
   end
 
+  # Reviews. Paul checks that each Lean entry says what the page means; scripts/review_lean.rb records a
+  # fingerprint of each entry he approves in _data/reviews.yml, under the page's path and the entry's key. An
+  # entry whose statement, text, or Mathlib links change no longer matches its fingerprint, so it needs a new
+  # review. Unreviewed entries are left out of the live site and tagged "Not reviewed" in builds with
+  # --unpublished.
+  REVIEWS_FILE = "_data/reviews.yml"
+
+  # The key of an entry in _data/reviews.yml: its group and its Lean name, or its position in the group.
+  def self.review_key(group_key, entry, index)
+    "lean/#{group_key}/#{entry['name'] || index + 1}"
+  end
+
+  # A short fingerprint of what a reviewer reads: the statement shown on the page and the entry's text and links.
+  def self.fingerprint(code, entry)
+    content = JSON.generate([code, entry["text"], Array(entry["mathlib"])])
+    Digest::SHA256.hexdigest(content)[0, 12]
+  end
+
+  def self.reviewed?(reviews, page_path, key, fingerprint)
+    page = reviews.is_a?(Hash) ? reviews[page_path] : nil
+    page.is_a?(Hash) && page[key] == fingerprint
+  end
+
   class Generator < Jekyll::Generator
     safe true
     priority :low
@@ -138,6 +164,9 @@ module DictionaryLean
       toolchain = read(File.join(root, "lean-toolchain"))
       @toolchain = toolchain && DictionaryLean.toolchain_version(toolchain)
       @source_base = site.config["lean_source_url"] || DEFAULT_SOURCE_URL
+      @reviews = site.data["reviews"] || {}
+      # Builds with --unpublished show unreviewed entries (tagged); the live site leaves them out.
+      @show_unreviewed = site.config["unpublished"] ? true : false
 
       definitions = site.collections["definitions"]&.docs || []
       examples = site.collections["examples"]&.docs || []
@@ -186,26 +215,42 @@ module DictionaryLean
       (groups.keys - order).each { |key| warn(doc, "`lean` has `#{key}`, which is not one of #{order.join(', ')}") }
 
       codes = []
-      view_groups = DictionaryLean.ordered_keys(groups.keys, order).map do |key|
-        entries = Array(groups[key]).map do |entry|
+      unreviewed = 0
+      # The page's path from the site's root, such as collections/_definitions/subset.md, as in _data/reviews.yml.
+      page_path = doc.path.delete_prefix("#{@site.source}/")
+      view_groups = DictionaryLean.ordered_keys(groups.keys, order).filter_map do |key|
+        entries = Array(groups[key]).each_with_index.filter_map do |entry, index|
           code = nil
           if entry["name"]
             code = DictionaryLean.statement(source, entry["name"])
             warn(doc, "#{path} has no top-level declaration `#{entry['name']}`") unless code
           end
           warn(doc, "an entry under `#{key}` has no `text`") unless entry["text"]
+          review_key = DictionaryLean.review_key(key, entry, index)
+          reviewed = DictionaryLean.reviewed?(@reviews, page_path, review_key,
+                                              DictionaryLean.fingerprint(code, entry))
+          next unless reviewed || @show_unreviewed
+
+          unreviewed += 1 unless reviewed
           codes << code if code
           {
+            "name" => entry["name"],
             "code_html" => code && DictionaryLean.highlight(code),
             "mathlib" => Array(entry["mathlib"]).map { |name| { "name" => name, "url" => DictionaryLean.mathlib_url(name) } },
-            "text" => entry["text"]
+            "text" => entry["text"],
+            "reviewed" => reviewed,
+            "review_key" => review_key
           }
         end
+        next if entries.empty?
+
         { "key" => key, "entries" => entries }.merge(yield(key))
       end
+      return if view_groups.empty?
 
       doc.data["lean_view"] = {
         "groups" => view_groups,
+        "unreviewed" => unreviewed,
         "notation" => DictionaryLean.notation(codes, @glossary),
         "file" => "#{file}.lean",
         "source_url" => DictionaryLean.source_url(@source_base, file),

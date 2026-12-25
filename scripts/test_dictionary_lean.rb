@@ -136,3 +136,39 @@ class DictionaryLeanHelpersTest < Minitest::Test
     refute DictionaryLean.imported?(root, "Definitions/Sub")
   end
 end
+
+class DictionaryLeanReviewTest < Minitest::Test
+  CODE = "def IsSubsetOf {α : Type} (A B : Set α) : Prop :=\n  ∀ x ∈ A, x ∈ B"
+  ENTRY = { "name" => "IsSubsetOf", "mathlib" => ["Set.Subset"], "text" => "`IsSubsetOf A B` says ..." }.freeze
+
+  def test_review_key_uses_the_name_or_the_position_in_its_group
+    assert_equal "lean/elementary/IsSubsetOf", DictionaryLean.review_key("elementary", ENTRY, 0)
+    assert_equal "lean/high-school/2", DictionaryLean.review_key("high-school", { "text" => "In words." }, 1)
+  end
+
+  def test_fingerprint_is_short_and_stable
+    print = DictionaryLean.fingerprint(CODE, ENTRY)
+    assert_match(/\A\h{12}\z/, print)
+    assert_equal print, DictionaryLean.fingerprint(CODE.dup, ENTRY.dup)
+  end
+
+  def test_fingerprint_changes_with_the_statement_the_text_or_the_mathlib_links
+    print = DictionaryLean.fingerprint(CODE, ENTRY)
+    refute_equal print, DictionaryLean.fingerprint(CODE.sub("∀ x ∈ A", "∀ x ∈ B"), ENTRY)
+    refute_equal print, DictionaryLean.fingerprint(CODE, ENTRY.merge("text" => "Something else."))
+    refute_equal print, DictionaryLean.fingerprint(CODE, ENTRY.merge("mathlib" => []))
+  end
+
+  def test_fingerprint_of_an_entry_without_a_statement
+    assert_match(/\A\h{12}\z/, DictionaryLean.fingerprint(nil, { "text" => "In words." }))
+  end
+
+  def test_reviewed_only_when_the_fingerprint_matches
+    reviews = { "collections/_definitions/subset.md" => { "lean/elementary/IsSubsetOf" => "0123456789ab" } }
+    assert DictionaryLean.reviewed?(reviews, "collections/_definitions/subset.md", "lean/elementary/IsSubsetOf", "0123456789ab")
+    refute DictionaryLean.reviewed?(reviews, "collections/_definitions/subset.md", "lean/elementary/IsSubsetOf", "ba9876543210")
+    refute DictionaryLean.reviewed?(reviews, "collections/_definitions/subset.md", "lean/high-school/x", "0123456789ab")
+    refute DictionaryLean.reviewed?(reviews, "collections/_definitions/metric.md", "lean/elementary/IsSubsetOf", "0123456789ab")
+    refute DictionaryLean.reviewed?(nil, "collections/_definitions/subset.md", "lean/elementary/IsSubsetOf", "0123456789ab")
+  end
+end

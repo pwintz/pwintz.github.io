@@ -39,6 +39,23 @@ figures:
     caption: |-
       Sets $A$ and $B$ (the disks), and whether $A$ and $B$ are disjoint. Drag $A$ and $B$.
     alt: "A Venn diagram of two sets A and B with no elements in common, so A and B are disjoint. The sets can be moved so that they overlap, and then they are not disjoint."
+lean_file: Definitions/SetIntersection
+lean:
+  high-school:
+    - name: intersectionOfSets
+      text: |-
+        `intersectionOfSets A B` is the set of the elements `x` such that `x ∈ A ∧ x ∈ B`, that is, $x$ is in both $A$ and $B$.
+        In Lean, the elements of a set all have the same type, `α`, so $A$ and $B$ are sets of the same kind of object.
+  undergraduate:
+    - name: inter_eq_set_of_x_in_A_and_x_in_B
+      mathlib: [Set.inter]
+      text: |-
+        Mathlib's `A ∩ B` is the undergraduate definition.
+        The theorem says that $A \cap B = \setdef{x \suchthat x \in A \text{ and } x \in B}$, as in the text.
+        Lean accepts the theorem with the one-word proof `rfl`, because Mathlib defines `A ∩ B` by the same condition.
+    - name: intersectionOfSets_eq_inter
+      text: |-
+        The theorem says that the high school definition gives the same set as Mathlib's `A ∩ B`.
 ---
 
 Sets $A$ and $B$ are _disjoint_ if $A \cap B = \emptyset$.

@@ -45,4 +45,17 @@ why:
     $(0, 1)$ is not compact, because it is not closed: the sequence $1/n$ has no limit in $(0, 1)$.
   finite_set: >-
     $(0, 1)$ is not finite, because it contains $1/n$ for every $n \geq 2$.
+lean_file: Examples/OpenUnitInterval
+lean:
+  open_set:
+    - name: open_unit_interval_is_open
+      text: |-
+        `{x : ℝ | 0 < x ∧ x < 1}` is the interval $(0, 1)$, and `IsOpenInMetricSpace` is the undergraduate definition in the [Lean formalization of open set](/dictionary/definitions/open-set#lean), here for the metric space $\reals$ with the distance $\abs{x - y}$; for $\reals = \reals^1$, it is the same as the high school definition.
+        The theorem says that $(0, 1)$ is open in $\reals$.
+  bounded:
+    - name: open_unit_interval_is_bounded
+      text: |-
+        `IsBoundedSetOfReals` is the high school definition in the [Lean formalization of bounded](/dictionary/definitions/bounded#lean).
+        The theorem says that $(0, 1)$ is bounded.
+        Its proof uses $M = 1$; the verdict above shows the stronger $\abs{x} < 1$.
 ---

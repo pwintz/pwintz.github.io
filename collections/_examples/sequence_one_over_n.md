@@ -35,4 +35,12 @@ why:
     The limit superior of the sequence $a_n = 1/n$ is $0$, because the sequence converges to $0$, and the limit superior of a convergent sequence equals its limit.
   liminf: >-
     The limit inferior of the sequence $a_n = 1/n$ is $0$, because the sequence converges to $0$, and the limit inferior of a convergent sequence equals its limit.
+lean_file: Examples/SequenceOneOverN
+lean:
+  bounded:
+    - name: terms_of_one_over_n_are_bounded
+      text: |-
+        `{x : ℝ | ∃ n : ℕ, n ≥ 1 ∧ x = 1 / n}` is the set of the terms $1, 1/2, 1/3, \dots$ of the sequence, and `IsBoundedSetOfNumbers` is the elementary definition in the [Lean formalization of bounded](/dictionary/definitions/bounded#lean).
+        The theorem says that the set of the terms is bounded, which is what it means for the sequence to be bounded.
+        Its proof uses $M = 2$: every term satisfies $\abs{1/n} \leq 1 < 2$.
 ---

@@ -4,8 +4,9 @@
 // No drawing (worked.ts): the reader types a formula of propositional logic, such as "p and not q" or "p ∧ ¬q" (buttons
 // beside the box type the symbols), and the figure writes its truth table: a column for each letter, a column for each
 // part of the formula built by a connective (with `steps`), and a column for the formula, with a row for each way of
-// making each letter true or false (true first, in the order of the examples). Optional sentences below the table say
-// whether the formula is a tautology or satisfiable, naming a row that shows it.
+// making each letter true or false (true first, in the order of the examples). Optional conclusions below the table say
+// whether the formula is a tautology or satisfiable, or whether the two sides of A ⟺ B are equivalent, naming a row
+// that shows it.
 //
 // The connectives, from the most tightly binding to the least: ¬ (not, ~, !), ∧ (and, &), ∨ (or, |), ⟹ (implies, ->,
 // =>), and ⟺ (iff, <->, <=>). ⟹ groups to the right. TeX commands such as \land work too, and ⊤ and ⊥ (or true and
@@ -13,17 +14,20 @@
 //
 // Params:
 //   formula:   the formula at the start (default "p ∧ ¬q").
-//   pick:      true to put a menu for the value of each letter ("Value of p:") above the table, and say the formula's
-//              value for them; the table follows, below a rule, under the heading "Truth Table". The row of the picked
-//              values is marked, and clicking a row picks it too (default false).
+//   pick:      false to leave out the menus above the table. Otherwise, a menu for the value of each letter ("Value of
+//              p:", in blue) is above the table, followed by the formula's value for them ("Value of ¬p: false"); the
+//              table follows, below a rule, under the heading "Truth Table". The row of the picked values is highlighted
+//              in the menus' blue, and clicking a row picks it too (default true).
 //   editable:  false to show only the table of `formula`, with no box to change it (default true).
 //   steps:     false to leave out the columns for the parts of the formula (default true).
-//   checks:    sentences below the table: any of tautology, satisfiable (default none).
+//   checks:    conclusions below the table, each in a box outlined in the color of true or false: any of tautology,
+//              satisfiable, and equivalent (for a formula A ⟺ B: whether A and B are equivalent, naming a row where they
+//              differ) (default none).
 //   noun:      what to call the formula in the figure's text: "formula" or "statement" (default "formula").
 //   max_vars:  the most letters the figure takes (default 4, for 16 rows).
 
 import { mathHTML } from "../common/mathjax";
-import { DARK_RED } from "../common/scene3d";
+import { DARK_RED, OKABE_ITO } from "../common/scene3d";
 import { Widget } from "./widget";
 import { fillTex, headLabel, setHTML, texSpan, textField, workedBox } from "./worked";
 
@@ -210,23 +214,44 @@ export function rowWords(vars: string[], values: Record<string, boolean>): strin
   return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
 }
 
-export type Check = "tautology" | "satisfiable";
+export type Check = "tautology" | "satisfiable" | "equivalent";
+
+/** A sentence below the table (HTML), the row it names (or null), and whether the property it checks holds. */
+export interface Conclusion { html: string; row: number | null; holds: boolean }
 
 /**
  * A sentence (HTML, with the formula as `name`) that says whether the formula is a tautology or satisfiable, naming the
  * first row that shows it, and that row (or null, when every row shows it).
  */
-export function checkSentence(check: Check, results: boolean[], rows: Record<string, boolean>[], vars: string[], name: string): { html: string; row: number | null } {
+export function checkSentence(check: "tautology" | "satisfiable", results: boolean[], rows: Record<string, boolean>[], vars: string[], name: string): Conclusion {
   const wanted = check === "satisfiable";
   const row = results.indexOf(wanted);
   const word = wanted ? "true" : "false";
   const noRow = vars.length === 0 ? `The ${name} is ${!wanted ? "true" : "false"}` : `Every row gives ${!wanted ? "true" : "false"}`;
   if (check === "tautology") {
-    if (row < 0) return { html: `${noRow}, so ${name} is a tautology.`, row: null };
-    return { html: `${describeRow(rows[row], vars)} gives ${word}, so ${name} is not a tautology.`, row };
+    if (row < 0) return { html: `${noRow}, so ${name} is a tautology.`, row: null, holds: true };
+    return { html: `${describeRow(rows[row], vars)} gives ${word}, so ${name} is not a tautology.`, row, holds: false };
   }
-  if (row < 0) return { html: `${noRow}, so ${name} is not satisfiable.`, row: null };
-  return { html: `${describeRow(rows[row], vars)} gives ${word}, so ${name} is satisfiable.`, row };
+  if (row < 0) return { html: `${noRow}, so ${name} is not satisfiable.`, row: null, holds: false };
+  return { html: `${describeRow(rows[row], vars)} gives ${word}, so ${name} is satisfiable.`, row, holds: true };
+}
+
+/**
+ * For a formula A ⟺ B, a sentence that says whether A and B are equivalent (with `name` giving each side's HTML): the
+ * first row where they differ, with their values there, or that they agree in every row. Null for other formulas.
+ */
+export function equivalenceSentence(f: Formula, rows: Record<string, boolean>[], vars: string[], name: (g: Formula) => string): Conclusion | null {
+  if (f.kind !== "iff") return null;
+  const a = name(f.left), b = name(f.right);
+  const row = rows.findIndex(values => evaluate(f.left, values) !== evaluate(f.right, values));
+  if (row < 0) {
+    const where = vars.length === 0 ? "" : " in every row";
+    return { html: `${a} and ${b} have the same value${where}, so they are equivalent.`, row: null, holds: true };
+  }
+  const word = (g: Formula) => (evaluate(g, rows[row]) ? "true" : "false");
+  const values = `${a} is ${word(f.left)} and ${b} is ${word(f.right)}`;
+  const where = vars.length === 0 ? values : `In the row where ${rowWords(vars, rows[row])}, ${values}`;
+  return { html: `${where}, so ${a} and ${b} are not equivalent.`, row, holds: false };
 }
 
 function describeRow(values: Record<string, boolean>, vars: string[]): string {
@@ -240,21 +265,24 @@ function describeRow(values: Record<string, boolean>, vars: string[]): string {
 // Okabe–Ito bluish green (#009E73) darkened to the relative luminance of DARK_RED (about 0.10), keeping its hue.
 const TRUE_COLOR = '#00674A';
 const FALSE_COLOR = DARK_RED;
+/** The color of the letters' values: the menus that pick them and the highlight of the table's row for them. */
+const LETTER_COLOR = OKABE_ITO.blue;
 
 export const truthTable: Widget = env => {
   const p = env.params;
   const maxVars = Number(p.max_vars ?? 4);
   const steps = p.steps !== false;
-  const checks = (Array.isArray(p.checks) ? p.checks : p.checks ? [p.checks] : []).filter((c): c is Check => c === "tautology" || c === "satisfiable");
+  const checks = (Array.isArray(p.checks) ? p.checks : p.checks ? [p.checks] : []).filter((c): c is Check => c === "tautology" || c === "satisfiable" || c === "equivalent");
   const noun = p.noun === "statement" ? "statement" : "formula";
   const formula = String(p.formula ?? "p ∧ ¬q");
-  const pick = p.pick === true;
+  const pick = p.pick !== false;
   // The values the reader picked, kept for each letter while the formula changes.
   const picked: Record<string, boolean> = {};
   const { box, head, body, note } = workedBox(env);
   box.classList.add("dict-figure__worked--table");
   box.style.setProperty("--true-color", TRUE_COLOR);
   box.style.setProperty("--false-color", FALSE_COLOR);
+  box.style.setProperty("--letter-color", LETTER_COLOR);
   // With `pick`: above the table, a menu for the value of each letter, then the formula's value for those values.
   const picker = document.createElement("div");
   picker.className = "dict-figure__pick";
@@ -334,15 +362,23 @@ export const truthTable: Widget = env => {
     const columns: Formula[] = [...vars.map(name => ({ kind: "var", name }) as Formula), ...(steps ? parts(f) : [f]).filter(g => g.kind !== "var")];
     const results = rows.map(values => evaluate(f, values));
     const name = mathHTML(formulaTex(f), again);
-    const sentences = checks.map(c => checkSentence(c, results, rows, vars, name));
+    const sideName = (g: Formula) => mathHTML(formulaTex(g), again);
+    const sentences = checks.flatMap(c => {
+      const s = c === "equivalent" ? equivalenceSentence(f, rows, vars, sideName) : checkSentence(c, results, rows, vars, name);
+      return s ? [s] : [];
+    });
     const named = new Set(sentences.map(s => s.row).filter(r => r !== null));
     for (const v of vars) picked[v] ??= true;
     const chosen = pick && vars.length > 0 ? rowOf(vars, picked) : -1;
-    const th = columns.map((g, j) => `<th scope="col"${j === vars.length - 1 ? ' class="is-last-letter"' : ""}>${mathHTML(formulaTex(g), again)}</th>`).join("");
+    const letterClass = (j: number) => j === vars.length - 1 ? "is-last-letter" : "";
+    const th = columns.map((g, j) => {
+      const classes = letterClass(j);
+      return `<th scope="col"${classes ? ` class="${classes}"` : ""}>${mathHTML(formulaTex(g), again)}</th>`;
+    }).join("");
     const tr = rows.map((values, r) => {
       const cells = columns.map((g, j) => {
         const v = evaluate(g, values);
-        const classes = [j === vars.length - 1 ? "is-last-letter" : "", j === columns.length - 1 ? `is-result is-${v}` : ""].filter(Boolean).join(" ");
+        const classes = [letterClass(j), j === columns.length - 1 ? `is-result is-${v}` : ""].filter(Boolean).join(" ");
         return `<td${classes ? ` class="${classes}"` : ""}>${v ? "true" : "false"}</td>`;
       }).join("");
       const classes = [named.has(r) ? "is-named" : "", r === chosen ? "is-picked" : ""].filter(Boolean).join(" ");
@@ -352,7 +388,7 @@ export const truthTable: Widget = env => {
     // Below the menus, the table gets a heading, so that the two parts are clearly apart.
     const title = chosen < 0 ? "" : "<caption>Truth Table</caption>";
     setHTML(body, `<div class="dict-figure__table-scroll"><table class="dict-figure__truth-table">${title}<thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div>`);
-    setHTML(note, sentences.map(s => s.html).join(" "));
+    setHTML(note, sentences.map(s => `<span class="dict-figure__conclusion is-${s.holds}">${s.html}</span>`).join(""));
     if (chosen < 0) picker.hidden = true;
     else showPicker(vars, f, again);
   }
@@ -368,7 +404,8 @@ export const truthTable: Widget = env => {
         const words = document.createElement("span");
         words.append("Value of ", texSpan(v), ":");
         const select = document.createElement("select");
-        select.className = "dict-figure__field";
+        select.className = "dict-figure__field dict-figure__pick-menu";
+        select.style.setProperty("--number-color", LETTER_COLOR);
         select.dataset.letter = v;
         select.setAttribute("aria-label", `Value of ${v}`);
         select.add(new Option("true", "true"));
@@ -381,7 +418,8 @@ export const truthTable: Widget = env => {
     fillTex(menus, again);
     for (const select of menus.querySelectorAll<HTMLSelectElement>("select[data-letter]")) select.value = String(picked[select.dataset.letter!]);
     const value = evaluate(f, picked);
-    setHTML(result, `${mathHTML(formulaTex(f), again)} is <b class="is-${value}">${value ? "true" : "false"}</b>`);
+    // In the format of the menus' lines: "Value of ¬p: false", with the value in a box like a menu's, which can't change.
+    setHTML(result, `Value of ${mathHTML(formulaTex(f), again)}: <span class="dict-figure__pick-value is-${value}">${value ? "true" : "false"}</span>`);
     picker.hidden = false;
   }
   render(() => field.value);

@@ -42,4 +42,12 @@ why:
     $x \mapsto x^2$ on $[0, 1]$ is locally Lipschitz continuous, because the function is Lipschitz continuous on all of $[0, 1]$ with constant $2$.
   improper_integral: >-
     The integral of $x \mapsto x^2$ on $[0, 1]$ is not an improper integral, because the interval $[0, 1]$ is bounded and $x^2$ is bounded on it, so the integral needs no limit of integrals.
+lean_file: Examples/XSquaredOn_0_1
+lean:
+  continuous:
+    - name: square_on_0_1_is_continuous
+      text: |-
+        The domain $[0, 1]$ is the type `{t : ℝ // 0 ≤ t ∧ t ≤ 1}`, with the distance $\abs{x - y}$ of $\reals$, and `(x : ℝ)` is the point $x$ of $[0, 1]$ as a real number.
+        The high school definition in the [Lean formalization of continuous](/dictionary/definitions/continuous#lean) is only for functions on all of $\reals$, so the theorem uses the undergraduate definition, `IsContinuousBetweenMetricSpaces`, for the metric spaces $[0, 1]$ and $\reals$.
+        The theorem says that $x \mapsto x^2$ is continuous on $[0, 1]$.
 ---

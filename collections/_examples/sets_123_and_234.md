@@ -26,4 +26,17 @@ why:
     In the other order, $B \setdiff A = \setdef{4}$.
   minkowski_sum: >-
     The Minkowski sum of $A = \setdef{1, 2, 3}$ and $B = \setdef{2, 3, 4}$ is the set of the sums $a + b$ with $a \in A$ and $b \in B$, which go from $1 + 2 = 3$ to $3 + 4 = 7$.
+lean_file: Examples/Sets_123_And_234
+lean:
+  set_union:
+    - name: union_of_set_123_and_set_234
+      text: |-
+        The theorem says that $A \cup B = \setdef{1, 2, 3, 4}$ for $A = \setdef{1, 2, 3}$ and $B = \setdef{2, 3, 4}$.
+        In Lean, $A$ and $B$ are sets of natural numbers.
+        Mathlib's `A ∪ B` is the union of the high school definition; see the [Lean formalization of union](/dictionary/definitions/set-union#lean).
+  set_intersection:
+    - name: intersection_of_set_123_and_set_234
+      text: |-
+        The theorem says that $A \cap B = \setdef{2, 3}$.
+        Mathlib's `A ∩ B` is the intersection of the high school definition; see the [Lean formalization of intersection](/dictionary/definitions/set-intersection#lean).
 ---

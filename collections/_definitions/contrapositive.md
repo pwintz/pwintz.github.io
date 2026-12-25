@@ -20,8 +20,9 @@ levels:
       params:
         formula: "(p ⟹ q) ⟺ (¬q ⟹ ¬p)"
         noun: formula
-        checks: [tautology]
-      alt: "The truth table that compares p implies q with its contrapositive, not q implies not p. They have the same truth value in every row, so the two formulas are equivalent."
+        editable: false
+        checks: [equivalent]
+      alt: "The truth table that compares p implies q with its contrapositive, not q implies not p. They have the same truth value in every row, so the two formulas are equivalent. The reader can set p and q to true or false and see the value of the formula."
 properties:
   - |-
     A conditional statement and its contrapositive are logically equivalent.

@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  Formula, assignments, checkSentence, evaluate, formulaTex, parseFormula, parts, rowOf, rowWords, variables,
+  Formula, assignments, checkSentence, equivalenceSentence, evaluate, formulaTex, parseFormula, parts, rowOf, rowWords, variables,
 } from "../src/figures/truth_table";
 
 const parse = (text: string) => {
@@ -71,15 +71,15 @@ test("sentences about tautologies and satisfiable formulas", () => {
   const rows = assignments(["p", "q"]);
   const results = rows.map(v => evaluate(parse("p ∧ ¬q"), v));
   assert.deepEqual(checkSentence("satisfiable", results, rows, ["p", "q"], "φ"), {
-    html: "The row where <i>p</i> is true and <i>q</i> is false gives true, so φ is satisfiable.", row: 1,
+    html: "The row where <i>p</i> is true and <i>q</i> is false gives true, so φ is satisfiable.", row: 1, holds: true,
   });
   assert.deepEqual(checkSentence("tautology", results, rows, ["p", "q"], "φ"), {
-    html: "The row where <i>p</i> is true and <i>q</i> is true gives false, so φ is not a tautology.", row: 0,
+    html: "The row where <i>p</i> is true and <i>q</i> is true gives false, so φ is not a tautology.", row: 0, holds: false,
   });
   const always = assignments(["p"]).map(v => evaluate(parse("p ∨ ¬p"), v));
-  assert.deepEqual(checkSentence("tautology", always, assignments(["p"]), ["p"], "φ"), { html: "Every row gives true, so φ is a tautology.", row: null });
+  assert.deepEqual(checkSentence("tautology", always, assignments(["p"]), ["p"], "φ"), { html: "Every row gives true, so φ is a tautology.", row: null, holds: true });
   const never = assignments(["p"]).map(v => evaluate(parse("p ∧ ¬p"), v));
-  assert.deepEqual(checkSentence("satisfiable", never, assignments(["p"]), ["p"], "φ"), { html: "Every row gives false, so φ is not satisfiable.", row: null });
+  assert.deepEqual(checkSentence("satisfiable", never, assignments(["p"]), ["p"], "φ"), { html: "Every row gives false, so φ is not satisfiable.", row: null, holds: false });
 });
 
 test("rowOf finds the row of assignments that gives the letters their values", () => {
@@ -87,4 +87,31 @@ test("rowOf finds the row of assignments that gives the letters their values", (
     assignments(vars).forEach((values, row) => assert.equal(rowOf(vars, values), row));
   }
   assert.equal(rowOf(["p", "q"], { p: false, q: true }), 2);
+});
+
+test("equivalenceSentence names a row where the two sides of ⟺ differ", () => {
+  const name = (g: Formula) => `[${formulaTex(g)}]`;
+  const converse = parse("(p ⟹ q) ⟺ (q ⟹ p)");
+  assert.deepEqual(equivalenceSentence(converse, assignments(["p", "q"]), ["p", "q"], name), {
+    html: "In the row where <i>p</i> is true and <i>q</i> is false, [p \\Longrightarrow q] is false and [q \\Longrightarrow p] is true, "
+      + "so [p \\Longrightarrow q] and [q \\Longrightarrow p] are not equivalent.",
+    row: 1, holds: false,
+  });
+});
+
+test("equivalenceSentence says when the two sides of ⟺ agree in every row", () => {
+  const name = (g: Formula) => `[${formulaTex(g)}]`;
+  const contrapositive = parse("(p ⟹ q) ⟺ (¬q ⟹ ¬p)");
+  assert.deepEqual(equivalenceSentence(contrapositive, assignments(["p", "q"]), ["p", "q"], name), {
+    html: "[p \\Longrightarrow q] and [\\neg q \\Longrightarrow \\neg p] have the same value in every row, so they are equivalent.",
+    row: null, holds: true,
+  });
+});
+
+test("equivalenceSentence without letters, and for a formula that is not built by ⟺", () => {
+  const name = (g: Formula) => `[${formulaTex(g)}]`;
+  assert.deepEqual(equivalenceSentence(parse("⊤ ⟺ ⊥"), assignments([]), [], name), {
+    html: "[\\top] is true and [\\bot] is false, so [\\top] and [\\bot] are not equivalent.", row: 0, holds: false,
+  });
+  assert.equal(equivalenceSentence(parse("p ∧ q"), assignments(["p", "q"]), ["p", "q"], name), null);
 });

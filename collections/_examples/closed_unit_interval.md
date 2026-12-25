@@ -82,4 +82,18 @@ why:
     The interval $[0, 1]$ is not nowhere dense in $\reals$, because its closure $[0, 1]$ has the nonempty interior $(0, 1)$.
   meager_set: >-
     The interval $[0, 1]$ is not meager in $\reals$, because it contains the open interval $(0, 1)$, every subset of a meager set is meager, and, by the Baire category theorem, no nonempty open subset of $\reals$ is meager.
+lean_file: Examples/ClosedUnitInterval
+lean:
+  bounded:
+    - name: closed_unit_interval_is_bounded
+      text: |-
+        `{x : ℝ | 0 ≤ x ∧ x ≤ 1}` is the interval $[0, 1]$, and `IsBoundedSetOfReals` is the high school definition in the [Lean formalization of bounded](/dictionary/definitions/bounded#lean).
+        The theorem says that $[0, 1]$ is bounded.
+        Its proof uses $M = 1$: every $x$ in $[0, 1]$ satisfies $\abs{x} \leq 1$.
+  open_set:
+    - name: closed_unit_interval_is_not_open
+      text: |-
+        `IsOpenInMetricSpace` is the undergraduate definition in the [Lean formalization of open set](/dictionary/definitions/open-set#lean), here for the metric space $\reals$ with the distance $\abs{x - y}$; for $\reals = \reals^1$, it is the same as the high school definition.
+        The theorem says that $[0, 1]$ is not open in $\reals$.
+        Its proof uses the point $0$: for every $\varepsilon > 0$, the number $-\varepsilon/2$ is within $\varepsilon$ of $0$ but is not in $[0, 1]$.
 ---

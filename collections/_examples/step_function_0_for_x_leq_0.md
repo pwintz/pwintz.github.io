@@ -34,4 +34,17 @@ why:
     Away from $0$, the step function is constant near each point.
   upper_semicontinuous: >-
     The step function is not upper semicontinuous at $0$, because $g(1/n) = 1$ for every $n$, which is not less than $g(0) + 1/2$.
+lean_file: Examples/StepFunctionZeroAtZero
+lean:
+  example:
+    - name: stepFunctionZeroAtZero
+      text: |-
+        `stepFunctionZeroAtZero (x)` is the step function $g(x)$: $0$ if $x \leq 0$, and $1$ otherwise, that is, if $x > 0$.
+  continuous:
+    - name: stepFunctionZeroAtZero_is_not_continuous
+      text: |-
+        `IsContinuousBetweenMetricSpaces` is the undergraduate definition in the [Lean formalization of continuous](/dictionary/definitions/continuous#lean), here for the metric space $\reals$ with the distance $\abs{x - y}$.
+        The theorem says that $g$ is not continuous.
+        Its proof uses the point $0$ and $\varepsilon = 1/2$: for every $\delta > 0$, the point $\delta/2$ is within $\delta$ of $0$, but $g(\delta/2) = 1$ is not within $1/2$ of $g(0) = 0$.
+        The verdict above uses the points $1/n$ instead.
 ---

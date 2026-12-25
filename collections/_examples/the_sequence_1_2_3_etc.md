@@ -31,4 +31,12 @@ why:
     The sequence $1, 2, 3, \dots$ is not bounded, because the terms grow past every number $M$.
   convergent_sequence: >-
     The sequence $1, 2, 3, \dots$ does not converge, because its terms grow without bound, so they do not get closer and closer to one number.
+lean_file: Examples/Sequence_1_2_3_Etc
+lean:
+  bounded:
+    - name: terms_of_1_2_3_etc_are_not_bounded
+      text: |-
+        `{x : ℝ | ∃ n : ℕ, n ≥ 1 ∧ x = n}` is the set of the terms $1, 2, 3, \dots$ of the sequence, and `IsBoundedSetOfNumbers` is the elementary definition in the [Lean formalization of bounded](/dictionary/definitions/bounded#lean).
+        The theorem says that the set of the terms is not bounded, which is what it means for the sequence not to be bounded.
+        Its proof is the verdict above: for every number $M$, some term is greater than $M$.
 ---

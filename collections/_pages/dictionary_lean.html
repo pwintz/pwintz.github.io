@@ -1,0 +1,81 @@
+---
+# Lists the dictionary entries, which `jekyll serve --incremental` does not track, so always rebuild it.
+regenerate: true
+# Typeset the math in each item (matching this selector) only when it scrolls into view, like the figures page.
+mathjax_lazy: "tbody tr"
+published: false
+layout: single
+permalink: /dictionary/lean/
+title: Lean Formalizations
+excerpt: "The definitions and examples in the Dictionary of Fine Distinctions that are formalized in Lean."
+---
+{% comment %}
+  Lists every definition level and example with a Lean section (`lean_file` and `lean` in its front matter;
+  see _includes/dictionary-lean.html and _plugins/dictionary_lean.rb), with the names of its Lean statements.
+  Each name links to its group in the page's Lean section (#lean-<key>), which the section's script opens, and is
+  tagged when it is not reviewed (scripts/review_lean.rb).
+  Parallel to the figures page (dictionary_figures.html).
+{% endcomment %}
+<div class="distinctions">
+<p>
+  The definitions and examples in the <a href="{{ '/dictionary/distinctions/' | relative_url }}">Dictionary of Fine Distinctions</a> that are formalized in <a href="https://lean-lang.org/">Lean</a>.
+  Each statement links to the page's Lean section, where it is shown with why it says the same thing as the text.
+</p>
+{% comment %} Unreviewed entries exist only in builds with --unpublished, like this page. {% endcomment %}
+{% assign unreviewed = 0 %}
+{% for doc in site.definitions %}{% if doc.lean_view %}{% assign unreviewed = unreviewed | plus: doc.lean_view.unreviewed %}{% endif %}{% endfor %}
+{% for doc in site.examples %}{% if doc.lean_view %}{% assign unreviewed = unreviewed | plus: doc.lean_view.unreviewed %}{% endif %}{% endfor %}
+{% if unreviewed > 0 %}
+<p><span class="dictionary-lean__unreviewed">{{ unreviewed }} not reviewed</span> Entries not yet reviewed are left out of the live site. To review a page's entries, run <code>npm run review:lean -- collections/_definitions/metric.md</code> (with the page's file); <code>npm run review:lean</code> lists the pages with unreviewed entries.</p>
+{% endif %}
+
+{% comment %} One link per entry: its Lean name, or "Text only", tagged when it is not reviewed. {% endcomment %}
+{% capture definition_rows %}
+  {% assign definitions = site.definitions | sort_natural: "term" %}
+  {% for def in definitions %}
+    {% for group in def.lean_view.groups %}
+      {% assign level = site.data.definition_levels | where: "id", group.key | first %}
+      {% capture anchor %}{{ def.url | relative_url }}#lean-{{ group.key | slugify }}{% endcapture %}
+      <tr>
+        <td><a href="{{ def.url | relative_url }}">{{ def.term | default: def.title }}</a></td>
+        <td>{{ level.name | default: group.key }}</td>
+        <td>
+          {% for entry in group.entries %}<a href="{{ anchor }}">{% if entry.name %}<code>{{ entry.name }}</code>{% else %}Text only{% endif %}</a>{% unless entry.reviewed %} <span class="dictionary-lean__unreviewed">Not reviewed</span>{% endunless %}{% unless forloop.last %}<br>{% endunless %}{% endfor %}
+        </td>
+        <td>
+          {% for entry in group.entries %}{% for m in entry.mathlib %}<code>{{ m.name }}</code><br>{% endfor %}{% endfor %}
+        </td>
+      </tr>
+    {% endfor %}
+  {% endfor %}
+{% endcapture %}
+{% assign definition_count = definition_rows | split: "<tr>" | size | minus: 1 %}
+
+<h2 id="definitions">Definitions ({{ definition_count }})</h2>
+<div class="distinction__examples">
+  <table>
+    <thead><tr><th>Term</th><th>Level</th><th>Lean statements</th><th>Mathlib</th></tr></thead>
+    <tbody>{{ definition_rows }}</tbody>
+  </table>
+</div>
+
+{% assign examples = site.examples | where_exp: "e", "e.lean_view" | sort_natural: "slug" %}
+<h2 id="examples">Examples ({{ examples.size }})</h2>
+<div class="distinction__examples">
+  <table>
+    <thead><tr><th>Example</th><th>Level</th><th>Lean statements</th></tr></thead>
+    <tbody>
+      {% for example in examples %}
+        {% assign level = site.data.definition_levels | where: "id", example.level | first %}
+        <tr>
+          <td><a href="{{ example.url | relative_url }}">{{ example.title | markdownify | remove: '<p>' | remove: '</p>' }}</a></td>
+          <td>{{ level.name | default: example.level }}</td>
+          <td>
+            {% for group in example.lean_view.groups %}{% for entry in group.entries %}{% if entry.name %}<a href="{{ example.url | relative_url }}#lean-{{ group.key | slugify }}"><code>{{ entry.name }}</code></a>{% unless entry.reviewed %} <span class="dictionary-lean__unreviewed">Not reviewed</span>{% endunless %}<br>{% endif %}{% endfor %}{% endfor %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+</div>

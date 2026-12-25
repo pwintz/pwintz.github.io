@@ -464,6 +464,9 @@ $figure-ink: #2f3542;
   .full-width .dict-figure,
   .full-width .dict-figure:has(.dict-figure__controls:not(:empty)) { max-width: 60rem; }
 
+  // A truth table is as wide as the text, so that a table with several columns fits without scrolling.
+  .dict-figure[data-widget="truth-table"] { max-width: none; }
+
   .dict-figure__body {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -833,7 +836,8 @@ $figure-ink: #2f3542;
     // With `pick`: the row of the letters' picked values, and every row can be clicked to pick it.
     tr[data-values] { cursor: pointer; }
     tr[data-values]:not(.is-picked):hover td { background: $tool-hover-background; }
-    tr.is-picked td { background: color-mix(in srgb, #{$primary-color} 16%, transparent); }
+    // The picked row is highlighted in the menus' blue (--letter-color), so that it reads as the menus' values.
+    tr.is-picked td { background: color-mix(in srgb, var(--letter-color) 16%, transparent); }
     // The heading "Truth Table", with `pick`, as large as the text around it.
     caption { padding: 0 0 0.4em; font-weight: bold; }
   }
@@ -861,11 +865,43 @@ $figure-ink: #2f3542;
     gap: 0.4em;
     margin: 0;
   }
-  .dict-figure__pick-result {
-    margin: 0;
+  // The menus are in the blue of the picked row's highlight (--letter-color).
+  select.dict-figure__pick-menu { color: var(--letter-color); }
+  // The formula's value, "Value of ¬p: false", in the format of the menus' lines: the value is in a box like a menu's,
+  // in the color of true or false.
+  .dict-figure__pick-result { margin: 0; font-size: 1em; }
+  .dict-figure__pick-value {
+    display: inline-block;
+    margin: 0 0.15rem;
+    padding: 0.1rem 0.4rem;
+    font-size: 0.85em;
+    font-weight: bold;
+    border: 1px solid color-mix(in srgb, var(--value-color) 55%, #fff);
+    border-radius: 6px;
+    color: var(--value-color);
+    background: color-mix(in srgb, var(--value-color) 9%, #fff);
+
+    &.is-true { --value-color: var(--true-color); }
+    &.is-false { --value-color: var(--false-color); }
+  }
+  // A conclusion below a truth table (`checks`), such as whether two formulas are equivalent: a box outlined in the color
+  // of true or false (whether the property holds), with a thick left edge, like a figure's verdict.
+  .dict-figure__worked--table > .dict-figure__note { font-size: inherit; }
+  .dict-figure__conclusion {
+    display: block;
+    max-width: 36em;
+    margin: 0.7em auto 0;
+    padding: 0.4em 0.75em;
+    // A result, at the size of the table's text (the note it sits in is otherwise small).
     font-size: 1em;
-    .is-true { color: var(--true-color); }
-    .is-false { color: var(--false-color); }
+    line-height: 1.45;
+    text-align: left;
+    border: 2px solid var(--conclusion-color);
+    border-left-width: 6px;
+    border-radius: 6px;
+
+    &.is-true { --conclusion-color: var(--true-color); }
+    &.is-false { --conclusion-color: var(--false-color); }
   }
   .dict-figure__pick:not([hidden]) + .dict-figure__worked-body {
     margin-top: 0.9em;
@@ -1826,6 +1862,18 @@ a.dictionary-broken-link {
 /* Lean sections of definitions and examples (_includes/dictionary-lean.html): collapsed, under a quiet heading (muted,
    as large as the text), so that readers who don't know Lean are not drawn to it. The whole section is in a box, so
    that it is clear where it ends when it is open. */
+/* The "Not reviewed" tag of a Lean entry, in its Lean section and on the list of Lean formalizations. */
+.distinctions .dictionary-lean__unreviewed {
+  display: inline-block;
+  margin: 0 0 0.4em;
+  padding: 0.05em 0.5em;
+  border: 1px solid $warning-color;
+  border-radius: 4px;
+  color: #9a5b03; /* $warning-color, darker so that the text is readable */
+  font-size: 0.85em;
+  font-weight: normal;
+}
+
 .distinctions .dictionary-lean {
   margin: 2em 0 1em;
   padding: 0.6em 1em;
@@ -1856,6 +1904,12 @@ a.dictionary-broken-link {
 
   &[open] > .dictionary-lean__summary { margin-bottom: 1em; }
 
+  /* Entries not yet reviewed (shown only in builds with --unpublished; see scripts/review_lean.rb). */
+  .dictionary-lean__entry.is-unreviewed {
+    padding-left: 0.8em;
+    border-left: 3px solid $warning-color;
+  }
+
   /* Smaller than the site's other code, so that a statement line of up to 66 characters (lean/README.md) fits
      the column of a desktop browser without scrolling. */
   $lean-code-size: 0.85em;
@@ -1864,7 +1918,26 @@ a.dictionary-broken-link {
     font-size: $lean-code-size;
   }
 
+  /* The notation guide, collapsed in a box of its own at the top of the section, so that the statements come first. */
+  .dictionary-lean__notation-box {
+    margin: 0 0 1.5em;
+    padding: 0.4em 0.8em;
+    border: 1px solid $light-rule-color;
+    border-radius: 4px;
+
+    > summary {
+      cursor: pointer;
+      font-size: $type-size-5;
+      color: $muted-text-color;
+
+      &:hover { color: $text-color; }
+    }
+
+    &[open] > summary { margin-bottom: 0.6em; }
+  }
+
   .dictionary-lean__notation {
+    margin: 0;
     display: grid;
     grid-template-columns: minmax(5em, max-content) 1fr;
     gap: 0.3em 1em;
