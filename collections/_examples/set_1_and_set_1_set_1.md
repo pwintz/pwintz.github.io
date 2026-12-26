@@ -1,5 +1,4 @@
 ---
-published: false
 title: '$\setdef{1}$ and $\setdef{1, \setdef{1}}$'
 level: elementary
 is: [

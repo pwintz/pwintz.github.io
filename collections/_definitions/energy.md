@@ -34,5 +34,5 @@ One joule is $1 \ \mathrm{kg} \cdot \mathrm{m}^2 / \mathrm{s}^2$, or one newton 
 For a [conservative system](/dictionary/definitions/conservative-system), the [Hamiltonian](/dictionary/definitions/hamiltonian) is the total energy.
 
 In signal processing, the "energy" of a signal $y$ is $\int \abs{y(t)}^2 \dt$, which is a different, though related, quantity.
-If $y(t)$ is the voltage across a resistor of $1$ ohm, then the power delivered to the resistor is $y(t)^2$ watts, so $\int y(t)^2 \dt$ is the energy in joules that the signal delivers to the resistor.
+If $y(t)$ is the [voltage](/dictionary/definitions/voltage) across a resistor of $1$ ohm, then the power delivered to the resistor is $y(t)^2$ watts, so $\int y(t)^2 \dt$ is the energy in joules that the signal delivers to the resistor.
 For other signals, the name is borrowed by analogy, and the "energy" has no physical units.

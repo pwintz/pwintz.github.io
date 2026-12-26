@@ -3,7 +3,7 @@ published: false
 title: 'Measuring the frequency response of a DC motor with sinusoidal inputs'
 level: undergraduate
 description: >-
-  Applying sinusoidal voltages at many frequencies to a DC motor, and recording at each frequency the ratio of the amplitudes of the motor's speed and the voltage and the phase shift between them, to draw the motor's Bode plot.
+  Applying sinusoidal [voltages](/dictionary/definitions/voltage) at many frequencies to a DC motor, and recording at each frequency the ratio of the amplitudes of the motor's speed and the voltage and the phase shift between them, to draw the motor's Bode plot.
 is: [system_identification]
 is_not: [parameter_estimation]
 why:

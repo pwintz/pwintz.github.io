@@ -1,5 +1,4 @@
 ---
-published: false
 title: Subset vs. Proper Subset
 kind: hierarchy
 areas: [sets]

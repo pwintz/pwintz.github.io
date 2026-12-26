@@ -1,5 +1,4 @@
 ---
-published: false
 title: Tracking vs. Rendezvous
 kind: siblings
 areas: [control]

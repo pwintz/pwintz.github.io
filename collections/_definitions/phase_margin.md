@@ -16,5 +16,7 @@ properties:
   - |-
     A time delay $\tau$ reduces the phase of $L(i \omega)$ by $\omega \tau$ without changing its magnitude, so the loop tolerates delays up to the _delay margin_ $\tau = \mathrm{PM} / \omega_{g}$, with the phase margin $\mathrm{PM}$ in radians.
   - |-
+    If the open loop has no poles in the closed right half-plane, a single phase crossover, and a single gain crossover, then the closed loop is stable if and only if the phase margin is positive, by the [Bode stability criterion](/dictionary/definitions/bode-stability-criterion).
+  - |-
     A larger phase margin generally means less overshoot and oscillation in the closed-loop step response.
 ---

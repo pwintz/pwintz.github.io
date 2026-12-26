@@ -37,7 +37,7 @@ see_also:
 
 - With exact [gradients](/dictionary/definitions/gradient) and a small enough step size, gradient descent can converge exactly to a critical point.
 - Extremum seeking control converges only to a [neighborhood](/dictionary/definitions/neighborhood) of a maximizer: the sinusoid keeps the input oscillating about $\hat{\theta}$, and noise in the measurements disturbs the estimated gradient.
-  In exchange, extremum seeking control follows a maximizer that moves as the system changes, such as the voltage of greatest power of a solar panel as the sunlight changes.
+  In exchange, extremum seeking control follows a maximizer that moves as the system changes, such as the [voltage](/dictionary/definitions/voltage) of greatest power of a solar panel as the sunlight changes.
 
 ### Methods in Between
 

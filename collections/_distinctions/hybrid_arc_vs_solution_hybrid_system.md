@@ -5,7 +5,7 @@ kind: hierarchy
 areas: [dynamics]
 summary: >
   Hybrid arcs and solutions of [hybrid systems](/dictionary/definitions/hybrid-system) are functions of the ordinary time $t$ and the number of jumps $j$, defined on [hybrid time domains](/dictionary/definitions/hybrid-time-domain).
-  A [hybrid arc](/dictionary/definitions/hybrid-arc) is such a function that is locally [absolutely continuous](/dictionary/definitions/absolutely-continuous) between jumps, and a hybrid arc satisfies no equations.
+  A [hybrid arc](/dictionary/definitions/hybrid-arc) is such a function that is [locally absolutely continuous](/dictionary/definitions/locally-absolutely-continuous) between jumps, and a hybrid arc satisfies no equations.
   A [solution of a hybrid system](/dictionary/definitions/solution-hybrid-system) is a hybrid arc that satisfies the system's conditions: the arc flows in the flow set $C$ according to the flow map $F$, and the arc jumps from the jump set $D$ according to the jump map $G$.
 relation: solutions of a hybrid system ⊂ hybrid arcs
 terms:

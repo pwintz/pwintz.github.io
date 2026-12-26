@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'Proportional control $u = k_p e$'
 level: high-school
 description: >-

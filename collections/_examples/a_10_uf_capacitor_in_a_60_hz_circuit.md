@@ -14,5 +14,5 @@ why:
 
     $$X = -\frac{1}{2 \pi f C} = -\frac{1}{2 \pi \cdot 60 \cdot 10^{-5}} \approx -265.3 \text{ Ω}.$$
   impedance: >-
-    The impedance of a $10$ μF capacitor at $60$ Hz is $Z = 1 / (i \omega C) \approx -265.3 i$ Ω, which is purely imaginary, so the current leads the voltage by a quarter cycle.
+    The impedance of a $10$ μF capacitor at $60$ Hz is $Z = 1 / (i \omega C) \approx -265.3 i$ Ω, which is purely imaginary, so the [current](/dictionary/definitions/electric-current) leads the [voltage](/dictionary/definitions/voltage) by a quarter cycle.
 ---

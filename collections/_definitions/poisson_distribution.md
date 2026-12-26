@@ -36,4 +36,31 @@ properties:
   - |-
     The Poisson distribution is the limit of the [binomial distribution](/dictionary/definitions/binomial-distribution) with [parameters](/dictionary/definitions/parameter-of-distribution) $n$ and $\lambda / n$ as $n \to \infty$.
 ---
-<!-- TODO (claude): Add derivation of the mean and variance.  -->
+### Derivation of the Mean
+
+Consider a Poisson [random variable](/dictionary/definitions/random-variable) $X$ with $P(X = k) = \lambda^k e^{-\lambda} / k!$.
+Its [expected value](/dictionary/definitions/expected-value) is a sum over its values $k$, in which the term with $k = 0$ is zero, and $k / k! = 1 / (k - 1)!$ for $k \geq 1$:
+
+$$
+\begin{aligned}
+\mathbb{E}[X] &= \sum_{k = 0}^{\infty} k \, \frac{\lambda^k e^{-\lambda}}{k!} = \lambda e^{-\lambda} \sum_{k = 1}^{\infty} \frac{\lambda^{k - 1}}{(k - 1)!} \\
+&= \lambda e^{-\lambda} \sum_{j = 0}^{\infty} \frac{\lambda^{j}}{j!} = \lambda e^{-\lambda} e^{\lambda} = \lambda.
+\end{aligned}
+$$
+
+The second line substitutes $j = k - 1$ and uses the [Taylor series](/dictionary/definitions/taylor-series) $e^{\lambda} = \sum_{j = 0}^{\infty} \lambda^j / j!$.
+
+### Derivation of the Variance
+
+The expected value $\mathbb{E}[X (X - 1)]$ is easier to find than $\mathbb{E}[X^2]$, because $k (k - 1) / k! = 1 / (k - 2)!$ for $k \geq 2$, and the terms with $k = 0$ and $k = 1$ are zero.
+With the substitution $j = k - 2$,
+
+$$
+\mathbb{E}[X (X - 1)] = \sum_{k = 2}^{\infty} k (k - 1) \frac{\lambda^k e^{-\lambda}}{k!} = \lambda^2 e^{-\lambda} \sum_{j = 0}^{\infty} \frac{\lambda^{j}}{j!} = \lambda^2.
+$$
+
+So $\mathbb{E}[X^2] = \mathbb{E}[X (X - 1)] + \mathbb{E}[X] = \lambda^2 + \lambda$, and the [variance](/dictionary/definitions/variance) of $X$ is
+
+$$
+\operatorname{Var}(X) = \mathbb{E}[X^2] - \bigl(\mathbb{E}[X]\bigr)^2 = \lambda^2 + \lambda - \lambda^2 = \lambda.
+$$

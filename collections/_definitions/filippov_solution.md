@@ -11,7 +11,7 @@ levels:
       $$F(x) = \bigcap_{\delta > 0} \bigcap_{\mu(N) = 0} \overline{\operatorname{co}} f(B(x, \delta) \setdiff N),$$
 
       the closed convex hull of the values of $f$ near $x$, ignoring sets $N$ of [measure zero](/dictionary/definitions/measure-zero).
-      A _Filippov solution_ of $\dot{x} = f(x)$ is an [absolutely continuous](/dictionary/definitions/absolutely-continuous) function $x(t)$ such that $\dot{x}(t) \in F(x(t))$ for almost every $t$.
+      A _Filippov solution_ of $\dot{x} = f(x)$ is a [locally absolutely continuous](/dictionary/definitions/locally-absolutely-continuous) function $x(t)$ on an interval such that $\dot{x}(t) \in F(x(t))$ for almost every $t$.
 properties:
   - |-
     Every Filippov solution is a [Krasovskii solution](/dictionary/definitions/krasovskii-solution).

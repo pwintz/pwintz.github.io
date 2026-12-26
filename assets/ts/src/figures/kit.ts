@@ -154,3 +154,45 @@ export function avoidAxes(s: Scene, p: Plot2D): void {
   if (x0 <= 0 && x1 >= 0) avoidPath(s, [p.px(0, y0), p.px(0, y1)]);
   if (y0 <= 0 && y1 >= 0) avoidPath(s, [p.px(x0, 0), p.px(x1, 0)]);
 }
+
+/**
+ * The corners of an arrowhead whose tip is a little past the canvas point `to`, pointing away from `from`: the tip, a
+ * back corner, a notch on the axis, and the other back corner. It is long and narrow (its length is `size`, its width
+ * about 0.76 `size`), so that its direction is clear at a glance, as on a curve whose direction matters, such as a
+ * Nyquist plot. Empty if `from` and `to` are the same point.
+ */
+export function arrowheadPoints(from: [number, number], to: [number, number], size: number): [number, number][] {
+  const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  if (len === 0) return [];
+  const ux = (to[0] - from[0]) / len, uy = (to[1] - from[1]) / len;
+  const half = size * 0.6, wide = size * 0.38;
+  return [
+    [to[0] + ux * half, to[1] + uy * half],
+    [to[0] - ux * half - uy * wide, to[1] - uy * half + ux * wide],
+    [to[0] - ux * half * 0.55, to[1] - uy * half * 0.55],
+    [to[0] - ux * half + uy * wide, to[1] - uy * half - ux * wide],
+  ];
+}
+
+/** Fills the arrowhead of `arrowheadPoints` in `color`. */
+export function arrowhead(ctx: CanvasRenderingContext2D, from: [number, number], to: [number, number], color: string, size: number): void {
+  const pts = arrowheadPoints(from, to, size);
+  if (!pts.length) return;
+  ctx.beginPath();
+  ctx.moveTo(...pts[0]);
+  for (const q of pts.slice(1)) ctx.lineTo(...q);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+/** Arrowheads along a polyline (canvas points, in the direction of travel) at these fractions of its length. */
+export function arrowsAlong(ctx: CanvasRenderingContext2D, pts: [number, number][], fractions: number[], color: string, size: number): void {
+  const lengths = [0];
+  for (let i = 1; i < pts.length; i++) lengths.push(lengths[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const total = lengths[lengths.length - 1];
+  for (const f of fractions) {
+    const i = lengths.findIndex(l => l >= f * total);
+    if (i > 0) arrowhead(ctx, pts[Math.max(0, i - 2)], pts[i], color, size);
+  }
+}

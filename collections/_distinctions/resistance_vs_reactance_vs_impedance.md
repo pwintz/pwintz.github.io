@@ -6,7 +6,7 @@ areas: [physics]
 summary: >
   Resistance, reactance, and impedance are each measured in ohms and each describe how a circuit component opposes an alternating current.
   [Resistance](/dictionary/definitions/resistance) is the part of the opposition that converts electrical [energy](/dictionary/definitions/energy) into heat.
-  [Reactance](/dictionary/definitions/reactance) is the part that stores energy and returns it each cycle, which shifts the current out of [phase](/dictionary/definitions/phase-wave) with the voltage.
+  [Reactance](/dictionary/definitions/reactance) is the part that stores energy and returns it each cycle, which shifts the [current](/dictionary/definitions/electric-current) out of [phase](/dictionary/definitions/phase-wave) with the [voltage](/dictionary/definitions/voltage).
   [Impedance](/dictionary/definitions/impedance) combines the two as the complex number $Z = R + i X$.
 examples_note: >-
   Each cell is the ___ of the component in that row.

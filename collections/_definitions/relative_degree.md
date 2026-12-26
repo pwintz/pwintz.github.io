@@ -1,4 +1,5 @@
 ---
+# TODO: This should show a high school version that 
 published: false
 title: Relative Degree
 term: relative degree

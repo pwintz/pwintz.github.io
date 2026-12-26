@@ -3,7 +3,7 @@ published: false
 title: 'Identifying a first-order model $G(s) = K/(\tau s + 1)$ of a DC motor from its step response'
 level: undergraduate
 description: >-
-  Applying a step in voltage to a DC motor, recording the motor's speed, fitting the gain $K$ and the time constant $\tau$ of the transfer function $G(s) = K/(\tau s + 1)$ from the voltage to the speed, and checking the fitted model against the speeds recorded in a second experiment.
+  Applying a step in [voltage](/dictionary/definitions/voltage) to a DC motor, recording the motor's speed, fitting the gain $K$ and the time constant $\tau$ of the transfer function $G(s) = K/(\tau s + 1)$ from the voltage to the speed, and checking the fitted model against the speeds recorded in a second experiment.
 is: [
   parameter_estimation,
   system_identification

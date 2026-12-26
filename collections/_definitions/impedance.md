@@ -7,7 +7,7 @@ levels:
   high-school:
     context: electric circuits
     text: |-
-      Consider an electric circuit made of resistors, capacitors, and inductors, in which a voltage that oscillates like a sine [wave](/dictionary/definitions/wave) drives a current that oscillates at the same [frequency](/dictionary/definitions/frequency-oscillation).
+      Consider an electric circuit made of resistors, capacitors, and inductors, in which a [voltage](/dictionary/definitions/voltage) that oscillates like a sine [wave](/dictionary/definitions/wave) drives a [current](/dictionary/definitions/electric-current) that oscillates at the same [frequency](/dictionary/definitions/frequency-oscillation).
       The _impedance_ of the circuit at that frequency consists of two numbers that describe how the current responds to the voltage:
 
       1. the ratio of the [amplitude](/dictionary/definitions/amplitude) of the voltage to the amplitude of the current, which is measured in ohms (Ω), and
@@ -16,7 +16,7 @@ levels:
     context: linear circuits
     text: |-
       Consider a linear, [time-invariant](/dictionary/definitions/time-invariant) electric circuit with two terminals that is driven at angular [frequency](/dictionary/definitions/frequency-oscillation) $\omega$.
-      In [steady state](/dictionary/definitions/steady-state), the voltage across the terminals is $\realpartOf{V e^{i \omega t}}$ and the current through the terminals is $\realpartOf{I e^{i \omega t}}$ for two complex numbers $V$ and $I$, called [phasors](/dictionary/definitions/phasor).
+      In [steady state](/dictionary/definitions/steady-state), the [voltage](/dictionary/definitions/voltage) across the terminals is $\realpartOf{V e^{i \omega t}}$ and the [current](/dictionary/definitions/electric-current) through the terminals is $\realpartOf{I e^{i \omega t}}$ for two complex numbers $V$ and $I$, called [phasors](/dictionary/definitions/phasor).
       The _impedance_ of the circuit at frequency $\omega$ is the complex number
 
       $$Z(\omega) = \frac{V}{I}.$$

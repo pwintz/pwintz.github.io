@@ -64,6 +64,7 @@ test("DiskField.decay scales each row", () => {
   f.dens.fill(1);
   const h = Float64Array.from({ length: 10 }, (_, i) => i / 10);
   f.decay(h, new Float64Array(10).fill(0.5));
+  f.normalize();
   assertClose(f.heat[3 * 36 + 5], 0.3, 1e-6);
   assertClose(f.dens[7 * 36], 0.5, 1e-6);
 });
@@ -187,4 +188,42 @@ test("DiskField.baseAt blends the rows and is 0 outside the grid", () => {
   assertClose(f.baseAt(5), 0.5, 1e-9);
   assert.equal(f.baseAt(2), 0);
   assert.equal(f.baseAt(9), 0);
+});
+
+test("DiskField.decay shrinks each row's factors, without marking unchanged rows", () => {
+  const f = new DiskField(3, 8, 100, 720);
+  const off = new Float64Array(f.nr);
+  f.splat(5, 0, off, 0.3, 1, 0.2);
+  f.sample(5, 0, off, out);
+  const heat = out.heat;
+  const dens = out.dens;
+  f.clearDirty();
+  f.decay(new Float64Array(f.nr).fill(0.5), new Float64Array(f.nr).fill(0.9));
+  f.sample(5, 0, off, out);
+  assertClose(out.heat, 0.5 * heat, 1e-6);
+  assertClose(out.dens, 0.9 * dens, 1e-6);
+  assert.ok(f.dirty.every(d => d === 0), "no row is sent again");
+  // Factors that get small are put into the stored values, which changes the rows.
+  f.decay(new Float64Array(f.nr).fill(0.4), new Float64Array(f.nr).fill(1));
+  f.sample(5, 0, off, out);
+  assertClose(out.heat, 0.2 * heat, 1e-6);
+  assert.ok(f.heatScale.every(s => s === 1));
+  assert.ok(f.dirty.every(d => d === 1));
+});
+
+test("DiskField.splat and swirl on decayed rows add to the values themselves", () => {
+  const f = new DiskField(3, 8, 100, 720);
+  const off = new Float64Array(f.nr);
+  f.decay(new Float64Array(f.nr).fill(0.5), new Float64Array(f.nr).fill(0.5));
+  f.splat(5, 0, off, 0.3, 1, 0);
+  f.sample(5, 0, off, out);
+  assert.ok(out.heat > 0.8 && out.heat < 1.01, `heat ${out.heat}`);
+  const total = () => {
+    let sum = 0;
+    for (let i = 0; i < f.nr; i++) for (let j = 0; j < f.nphi; j++) sum += f.rowRadius(i) * f.heat[i * f.nphi + j] * f.heatScale[i];
+    return sum;
+  };
+  const before = total();
+  f.swirl(5.1, 0, off, 0.5, 1);
+  assertClose(total(), before, 1e-3 * before);
 });

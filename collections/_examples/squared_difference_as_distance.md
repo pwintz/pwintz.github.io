@@ -1,5 +1,4 @@
 ---
-published: false
 title: '$d(x, y) = (x - y)^2$ on $\reals$'
 level: high-school
 is_not: [

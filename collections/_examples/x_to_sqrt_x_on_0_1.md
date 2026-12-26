@@ -15,6 +15,7 @@ is: [
   Holder_continuous,
   uniformly_continuous,
   absolutely_continuous,
+  locally_absolutely_continuous,
   continuous
 ]
 is_not: [
@@ -27,6 +28,8 @@ why:
     $x \mapsto \sqrt{x}$ is not Lipschitz continuous, because its slope is unbounded near $0$.
   absolutely_continuous: >-
     $x \mapsto \sqrt{x}$ is absolutely continuous because it is the integral of its derivative $1/(2 \sqrt{t})$, which is integrable on $[0, 1]$.
+  locally_absolutely_continuous: >-
+    $x \mapsto \sqrt{x}$ on $[0, 1]$ is locally absolutely continuous, because it is absolutely continuous on $[0, 1]$, and so on every closed bounded interval in $[0, 1]$.
   uniformly_continuous: >-
     $x \mapsto \sqrt{x}$ on $[0, 1]$ is uniformly continuous, because it is Hölder continuous: $\abs{\sqrt{x} - \sqrt{y}} \leq \abs{x - y}^{1/2}$.
   continuous: >-

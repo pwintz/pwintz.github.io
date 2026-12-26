@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'A thermostat that switches a heater fully on or off'
 level: elementary
 description: >-

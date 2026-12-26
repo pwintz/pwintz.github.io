@@ -1672,10 +1672,14 @@ function updateDiskField(hole: Body, ship: Ship, view: { vx: number; vy: number 
   return { field, offsets };
 }
 
-/** A disk's grid, from DISK_GAS_INNER to DISK_GAS_OUTER, with rows 0.05 Schwarzschild radii apart,
- *  and the undisturbed gas of the disk (diskGas). */
+/** A disk's grid has rows DISK_GRID_DR Schwarzschild radii apart and DISK_GRID_COLUMNS columns around. */
+const DISK_GRID_DR = 0.04;
+const DISK_GRID_COLUMNS = 1200;
+
+/** A disk's grid, from DISK_GAS_INNER to DISK_GAS_OUTER, and the undisturbed gas of the disk (diskGas). */
 function newDiskField(): DiskField {
-  const field = new DiskField(DISK_GAS_INNER, DISK_GAS_OUTER, Math.round((DISK_GAS_OUTER - DISK_GAS_INNER) / 0.05), 720);
+  const field = new DiskField(DISK_GAS_INNER, DISK_GAS_OUTER, Math.round((DISK_GAS_OUTER - DISK_GAS_INNER) / DISK_GRID_DR),
+                              DISK_GRID_COLUMNS);
   for (let i = 0; i < field.nr; i++) field.base[i] = diskGas(field.rowRadius(i));
   return field;
 }
@@ -1865,8 +1869,8 @@ function disturbDisk(hole: Body, entry: { field: DiskField; clock: number; wake:
   const hy = (y1 - hole.y) / rs;
   const r = Math.hypot(hx, hy);
   const rFrom = Math.hypot(fx, fy);
-  // Nothing to disturb unless the path comes near the disk. The wake is never narrower than about two
-  // grid cells, so it stays smooth.
+  // Nothing to disturb unless the path comes near the disk. The wake is never narrower than 0.1
+  // Schwarzschild radii: narrower wakes would take more and more eddies and splats.
   const sigma = Math.min(1, Math.max(0.1, (1.2 * SHIP_RADIUS) / rs));
   const reach = 3 * sigma * WAKE_SPREAD[WAKE_SPREAD.length - 1];
   if (Math.min(r, rFrom) > DISK_OUTER + reach || Math.max(r, rFrom) < DISK_INNER - reach) return;
@@ -1907,26 +1911,40 @@ function disturbDisk(hole: Body, entry: { field: DiskField; clock: number; wake:
   const u = Math.hypot(ux, uy);
   const eddySigma = DISK_WAKE_EDDY_SIZE * sigma;
   const spacing = DISK_WAKE_EDDY_SPACING * eddySigma;
+  // An eddy `offset` to the left of (x, y) (measured from the direction of motion) if side is +1,
+  // or to its right if side is −1, spinning the way that drags the gas on the path along.
+  const leave = (x: number, y: number, nx: number, ny: number, side: number, offset: number, size: number,
+                 turn: number, life: number): void => {
+    const px = x - side * ny * offset;
+    const py = y + side * nx * offset;
+    const pr = Math.hypot(px, py);
+    if (pr > DISK_GAS_OUTER || pr < DISK_GAS_INNER) return;
+    // Velocity at (x, y) from an eddy at p turning positively: ω·(−(y − py), x − px).
+    const forward = -(y - py) * nx + (x - px) * ny;
+    eddies.push({
+      r: pr, phi: Math.atan2(py, px) + offsets[fieldRow(field, pr)], sigma: size,
+      turn: (forward < 0 ? -1 : 1) * turn,
+      push: 0, age: 0, life: (life * Math.PI * 2) / diskOmega(hole, pr), wait: 0, due: 0, wake: true,
+    });
+  };
   let s = trail.toNext;
-  for (; s <= len; s += spacing) {
+  for (; s <= len; s += spacing * jitter(WAKE_SPACING_JITTER)) {
     if (u === 0 || strength < 0.05) continue;
     const nx = ux / u;
     const ny = uy / u;
     const x = fx + ((hx - fx) * s) / len;
     const y = fy + ((hy - fy) * s) / len;
-    const offset = DISK_WAKE_EDDY_OFFSET * eddySigma;
-    const px = x - trail.side * ny * offset;
-    const py = y + trail.side * nx * offset;
-    const pr = Math.hypot(px, py);
-    trail.side = -trail.side;
-    if (pr > DISK_GAS_OUTER || pr < DISK_GAS_INNER) continue;
-    // Velocity at (x, y) from an eddy at p turning positively: ω·(−(y − py), x − px).
-    const forward = -(y - py) * nx + (x - px) * ny;
-    eddies.push({
-      r: pr, phi: Math.atan2(py, px) + offsets[fieldRow(field, pr)], sigma: eddySigma * (0.8 + 0.4 * Math.random()),
-      turn: (forward < 0 ? -1 : 1) * DISK_WAKE_EDDY_TURN * Math.min(1, strength) * (0.7 + 0.6 * Math.random()),
-      push: 0, age: 0, life: (DISK_WAKE_EDDY_LIFE * Math.PI * 2) / diskOmega(hole, pr), wait: 0, due: 0, wake: true,
-    });
+    const size = eddySigma * jitter(0.3);
+    const turn = DISK_WAKE_EDDY_TURN * Math.min(1, strength) * jitter(0.5);
+    leave(x, y, nx, ny, trail.side, DISK_WAKE_EDDY_OFFSET * size * jitter(WAKE_OFFSET_JITTER), size, turn,
+          DISK_WAKE_EDDY_LIFE * jitter(0.3));
+    if (Math.random() < WAKE_SMALL_EDDY_CHANCE) {
+      // A smaller eddy, a little behind and to a random side; it turns the gas as far in a shorter life.
+      const back = (spacing * 0.5 * Math.random()) / len;
+      leave(x - (hx - fx) * back, y - (hy - fy) * back, nx, ny, Math.random() < 0.5 ? 1 : -1, size * 1.2 * Math.random(),
+            size * WAKE_SMALL_EDDY_SIZE * jitter(0.3), turn, DISK_WAKE_EDDY_LIFE * WAKE_SMALL_EDDY_LIFE);
+    }
+    trail.side = nextWakeSide(trail.side);
   }
   trail.toNext = s - len;
 }
@@ -1981,6 +1999,28 @@ const WAKE_LIFE = 6;
 const WAKE_SPACING = 100;
 const WAKE_OFFSET = 0.5;
 const WAKE_SPIN = 0.8;
+/** Randomness in the eddies a wake leaves (in nebulas and disks), so the wake looks turbulent rather
+ *  than like a row of copies: each gap between eddies is its average times 1 ± WAKE_SPACING_JITTER,
+ *  each eddy is WAKE_OFFSET·σ times 1 ± WAKE_OFFSET_JITTER from the path, and the next eddy is on the
+ *  same side with chance WAKE_SAME_SIDE_CHANCE. With chance WAKE_SMALL_EDDY_CHANCE, a smaller eddy,
+ *  WAKE_SMALL_EDDY_SIZE times as wide and lasting WAKE_SMALL_EDDY_LIFE times as long, is left too,
+ *  at a random place beside the path. */
+const WAKE_SPACING_JITTER = 0.6;
+const WAKE_OFFSET_JITTER = 0.7;
+const WAKE_SAME_SIDE_CHANCE = 0.3;
+const WAKE_SMALL_EDDY_CHANCE = 0.6;
+const WAKE_SMALL_EDDY_SIZE = 0.45;
+const WAKE_SMALL_EDDY_LIFE = 0.5;
+
+/** A random number from 1 − spread to 1 + spread. */
+function jitter(spread: number): number {
+  return 1 + spread * (2 * Math.random() - 1);
+}
+
+/** The side of the path for the next eddy of a wake after one on `side` (see WAKE_SAME_SIDE_CHANCE). */
+function nextWakeSide(side: number): number {
+  return Math.random() < WAKE_SAME_SIDE_CHANCE ? side : -side;
+}
 /** The eddies spin far faster than real gas could be stirred, because their swirls look good. Their
  *  Doppler shift would then turn the wake into rainbow bands, so the shift takes the gas to move
  *  only WAKE_DOPPLER_SCALE times as fast as the eddies move it. (The gentle currents' velocity is
@@ -2275,15 +2315,24 @@ function disturbNebula(neb: Nebula, from: { x: number; y: number }, to: { x: num
   const nx = (to.x - from.x) / len;
   const ny = (to.y - from.y) / len;
   let s = trail.toNext;
-  for (; s <= len; s += WAKE_SPACING) {
+  for (; s <= len; s += WAKE_SPACING * jitter(WAKE_SPACING_JITTER)) {
     if (strength < 0.05) continue;
-    // A little randomness in each eddy keeps the wake from looking like a row of copies.
-    const sigma = WAKE_SIGMA * (0.8 + 0.4 * Math.random());
-    const life = WAKE_LIFE * (0.8 + 0.4 * Math.random());
+    // Randomness in each eddy keeps the wake from looking like a row of copies.
+    const x = from.x + nx * s;
+    const y = from.y + ny * s;
+    const sigma = WAKE_SIGMA * jitter(0.3);
+    const life = WAKE_LIFE * jitter(0.3);
     // The spin at birth is 3·turn/life (see vortexSpin).
-    const turn = (WAKE_SPIN * speed * life) / (3 * sigma) * (0.7 + 0.6 * Math.random());
-    neb.wake.shed(from.x + nx * s, from.y + ny * s, nx, ny, trail.side, WAKE_OFFSET * sigma, sigma, turn, life);
-    trail.side = -trail.side;
+    const turn = (WAKE_SPIN * speed * life) / (3 * sigma) * jitter(0.5);
+    neb.wake.shed(x, y, nx, ny, trail.side, WAKE_OFFSET * sigma * jitter(WAKE_OFFSET_JITTER), sigma, turn, life);
+    if (Math.random() < WAKE_SMALL_EDDY_CHANCE) {
+      const small = sigma * WAKE_SMALL_EDDY_SIZE * jitter(0.3);
+      const smallLife = life * WAKE_SMALL_EDDY_LIFE;
+      const back = WAKE_SPACING * 0.5 * Math.random();
+      neb.wake.shed(x - nx * back, y - ny * back, nx, ny, Math.random() < 0.5 ? 1 : -1, sigma * 1.2 * Math.random(),
+                    small, (WAKE_SPIN * speed * smallLife) / (3 * small) * jitter(0.5), smallLife);
+    }
+    trail.side = nextWakeSide(trail.side);
   }
   trail.toNext = s - len;
 }

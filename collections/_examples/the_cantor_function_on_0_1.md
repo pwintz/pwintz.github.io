@@ -22,6 +22,7 @@ is: [
 is_not: [
   Lipschitz_continuous,
   absolutely_continuous,
+  locally_absolutely_continuous,
   continuously_differentiable
 ]
 why:
@@ -31,6 +32,8 @@ why:
     The Cantor function is uniformly continuous because it is continuous on the compact interval $[0, 1]$.
   absolutely_continuous: >-
     The Cantor function is not absolutely continuous: it rises from $0$ to $1$, but its derivative is $0$ almost everywhere, so it is not the integral of its derivative.
+  locally_absolutely_continuous: >-
+    The Cantor function is not locally absolutely continuous, because $[0, 1]$ is itself a closed bounded interval in $[0, 1]$, and the Cantor function is not absolutely continuous on $[0, 1]$.
   Holder_continuous: >-
     The Cantor function is Hölder continuous with $\alpha = \log 2 / \log 3$, because it rises by at most $2^{-n}$ over each interval of length $3^{-n}$.
   continuous: >-

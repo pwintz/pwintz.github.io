@@ -29,7 +29,7 @@ properties:
 ---
 ### Reconstructing attractors
 
-Delay embedding theorems justify _attractor reconstruction_: plotting the vectors of delayed values of a single measured signal, such as a voltage or a temperature, draws a picture of the system's [attractor](/dictionary/definitions/attractor) whose shape is the shape of the true attractor in unknown coordinates.
+Delay embedding theorems justify _attractor reconstruction_: plotting the vectors of delayed values of a single measured signal, such as a [voltage](/dictionary/definitions/voltage) or a temperature, draws a picture of the system's [attractor](/dictionary/definitions/attractor) whose shape is the shape of the true attractor in unknown coordinates.
 Later delay embedding theorems replace the [manifold](/dictionary/definitions/manifold) $M$ by a [compact](/dictionary/definitions/compact) set, such as a fractal attractor, and replace $2d + 1$ by a number larger than twice its box-counting dimension.
 
 ### Choosing the delay and the number of delays

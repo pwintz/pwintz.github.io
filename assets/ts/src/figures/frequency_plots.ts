@@ -36,6 +36,7 @@
 //   omega:        ω at the start, in rad/s (default 1).
 //   margins:      true to draw the gain and phase margins and work them out in the box.
 //   criterion:    true to count the encirclements of −1 in the box.
+//   bode_criterion: true for the Bode stability criterion in the box: |L(iω_p)| at the phase crossover, compared with 1.
 //   response:     true for the plot of the output for the input sin(ωt) (with plot: bode).
 //   state_space:  true to show the state-space model in the box.
 //   polar:        true to draw |L(iω)| (a solid segment from 0 to L(iω)) and ∠L(iω) (an arc from the positive real axis to
@@ -50,7 +51,7 @@
 
 import { enableDrag } from "../common/drag_points";
 import { DARK_RED, OKABE_ITO, SUM_VIOLET, Scene } from "../common/scene3d";
-import { INK } from "./kit";
+import { INK, arrowhead } from "./kit";
 import { drawInputOutput, markedCrest } from "./sinusoid_response";
 import { Plot2D, Rect, AXIS_COLOR, GRID_COLOR, canvasRect, equalRanges } from "./plot2d";
 import {
@@ -302,6 +303,8 @@ export interface LineOptions {
   polar?: boolean;
   /** Leave out the line L(s) = … (the figure's `polar` option: the system's buttons or the page's title already give it). */
   noSystem?: boolean;
+  /** The Bode stability criterion: |L(iω_p)| at the phase crossover, compared with 1, and the conclusion. */
+  bode?: boolean;
 }
 
 /** ω in the color of the chosen frequency's marks. */
@@ -334,6 +337,7 @@ export function frequencyLines(id: SystemId, q: number, w: number, o: LineOption
       lines.push(`${texColor(GM, "\\text{GM}")} = ${gmTex}, \\quad ${texColor(PM_TEXT, "\\text{PM}")} = ${pmTex}`);
     }
   }
+  if (o.bode) lines.push(bodeCriterionLine(id, q, f));
   if (o.criterion) {
     const e = encirclements(id, q);
     lines.push("\\textbf{Stability analysis}");
@@ -345,6 +349,23 @@ export function frequencyLines(id: SystemId, q: number, w: number, o: LineOption
     }
   }
   return lines;
+}
+
+/**
+ * The line of the Bode stability criterion: |L(iω_p)| at the phase crossover ω_p, compared with 1, and whether the closed
+ * loop is stable. The criterion needs an open loop with no poles in the right half-plane and a single phase crossover.
+ */
+export function bodeCriterionLine(id: SystemId, q: number, f = "L"): string {
+  const spec = SPECS[id];
+  if (spec.poles > 0) return `\\text{the criterion does not apply: } ${f} \\text{ has a pole at } s = 1`;
+  if (id === "delay") return `\\text{the criterion does not apply: the phase of } ${f} \\text{ reaches } -180^{\\circ} \\text{ many times}`;
+  const { gm } = margins(id, q);
+  if (gm === Infinity) return `\\text{the phase never reaches } -180^{\\circ} \\text{: closed loop stable}`;
+  const v = 1 / gm;
+  const shown = fixed(v, 2);
+  const relation = Math.abs(v - 1) < 0.005 ? "=" : v < 1 ? "<" : ">";
+  const verdict = relation === "<" ? "stable" : "not stable";
+  return `\\abs{${f}(i \\omega_p)} = ${steadyTex(shown, "00.00")} ${relation} 1 \\text{ (closed loop ${verdict})}`;
 }
 
 /** The width (in decades of ω) of the notch at the bottom of the ω slider that stands for ω = 0. */
@@ -485,7 +506,7 @@ export const frequencyPlots: Widget = env => {
   // The parameter of each loop that has one (K or ζ).
   const qs: Partial<Record<SystemId, number>> = { "third-order": Number(p.k ?? 2), "second-order": Number(p.zeta ?? 0.2) };
   const o = { w: Number(p.omega ?? 1) };
-  const showMargins = p.margins === true, showCriterion = p.criterion === true, showPolar = p.polar === true;
+  const showMargins = p.margins === true, showCriterion = p.criterion === true, showPolar = p.polar === true, showBode = p.bode_criterion === true;
   // On the Nyquist plot alone, the labels have their values; beside the Bode plot, the plot is too narrow for them, and the box has the values.
   const labelValues = showPolar && plot === "nyquist";
   const showResponse = p.response === true && plot === "bode", showStateSpace = p.state_space === true;
@@ -638,6 +659,7 @@ export const frequencyPlots: Widget = env => {
     const spec = SPECS[id], k = qOf(id);
     showCalc(env, frequencyLines(id, k, o.w, {
       qTex: qTex(id), margins: showMargins, criterion: showCriterion, stateSpace: showStateSpace, response: showResponse, f, polar: labelValues, noSystem: showPolar,
+      bode: showBode,
     }), showIO || showPolar ? "bottom-left" : "top-left");
     showKey(env, showResponse ? [
       { symbol: "━", color: INPUT, label: `input ${texHTML(env, `u(t) = \\sin(${OMEGA} t)`)}` },
@@ -903,18 +925,9 @@ export const frequencyPlots: Widget = env => {
       }
       // Arrowheads in the direction of increasing ω: along the curve for ω > 0, and against it on the mirror image.
       const arrow = (from: [number, number], to: [number, number], color: string) => {
-        const [x0, y0] = g.px(...from), [x1, y1] = g.px(...to);
-        const len = Math.hypot(x1 - x0, y1 - y0);
-        if (len === 0 || !inside(rect, x1, y1)) return;
-        const ux = (x1 - x0) / len, uy = (y1 - y0) / len, size = 8;
-        const ctx = s.ctx;
-        ctx.beginPath();
-        ctx.moveTo(x1 + ux * size * 0.5, y1 + uy * size * 0.5);
-        ctx.lineTo(x1 - ux * size * 0.5 - uy * size * 0.55, y1 - uy * size * 0.5 + ux * size * 0.55);
-        ctx.lineTo(x1 - ux * size * 0.5 + uy * size * 0.55, y1 - uy * size * 0.5 - ux * size * 0.55);
-        ctx.closePath();
-        ctx.fillStyle = color;
-        ctx.fill();
+        const [x1, y1] = g.px(...to);
+        if (!inside(rect, x1, y1)) return;
+        arrowhead(s.ctx, g.px(...from), [x1, y1], color, s.px(12));
       };
       for (const w of spec.arrows) {
         const [a, b] = [response(id, w * 0.98, k), response(id, w, k)];

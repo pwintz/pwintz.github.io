@@ -24,11 +24,13 @@ is: [
   pseudoconvex_function,
   quasiconvex_function,
   locally_Lipschitz_continuous,
+  locally_absolutely_continuous,
   closed_map
 ]
 is_not: [
   Lipschitz_continuous,
   uniformly_continuous,
+  absolutely_continuous,
   class_K,
   operator,
   functional,
@@ -77,6 +79,10 @@ why:
     $x \mapsto x^2$ on $\reals$ is not Lipschitz continuous, because its slope $2x$ is unbounded on $\reals$.
   locally_Lipschitz_continuous: >-
     $x \mapsto x^2$ on $\reals$ is locally Lipschitz continuous, because on each interval $[-R, R]$ its slope $2x$ is bounded by $2R$.
+  absolutely_continuous: >-
+    The function $f(x) = x^2$ on $\reals$ is not absolutely continuous, because every absolutely continuous function is uniformly continuous, but $f$ is not uniformly continuous.
+  locally_absolutely_continuous: >-
+    The function $f(x) = x^2$ on $\reals$ is locally absolutely continuous, because every closed bounded interval is contained in an interval $[-R, R]$, on which the function is Lipschitz continuous with constant $2R$, and every Lipschitz continuous function is absolutely continuous.
   continuous: >-
     The function $f(x) = x^2$ on $\reals$ is continuous, because $x^2$ is a polynomial, and every polynomial is continuous.
   relation: >-

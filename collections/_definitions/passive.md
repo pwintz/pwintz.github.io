@@ -51,7 +51,7 @@ This derivative depends only on $\vect{x}$ and $\vect{u}$, so the inequality in 
 ### Power and dimensions
 
 In physical systems, the input $\vect{u}$ and output $\vect{y}$ are chosen so that each component of $\vect{u}$ pairs with a component of $\vect{y}$ whose product is [power](/dictionary/definitions/power), which is energy per unit time.
-Examples are voltage and current in a circuit (volts times amperes is watts) and force and velocity for a mass (newtons times meters per second is watts).
+Examples are [voltage](/dictionary/definitions/voltage) and [current](/dictionary/definitions/electric-current) in a circuit (volts times amperes is watts) and force and velocity for a mass (newtons times meters per second is watts).
 Then the product $\ip{\vect{u}}{\vect{y}}$ is the power supplied to the system through its input.
 Integrating the inequality in the definition over a time interval from $t_0$ to $t_1$ gives
 

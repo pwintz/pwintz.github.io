@@ -9,8 +9,10 @@
 //   nyquist:  the Nyquist plot G(iω) for every real ω, with the closed right half-plane Re ≥ 0 shaded; the parts of the
 //             curve in the left half-plane, where Re G(iω) < 0, are orange.
 //
-// A box gives the degrees of a and b, the relative degree, and the limit of G(s) as s → ∞; the panel gives a verdict for
-// each property in `checks`, with its reason.
+// From the top down: the transfer functions as buttons, under the heading "System" (in display style); the plot; and a box
+// below the plot with the calculations (the degrees of b and a, and the limit of G(s) as s → ∞) followed by the
+// conclusion: a verdict for each property in `checks`, with its reason. The box keeps the height of its tallest content
+// (over all the systems), so that the plot doesn't change size when the reader chooses another system.
 //
 // With `slope` (Bode plot only), the figure is about the relative degree r instead: a dashed line is the high-frequency
 // asymptote of |G(iω)|, whose slope is −20r dB per decade, and it is labeled with that slope; the box gives r and the slope.
@@ -21,11 +23,13 @@
 //   checks:   a list of "strictly-proper", "biproper", "proper", "positive-real" (default the first three; [] for none).
 //   slope:    true to draw and label the high-frequency asymptote (default false).
 
+import { mathHTMLReady } from "../common/mathjax";
 import { OKABE_ITO } from "../common/scene3d";
 import { PLOT_COLORS } from "./function_plot";
 import { evalPoly, numericRoots } from "./polynomial_roots";
+import { readoutBand } from "./kit";
 import { AXIS_COLOR, GRID_COLOR, Plot2D, Rect, canvasRect, equalRanges } from "./plot2d";
-import { Widget, addChoices, fixed, mathLabel, showCalc, showReadout, texHTML } from "./widget";
+import { Widget, addChoices, addControlGroup, controlsAbove, fixed, mathLabel, showReadout, texHTML } from "./widget";
 
 type C = [number, number];
 export interface TransferFunction { num: number[]; den: number[]; tex: string }
@@ -104,8 +108,47 @@ export function positiveReal(g: TransferFunction): PositiveReal {
 const CURVE = PLOT_COLORS[0], LEFT = OKABE_ITO.vermillion, LIMIT = "#7a8088";
 const YES = OKABE_ITO.bluishGreen, NO = OKABE_ITO.vermillion;
 const RHP = "rgba(0, 158, 115, 0.1)";
-type Check = "strictly-proper" | "biproper" | "proper" | "positive-real";
+export type Check = "strictly-proper" | "biproper" | "proper" | "positive-real";
 const CHECKS: Check[] = ["strictly-proper", "biproper", "proper", "positive-real"];
+
+/**
+ * The calculations in the box, as lines of TeX: the degrees of b and a and the limit of G(s) as s → ∞ (or, with `slope`,
+ * the relative degree r and the slope −20r of the high-frequency asymptote).
+ */
+export function properCalcLines(g: TransferFunction, slope: boolean): string[] {
+  const m = g.num.length - 1, n = g.den.length - 1, r = n - m;
+  if (slope) {
+    const asym = highFrequencyAsymptote(g);
+    return [
+      `r = \\deg(a) - \\deg(b) = ${n} - ${m} = ${r}`,
+      `\\text{slope} = -20 r = ${asym.slope} \\text{ dB per decade}`,
+    ];
+  }
+  const lead = g.num[0] / g.den[0];
+  const limit = r > 0 ? "0" : r < 0 ? "\\infty" : Number.isInteger(lead) ? String(lead) : fixed(lead, 2);
+  return [
+    `\\deg(b) = ${m}, \\quad \\deg(a) = ${n}`,
+    `\\displaystyle \\lim_{s \\to \\infty} ${r < 0 ? "\\abs{G(s)}" : "G(s)"} = ${limit}`,
+  ];
+}
+
+/**
+ * The verdict on one property: whether G has it, and the reason, in words with math between dollar signs (such as
+ * "Proper: $\deg(b) \leq \deg(a)$").
+ */
+export function checkVerdict(g: TransferFunction, check: Check): { ok: boolean; text: string } {
+  const r = relativeDegree(g);
+  if (check === "strictly-proper") return { ok: r > 0, text: `${r > 0 ? "Strictly proper" : "Not strictly proper"}: $\\deg(b) ${r > 0 ? "<" : "\\geq"} \\deg(a)$` };
+  if (check === "biproper") return { ok: r === 0, text: `${r === 0 ? "Biproper" : "Not biproper"}: $\\deg(b) ${r === 0 ? "=" : "\\neq"} \\deg(a)$` };
+  if (check === "proper") return { ok: r >= 0, text: `${r >= 0 ? "Proper" : "Not proper"}: $\\deg(b) ${r >= 0 ? "\\leq" : ">"} \\deg(a)$` };
+  const pr = positiveReal(g);
+  if (pr.ok) return { ok: true, text: "Positive real: no poles with $\\operatorname{Re}(s) > 0$, and $\\operatorname{Re} G(i\\omega) \\geq 0$" };
+  const why = pr.reason === "improper" ? "it is not proper"
+    : pr.reason === "pole" ? `it has a pole at $s = ${fixed(pr.at, 0).replace("−", "-")}$, in the right half-plane`
+    : pr.reason === "residue" ? "a pole on the imaginary axis is repeated or has a residue that isn't positive"
+    : `$\\operatorname{Re} G(i \\omega) < 0$ for some $\\omega$, such as $\\omega = ${fixed(pr.at, 2).replace("−", "-")}$`;
+  return { ok: false, text: `Not positive real: ${why}` };
+}
 
 export const transferProperness: Widget = env => {
   const p = env.params;
@@ -115,9 +158,28 @@ export const transferProperness: Widget = env => {
   const slope = p.slope === true && !nyquist;
   let key = keys[0] ?? "1/(s+1)";
   if (!env.canvas.style.aspectRatio) env.canvas.style.aspectRatio = nyquist ? "1 / 1" : "4 / 3";
-  // The buttons go in the panel beside the canvas, so that the verdicts (the readout) go there too, under them.
-  if (keys.length > 1) env.controls.append(addChoices(env, "Transfer function:", keys.map(k => [k, mathLabel(`G(s) = ${SYSTEMS[k].tex}`)] as [string, string]), key, v => { key = v; }));
+  // The choice of system goes above the plot, since it decides everything below it: buttons on a line of their own under
+  // the heading "System", at full size, with each transfer function in display style.
+  if (keys.length > 1) {
+    controlsAbove(env);
+    const group = addControlGroup(env, "System");
+    const choices = addChoices(env, "", keys.map(k => [k, mathLabel(`\\displaystyle G(s) = ${SYSTEMS[k].tex}`)] as [string, string]), key, v => { key = v; });
+    choices.classList.add("dict-figure__choices--full-size");
+    choices.querySelector(".dict-figure__choices-label")?.remove();
+    group.append(choices);
+  }
   const T = (tex: string) => texHTML(env, tex);
+  const mark = (ok: boolean) => `<span style="color: ${ok ? YES : NO}; font-weight: bold">${ok ? "✓" : "✗"}</span>`;
+  // Words with math between dollar signs, as HTML: the math typeset by MathJax.
+  const words = (text: string) => text.split("$").map((part, i) => (i % 2 === 1 ? T(part) : part)).join("");
+  // The box below the plot: the calculations, and then the conclusion (a verdict for each property).
+  const boxes = new Map<string, string>();
+  const boxHTML = (k: string) => {
+    const g = SYSTEMS[k];
+    const calc = properCalcLines(g, slope).map(line => `<div>${T(line)}</div>`);
+    const verdicts = checks.map(c => checkVerdict(g, c)).map(v => `<div>${mark(v.ok)} ${words(v.text)}</div>`);
+    return calc.join("") + verdicts.join("");
+  };
 
   return () => {
     const s = env.scene, g = SYSTEMS[key];
@@ -125,33 +187,18 @@ export const transferProperness: Widget = env => {
     const lead = g.num[0] / g.den[0];
     const limit = r > 0 ? "0" : r < 0 ? "\\infty" : Number.isInteger(lead) ? String(lead) : fixed(lead, 2);
     const asym = highFrequencyAsymptote(g);
-    const slopeTex = `${asym.slope} \\text{ dB per decade}`;
-    showCalc(env, slope ? [
-      `G(s) = ${g.tex}`,
-      `r = \\deg(a) - \\deg(b) = ${n} - ${m} = ${r}`,
-      `\\text{slope} = -20 r = ${slopeTex}`,
-    ] : [
-      `G(s) = ${g.tex}`,
-      `\\deg(a) - \\deg(b) = ${n} - ${m} = ${r}`,
-      `\\lim_{s \\to \\infty} ${r < 0 ? "\\abs{G(s)}" : "G(s)"} = ${limit}`,
-    ], "top-left");
-    const mark = (ok: boolean) => `<span style="color: ${ok ? YES : NO}; font-weight: bold">${ok ? "✓" : "✗"}</span>`;
-    const lines = checks.map(c => {
-      if (c === "strictly-proper") return `${mark(r > 0)} ${r > 0 ? "Strictly proper" : "Not strictly proper"}: ${T(`\\deg(b) ${r > 0 ? "<" : "\\geq"} \\deg(a)`)}`;
-      if (c === "biproper") return `${mark(r === 0)} ${r === 0 ? "Biproper" : "Not biproper"}: ${T(`\\deg(b) ${r === 0 ? "=" : "\\neq"} \\deg(a)`)}`;
-      if (c === "proper") return `${mark(r >= 0)} ${r >= 0 ? "Proper" : "Not proper"}: ${T(`\\deg(b) ${r >= 0 ? "\\leq" : ">"} \\deg(a)`)}`;
-      const pr = positiveReal(g);
-      if (pr.ok) return `${mark(true)} Positive real: no poles with <span class="dict-figure__nowrap">${T("\\operatorname{Re}(s) > 0")},</span> and ${T("\\operatorname{Re} G(i\\omega) \\geq 0")}`;
-      const why = pr.reason === "improper" ? "it is not proper"
-        : pr.reason === "pole" ? `it has a pole at ${T(`s = ${fixed(pr.at, 0)}`)}, in the right half-plane`
-        : pr.reason === "residue" ? "a pole on the imaginary axis is repeated or has a residue that isn't positive"
-        : `${T(`\\operatorname{Re} G(i \\omega) < 0`)} for some ${T("\\omega")}, such as ${T(`\\omega = ${fixed(pr.at, 2).replace("−", "-")}`)}`;
-      return `${mark(false)} Not positive real: ${why}`;
-    });
-    showReadout(env, lines.map(l => `<div>${l}</div>`).join(""), "bottom-right");
+    // The HTML of each system's box, worked out once (positiveReal samples many frequencies), and again once MathJax is ready.
+    const htmlOf = (k: string) => {
+      const cacheKey = `${k} ${mathHTMLReady()}`;
+      if (!boxes.has(cacheKey)) boxes.set(cacheKey, boxHTML(k));
+      return boxes.get(cacheKey)!;
+    };
+    showReadout(env, htmlOf(key), "bottom-left", { onCanvas: true, calc: true });
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
-    const whole = canvasRect(s, 4, env.calc);
+    // The plot keeps clear of the box at the bottom, at the height of the tallest box over all the systems.
+    const whole = canvasRect(s, 4);
+    whole.h -= readoutBand(env, keys.map(htmlOf));
     if (!nyquist) {
       // ── The magnitude, against log₁₀ ω ──
       const tickFont = `${s.px(11)}px system-ui, sans-serif`;

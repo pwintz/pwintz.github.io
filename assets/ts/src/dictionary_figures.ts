@@ -122,6 +122,11 @@ import { lineSegment } from "./figures/line_segment";
 import { triangleInequality } from "./figures/triangle_inequality";
 import { secantTangent } from "./figures/secant_tangent";
 import { normalSample } from "./figures/normal_sample";
+import { nyquistCriterion } from "./figures/nyquist_criterion";
+import { randomSample } from "./figures/random_sample";
+import { rationalPairs } from "./figures/rational_pairs";
+import { electricCurrent } from "./figures/electric_current";
+import { circuitVoltage } from "./figures/circuit_voltage";
 import { samplePaths } from "./figures/sample_paths";
 import { linearProgram } from "./figures/linear_program";
 import { convexCombination } from "./figures/convex_combination";
@@ -233,6 +238,11 @@ const WIDGETS: Record<string, Widget> = {
   "logistic-regression": logisticRegression,
   "poisson-arrivals": poissonArrivals,
   "poisson-process": poissonProcess,
+  "nyquist-criterion": nyquistCriterion,
+  "random-sample": randomSample,
+  "rational-pairs": rationalPairs,
+  "electric-current": electricCurrent,
+  "circuit-voltage": circuitVoltage,
 };
 
 /** Fills the math labels of a figure's controls (mathLabel in ./figures/widget.ts) once MathJax can typeset them. */

@@ -7,7 +7,7 @@ levels:
   undergraduate:
     text: |-
       Consider a [feedback](/dictionary/definitions/feedback) loop around a plant.
-      A _compensator_ is a dynamic system that is added to the loop, usually in series with the plant, and whose [transfer function](/dictionary/definitions/transfer-function) is chosen to change the [closed loop](/dictionary/definitions/closed-loop)'s [stability](/dictionary/definitions/asymptotically-stable), its transient response, or its [steady-state error](/dictionary/definitions/steady-state-error).
+      A _compensator_ is a dynamic system that is added to the loop, usually in [series](/dictionary/definitions/series-connection) with the plant, and whose [transfer function](/dictionary/definitions/transfer-function) is chosen to change the [closed loop](/dictionary/definitions/closed-loop)'s [stability](/dictionary/definitions/asymptotically-stable), its transient response, or its [steady-state error](/dictionary/definitions/steady-state-error).
     figure:
       widget: diagram
       aspect: 5 / 2

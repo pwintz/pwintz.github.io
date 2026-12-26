@@ -22,11 +22,11 @@ properties:
 ---
 ### Linear differential equations
 
-The _characteristic equation_ of the linear [differential equation](/dictionary/definitions/differential-equation)
+The _characteristic equation_ of the [linear differential equation](/dictionary/definitions/linear-ordinary-differential-equation)
 
 $$a_n y^{(n)} + \dots + a_1 y^{\prime} + a_0 y = 0$$
 
-with constant coefficients is $a_n r^n + \dots + a_1 r + a_0 = 0$.
+with [constant](/dictionary/definitions/constant-function) coefficients is $a_n r^n + \dots + a_1 r + a_0 = 0$.
 Substituting $y = e^{r t}$ into the differential equation gives $e^{r t}$ times the left-hand side of the characteristic equation, so $e^{r t}$ is a solution exactly when $r$ solves the characteristic equation.
 Writing the differential equation as a first-order system $\dot{\vect{x}} = A \vect{x}$ in the companion form gives a matrix $A$ with the same characteristic equation, up to a factor $a_n$.
 

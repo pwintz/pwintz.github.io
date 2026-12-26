@@ -1,5 +1,4 @@
 ---
-published: false
 title: State-Space Realization
 term: realization
 applies_to: transfer functions
@@ -23,4 +22,5 @@ properties:
   - |-
     A realization with the fewest states is called a [minimal realization](/dictionary/definitions/minimal-realization).
 ---
+<!-- TODO: Create and link the statistics meaning of "realization" -->
 "Realization" also has an unrelated meaning in [probability](/dictionary/definitions/probability): a realization of a [random variable](/dictionary/definitions/random-variable) is one of its observed values.

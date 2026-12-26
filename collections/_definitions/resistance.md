@@ -6,7 +6,7 @@ synonyms: ['$R$']
 levels:
   high-school:
     text: |-
-      Consider a component of an electric circuit, such as a wire or a resistor, with a constant voltage $V$ across the component and a constant current $I$ through the component.
+      Consider a component of an electric circuit, such as a wire or a resistor, with a constant [voltage](/dictionary/definitions/voltage) $V$ across the component and a constant [current](/dictionary/definitions/electric-current) $I$ through the component.
       The _resistance_ of the component is the ratio of the voltage to the current:
 
       $$R = \frac{V}{I}.$$

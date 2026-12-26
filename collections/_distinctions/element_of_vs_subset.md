@@ -1,5 +1,4 @@
 ---
-published: false
 title: Element of vs. Subset
 kind: siblings
 areas: [sets]

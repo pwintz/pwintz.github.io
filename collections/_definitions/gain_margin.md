@@ -16,6 +16,9 @@ properties:
   - |-
     If the phase of $L$ does not reach $-180^{\circ}$ at any frequency, then the gain margin is infinite.
   - |-
+    (The [Bode stability criterion](/dictionary/definitions/bode-stability-criterion).)
+    If the open loop has no poles in the closed right half-plane and a single phase crossover, then the closed loop is stable if and only if the gain margin is greater than $1$.
+  - |-
     The formula assumes a single phase crossover and a stable [open loop](/dictionary/definitions/open-loop).
     In general, the margins should be read from the [Nyquist](/dictionary/definitions/nyquist-criterion) plot.
 ---

@@ -50,7 +50,7 @@ $$\det\bigl(s I - (A - B K)\bigr) = 0.$$
 
 ### Linear Differential Equations
 
-The linear [differential equation](/dictionary/definitions/differential-equation) $y^{(n)} + a_1 y^{(n - 1)} + \cdots + a_{n - 1} y^{\prime} + a_n y = 0$ has the characteristic polynomial
+The [linear differential equation](/dictionary/definitions/linear-ordinary-differential-equation) $y^{(n)} + a_1 y^{(n - 1)} + \cdots + a_{n - 1} y^{\prime} + a_n y = 0$ has the characteristic polynomial
 
 $$s^n + a_1 s^{n - 1} + \cdots + a_{n - 1} s + a_n,$$
 

@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'Steering a car to stay in the center of its lane on a winding road'
 level: elementary
 is: [tracking]

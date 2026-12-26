@@ -1,5 +1,4 @@
 ---
-published: false
 title: Element Of
 term: element of
 applies_to: an object and a set

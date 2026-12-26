@@ -1,5 +1,4 @@
 ---
-published: false
 title: Interception vs. Rendezvous
 kind: hierarchy
 areas: [control]

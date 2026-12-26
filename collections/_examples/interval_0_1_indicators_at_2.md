@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'The indicator functions of the interval $[0, 1]$, as a subset of $\reals$, at the point $x = 2$'
 level: undergraduate
 values:

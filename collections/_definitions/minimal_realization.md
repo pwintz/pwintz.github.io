@@ -1,5 +1,4 @@
 ---
-published: false
 title: Minimal Realization
 term: minimal realization
 applies_to: transfer functions

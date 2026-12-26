@@ -10,6 +10,12 @@ levels:
       The transfer function $G$ is called _strictly proper_ if the [degree](/dictionary/definitions/degree-of-polynomial) of the numerator is less than the degree of the denominator:
 
       $$\deg(b) < \deg(a).$$
+    figure:
+      widget: transfer-properness
+      params:
+        systems: ["1/(s+1)", "1/(s+1)^2", "(s+2)/(s+1)", "s+1"]
+        checks: [strictly-proper]
+      alt: "The magnitude of G(iω) in decibels against the frequency ω, for four transfer functions that can be chosen: 1/(s + 1) and 1/(s + 1)², whose magnitudes fall toward 0; (s + 2)/(s + 1), whose magnitude levels off at 1; and s + 1, whose magnitude grows without bound. A box gives the degrees of the numerator and the denominator, the limit of G(s) as s goes to infinity, and whether G is strictly proper: the first two are strictly proper, and the last two are not."
 properties:
   - |-
     A rational [transfer function](/dictionary/definitions/transfer-function) $G$ is strictly proper if and only if

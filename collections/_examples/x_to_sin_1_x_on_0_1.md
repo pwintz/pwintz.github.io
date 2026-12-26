@@ -14,7 +14,8 @@ figure:
 is: [
   continuous,
   continuously_differentiable,
-  locally_Lipschitz_continuous
+  locally_Lipschitz_continuous,
+  locally_absolutely_continuous
 ]
 is_not: [
   uniformly_continuous,
@@ -45,6 +46,8 @@ why:
     $x \mapsto \sin(1/x)$ on $(0, 1]$ is locally Lipschitz continuous, because each point $x_0 \in (0, 1]$ has a neighborhood $[x_0 / 2, 1]$ on which the derivative $-\cos(1/x) / x^2$ is bounded by $4 / x_0^2$.
   absolutely_continuous: >-
     $x \mapsto \sin(1/x)$ on $(0, 1]$ is not absolutely continuous, because every absolutely continuous function is uniformly continuous, but $x \mapsto \sin(1/x)$ on $(0, 1]$ is not uniformly continuous.
+  locally_absolutely_continuous: >-
+    $x \mapsto \sin(1/x)$ on $(0, 1]$ is locally absolutely continuous, because each closed bounded interval $[a, b] \subset (0, 1]$ has $a > 0$, and on $[a, b]$ the derivative $-\cos(1/x) / x^2$ is bounded by $1 / a^2$, so the function is Lipschitz continuous, and hence absolutely continuous, on $[a, b]$.
 lean_file: Examples/SinOneOverXOn_0_1
 lean:
   continuous:

@@ -3,7 +3,7 @@ published: false
 title: 'An RC circuit with the output voltage across the capacitor'
 level: undergraduate
 detail: >-
-  An input voltage $v_{\text{in}}$ drives a resistor with resistance $R$ in series with a capacitor with capacitance $C$, and the output $v_{\text{out}}$ is the voltage across the capacitor.
+  An input [voltage](/dictionary/definitions/voltage) $v_{\text{in}}$ drives a resistor with resistance $R$ in series with a capacitor with capacitance $C$, and the output $v_{\text{out}}$ is the voltage across the capacitor.
 is: [low_pass_filter]
 is_not: [high_pass_filter]
 why:

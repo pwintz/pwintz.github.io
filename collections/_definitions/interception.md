@@ -1,5 +1,4 @@
 ---
-published: false
 title: Interception
 term: interception
 applies_to: control problems

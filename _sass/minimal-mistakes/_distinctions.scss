@@ -182,6 +182,14 @@ $figure-ink: #2f3542;
       color: #fff;
       font-weight: bold;
     }
+
+    // A choice that doesn't fit the other choices (such as an N that the chosen P rules out, nyquist_criterion.ts).
+    &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+
+      &:hover { background: transparent; }
+    }
   }
 
   // A figure's button keeps its own colors when it is pressed: the site's focus ring (button:focus in _base.scss), which
@@ -517,6 +525,17 @@ $figure-ink: #2f3542;
       .dict-figure__group-heading { min-width: 4.5em; align-self: center; }
       // A row of buttons (addChoices) in a group goes on a line of its own, below the heading.
       .dict-figure__group > .dict-figure__choices { flex-basis: 100%; margin: 0; }
+      // A button in a group (such as "New sample" after the slider for the sample's size) goes beside the controls before it.
+      .dict-figure__group > .dict-figure__button { width: auto; }
+      // A button with a live count beside it, such as "Trace the curve" and the turns so far (nyquist_criterion.ts).
+      .dict-figure__trace {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4em 0.9em;
+        flex-basis: 100%;
+        .dict-figure__button { width: auto; margin: 0; }
+      }
     }
   }
 

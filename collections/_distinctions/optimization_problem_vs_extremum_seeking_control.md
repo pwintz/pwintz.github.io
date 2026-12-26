@@ -15,7 +15,7 @@ examples:
   - example: training_a_neural_network_by_gradient_descent
   - example: maximum_power_point_tracking_of_a_solar_panel_by_perturb_and_observe
     why: >-
-      Maximum power point tracking of a solar panel by perturb and observe both poses an optimization problem (maximize the power over the voltage) and solves it by extremum seeking control, because the dependence of the power on the voltage is unknown and changes with the sunlight.
+      Maximum power point tracking of a solar panel by perturb and observe both poses an optimization problem (maximize the power over the [voltage](/dictionary/definitions/voltage)) and solves it by extremum seeking control, because the dependence of the power on the voltage is unknown and changes with the sunlight.
   - example: cruise_control_holding_100_km_h_on_hilly_roads
 see_also:
   - extremum_vs_optimum

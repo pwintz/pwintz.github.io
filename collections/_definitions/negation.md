@@ -1,5 +1,4 @@
 ---
-published: false
 title: Negation
 term: negation
 applies_to: statements and formulas

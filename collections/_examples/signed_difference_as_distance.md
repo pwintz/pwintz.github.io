@@ -1,5 +1,4 @@
 ---
-published: false
 title: '$d(x, y) = x - y$ on $\reals$'
 level: high-school
 is_not: [metric]

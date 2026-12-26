@@ -1,5 +1,4 @@
 ---
-published: false
 title: Converse (of a Conditional Statement)
 term: converse
 applies_to: conditional statements

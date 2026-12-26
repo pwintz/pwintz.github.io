@@ -1,5 +1,4 @@
 ---
-published: false
 title: Inverse (of a Conditional Statement)
 term: inverse
 applies_to: conditional statements

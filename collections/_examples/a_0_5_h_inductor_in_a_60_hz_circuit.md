@@ -14,5 +14,5 @@ why:
 
     $$X = 2 \pi f L = 2 \pi \cdot 60 \cdot 0.5 \approx 188.5 \text{ Ω}.$$
   impedance: >-
-    The impedance of a $0.5$ H inductor at $60$ Hz is $Z = i \omega L \approx 188.5 i$ Ω, which is purely imaginary, so the voltage leads the current by a quarter cycle.
+    The impedance of a $0.5$ H inductor at $60$ Hz is $Z = i \omega L \approx 188.5 i$ Ω, which is purely imaginary, so the [voltage](/dictionary/definitions/voltage) leads the [current](/dictionary/definitions/electric-current) by a quarter cycle.
 ---

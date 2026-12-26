@@ -8,7 +8,7 @@ levels:
   high-school:
     text: |-
       Consider an inductor with inductance $L$ or a capacitor with capacitance $C$ in a circuit with an alternating current of [frequency](/dictionary/definitions/frequency-oscillation) $f$.
-      The _reactance_ of the component is the ratio of the [amplitude](/dictionary/definitions/amplitude) of the voltage across the component to the amplitude of the current through the component, with a positive sign for an inductor and a negative sign for a capacitor:
+      The _reactance_ of the component is the ratio of the [amplitude](/dictionary/definitions/amplitude) of the [voltage](/dictionary/definitions/voltage) across the component to the amplitude of the [current](/dictionary/definitions/electric-current) through the component, with a positive sign for an inductor and a negative sign for a capacitor:
 
       $$X_L = 2 \pi f L \quad \text{and} \quad X_C = -\frac{1}{2 \pi f C}.$$
 

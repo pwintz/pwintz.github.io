@@ -17,4 +17,4 @@ levels:
 
       for the complex numbers $s$ where the [integral](/dictionary/definitions/improper-integral) converges (its region of convergence).
 ---
-Laplace transforms are useful because they turn linear [differential equations](/dictionary/definitions/differential-equation) into [algebraic equations](/dictionary/definitions/polynomial-equation).
+Laplace transforms are useful because they turn [linear differential equations](/dictionary/definitions/linear-ordinary-differential-equation) into [algebraic equations](/dictionary/definitions/polynomial-equation).

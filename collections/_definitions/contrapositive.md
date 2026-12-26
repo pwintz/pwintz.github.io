@@ -1,5 +1,4 @@
 ---
-published: false
 title: Contrapositive
 term: contrapositive
 applies_to: conditional statements

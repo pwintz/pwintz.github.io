@@ -116,10 +116,12 @@ float diskBrightness(float r) {
   return 0.2 + 0.8 * emission(max(uInner, r)) / uPeak;
 }
 
-// One row of the grid at physical angle a: its material angle is a plus the row's offset.
+// One row of the grid at physical angle a: its material angle is a plus the row's offset, and its
+// stored heat and density change are multiplied by the row's factors (DiskField.heatScale, densScale).
 vec2 fieldRow(float row, float a) {
-  float y = (a + texelFetch(uOffsets, ivec2(int(row), 0), 0).r) / (TAU / uGridN.y);
-  return textureLod(uField, vec2((y + 0.5) / uGridN.y, (row + 0.5) / uGridN.x), 0.0).rg;
+  vec4 o = texelFetch(uOffsets, ivec2(int(row), 0), 0);
+  float y = (a + o.r) / (TAU / uGridN.y);
+  return textureLod(uField, vec2((y + 0.5) / uGridN.y, (row + 0.5) / uGridN.x), 0.0).rg * o.gb;
 }
 
 // DiskField.sample: the heat and density change at radius r and angle a.
@@ -277,10 +279,14 @@ export class DiskRenderer {
     return tex;
   }
 
-  /** Sends a disk's grid: its rows are radii, and its columns, which wrap around, material angles. */
+  /**
+   * Sends a disk's grid: its rows are radii, and its columns, which wrap around, material angles.
+   * Only the rows that changed since it was last sent are sent again, in runs of neighboring rows.
+   */
   private sendField(field: DiskField): WebGLTexture {
     const gl = this.gl;
     let entry = this.fields.get(field);
+    const fresh = !entry;
     if (!entry) {
       const tex = this.texture(gl.LINEAR, gl.REPEAT);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, field.nphi, field.nr, 0, gl.RG, gl.HALF_FLOAT, null);
@@ -288,12 +294,23 @@ export class DiskRenderer {
       this.fields.set(field, entry);
     }
     const out = entry.scratch;
-    for (let n = 0; n < field.nr * field.nphi; n++) {
-      out[2 * n] = field.heat[n];
-      out[2 * n + 1] = field.dens[n];
-    }
+    const w = field.nphi;
     gl.bindTexture(gl.TEXTURE_2D, entry.tex);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, field.nphi, field.nr, gl.RG, gl.FLOAT, out);
+    let i = 0;
+    while (i < field.nr) {
+      if (!fresh && !field.dirty[i]) {
+        i++;
+        continue;
+      }
+      const i0 = i;
+      while (i < field.nr && (fresh || field.dirty[i])) i++;
+      for (let n = i0 * w; n < i * w; n++) {
+        out[2 * n] = field.heat[n];
+        out[2 * n + 1] = field.dens[n];
+      }
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, i0, w, i - i0, gl.RG, gl.FLOAT, out.subarray(2 * i0 * w, 2 * i * w));
+    }
+    field.clearDirty();
     return entry.tex;
   }
 
@@ -331,11 +348,16 @@ export class DiskRenderer {
     }
     const dpr = pw / f.width;
     const fieldTex = this.sendField(field);
+    // Each row's offset and its factors for the stored heat and density change.
     let offs = this.offsetsScratch[field.nr];
-    if (!offs) offs = this.offsetsScratch[field.nr] = new Float32Array(field.nr);
-    for (let i = 0; i < field.nr; i++) offs[i] = offsets[i];
+    if (!offs) offs = this.offsetsScratch[field.nr] = new Float32Array(4 * field.nr);
+    for (let i = 0; i < field.nr; i++) {
+      offs[4 * i] = offsets[i];
+      offs[4 * i + 1] = field.heatScale[i];
+      offs[4 * i + 2] = field.densScale[i];
+    }
     gl.bindTexture(gl.TEXTURE_2D, this.offsetsTex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, field.nr, 1, 0, gl.RED, gl.FLOAT, offs);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, field.nr, 1, 0, gl.RGBA, gl.FLOAT, offs);
     gl.viewport(0, 0, pw, ph);
     // Only the disk's box is drawn. WebGL counts rows from the bottom.
     const bx0 = Math.max(0, Math.floor(f.x0 * dpr));

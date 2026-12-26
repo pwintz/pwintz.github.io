@@ -7,7 +7,7 @@ levels:
   graduate:
     context: "the framework of Goebel, Sanfelice, and Teel"
     text: |-
-      A _hybrid arc_ is a function $\phi \colon E \to \reals^n$, defined on a [hybrid time domain](/dictionary/definitions/hybrid-time-domain) $E$, such that, for every $j$, the function $t \mapsto \phi(t, j)$ is locally [absolutely continuous](/dictionary/definitions/absolutely-continuous) on the interval
+      A _hybrid arc_ is a function $\phi \colon E \to \reals^n$, defined on a [hybrid time domain](/dictionary/definitions/hybrid-time-domain) $E$, such that, for every $j$, the function $t \mapsto \phi(t, j)$ is [locally absolutely continuous](/dictionary/definitions/locally-absolutely-continuous) on the interval
 
       $$I^j = \setdef{t \suchthat (t, j) \in E}.$$
 

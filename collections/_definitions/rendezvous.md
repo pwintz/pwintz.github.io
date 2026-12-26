@@ -1,5 +1,4 @@
 ---
-published: false
 title: Rendezvous
 term: rendezvous
 applies_to: control problems
@@ -7,6 +6,7 @@ levels:
   high-school:
     text: |-
       _Rendezvous_ is a control problem of steering a vehicle to meet a moving target, arriving at the same place as the target with the same velocity as the target at some time.
+  # TODO: Add a figure, similar to the interception figure.
   undergraduate:
     context: control of vehicles
     text: |-

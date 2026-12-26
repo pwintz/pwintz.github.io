@@ -11,6 +11,12 @@ levels:
       The transfer function $G$ is called _biproper_ if the [degree](/dictionary/definitions/degree-of-polynomial) of the numerator is equal to the degree of the denominator:
 
       $$\deg(b) = \deg(a).$$
+    figure:
+      widget: transfer-properness
+      params:
+        systems: ["(s+2)/(s+1)", "s/(s+1)", "1/(s+1)", "s+1"]
+        checks: [biproper]
+      alt: "The magnitude of G(iω) in decibels against the frequency ω, for four transfer functions that can be chosen: (s + 2)/(s + 1), whose magnitude falls from 2 and levels off at 1; s/(s + 1), whose magnitude rises from 0 and levels off at 1; 1/(s + 1), whose magnitude falls toward 0; and s + 1, whose magnitude grows without bound. A box gives the degrees of the numerator and the denominator, the limit of G(s) as s goes to infinity, and whether G is biproper: the first two are biproper, and the last two are not."
 properties:
   - |-
     A rational [transfer function](/dictionary/definitions/transfer-function) $G$ is biproper if and only if both $G$ and $1/G$ are [proper](/dictionary/definitions/proper-transfer-function).

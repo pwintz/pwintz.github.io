@@ -36,7 +36,7 @@ properties:
 ---
 ### Supply rate and dissipation
 
-The quantity $\vect{u}\trans \vect{y}$ is the _supply rate_, which is the instantaneous power supplied through the input in a physical system, such as voltage times current in a circuit or force times velocity in a mechanical system.
+The quantity $\vect{u}\trans \vect{y}$ is the _supply rate_, which is the instantaneous power supplied through the input in a physical system, such as [voltage](/dictionary/definitions/voltage) times [current](/dictionary/definitions/electric-current) in a circuit or force times velocity in a mechanical system.
 The derivative $\dot{V}$ is the _storage rate_.
 Integrating the inequality $\vect{u}\trans \vect{y} \geq \dot{V}$ from $0$ to $t$ gives the _dissipativity inequality_
 

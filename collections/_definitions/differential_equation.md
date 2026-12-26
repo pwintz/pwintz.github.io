@@ -19,7 +19,7 @@ properties:
   - |-
     A _partial differential equation_ relates an unknown function of two or more variables to the [partial derivatives](/dictionary/definitions/partial-derivative) of the function.
   - |-
-    An ordinary differential equation of order $n$ is _linear_ if the equation has the form
+    An ordinary differential equation of order $n$ is [linear](/dictionary/definitions/linear-ordinary-differential-equation) if the equation has the form
 
     $$a_n(t) y^{(n)}(t) + \cdots + a_1(t) y^{\prime}(t) + a_0(t) y(t) = g(t).$$
   - |-

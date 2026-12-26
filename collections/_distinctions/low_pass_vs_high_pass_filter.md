@@ -24,7 +24,7 @@ examples:
   - example: an_rc_circuit_with_the_output_across_the_capacitor
   - example: an_rc_circuit_with_the_output_across_the_resistor
     why: >-
-      The same RC circuit is a low-pass filter when the output is the voltage across the capacitor and a high-pass filter when the output is the voltage across the resistor, because the two voltages add up to the input voltage.
+      The same RC circuit is a low-pass filter when the output is the [voltage](/dictionary/definitions/voltage) across the capacitor and a high-pass filter when the output is the voltage across the resistor, because the two voltages add up to the input voltage.
   - example: a_7_day_moving_average_of_daily_temperatures
   - example: removing_slow_baseline_drift_from_an_ecg
 see_also:

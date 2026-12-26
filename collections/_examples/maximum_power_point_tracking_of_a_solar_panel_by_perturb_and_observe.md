@@ -3,7 +3,7 @@ published: false
 title: 'Maximum power point tracking of a solar panel by perturb and observe'
 level: undergraduate
 detail: >-
-  A controller repeatedly nudges the voltage at which a solar panel is operated up or down, measures the power that the panel then delivers, and keeps nudging in the direction that increased the power.
+  A controller repeatedly nudges the [voltage](/dictionary/definitions/voltage) at which a solar panel is operated up or down, measures the power that the panel then delivers, and keeps nudging in the direction that increased the power.
 is: [
   optimization_problem,
   extremum_seeking_control
