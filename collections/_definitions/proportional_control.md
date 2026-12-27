@@ -17,7 +17,7 @@ levels:
       $$u(t) = k_p e(t).$$
 
       The constant $k_p$ is called the _proportional gain_.
-  # TODO: Add a graduate version that has n-dimensional vector space.
+  # TODO (Claude): Add a graduate version that has n-dimensional vector space.
 properties:
   - |-
     Proportional control is [static feedback](/dictionary/definitions/static-feedback).
@@ -25,8 +25,8 @@ properties:
     A larger proportional gain $k_p$ makes the [steady-state error](/dictionary/definitions/steady-state-error) smaller.
 
   # TODO: This seems like it is imprecise. Do you mean that there is *only* one pole at s = 0?
-  - |-
-    If the plant's [transfer function](/dictionary/definitions/transfer-function) has a [pole](/dictionary/definitions/pole) at $s = 0$ (an integrator), then proportional control can hold the output at a constant reference with zero [steady-state error](/dictionary/definitions/steady-state-error).
+  # - |-
+  #   If the plant's [transfer function](/dictionary/definitions/transfer-function) has a [pole](/dictionary/definitions/pole) at $s = 0$ (an integrator), then proportional control can hold the output at a constant reference with zero [steady-state error](/dictionary/definitions/steady-state-error).
 ---
 
 Proportional control is [static feedback](/dictionary/definitions/static-feedback) because the input depends only on the current error.

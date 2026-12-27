@@ -39,7 +39,7 @@ examples:
       First countability limits the number of neighborhoods needed at each point, not the number of points.
 see_also:
   - finite_vs_countable_vs_uncountable
-  - types_of_topological_spaces
+  - types_of_separation_axioms
 ---
 ## Notes
 

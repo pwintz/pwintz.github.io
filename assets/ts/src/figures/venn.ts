@@ -8,10 +8,11 @@
 // numbers that the reader drags, each a dot with its label: the box lists the numbers in A, in B, and in the result (in
 // place of the definition), and the numbers in the result are blue. For the intersection, the numbers in both sets are
 // blue in the lists of A and B too; for the difference, they are dark red there (the difference removes them from A). The reader can drag the disks over the numbers, too. For a relation
-// (subset, disjoint), the verdict says whether A and B have it, and the elements that break it are shaded in
-// vermillion: the part of A outside B (subset) or the part in both sets (disjoint). The reader drags the disks.
+// (subset, disjoint), the verdict says whether A and B have it, and the elements that break it are shaded: the part of A
+// outside B in vermillion (subset), or the part in both sets in dark red, with A and B in gray (disjoint).
+// The reader drags the disks. For `disjoint`, the rectangle X isn't drawn.
 // The verdict, the definition, the key, and the buttons for choosing what to show go in a panel on the right (below
-// the canvas on a narrow screen).
+// the canvas on a narrow screen, or if the figure shows only `disjoint`: then the verdict is as wide as the figure).
 //
 // Params (all optional):
 //   show:   what to show: "complement", "union", "intersection", "difference" (A \ B), "symmetric-difference",
@@ -22,18 +23,19 @@
 //   names:  the names of the sets, as TeX: { x: "X", a: "A", b: "B" } (each optional).
 //   point:  the point x at the start, as [x, y], or false for no point (default: a point in A outside B, unless there
 //           are `numbers`).
-//   numbers: a list of numbers (shown for an operation, in place of x), each a number, placed spread out over the
+//   numbers: a list of numbers (shown for an operation, in place of x, and for `disjoint`), each a number, placed spread out over the
 //           regions (in A only, in both, in B only, in neither, in turn), or [number, x, y] to place it.
 //   sets:   in place of `numbers`, the sets { a: [1, 2, 3], b: [2, 3, 4], others: [5] } (others: in neither), of numbers
 //           or words (such as { a: [apple, orange], b: [orange, banana] }), each element placed in its region, such as for an example of two given sets. The disks must have room for
 //           each region used (such as disks apart, through `a` and `b`, for disjoint sets).
-//           The elements are shown for `subset` and `disjoint` too (but `numbers` are shown only for an operation).
+//           The elements are shown for `subset` and `disjoint` too (but `numbers` are not shown for `subset`). For
+//           `disjoint`, the elements in the disks decide the verdict, and a box lists A, B, and A ∩ B before it.
 //   drag:   false for a figure that the reader can't change (the buttons for `show` still work).
 
 import { enableDrag } from "../common/drag_points";
 import { DARK_RED, OKABE_ITO } from "../common/scene3d";
 import { Pt } from "./geometry";
-import { pointGap, Widget, addChoices, mathLabel, pointAnchors, showCalc, showKey, showReadout, texColor, texHTML } from "./widget";
+import { pointGap, Widget, addChoices, mathLabel, pointAnchors, showCalc, showInstructionBox, showKey, showReadout, texColor, texHTML } from "./widget";
 
 // ⋘──────── The sets ────────⋙
 
@@ -196,6 +198,14 @@ const BAD = OKABE_ITO.vermillion;
 const GOOD = OKABE_ITO.bluishGreen;
 const FILL = "rgba(0, 114, 178, 0.25)";
 const BAD_FILL = "rgba(213, 94, 0, 0.35)";
+// For whether A and B are disjoint: both sets in gray, so that the part in both, in dark red, stands out.
+const SET_FILL = "rgba(0, 0, 0, 0.12)";
+const BOTH_FILL = "rgba(178, 24, 43, 0.75)";
+const BOTH_FILL_LIGHT = "rgba(178, 24, 43, 0.25)";
+
+/** The items as a list in a sentence: "1", "1 and 2", or "1, 2, and 3". */
+export const sentenceList = (items: string[]) =>
+  (items.length < 3 ? items.join(" and ") : `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`);
 // The rectangle X, in world units.
 const HALF_W = 2.4, HALF_H = 2;
 // Samples along each boundary curve, for drawing the parts of it that bound the result.
@@ -246,13 +256,20 @@ export const venn: Widget = env => {
     values.forEach((value, i) => tokens.push({ value, at: spots[i] ?? [0, 0] }));
   }
   const draggable = p.drag !== false;
+  // A figure only about whether A and B are disjoint has its verdict below the canvas, as wide as the figure, so the
+  // region where the disks can be dragged widens to fill the canvas.
+  const verdictBelow = shows.length === 1 && show === "disjoint";
+  let halfW = HALF_W;
+  let dragged = false;
   const hasPoint = p.point !== false && !(tokens.length > 0 && !startPoint);
   let x: Pt = startPoint && startPoint.length === 2 ? [startPoint[0], startPoint[1]] : [a.x - 0.6 * a.r, a.y + 0.2];
   const s = env.scene;
   const usesB = () => show !== "complement";
   const pointShown = () => hasPoint && isOperation(show);
   // The elements of given sets are shown for a relation, too, as in an example of two given sets.
-  const tokensShown = () => tokens.length > 0 && (isOperation(show) || givenSets);
+  const tokensShown = () => tokens.length > 0 && (isOperation(show) || show === "disjoint" || givenSets);
+  // The values of the elements in both sets.
+  const inBoth = () => tokens.filter(t => inDisk(a, t.at) && inDisk(b, t.at)).map(t => t.value);
   // The radius of a number's dot, in pixels, and how near the pointer must be to grab it.
   const TOKEN_DOT = 5.5;
   const tokenReach = () => s.px(14);
@@ -260,7 +277,9 @@ export const venn: Widget = env => {
   // ── Panel ──
   const panel = document.createElement("div");
   panel.className = "dict-figure__panel";
-  env.canvas.parentElement!.append(panel);
+  // Below the canvas, the verdict goes after the canvas's box, so that the box over a bottom corner stays on the canvas.
+  if (verdictBelow) env.canvas.parentElement!.after(panel);
+  else env.canvas.parentElement!.append(panel);
   if (shows.length > 1) {
     panel.append(addChoices(env, "Show", shows.map((v): [VennShow, string] => [v, `${LABELS[v]} ${mathLabel(resultTex(v, n))}`]),
       show, v => { show = v; }, "top-right"));
@@ -295,18 +314,19 @@ export const venn: Widget = env => {
       return under.length ? under[0][0] : null;
     },
     move: (target, cx, cy, dx, dy) => {
+      dragged = true;
       if (typeof target === "object") {
         const [wx, wy] = toWorld(cx, cy), m = (TOKEN_DOT + 2) / k;
-        target.at = [clampTo(wx, -HALF_W + m, HALF_W - m), clampTo(wy, -HALF_H + m, HALF_H - m)];
+        target.at = [clampTo(wx, -halfW + m, halfW - m), clampTo(wy, -HALF_H + m, HALF_H - m)];
         // On top of the others.
         tokens.push(...tokens.splice(tokens.indexOf(target), 1));
       } else if (target === "x") {
         const [wx, wy] = toWorld(cx, cy);
-        x = [clampTo(wx, -HALF_W + 0.05, HALF_W - 0.05), clampTo(wy, -HALF_H + 0.05, HALF_H - 0.05)];
+        x = [clampTo(wx, -halfW + 0.05, halfW - 0.05), clampTo(wy, -HALF_H + 0.05, HALF_H - 0.05)];
       } else {
         // The disk moves with the pointer and stays inside X.
         const d = target === "a" ? a : b;
-        d.x = clampTo(d.x + dx / k, -HALF_W + d.r, HALF_W - d.r);
+        d.x = clampTo(d.x + dx / k, -halfW + d.r, halfW - d.r);
         d.y = clampTo(d.y - dy / k, -HALF_H + d.r, HALF_H - d.r);
       }
       env.redraw();
@@ -341,37 +361,58 @@ export const venn: Widget = env => {
       } else showReadout(env, "");
       showKey(env, []);
     } else {
-      showCalc(env, []);
-      const holds = show === "subset" ? diskSubset(a, b) : disksDisjoint(a, b);
+      // With elements, whether A and B are disjoint is up to the elements: disks that overlap in a part with no
+      // elements are disjoint sets. The box lists the elements of A, of B, and of both, before the verdict.
+      const listed = show === "disjoint" && tokensShown();
+      const both = listed ? inBoth() : [];
+      if (listed) {
+        const color = (v: SetElement) => (both.includes(v) ? DARK_RED : undefined);
+        const values = (d: Disk) => tokens.filter(t => inDisk(d, t.at)).map(t => t.value);
+        showCalc(env, [
+          `${n.a} = ${setTex(values(a), color)}`,
+          `${n.b} = ${setTex(values(b), color)}`,
+          `${n.a} \\cap ${n.b} = ${setTex(both, color)}`,
+        ]);
+      } else showCalc(env, []);
+      const holds = show === "subset" ? diskSubset(a, b) : listed ? both.length === 0 : disksDisjoint(a, b);
+      const some = listed
+        ? `The element${both.length > 1 ? "s" : ""} ${sentenceList(both.map(v => T(texColor(DARK_RED, elementTex(v)))))} ${both.length > 1 ? "are" : "is"}`
+        : `<b style="color: ${DARK_RED}">Some elements</b> are`;
       const verdict = show === "subset"
         ? holds ? `Every element of ${T(n.a)} is in ${T(n.b)}, so ${T(`${n.a} \\subseteq ${n.b}`)}.`
           : `Some elements of ${T(n.a)} are not in ${T(n.b)}, so ${T(`${n.a} \\not\\subseteq ${n.b}`)}.`
         : holds ? `No element is in both ${T(n.a)} and ${T(n.b)}, so ${T(n.a)} and ${T(n.b)} are disjoint.`
-          : `Some elements are in both ${T(n.a)} and ${T(n.b)}, so ${T(n.a)} and ${T(n.b)} are not disjoint.`;
-      showReadout(env, verdict, "bottom-left", { accent: holds ? GOOD : BAD });
-      showKey(env, holds ? [] : [{
-        symbol: "■", color: BAD,
-        label: show === "subset" ? `Elements of ${T(`${n.a} \\setdiff ${n.b}`)}` : `Elements of ${T(`${n.a} \\cap ${n.b}`)}`,
+          : `${some} in both ${T(n.a)} and ${T(n.b)}, so ${T(n.a)} and ${T(n.b)} are not disjoint.`;
+      showReadout(env, verdict, "bottom-left", { accent: holds ? GOOD : show === "subset" ? BAD : DARK_RED });
+      showKey(env, holds || show === "disjoint" ? [] : [{
+        symbol: "■", color: BAD, label: `Elements of ${T(`${n.a} \\setdiff ${n.b}`)}`,
       }]);
     }
 
+    // For disjoint sets, the lists of the elements come before the verdict.
+    env.readout.style.order = show === "disjoint" ? "1" : "";
     // The verdict goes in this panel (showReadout leaves it there once it is in a panel).
     if (env.readout.parentElement !== panel) panel.insertBefore(env.readout, env.calc);
+
+    if (verdictBelow) {
+      showInstructionBox(env, draggable && !dragged ? `Drag ${tokensShown() ? "the points or the sets" : `${T(n.a)} and ${T(n.b)}`}` : "", "bottom-left");
+    }
 
     // ── Layout ──
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
     const ctx = s.ctx;
-    const narrow = s.width < 520;
-    panel.classList.toggle("is-below", narrow);
-    const right = narrow ? 0 : panel.offsetWidth + 16;
+    const below = verdictBelow || s.width < 520;
+    panel.classList.toggle("is-below", below);
+    const right = below ? 0 : panel.offsetWidth + 16;
     const margin = s.px(16);
-    k = Math.min((s.width - right - 2 * margin) / (2 * HALF_W), (s.height - 2 * margin) / (2 * HALF_H));
+    if (verdictBelow) halfW = Math.max(HALF_W, (HALF_H * (s.width - 2 * margin)) / (s.height - 2 * margin));
+    k = Math.min((s.width - right - 2 * margin) / (2 * halfW), (s.height - 2 * margin) / (2 * HALF_H));
     ox = (s.width - right) / 2;
     oy = s.height / 2;
 
     // Paths in canvas pixels.
-    const [rx0, ry0] = toCanvas([-HALF_W, HALF_H]);
-    const rect = () => ctx.rect(rx0, ry0, 2 * HALF_W * k, 2 * HALF_H * k);
+    const [rx0, ry0] = toCanvas([-halfW, HALF_H]);
+    const rect = () => ctx.rect(rx0, ry0, 2 * halfW * k, 2 * HALF_H * k);
     const circle = (d: Disk) => {
       const [cx, cy] = toCanvas([d.x, d.y]);
       ctx.moveTo(cx + d.r * k, cy);
@@ -398,13 +439,20 @@ export const venn: Widget = env => {
       fillWith(FILL, [() => circle(a), () => circle(b)], rect);
       fillWith(BAD_FILL, [() => circle(a), outsideB], rect);
     }
-    if (show === "disjoint") fillWith(BAD_FILL, [() => circle(a)], () => circle(b));
+    if (show === "disjoint") {
+      // The part in both sets is only dark red, not a blend with the gray.
+      fillWith(SET_FILL, [], () => { circle(a); circle(b); }, "evenodd");
+      // With elements, it is dark red only if it has an element, and lighter, so that the elements can be read on it.
+      const fill = !tokensShown() ? BOTH_FILL : inBoth().length ? BOTH_FILL_LIGHT : SET_FILL;
+      fillWith(fill, [() => circle(a)], () => circle(b));
+    }
 
     // ── Outlines ──
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = INK;
     ctx.beginPath();
-    rect();
+    // The definition of disjoint sets has no set X, so its figure has no rectangle.
+    if (show !== "disjoint") rect();
     circle(a);
     if (usesB()) circle(b);
     ctx.stroke();
@@ -412,7 +460,7 @@ export const venn: Widget = env => {
     // of the curve and not on the other.
     if (isOperation(show)) {
       const eps = 1.5 / k;
-      const member = (q: Pt) => Math.abs(q[0]) < HALF_W && Math.abs(q[1]) < HALF_H && inResult(show, inDisk(a, q), inDisk(b, q));
+      const member = (q: Pt) => Math.abs(q[0]) < halfW && Math.abs(q[1]) < HALF_H && inResult(show, inDisk(a, q), inDisk(b, q));
       const curves: { at: (t: number) => Pt; normal: (t: number) => Pt }[] = [];
       const diskCurve = (d: Disk) => ({
         at: (t: number): Pt => [d.x + d.r * Math.cos(2 * Math.PI * t), d.y + d.r * Math.sin(2 * Math.PI * t)],
@@ -421,20 +469,20 @@ export const venn: Widget = env => {
       curves.push(diskCurve(a));
       if (usesB()) curves.push(diskCurve(b));
       // The rectangle, as a curve around it from its lower-left corner.
-      const perimeter = 4 * (HALF_W + HALF_H);
+      const perimeter = 4 * (halfW + HALF_H);
       curves.push({
         at: t => {
           let u = t * perimeter;
-          if (u < 2 * HALF_W) return [-HALF_W + u, -HALF_H];
-          u -= 2 * HALF_W;
-          if (u < 2 * HALF_H) return [HALF_W, -HALF_H + u];
+          if (u < 2 * halfW) return [-halfW + u, -HALF_H];
+          u -= 2 * halfW;
+          if (u < 2 * HALF_H) return [halfW, -HALF_H + u];
           u -= 2 * HALF_H;
-          if (u < 2 * HALF_W) return [HALF_W - u, HALF_H];
-          return [-HALF_W, HALF_H - (u - 2 * HALF_W)];
+          if (u < 2 * halfW) return [halfW - u, HALF_H];
+          return [-halfW, HALF_H - (u - 2 * halfW)];
         },
         normal: t => {
           const u = t * perimeter;
-          return u < 2 * HALF_W ? [0, -1] : u < 2 * (HALF_W + HALF_H) ? [1, 0] : u < 2 * (2 * HALF_W + HALF_H) ? [0, 1] : [-1, 0];
+          return u < 2 * halfW ? [0, -1] : u < 2 * (halfW + HALF_H) ? [1, 0] : u < 2 * (2 * halfW + HALF_H) ? [0, 1] : [-1, 0];
         },
       });
       ctx.strokeStyle = RESULT;
@@ -463,23 +511,25 @@ export const venn: Widget = env => {
     // Each label to the right of its dot (a word: above it) (or on another side, if a label is there), and over the circles if need be: the
     // labels of the sets keep clear of the numbers, but not the other way around.
     const font = `${s.px(17)}px serif`;
+    const tokenColor = (t: Token) => {
+      if (show === "disjoint") return inDisk(a, t.at) && inDisk(b, t.at) ? DARK_RED : INK;
+      return inResult(show, inDisk(a, t.at), inDisk(b, t.at)) ? RESULT : INK;
+    };
     if (tokensShown()) {
       for (const t of tokens) {
         const [px, py] = toCanvas(t.at);
-        const inside = inResult(show, inDisk(a, t.at), inDisk(b, t.at));
         ctx.beginPath();
         ctx.arc(px, py, TOKEN_DOT, 0, 2 * Math.PI);
-        ctx.fillStyle = inside ? RESULT : INK;
+        ctx.fillStyle = tokenColor(t);
         ctx.fill();
         s.avoidSegment(px - TOKEN_DOT, py, px + TOKEN_DOT, py);
         s.avoidSegment(px, py - TOKEN_DOT, px, py + TOKEN_DOT);
       }
       for (const t of tokens) {
         const [px, py] = toCanvas(t.at);
-        const inside = inResult(show, inDisk(a, t.at), inDisk(b, t.at));
         // A word is wide, so it goes centered above (or below) its dot, to stay in the dot's region.
         const sides: [number, number][] = typeof t.value === "number" ? [[1, 0], [-1, 0], [0, -1], [0, 1]] : [[0, -1], [0, 1], [1, 0], [-1, 0]];
-        s.labelAway({ text: String(t.value), tex: elementTex(t.value) }, sides.map(([ux, uy]): [number, number, number, number] => [px, py, ux, uy]), inside ? RESULT : INK, font, pointGap(s, TOKEN_DOT));
+        s.labelAway({ text: String(t.value), tex: elementTex(t.value) }, sides.map(([ux, uy]): [number, number, number, number] => [px, py, ux, uy]), tokenColor(t), font, pointGap(s, TOKEN_DOT));
       }
     }
 
@@ -492,7 +542,7 @@ export const venn: Widget = env => {
         s.avoidSegment(x0, y0, x1, y1);
       }
     }
-    s.labelAway({ text: n.x, tex: n.x }, [[rx0, ry0, 1, 1]], INK, font, 4);
+    if (show !== "disjoint") s.labelAway({ text: n.x, tex: n.x }, [[rx0, ry0, 1, 1]], INK, font, 4);
     const diskLabel = (d: Disk, name: string, side: number) => {
       // Outside the disk's upper-left (A) or upper-right (B) edge, or a little lower or higher if a curve is there.
       const anchors = [45, 25, 65, 5, 85].map((deg): [number, number, number, number] => {

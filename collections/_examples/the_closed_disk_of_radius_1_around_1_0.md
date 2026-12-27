@@ -1,9 +1,8 @@
 ---
-published: false
 title: 'The closed disk of radius $1$ around $(1, 0)$, as a subset of $\reals^2$'
 level: undergraduate
 description: >-
-  The set $D = \setdef{(x, y) \suchthat (x - 1)^2 + y^2 \leq 1}$, which touches the origin.
+  The set $D = \setdef{(x, y) \suchthat (x - 1)^2 + y^2 \leq 1}$, which is a disk of radius $1$ with the origin on its boundary.
 figure:
   widget: plane
   aspect: 1 / 1

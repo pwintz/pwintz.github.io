@@ -44,6 +44,12 @@ When the full object or statement is too large for the title, such as the entrie
 The detail is a statement in words, or a matrix as a display equation.
 It is shown below the title on the example's page and in the by-example layout of distinctions.
 
+### The figure shows what the example is
+
+The figure on an example's page illustrates the example itself, not the terms in its table.
+For example, the figure for "$\reals$ with the K-topology" shows its open sets, and the figures of the definitions, such as [regular space](/dictionary/definitions/regular-space), show how the space satisfies or fails each definition.
+The figure comes below the description, and uses only symbols that the description, the detail, or the figure itself introduces.
+
 ### Name a long example with a symbol
 
 When the example's name is long, give it a symbol in the `description`, with a sentence that says in words what the symbol stands for, such as "The set $S = \setdef{(x, 0) \suchthat x \in \reals} \cup \setdef{(0, 1)}$ is the union of the $x$-axis and the point $(0, 1)$."

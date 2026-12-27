@@ -40,12 +40,12 @@ export type Widget = (env: FigureEnv) => () => void;
  * A version of a figure, chosen with a button above the canvas (see `choices` in ../dictionary_figures.ts): its `label`
  * (HTML) for the button, and its own params, which replace the figure's params of the same names.
  */
-export interface ChoiceSpec { label: string; [param: string]: unknown }
+export interface ChoiceSpec { label: string; description?: string; [param: string]: unknown }
 
 /** The params of a choice: the figure's params, without the choices, and with the choice's own params in their place. */
 export function choiceParams(params: Record<string, unknown>, choice: ChoiceSpec): Record<string, unknown> {
   const { choices: _c, choice_label: _l, choice: _i, ...base } = params;
-  const { label: _label, ...own } = choice;
+  const { label: _label, description: _d, ...own } = choice;
   return { ...base, ...own };
 }
 

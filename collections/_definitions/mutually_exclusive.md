@@ -1,5 +1,4 @@
 ---
-published: false
 title: Mutually Exclusive Events
 term: mutually exclusive
 applies_to: events
@@ -12,8 +11,8 @@ levels:
   undergraduate:
     context: probability
     text: |-
-      Consider a probability space $(\Omega, \mathcal{F}, P)$.
-      Two [events](/dictionary/definitions/event) $A$ and $B$ are _mutually exclusive_ if $A$ and $B$ are disjoint:
+      Consider a [probability space](/dictionary/definitions/probability-space) $(\Omega, \mathcal{F}, P)$.
+      Two [events](/dictionary/definitions/event) $A$ and $B$ are _mutually exclusive_ if $A$ and $B$ are [disjoint](/dictionary/definitions/disjoint-sets):
 
       $$A \cap B = \emptyset.$$
 properties:

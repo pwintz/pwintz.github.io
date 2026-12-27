@@ -1,13 +1,11 @@
 ---
-published: false
 title: Range (Statistics)
 term: range (statistics)
 applies_to: data
 levels:
   elementary:
     text: |-
-      Think of a list of numbers, like the temperatures during a week.
-      The _range_ of the list is the largest number minus the smallest number.
+      The _range_ of a list of numbers is the largest number minus the smallest number.
     figure:
       widget: data-summary
       params:

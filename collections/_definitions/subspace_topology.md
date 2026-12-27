@@ -1,5 +1,5 @@
 ---
-published: false
+# TODO (Claude): Add a figure.
 title: Subspace Topology
 term: subspace topology
 applies_to: subsets of topological spaces
@@ -16,7 +16,7 @@ levels:
       A set in $\mathcal{T}_A$ is called _relatively open_ in $A$.
 properties:
   - |-
-    The subspace topology on $A$ is the coarsest [topology](/dictionary/definitions/topology) on $A$ such that the [inclusion map](/dictionary/definitions/inclusion-map) $\iota : A \hookrightarrow X$ is [continuous](/dictionary/definitions/continuous).
+    The subspace topology on $A$ is the [coarsest topology](/dictionary/definitions/coarsest-topology) on $A$ such that the [inclusion map](/dictionary/definitions/inclusion-map) $\iota : A \hookrightarrow X$ is [continuous](/dictionary/definitions/continuous).
   - |-
     If the [topology](/dictionary/definitions/topology) on $X$ comes from a [metric](/dictionary/definitions/metric) $d$, then the subspace topology on $A$ comes from the metric $d$ restricted to $A \times A$.
 ---

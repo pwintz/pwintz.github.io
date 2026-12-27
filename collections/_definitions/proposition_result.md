@@ -1,5 +1,4 @@
 ---
-published: false
 title: Proposition (Result)
 term: proposition (result)
 applies_to: mathematical results

@@ -18,9 +18,6 @@ examples:
     why: >-
       The events "the roll is at most $2$" and "the roll is even" share the outcome $2$, and they are independent, because they share exactly the right fraction of outcomes.
   - example: die_at_least_4_and_even
-  - example: die_7_and_1
-    why: >-
-      The events "the roll is $7$" and "the roll is $1$" are both mutually exclusive and independent, which is possible only because the first event has probability $0$.
 see_also:
   - correlation_vs_causation_vs_independence
   - random_variable_vs_event

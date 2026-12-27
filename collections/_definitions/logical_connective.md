@@ -8,7 +8,7 @@ levels:
   high-school:
     text: |-
       A _logical connective_ is a word or symbol that combines true/false statements into a new true/false statement. 
-      Examples include "not," "and," "or," and "if … then," such as how "and" combines "$7$ is prime" and "$7$ is odd" into a new statement, "$7$ is prime and $7$ is odd."
+      Examples include "not," "and," "or," and "if … then."
     figure:
       widget: truth-table
       params:
@@ -39,11 +39,12 @@ levels:
 properties:
   - |-
     Each connective is described by a [truth table](/dictionary/definitions/truth-table), which lists the truth value of the new formula for each combination of truth values of its parts.
-  - |-
-    In logic, "or" is inclusive: $p \lor q$ is true when $p$ and $q$ are both true.
-  - |-
-    The implication $p \implies q$ is true whenever $p$ is false.
-  - |-
-    The five standard connectives are a convention, not a requirement: negation and conjunction alone can express every connective, because $p \lor q$ has the same truth table as $\neg(\neg p \land \neg q)$, $p \implies q$ has the same truth table as $\neg(p \land \neg q)$, and $p \iff q$ has the same truth table as $(p \implies q) \land (q \implies p)$.
-    Some texts add other connectives, such as exclusive or.
+  # TODO: Review. 
+  # - |-
+  #   In logic, "or" is inclusive: $p \lor q$ is true when $p$ and $q$ are both true.
+  # - |-
+  #   The implication $p \implies q$ is true whenever $p$ is false.
+  # - |-
+  #   The five standard connectives are a convention, not a requirement: negation and conjunction alone can express every connective, because $p \lor q$ has the same truth table as $\neg(\neg p \land \neg q)$, $p \implies q$ has the same truth table as $\neg(p \land \neg q)$, and $p \iff q$ has the same truth table as $(p \implies q) \land (q \implies p)$.
+  #   Some texts add other connectives, such as exclusive or.
 ---

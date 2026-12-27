@@ -18,5 +18,5 @@ why:
   locally_compact: >-
     $[0, \omega_1)$ is locally compact, because every point has a neighborhood $[0, \alpha]$, which is compact.
   compact: >-
-    $[0, \omega_1)$ is not compact, because the cover by the sets $[0, \alpha)$ has no finite subcover.
+    $[0, \omega_1)$ is not compact, because the cover by the sets $[0, \alpha)$ has no finite [subcover](/dictionary/definitions/subcover).
 ---

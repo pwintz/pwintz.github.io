@@ -1,5 +1,4 @@
 ---
-published: false
 title: Matrix Entry
 term: entry
 applies_to: matrices

@@ -9,12 +9,14 @@
 //         "open" (the set U doesn't include its dashed boundary).
 //   ball: whether to draw the ball around x (default true).
 //   name: the set's name (default N for a closed set, U for an open one).
+//   says: "ball" to show only the ball's radius and that the ball is in the set, in a box of math, instead of the
+//         sentence about neighborhoods.
 //   point: the point's name in TeX (default x), such as \vect{x} for a point of ℝⁿ written as a vector.
 
 import { enableDrag } from "../common/drag_points";
 import { OKABE_ITO, PlotLabel, SPAN_COLOR, SPAN_EDGE, Vec3 } from "../common/scene3d";
 import { Blob, Pt, blobBoundary, circlePoints, distanceToBoundary, nearestOnBoundary, pointInPolygon } from "./geometry";
-import { pointGap, Widget, anchorsAround, pointAnchors, beginPlane, fixed, labelFont, steady, texHTML, showReadout } from "./widget";
+import { pointGap, Widget, anchorsAround, pointAnchors, beginPlane, fixed, labelFont, steady, texHTML, showCalc, showInstruction, showReadout } from "./widget";
 
 const SET: Blob = { center: [0, 0], radius: 1.35, wobble: [[2, 0.22, 0.5], [3, 0.14, 2.2]] };
 const VIEW_EXTENT = 1.75;
@@ -78,7 +80,7 @@ export const neighborhood: Widget = env => {
     s.region(boundary.map(v3), SPAN_COLOR, SPAN_EDGE, open);
 
     let eps = 0;
-    if (showBall && where !== "outside") {
+    if (showBall && where !== "outside" && !(env.params.says === "ball" && where === "boundary")) {
       const fits = where === "inside";
       eps = fits ? BALL_FRACTION * distanceToBoundary(x, boundary) : 0.4;
       const c = fits ? FITS : LEAVES;
@@ -98,6 +100,11 @@ export const neighborhood: Widget = env => {
     s.labelAway(tex(name, name), anchorsAround(cx, cy), SPAN_EDGE, labelFont(s), 6);
     s.finish();
 
-    showReadout(env, say(where, eps));
+    if (env.params.says === "ball") {
+      showCalc(env, where === "inside"
+        ? [`\\varepsilon = ${fixed(eps)}`, `B(${point}, \\varepsilon) \\subseteq ${name}`]
+        : [`${point} ${open || where === "outside" ? "\\notin" : "\\in"} ${name}`]);
+      showInstruction(env, `Drag ${texHTML(env, point)}`, "top-right");
+    } else showReadout(env, say(where, eps));
   };
 };

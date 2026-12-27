@@ -3,7 +3,6 @@ title: Neighborhood Basis
 term: neighborhood basis
 applies_to: points of topological spaces
 synonyms: [local basis, local base, neighborhood base]
-published: false
 levels:
   graduate:
     context: topological spaces

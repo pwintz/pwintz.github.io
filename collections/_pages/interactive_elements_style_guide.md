@@ -63,6 +63,18 @@ A drawing that needs the figure's whole width (such as a probability tree, or a 
 A figure starts in a state that shows its main idea without any input, and the caption and the text make sense to a reader who never touches it (such as a reader of a printed page).
 An animation pauses for readers who ask for reduced motion, and then shows its final state.
 
+### Readers can break a definition's assumptions, with a warning
+
+A figure for a definition lets the reader drag or set its objects so that they violate the definition's assumptions, and shows a warning while they do.
+For example, in the figure for a [normal space](/dictionary/definitions/normal-space), the closed sets $A$ and $B$ can be dragged onto each other, and then the figure warns "$A$ and $B$ are not disjoint."
+Seeing what goes wrong shows why the assumption is there, but stopping the drag hides the reason.
+
+- The warning names the assumption that is broken, in the notation of the definition, in dark red after "⚠".
+- If the reason isn't clear from the figure, the warning says why the assumption is broken, such as "$U$ is not open because it contains $0_1$ but not the points of the line near $0_1$" instead of only "$U$ is not open."
+- Put the warning beside the calculation that it affects, so that the rest of the figure doesn't move.
+- The calculations stay true while the assumption is broken (such as $U \cap V \neq \emptyset$), and the conclusion doesn't change if it is about something else (the plane is still normal).
+- If an assumption breaks only at a single value, such as two points in the same place, snap to that value when the reader comes near it.
+
 ### A figure in an example stays an instance of that example
 
 An example in the dictionary is one particular object, such as "multiplication modulo $6$ on $\setdef{1, 2, 3, 4, 5}$" or "two fair dice."
@@ -145,3 +157,4 @@ A label that changes (such as an angle) keeps a steady width like the numbers in
    For settings that decide everything below them: are they above the drawing, grouped under headings, with the calculations below?
 5. Does the figure make its point before the reader touches it, and with reduced motion?
 6. Do the colors follow the [Color Style Guide](/style-guide/color/)?
+7. For a definition: can the reader break each of its assumptions, and does a warning then name the broken assumption?

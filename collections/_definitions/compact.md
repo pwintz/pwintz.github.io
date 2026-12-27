@@ -20,18 +20,18 @@ levels:
       1. $K$ is complete: every Cauchy [sequence](/dictionary/definitions/sequence) of points of $K$ converges to a point of $K$, and
       2. $K$ is totally [bounded](/dictionary/definitions/bounded): for every $\varepsilon > 0$, finitely many [balls](/dictionary/definitions/ball) of radius $\varepsilon$ cover $K$.
     caveat: >-
-      In a general topological space, there is no distance, so "complete" and "totally [bounded](/dictionary/definitions/bounded)" have no meaning; compactness is defined with open covers instead.
+      In a general topological space, there is no distance, so "complete" and "totally [bounded](/dictionary/definitions/bounded)" have no meaning; compactness is defined with [open covers](/dictionary/definitions/open-cover) instead.
   graduate:
     context: topological spaces
     text: |-
-      Consider a set $K$ in a topological space, and the open covers of $K$: collections of [open sets](/dictionary/definitions/open-set) whose [union](/dictionary/definitions/set-union) contains $K$.
-      The set $K$ is _compact_ if every open cover of $K$ has a finite subcover.
+      Consider a set $K$ in a topological space, and the [open covers](/dictionary/definitions/open-cover) of $K$: collections of [open sets](/dictionary/definitions/open-set) whose [union](/dictionary/definitions/set-union) contains $K$.
+      The set $K$ is _compact_ if every [open cover](/dictionary/definitions/open-cover) of $K$ has a finite [subcover](/dictionary/definitions/subcover).
 properties:
   - |-
     In a [metric space](/dictionary/definitions/metric-space), a set is compact if and only if it is [sequentially compact](/dictionary/definitions/sequentially-compact): every [sequence](/dictionary/definitions/sequence) in the set has a subsequence that converges to a point of the set.
     In a general topological space, neither property implies the other.
   - |-
-    In a [metric space](/dictionary/definitions/metric-space), the definitions agree: a set is complete and totally bounded if and only if every open cover of the set has a finite subcover.
+    In a [metric space](/dictionary/definitions/metric-space), the definitions agree: a set is complete and totally bounded if and only if every [open cover](/dictionary/definitions/open-cover) of the set has a finite [subcover](/dictionary/definitions/subcover).
     In $\reals^n$, both are equivalent to being [closed](/dictionary/definitions/closed-set) and [bounded](/dictionary/definitions/bounded).
   - |-
     A [continuous](/dictionary/definitions/continuous) image of a compact set is compact.

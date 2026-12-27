@@ -1,5 +1,4 @@
 ---
-published: false
 title: Corollary
 term: corollary
 applies_to: mathematical results

@@ -4,6 +4,7 @@ level: undergraduate
 is: [
   T1_space,
   hausdorff_space,
+  regular_space,
   normal_space,
   metrizable,
   first_countable,
@@ -15,6 +16,8 @@ why:
     $\reals$ with the standard topology is metrizable, with the metric $\abs{x - y}$.
   hausdorff_space: >-
     $\reals$ with the standard topology is Hausdorff, because two distinct points $x < y$ have the disjoint neighborhoods $(-\infty, m)$ and $(m, \infty)$, where $m = (x + y)/2$.
+  regular_space: >-
+    $\reals$ with the standard topology is regular, because it is metrizable, and every metric space is regular.
   normal_space: >-
     $\reals$ with the standard topology is normal, because it is metrizable, and every metric space is normal.
   T1_space: >-

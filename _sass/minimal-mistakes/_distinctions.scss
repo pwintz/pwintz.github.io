@@ -156,11 +156,43 @@ $figure-ink: #2f3542;
   }
 
   .dict-figure__choices-label { font-weight: bold; }
+  // The description of the chosen version, below the buttons (and a version's menu beside them). All of the descriptions
+  // are in one cell, so that its height doesn't change with the choice.
+  .dict-figure__choices-description {
+    order: 1;
+    flex-basis: 100%;
+    display: grid;
+    line-height: 1.4;
+
+    > div { grid-area: 1 / 1; }
+  }
   // A row of choices as large as the figure's other text, when the choices are the figure's results (polynomial_roots.ts).
   .dict-figure__choices--full-size {
     font-size: 1em;
     // The choices on a line of their own, below the label.
     .dict-figure__choices-label { flex-basis: 100%; }
+  }
+  // Choices inside the figure's frame (`choices_framed` in dictionary_figures.ts): one border around the choices and the
+  // canvas, with a line between them.
+  .dict-figure:has(> .dict-figure__choices--framed) {
+    overflow: hidden;
+    border: 1px solid $light-gray;
+    border-radius: 6px;
+
+    .dict-figure__canvas { border: 0; border-radius: 0; }
+    .dict-figure__panel.is-below {
+      margin: 0;
+      padding: 0.6em 0.7em 0.7em;
+      border-top: 1px solid $light-gray;
+    }
+  }
+  .dict-figure__choices--framed {
+    margin: 0;
+    padding: 0.5em 0.7em 0.6em;
+    border-bottom: 1px solid $light-gray;
+
+    // A menu for the chosen version, beside the buttons.
+    .dict-figure__select { margin: 0 0 0 1em; gap: 0.35em; font-size: 1em; }
   }
 
   .dict-figure__choice {
@@ -225,6 +257,8 @@ $figure-ink: #2f3542;
       max-width: none;
       margin-top: 0.5em;
       overflow: visible;
+
+      > .dict-figure__box.dict-figure__readout { max-width: none; }
     }
   }
 

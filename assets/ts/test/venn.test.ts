@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { definitionTex, diskSubset, disksDisjoint, inDisk, inResult, membershipTex, regionOf, runsOn, setTex, spotsInRegions, spreadSpots } from "../src/figures/venn";
+import { definitionTex, diskSubset, disksDisjoint, inDisk, inResult, membershipTex, regionOf, runsOn, setTex, spotsInRegions, spreadSpots, sentenceList } from "../src/figures/venn";
 
 const names = { x: "X", a: "A", b: "B" };
 
@@ -71,4 +71,10 @@ test("numbers of given sets go in their regions", () => {
   // B inside A: nothing is in B only, so a number there goes in the next region, outside both.
   const inner = { x: 0.3, y: 0, r: 0.6 }, outer = { x: -0.3, y: 0, r: 1.4 };
   assert.deepEqual(spotsInRegions([2], outer, inner, 2.4, 2).map(q => regionOf(outer, inner, q)), [3]);
+});
+
+test("a list in a sentence", () => {
+  assert.equal(sentenceList(["1"]), "1");
+  assert.equal(sentenceList(["1", "2"]), "1 and 2");
+  assert.equal(sentenceList(["1", "2", "3"]), "1, 2, and 3");
 });

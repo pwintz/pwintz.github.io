@@ -13,6 +13,7 @@ figure:
   caption: |-
     The sets $A = \setdef{1, 2}$ and $B = \setdef{3, 4}$ (the disks), and their union, intersection, or set difference (shaded), chosen with the buttons.
   alt: "A Venn diagram of the disjoint sets A = {1, 2} and B = {3, 4}. Buttons choose whether the union {1, 2, 3, 4}, the empty intersection, or the set difference A minus B = {1, 2} is highlighted and listed."
+is: [disjoint_sets]
 values:
   set_union: '$A \cup B = \setdef{1, 2, 3, 4}$'
   set_intersection: '$A \cap B = \emptyset$'
@@ -20,6 +21,8 @@ values:
   union_of_disjoint_sets: '$A \cup B = \setdef{1, 2, 3, 4}$'
   minkowski_sum: '$A + B = \setdef{4, 5, 6}$'
 why:
+  disjoint_sets: >-
+    The sets $A = \setdef{1, 2}$ and $B = \setdef{3, 4}$ are disjoint, because no number is in both $A$ and $B$.
   set_intersection: >-
     $A$ and $B$ have no elements in common, so their intersection is empty, and removing $B$ from $A$ changes nothing.
   minkowski_sum: >-

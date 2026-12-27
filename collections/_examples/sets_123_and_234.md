@@ -11,12 +11,15 @@ figure:
   caption: |-
     The sets $A = \setdef{1, 2, 3}$ and $B = \setdef{2, 3, 4}$ (the disks), and their union, intersection, or set difference (shaded), chosen with the buttons.
   alt: "A Venn diagram of A = {1, 2, 3} and B = {2, 3, 4}, with 1 in A only, 2 and 3 in both sets, and 4 in B only. Buttons choose whether the union {1, 2, 3, 4}, the intersection {2, 3}, or the set difference A minus B = {1} is highlighted and listed."
+is_not: [disjoint_sets]
 values:
   set_union: '$A \cup B = \setdef{1, 2, 3, 4}$'
   set_intersection: '$A \cap B = \setdef{2, 3}$'
   set_difference: '$A \setdiff B = \setdef{1}$'
   minkowski_sum: '$A + B = \setdef{3, 4, 5, 6, 7}$'
 why:
+  disjoint_sets: >-
+    The sets $A = \setdef{1, 2, 3}$ and $B = \setdef{2, 3, 4}$ are not disjoint, because $2$ and $3$ are in both $A$ and $B$.
   set_union: >-
     The union of $A = \setdef{1, 2, 3}$ and $B = \setdef{2, 3, 4}$ has everything that is in $A$ or in $B$ (or in both).
   set_intersection: >-

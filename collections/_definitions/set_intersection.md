@@ -58,6 +58,6 @@ lean:
         The theorem says that the high school definition gives the same set as Mathlib's `A ∩ B`.
 ---
 
-Sets $A$ and $B$ are _disjoint_ if $A \cap B = \emptyset$.
+Sets $A$ and $B$ are [_disjoint_](/dictionary/definitions/disjoint-sets) if $A \cap B = \emptyset$.
 
 {% include dictionary-figure.html name="disjoint" %}

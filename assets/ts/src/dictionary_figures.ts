@@ -26,6 +26,11 @@
 //       - { label: "Nondecreasing", curves: [{ f: "x + 1" }] }
 //       - { label: "Not monotonic", curves: [{ f: "x^2 - 1" }] }
 //
+// With `choices_framed: true`, the buttons go inside the figure's frame, on a line of their own below the label, so that
+// they are clearly part of the figure and not of the text above it.
+//
+// A choice can have a `description` (HTML, with math between $ signs), shown below the buttons while it is chosen.
+//
 // Each version is set up the first time it is chosen, with its own controls and its own dragging, which are put away
 // while another version is shown.
 
@@ -80,6 +85,7 @@ import { quadcopter } from "./figures/quadcopter";
 import { rotation } from "./figures/rotation";
 import { selections } from "./figures/selections";
 import { selfSimilar } from "./figures/self_similar";
+import { separationAxioms } from "./figures/separation_axioms";
 import { setMap } from "./figures/set_map";
 import { storageFunction } from "./figures/storage_function";
 import { taylor } from "./figures/taylor";
@@ -135,7 +141,7 @@ import { sinusoidResponse } from "./figures/sinusoid_response";
 import { logisticRegression } from "./figures/logistic_regression";
 import { poissonArrivals } from "./figures/poisson_arrivals";
 import { poissonProcess } from "./figures/poisson_process";
-import { ChoiceSpec, FigureEnv, Widget, addChoices, choiceParams, firstChoice } from "./figures/widget";
+import { ChoiceSpec, FigureEnv, Widget, addChoices, choiceParams, firstChoice, texHTML } from "./figures/widget";
 
 const WIDGETS: Record<string, Widget> = {
   "angle": angle,
@@ -187,6 +193,7 @@ const WIDGETS: Record<string, Widget> = {
   "rotation": rotation,
   "selections": selections,
   "self-similar": selfSimilar,
+  "separation-axioms": separationAxioms,
   "set-map": setMap,
   "storage-function": storageFunction,
   "taylor": taylor,
@@ -268,7 +275,7 @@ function chooseVersion(env: FigureEnv, widget: Widget): () => void {
   type Owned = { el: Element; parent: Element; before: Node | null };
   const versions = new Map<number, { draw: () => void; own: Owned[]; touchAction: string }>();
   const shared = new Set<Element>([env.readout, env.calc, env.key]);
-  const holders = () => [figure, figure.querySelector(".dict-figure__body"), canvas.parentElement, env.controls].filter((h): h is HTMLElement => h !== null);
+  const holders = () => [figure, figure.querySelector<HTMLElement>(".dict-figure__choices"), figure.querySelector<HTMLElement>(".dict-figure__body"), canvas.parentElement, env.controls].filter((h): h is HTMLElement => h !== null);
   const children = () => holders().flatMap(h => [...h.children]);
 
   const build = (i: number) => {
@@ -300,13 +307,31 @@ function chooseVersion(env: FigureEnv, widget: Widget): () => void {
     return { draw, own, touchAction: canvas.style.touchAction };
   };
 
-  addChoices(env, String(env.params.choice_label ?? ""), choices.map((c, i): [string, string] => [String(i), c.label]), String(chosen), v => {
+  const row = addChoices(env, String(env.params.choice_label ?? ""), choices.map((c, i): [string, string] => [String(i), c.label]), String(chosen), v => {
     chosen = Number(v);
     env.calc.hidden = env.key.hidden = env.readout.hidden = true;
     canvas.style.cursor = "";
   });
+  if (env.params.choices_framed === true) row.classList.add("dict-figure__choices--full-size", "dict-figure__choices--framed");
+
+  // The descriptions share one place, as tall as the longest, so that the drawing doesn't move when the choice changes.
+  const descriptions = choices.some(c => c.description) ? document.createElement("div") : null;
+  const cells = descriptions ? choices.map(() => descriptions.appendChild(document.createElement("div"))) : [];
+  if (descriptions) {
+    descriptions.className = "dict-figure__choices-description";
+    row.append(descriptions);
+  }
+  const describe = () => cells.forEach((cell, i) => {
+    cell.style.visibility = i === chosen ? "" : "hidden";
+    const html = (choices[i].description ?? "").split("$").map((part, k) => (k % 2 ? texHTML(env, part) : part)).join("");
+    if (cell.dataset.html !== html) {
+      cell.dataset.html = html;
+      cell.innerHTML = html;
+    }
+  });
 
   return () => {
+    describe();
     for (const [i, v] of versions) if (i !== chosen) for (const o of v.own) o.el.remove();
     let version = versions.get(chosen);
     if (!version) {

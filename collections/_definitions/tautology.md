@@ -1,5 +1,4 @@
 ---
-published: false
 title: Tautology
 term: tautology
 applies_to: propositional formulas

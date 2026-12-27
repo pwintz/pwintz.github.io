@@ -1,5 +1,4 @@
 ---
-published: false
 title: Affine Hull
 term: affine hull
 applies_to: subsets of vector spaces

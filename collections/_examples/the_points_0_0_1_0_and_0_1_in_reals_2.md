@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'The three points $(0, 0)$, $(1, 0)$, and $(0, 1)$, as a subset of $\reals^2$'
 level: high-school
 figure:

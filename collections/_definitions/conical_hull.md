@@ -1,5 +1,4 @@
 ---
-published: false
 title: Conical Hull
 term: conical hull
 applies_to: subsets of vector spaces

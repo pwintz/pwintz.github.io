@@ -1,5 +1,4 @@
 ---
-published: false
 title: Cone (Set Closed under Scaling)
 term: cone
 applies_to: subsets of vector spaces
@@ -22,8 +21,8 @@ levels:
       alt: "A cone C in the plane: the region between two rays from the origin. For a point x of C, the whole ray from the origin through x lies in C. The reader can drag x within C, and the ray follows it."
   undergraduate:
     text: |-
-      Consider a [vector space](/dictionary/definitions/vector-space) $V$ over the [real numbers](/dictionary/definitions/real-number).
-      A [subset](/dictionary/definitions/subset) $C$ of $V$ is called a _cone_ if, for every $\vect{x} \in C$ and every number $\theta \geq 0$,
+      Consider a real [vector space](/dictionary/definitions/vector-space) $V$.
+      A [subset](/dictionary/definitions/subset) $C$ of $V$ is called a _cone_ if, for every $\vect{x} \in C$ and every [real number](/dictionary/definitions/real-number) $\theta \geq 0$,
 
       $$\theta \vect{x} \in C.$$
 properties:
@@ -42,6 +41,10 @@ A cone need not be [convex](/dictionary/definitions/convex-set): the [union](/di
 A _convex cone_ contains every sum $\theta_1 \vect{x}_1 + \theta_2 \vect{x}_2$ such that $\vect{x}_1$ and $\vect{x}_2$ are in the cone and $\theta_1, \theta_2 \geq 0$.
 The smallest convex cone that contains a set $S$ is the [conical hull](/dictionary/definitions/conical-hull) of $S$.
 Examples of convex cones are the nonnegative orthant $\setdef{\vect{x} \in \reals^n \suchthat x_i \geq 0 \text{ for every } i}$, the set of [positive semidefinite matrices](/dictionary/definitions/positive-semidefinite-matrix), and the ice-cream cone $\setdef{(\vect{x}, t) \suchthat \norm{\vect{x}} \leq t}$.
+
+### Cones in complex vector spaces
+
+The definition also applies to a complex vector space, where $\theta$ is still a nonnegative real number, because every complex vector space is also a real vector space.
 
 ### Cones attached to a set at a point
 

@@ -1,5 +1,4 @@
 ---
-published: false
 title: Lemma
 term: lemma
 applies_to: mathematical results

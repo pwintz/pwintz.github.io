@@ -1,5 +1,4 @@
 ---
-published: false
 title: Finite Number
 term: finite
 applies_to: numbers
