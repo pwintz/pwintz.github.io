@@ -5,7 +5,7 @@ kind: hierarchy
 areas: [sets]
 summary: >
   Formal logics differ in how far they look inside statements.
-  [Propositional logic](/dictionary/definitions/propositional-logic), also called zeroth-order logic, treats each statement as a unit $p$ that is true or false, and combines the units with [logical connectives](/dictionary/definitions/logical-connective).
+  [Propositional logic](/dictionary/definitions/propositional-logic), also called zeroth-order logic, treats each statement as a unit, called a proposition, that is true or false, and combines the units with [logical connectives](/dictionary/definitions/logical-connective).
   [First-order logic](/dictionary/definitions/first-order-logic) looks inside statements: a statement can say that [objects](/dictionary/definitions/object-logic) have properties, and [quantifiers](/dictionary/definitions/quantifier) can say "for all objects" or "there exists an object."
 relation: propositional logic ⊂ first-order logic
 terms:

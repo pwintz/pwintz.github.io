@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SYMBOLS, Segment, convertLatex, quoteList, searchSymbols, suggest } from "../src/latex_unicode/convert";
+import { SYMBOLS, Segment, convertLatex, quoteList, searchSymbols, splitAccents, suggest } from "../src/latex_unicode/convert";
 
 const text = (segments: Segment[]) => segments.map(s => s.text).join("");
 const flagged = (segments: Segment[]) => segments.filter(s => s.unsupported).map(s => [s.text, s.unsupported!.summary]);
@@ -80,4 +80,14 @@ test("quoteList", () => {
   assert.equal(quoteList(["a"]), "“a”");
   assert.equal(quoteList(["a", "b"]), "“a” and “b”");
   assert.equal(quoteList(["a", "b", "c"]), "“a”, “b”, and “c”");
+});
+
+test("splitAccents picks the accented characters that monospaced fonts draw badly", () => {
+  const split = (latex: string) => splitAccents(text(convertLatex(latex)));
+  assert.deepEqual(split("\\hat{x} + \\bar{y}"), ["x\u0302 + y\u0305"]);
+  assert.deepEqual(split("2\\hat{3} + \\hat{\\alpha}_1"), ["2", ["3\u0302"], " + ", ["α\u0302"], "₁"]);
+  assert.deepEqual(split("\\overline{A+1} b"), [["A\u0305", " \u0305", "+\u0305", " \u0305", "1\u0305"], "b"]);
+  assert.deepEqual(split("\\dot{\\hat{x}}"), [["x\u0302\u0307"]]);
+  assert.deepEqual(split(""), []);
+  for (const s of ["1\u0305\n2\u0305", "a\u0302", "\u0302x", "𝐞\u0302"]) assert.equal(splitAccents(s).flat().join(""), s);
 });

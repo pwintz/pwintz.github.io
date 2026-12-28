@@ -1,5 +1,4 @@
 ---
-published: false
 title: Truth Table
 term: truth table
 applies_to: propositional formulas
@@ -11,8 +10,8 @@ levels:
     figure:
       widget: truth-table
       params:
-        formula: "p ∧ ¬q"
-        noun: statement
+        formula: "p and not q"
+        words: true
       caption: |-
         The truth table of a statement.
   undergraduate:
@@ -24,7 +23,6 @@ levels:
       widget: truth-table
       params:
         formula: "(p ∨ q) ∧ ¬r"
-        noun: formula
       caption: |-
         The truth table of a propositional formula.
 properties:

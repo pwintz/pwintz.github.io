@@ -8,7 +8,7 @@ summary: >
   A maximal solution cannot be extended, and a complete solution goes on forever.
   A maximal solution can stop early by escaping to infinity or by getting stuck where it can neither flow nor jump.
   A [Zeno](/dictionary/definitions/zeno-solution) solution is complete but jumps infinitely often in finite time.
-relation: complete ⊂ maximal, and every Zeno solution is complete.
+relation: 'Zeno ⊂ complete ⊂ maximal'
 terms:
   - complete_solution
   - maximal_solution

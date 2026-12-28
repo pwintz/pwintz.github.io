@@ -24,7 +24,7 @@ import { PLOT_COLORS } from "./function_plot";
 import { eigenvalues2 } from "./hyperbolic_equilibrium";
 import { Plot2D, canvasRect } from "./plot2d";
 import {
-  Widget, addSlider, fixed, mathLabel, showCalc, showKey, steadyFixedTex, texColor, texHTML,
+  KeyEntry, Widget, addSlider, fixed, mathLabel, showCalc, showKey, steadyFixedTex, texColor, texHTML,
 } from "./widget";
 
 /** The entries of a matrix that share a formula: their places [row, column], in order, and the formula. */
@@ -141,13 +141,13 @@ export const matrixFunction: Widget = env => {
     }
     showCalc(env, lines, "top-left");
     showKey(env, [
-      ...groups.map((g, k) => {
+      ...groups.map((g, k): KeyEntry => {
         const names = g.places.map(pl => entryName(name, pl)).join(" = ");
         const [i, j] = g.places[0];
         const tex = texs?.[i]?.[j];
-        return { symbol: "━", color: colorOf(k), label: texHTML(env, tex ? `${names} = ${tex}` : names) };
+        return { line: "solid", color: colorOf(k), label: texHTML(env, tex ? `${names} = ${tex}` : names) };
       }),
-      ...(eig ? [{ symbol: "╍", color: EIG_COLOR, label: texHTML(env, `\\text{eigenvalues of } ${name}(t)`) }] : []),
+      ...(eig ? [{ line: "dashed" as const, color: EIG_COLOR, label: texHTML(env, `\\text{eigenvalues of } ${name}(t)`) }] : []),
     ], "bottom-right");
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });

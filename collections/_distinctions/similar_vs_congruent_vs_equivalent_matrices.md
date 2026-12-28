@@ -8,7 +8,9 @@ summary: >
   Similar matrices, $B = P\invs A P$, describe the same [linear map](/dictionary/definitions/linear-map) from a space to itself, with one basis change on both sides, so they have the same [eigenvalues](/dictionary/definitions/eigenvalue).
   Congruent matrices, $B = P\trans A P$, describe the same [bilinear form](/dictionary/definitions/bilinear-form) or quadratic form, so they have the same numbers of positive and negative eigenvalues (when symmetric).
   Equivalent matrices, $B = Q A P$, describe the same linear map between two spaces, with separate basis changes, so they need only have the same shape and the same rank.
-relation: similar ⇒ equivalent, and congruent ⇒ equivalent
+relation:
+  - relation: 'similar ⇒ equivalent'
+  - relation: 'congruent ⇒ equivalent'
 terms:
   - similar_matrices
   - congruent_matrices

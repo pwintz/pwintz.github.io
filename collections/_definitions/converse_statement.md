@@ -18,7 +18,6 @@ levels:
       widget: truth-table
       params:
         formula: "(p ⟹ q) ⟺ (q ⟹ p)"
-        noun: formula
         editable: false
         checks: [equivalent]
       alt: "The truth table that compares p implies q with its converse, q implies p. They have different truth values when exactly one of p and q is true, so the two formulas are not equivalent. The reader can set p and q to true or false and see the value of the formula."

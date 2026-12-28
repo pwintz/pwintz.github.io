@@ -141,7 +141,7 @@ import { addMathSlider } from "./kit";
 import { seeded } from "./matched_filter";
 import { Plot2D, canvasRect, equalRanges, stepFor } from "./plot2d";
 import {
-  HoverTips, Widget, addButton, anchorsAround, controlsAbove, fixed, hoverKey, markKey, mathLabel, pointGap, showCalc, showInstruction, showKey, steadyFixedTex, texColor,
+  KeyEntry, HoverTips, Widget, addButton, anchorsAround, controlsAbove, fixed, hoverKey, markKey, mathLabel, pointGap, showCalc, showInstruction, showKey, steadyFixedTex, texColor,
   texHTML, texNumber, showReadout,
 } from "./widget";
 
@@ -178,10 +178,11 @@ interface SampleSpec {
 // A neutral gray (number 6) is for guides, such as lines of symmetry, that should not compete with the shapes. Dark red
 // (number 7) is only for the jumps of hybrid systems, with the flows in blue (number 0), and for the first of two objects
 // that are combined (see the color style guide), so a curve is dark red only when its `color` asks for it. Violet
-// (number 8), like dark red, is used only when asked for, such as for a third slider in place of pink.
+// (number 8), like dark red, is used only when asked for, such as for a third slider in place of pink. Black (number 9),
+// also only when asked for, is for a fixed point of reference, such as the origin.
 export const PLOT_COLORS = [
   OKABE_ITO.blue, OKABE_ITO.vermillion, OKABE_ITO.bluishGreen, OKABE_ITO.orange, OKABE_ITO.reddishPurple, OKABE_ITO.skyBlue, "#5f6368", DARK_RED,
-  SUM_VIOLET,
+  SUM_VIOLET, "#000000",
 ];
 // The colors given to curves in order: those before dark red.
 const AUTO_COLORS = 7;
@@ -838,7 +839,7 @@ export const functionPlot: Widget = env => {
     });
     if (hasKey) {
       showKey(env, [
-        ...parts.map(pt => ({ symbol: pt.dash ? "╍" : "━", color: pt.color, label: texHTML(env, pt.key), id: pt.id })),
+        ...parts.map((pt): KeyEntry => ({ line: pt.dash ? "dashed" : "solid", color: pt.color, label: texHTML(env, pt.key), id: pt.id })),
         ...sampleKeys.map(k => ({ symbol: k.symbol, color: k.color, label: texHTML(env, k.tex) })),
         ...pointKeys.map(k => ({ symbol: k.symbol, color: k.color, label: texHTML(env, k.tex) })),
       ]);

@@ -1,7 +1,12 @@
 ---
-published: false
-title: 'The $1$-form $x \dy - y \dx$ on $\reals^2$'
+title: 'The $1$-form $\omega = x \dy - y \dx$ on $\reals^2$'
 level: undergraduate
+description: |-
+  The function $\omega$ assigns to each point $(x, y)$ the covector $\omega_{(x, y)}$ such that, for each vector $\vect{v} = (v_1, v_2)$ in $\reals^2$,
+
+  $$\omega_{(x, y)}(\vect{v}) = x v_2 - y v_1.$$
+
+  This number is the signed area of the parallelogram spanned by $(x, y)$ and $\vect{v}$.
 is: [
   one_form,
   differential_form
@@ -9,10 +14,10 @@ is: [
 is_not: [covector]
 why:
   one_form: >-
-    The $1$-form $x \dy - y \dx$ on $\reals^2$ is a one-form, because it assigns to each point $(x, y)$ the covector $\vect{v} \mapsto x v_2 - y v_1$, which depends continuously on the point.
+    The function $\omega$ is a one-form, because it assigns to each point $(x, y)$ a covector, $\omega_{(x, y)}$, which depends continuously on $(x, y)$.
   differential_form: >-
-    The $1$-form $x \dy - y \dx$ on $\reals^2$ is a differential form, because it assigns to each point $(x, y)$ the linear function $(v_1, v_2) \mapsto x v_2 - y v_1$ of one vector, which depends smoothly on the point.
+    The function $\omega$ is a differential form of degree $1$, because it assigns to each point $(x, y)$ a linear function of one vector, $\omega_{(x, y)}$, which depends continuously on $(x, y)$.
   covector: >-
-    The $1$-form $x \dy - y \dx$ on $\reals^2$ is not a single covector, because it assigns a different covector to each point of the plane.
-    Its value at one point, such as the covector $v \mapsto v_2$ at $(1, 0)$, is a covector.
+    The function $\omega$ is not a covector, because it assigns a different covector to each point of the plane.
+    The value of $\omega$ at one point is a covector, such as $\omega_{(1, 0)} : \vect{v} \mapsto v_2$.
 ---

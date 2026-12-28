@@ -9,8 +9,11 @@ summary: >
   A [nowhere dense](/dictionary/definitions/nowhere-dense) set is dense in no open interval: every open interval contains a smaller open interval that misses the set.
   A [meager](/dictionary/definitions/meager-set) set, also called a set [of the first category](/dictionary/definitions/first-category-set), is a [countable](/dictionary/definitions/countable) [union](/dictionary/definitions/set-union) of nowhere dense sets, which is small in a weaker sense.
   "Not dense" is much weaker than "nowhere dense": the interval $[0, 1]$ is neither dense nor nowhere dense in $\reals$.
-relation: >-
-  Nowhere dense ⇒ meager, and a nowhere dense subset of $\reals^n$ is not dense.
+relation:
+  - context: 'For subsets of every topological space:'
+    relation: 'nowhere dense ⇒ meager'
+  - context: 'For subsets of $\reals^n$:'
+    relation: 'nowhere dense ⇒ not dense'
 terms:
   - dense_set
   - nowhere_dense

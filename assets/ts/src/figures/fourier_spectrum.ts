@@ -86,12 +86,12 @@ export const fourierSpectrum: Widget = env => {
       `${texColor(CURVE, "\\hat{f}(\\omega)")} = \\int_{-1/2}^{1/2} e^{-i \\omega t} \\dt = 2 \\sin(\\omega / 2) / \\omega`,
     ], "top-left");
     showKey(env, series ? [
-      { symbol: "━", color: SIGNAL, label: `Pulses, period ${T("T")}` },
-      { symbol: "━", color: SUM, label: `Sum of the terms with ${T("\\abs{n} \\leq N")}` },
-      { symbol: "╍", color: ENVELOPE, label: `Transform of one pulse` },
+      { line: "solid", color: SIGNAL, label: `Pulses, period ${T("T")}` },
+      { line: "solid", color: SUM, label: `Sum of the terms with ${T("\\abs{n} \\leq N")}` },
+      { line: "dashed", color: ENVELOPE, label: `Transform of one pulse` },
     ] : [
-      { symbol: "━", color: SIGNAL, label: `One pulse` },
-      { symbol: "━", color: CURVE, label: `Its Fourier transform` },
+      { line: "solid", color: SIGNAL, label: `One pulse` },
+      { line: "solid", color: CURVE, label: `Its Fourier transform` },
     ], "top-right");
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });

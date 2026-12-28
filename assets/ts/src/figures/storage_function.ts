@@ -140,7 +140,7 @@ export const storageFunction: Widget = env => {
     showKey(env, [
       { symbol: "■", color: STORED, label: `energy stored, ${texHTML(env, "V(x(t))")}` },
       { symbol: "■", color: DISSIPATED, label: "energy dissipated by the damper" },
-      { symbol: "━", color: SUPPLY, label: `initial energy plus energy supplied, ${texHTML(env, "V(x(0)) + \\int_0^t u y \\diff{\\tau}")}` },
+      { line: "solid", color: SUPPLY, label: `initial energy plus energy supplied, ${texHTML(env, "V(x(0)) + \\int_0^t u y \\diff{\\tau}")}` },
     ], "bottom-left");
 
     // From the top: the box of calculations, the block, the plot, and the key.

@@ -1,6 +1,12 @@
 ---
 title: 'The contradiction $p \land \neg p$'
 level: undergraduate
+figure:
+  widget: truth-table
+  params:
+    formula: "p ∧ ¬p"
+    editable: false
+  alt: "The truth table of p and not p, which is false in both rows. The reader can set p to true or false and see the steps that find the value of p and not p."
 is: [propositional_formula]
 is_not: [
   tautology,

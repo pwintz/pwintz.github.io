@@ -662,9 +662,9 @@ export const frequencyPlots: Widget = env => {
       bode: showBode,
     }), showIO || showPolar ? "bottom-left" : "top-left");
     showKey(env, showResponse ? [
-      { symbol: "━", color: INPUT, label: `input ${texHTML(env, `u(t) = \\sin(${OMEGA} t)`)}` },
-      { symbol: "━", color: CURVE, label: `output ${texHTML(env, "y(t)")}` },
-      { symbol: "╍", color: AT, label: texHTML(env, `\\pm \\abs{${f}(i${OMEGA})}`) },
+      { line: "solid", color: INPUT, label: `input ${texHTML(env, `u(t) = \\sin(${OMEGA} t)`)}` },
+      { line: "solid", color: CURVE, label: `output ${texHTML(env, "y(t)")}` },
+      { line: "dashed", color: AT, label: texHTML(env, `\\pm \\abs{${f}(i${OMEGA})}`) },
     ] : showPolar && minusOneShown(id, k) ? [
       { symbol: `<b style="font-size: 1.5em; line-height: 1">∗</b>`, color: CRITICAL, label: `<b>critical point</b> ${texHTML(env, "-1")}` },
     ] : [], showPolar && !showResponse ? "top-right" : "bottom-right");

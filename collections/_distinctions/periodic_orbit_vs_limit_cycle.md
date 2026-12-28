@@ -6,7 +6,7 @@ summary: >
   In a dynamical system, a solution can return to its starting state and go around the same loop again and again.
   A [periodic orbit](/dictionary/definitions/periodic-orbit) is such a loop.
   A [limit cycle](/dictionary/definitions/limit-cycle) is a periodic orbit that is isolated, with no other periodic orbits nearby, so that nearby solutions spiral toward the limit cycle or away from it.
-relation: limit cycle ⊂ periodic orbit
+relation: limit cycles ⊂ periodic orbits
 terms:
   - periodic_orbit
   - limit_cycle

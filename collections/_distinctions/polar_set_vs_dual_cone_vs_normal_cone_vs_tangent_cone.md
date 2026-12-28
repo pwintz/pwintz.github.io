@@ -7,9 +7,11 @@ summary: >
   These four sets are built from a set $S \subseteq \reals^n$ by [inner products](/dictionary/definitions/inner-product), and they are easy to confuse because each one reverses inequalities in a similar way.
   The [polar set](/dictionary/definitions/polar-set) $S^{\circ}$ and the [dual cone](/dictionary/definitions/dual-cone) $S^{\ast}$ depend only on $S$: they contain the vectors $\vect{y}$ such that $\ip{\vect{x}}{\vect{y}} \leq 1$ (polar) or $\ip{\vect{x}}{\vect{y}} \geq 0$ (dual) for every $\vect{x} \in S$.
   The [normal cone](/dictionary/definitions/normal-cone) and the [tangent cone](/dictionary/definitions/contingent-cone) (also called the contingent cone) depend on $S$ and a point $\vect{x}$ of $S$: the tangent cone contains the directions from $\vect{x}$ into $S$, and the normal cone contains the directions that make an angle of at least $90^{\circ}$ with every direction from $\vect{x}$ into a [convex](/dictionary/definitions/convex-set) set $S$.
-relation: >-
-  For a cone $K$, the polar set is the negative of the dual cone: $K^{\circ} = -K^{\ast}$.
-  For a closed convex set $C$, the normal cone is the polar of the tangent cone: $N_C(\vect{x}) = T_C(\vect{x})^{\circ}$.
+relation:
+  - context: 'For the polar set and the dual cone of a cone $K$:'
+    relation: '$K^{\circ} = -K^{\ast}$'
+  - context: 'For the normal cone and the tangent cone of a closed convex set $C$:'
+    relation: '$N_C(\vect{x}) = T_C(\vect{x})^{\circ}$'
 terms:
   - polar_set
   - dual_cone

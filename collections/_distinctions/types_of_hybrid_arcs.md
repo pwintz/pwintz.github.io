@@ -8,9 +8,12 @@ summary: >
   A [continuous](/dictionary/definitions/continuous-hybrid-arc) arc never jumps, and a [discrete](/dictionary/definitions/discrete-hybrid-arc) arc never flows.
   An [eventually continuous](/dictionary/definitions/eventually-continuous-hybrid-arc) arc has finitely many jumps and flows after the last one, and an [eventually discrete](/dictionary/definitions/eventually-discrete-hybrid-arc) arc has [bounded](/dictionary/definitions/bounded) ordinary time and jumps at the final ordinary time.
   A [complete](/dictionary/definitions/complete-solution) arc has an unbounded domain, a [Zeno](/dictionary/definitions/zeno-solution) arc is complete with bounded ordinary time, and a [genuinely Zeno](/dictionary/definitions/genuinely-zeno-hybrid-arc) arc is a Zeno arc whose ordinary time only approaches its final value.
-relation: >-
-  Continuous ⇒ eventually continuous, discrete ⇒ eventually discrete, and genuinely Zeno ⇒ Zeno ⇒ complete.
-  A complete arc is exactly one of these: eventually continuous with unbounded ordinary time, eventually discrete, genuinely Zeno, or an arc with infinitely many jumps and unbounded ordinary time.
+relation:
+  - relation: 'continuous ⇒ eventually continuous'
+  - relation: 'discrete ⇒ eventually discrete'
+  - relation: 'genuinely Zeno ⇒ Zeno ⇒ complete'
+  - context: 'For a complete arc, exactly one of these holds:'
+    relation: 'eventually continuous with unbounded ordinary time, eventually discrete, genuinely Zeno, or infinitely many jumps and unbounded ordinary time'
 terms:
   - complete_solution
   - continuous_hybrid_arc

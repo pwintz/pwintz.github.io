@@ -1,11 +1,10 @@
 ---
-published: false
 title: Function vs. Graph
 kind: siblings
 areas: [sets]
 summary: >
-  A function is a rule that assigns each input value to an output.
-  The graph of a function is the set of input-output pairs.
+  A [function](/dictionary/definitions/function) is a rule that assigns each input value to an output.
+  The [graph](/dictionary/definitions/graph-of-function) of a function is the set of input-output pairs.
 terms:
   - function
   - graph_of_function

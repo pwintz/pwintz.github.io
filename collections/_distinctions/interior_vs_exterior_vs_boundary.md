@@ -6,8 +6,9 @@ summary: >
   Given a set in a space, every point of the space falls into exactly one of three parts.
   The interior of a set is the part well inside it, the [exterior](/dictionary/definitions/exterior) is the part well outside it, and the boundary is where the two meet.
   Every point of the space is in exactly one of the three.
-relation: >
-  For every set $A$, the space is the disjoint union of $\operatorname{int} A$, $\partial A$, and $\operatorname{ext} A$.
+relation:
+  - context: 'For every subset $A$ of a space $X$, as a union of disjoint sets:'
+    relation: '$X = \operatorname{int} A \cup \partial A \cup \operatorname{ext} A$'
 terms:
   - interior
   - exterior

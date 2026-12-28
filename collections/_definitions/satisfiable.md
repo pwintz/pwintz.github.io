@@ -1,5 +1,4 @@
 ---
-published: false
 title: Satisfiable
 term: satisfiable
 applies_to: propositional formulas
@@ -11,8 +10,8 @@ levels:
     figure:
       widget: truth-table
       params:
-        formula: "p ∧ ¬q"
-        noun: statement
+        formula: "p and not q"
+        words: true
         checks: [satisfiable]
       caption: |-
         The truth table of a statement.
@@ -25,7 +24,6 @@ levels:
       widget: truth-table
       params:
         formula: "(p ∨ q) ∧ ¬p"
-        noun: formula
         checks: [satisfiable]
       caption: |-
         The truth table of a propositional formula.

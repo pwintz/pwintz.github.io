@@ -1,5 +1,4 @@
 ---
-published: false
 title: Logical Connective
 term: logical connective
 applies_to: statements
@@ -12,11 +11,18 @@ levels:
     figure:
       widget: truth-table
       params:
-        formula: "p ∧ q"
-        noun: statement
-        steps: false
+        formula: "p and q"
+        connective_choice: true
+        # Saved for later: the same figure with sentences in place of the letters.
+        # connective_menu: true
+        # formula: "(p ∧ q) ⟹ r"
+        # statements:
+        #   p: All men are mortal
+        #   q: Socrates is a man
+        #   r: Socrates is mortal
+        words: true
       caption: |-
-        The truth table of a statement built with a connective.
+        The truth table of each connective.
   undergraduate:
     context: logic
     text: |-
@@ -31,11 +37,10 @@ levels:
     figure:
       widget: truth-table
       params:
-        formula: "p ⟹ q"
-        noun: formula
-        steps: false
+        formula: "p ∧ q"
+        connective_choice: true
       caption: |-
-        The truth table of a formula built with a connective.
+        The truth table of each connective.
 properties:
   - |-
     Each connective is described by a [truth table](/dictionary/definitions/truth-table), which lists the truth value of the new formula for each combination of truth values of its parts.

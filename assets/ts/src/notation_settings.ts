@@ -6,18 +6,13 @@
 // assets/js/mathjax_config.js reads them before MathJax starts, so every page opened afterward uses them.
 // On this page, the samples and the preview are typeset again right away.
 
-import { loadJSON, saveJSON, removeSaved } from "./common/storage";
+import { saveJSON, removeSaved } from "./common/storage";
+import {
+  chosenOption, loadNotationChoices, macroDefinitions, NOTATION_KEY, NotationItem, NotationOption, notationMacros,
+  readNotationItems,
+} from "./common/notation";
 import { enqueueMath, mathJaxReady } from "./common/mathjax";
 import { setupHelp } from "./common/help";
-
-interface NotationOption { id: string; tex: string; tex_of?: string; used_by?: string }
-interface NotationItem {
-  id: string; name: string; group: string; macro: string; args?: number;
-  default: string; help?: string; sample?: string; options: NotationOption[];
-}
-type Choices = Record<string, string>;
-
-const STORAGE_KEY = "notation.choices"; // Also read by assets/js/mathjax_config.js.
 
 interface MathJaxWithConfig {
   config: { tex: { macros: Record<string, string | [string, number]> } };
@@ -26,29 +21,8 @@ interface MathJaxWithConfig {
   typesetPromise: (els: Element[]) => Promise<void>;
 }
 
-const items: NotationItem[] = JSON.parse(document.getElementById("notation-data")?.textContent ?? "[]");
-
-function loadChoices(): Choices {
-  const saved = loadJSON<Choices>(STORAGE_KEY);
-  return saved && typeof saved === "object" ? saved : {};
-}
-
-let choices = loadChoices();
-
-function chosenOption(item: NotationItem): NotationOption {
-  return item.options.find((o) => o.id === choices[item.id])
-    ?? item.options.find((o) => o.id === item.default)
-    ?? item.options[0];
-}
-
-// The macro definitions for an item's chosen option, the same as in assets/js/mathjax_config.js.
-function macroDefinitions(item: NotationItem): [string, string | [string, number]][] {
-  const option = chosenOption(item);
-  const args = item.args ?? 0;
-  if (args === 0) return [[item.macro, option.tex]];
-  const texOf = option.tex_of ?? (/ #1$/.test(option.tex) ? option.tex.replace(/ #1$/, "(#1)") : option.tex);
-  return [[item.macro, [option.tex, args]], [item.macro + "Of", [texOf, args]]];
-}
+const items = readNotationItems();
+let choices = loadNotationChoices();
 
 // The TeX of an option's sample: each "@{x}" in the item's sample is the option's TeX with #1 replaced by x.
 function sampleTex(item: NotationItem, option: NotationOption): string {
@@ -68,7 +42,7 @@ function retypeset(): Promise<void> {
     if (!(await mathJaxReady())) return;
     const mj = (window as unknown as { MathJax: MathJaxWithConfig }).MathJax;
     for (const item of items) {
-      for (const [name, definition] of macroDefinitions(item)) mj.config.tex.macros[name] = definition;
+      for (const [name, definition] of macroDefinitions(item, choices)) mj.config.tex.macros[name] = definition;
     }
     // Rebuilds the TeX input with the new macros.
     mj.startup.getComponents();
@@ -81,30 +55,11 @@ function retypeset(): Promise<void> {
 // ⋘──────── LaTeX export ────────⋙
 
 function latexMacros(): string {
-  const lines = [
+  return [
     "% Notation chosen at https://paulwintz.com/settings/notation/",
     "% Needs \\usepackage{amsmath, amssymb}.",
-  ];
-  for (const item of items) {
-    const args = item.args ?? 0;
-    for (const [name, definition] of macroDefinitions(item)) {
-      const tex = Array.isArray(definition) ? definition[0] : definition;
-      lines.push(`\\newcommand{\\${name}}${args > 0 ? `[${args}]` : ""}{${tex}}`);
-    }
-  }
-  lines.push(
-    "\\newcommand{\\setdef}[1]{\\left\\{#1\\right\\}}",
-    "\\newcommand{\\reals}{\\numberset{R}}",
-    "\\newcommand{\\nats}{\\numberset{N}}",
-    "\\newcommand{\\integers}{\\numberset{Z}}",
-    "\\newcommand{\\rationals}{\\numberset{Q}}",
-    "\\newcommand{\\complexes}{\\numberset{C}}",
-    "\\newcommand{\\dx}{\\diff{x}}",
-    "\\newcommand{\\dy}{\\diff{y}}",
-    "\\newcommand{\\dz}{\\diff{z}}",
-    "\\newcommand{\\dt}{\\diff{t}}",
-  );
-  return lines.join("\n");
+    ...notationMacros(items, choices),
+  ].join("\n");
 }
 
 // ⋘──────── Page ────────⋙
@@ -163,7 +118,7 @@ function buildItems(container: HTMLElement): void {
 
 function showChoices(): void {
   for (const item of items) {
-    const chosen = chosenOption(item).id;
+    const chosen = chosenOption(item, choices).id;
     for (const input of document.querySelectorAll<HTMLInputElement>(`input[name="notation-${item.id}"]`)) {
       input.checked = input.value === chosen;
     }
@@ -178,8 +133,8 @@ function showChoices(): void {
 }
 
 function save(): void {
-  if (Object.keys(choices).length === 0) removeSaved(STORAGE_KEY);
-  else saveJSON(STORAGE_KEY, choices);
+  if (Object.keys(choices).length === 0) removeSaved(NOTATION_KEY);
+  else saveJSON(NOTATION_KEY, choices);
   showChoices();
   void retypeset();
 }
@@ -214,8 +169,8 @@ function init(): void {
 
   // Another tab changed the choices.
   window.addEventListener("storage", (event) => {
-    if (event.key !== STORAGE_KEY && event.key !== null) return;
-    choices = loadChoices();
+    if (event.key !== NOTATION_KEY && event.key !== null) return;
+    choices = loadNotationChoices();
     showChoices();
     void retypeset();
   });

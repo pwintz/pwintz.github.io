@@ -7,8 +7,7 @@ summary: >
   The limit of a sequence and the limit of a function both describe the number that values approach, and they use the same $\varepsilon$ idea.
   The [limit of a sequence](/dictionary/definitions/limit-of-sequence) $a_1, a_2, \dots$ is the number $L$ that the terms $a_n$ approach as $n \to \infty$: the terms are within $\varepsilon$ of $L$ from some index $N$ on.
   The [limit of a function](/dictionary/definitions/limit-of-function) $f$ at $a$ is the number $L$ that $f(x)$ approaches as $x$ approaches $a$ along all values: $f(x)$ is within $\varepsilon$ of $L$ for every $x \neq a$ within some $\delta$ of $a$.
-relation: >-
-  $\lim_{x \to a} f(x) = L$ if and only if $\lim_{n \to \infty} f(x_n) = L$ for every sequence $x_n \to a$ with $x_n \neq a$.
+relation: '$\lim_{x \to a} f(x) = L$ ⇔ $\lim_{n \to \infty} f(x_n) = L$ for every sequence $x_n \to a$ with $x_n \neq a$'
 terms:
   - limit_of_sequence
   - limit_of_function

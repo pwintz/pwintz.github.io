@@ -85,8 +85,8 @@ export const quasiconvex: Widget = env => {
     const ex = choice.current(), f = ex.f;
     const [a, b] = xs, top = Math.max(f(a), f(b)), above = partsAbove(f, a, b);
     showKey(env, [
-      { symbol: "—", color: BLUE, label: texHTML(env, "y = f(x)") },
-      { symbol: "- -", color: LINE, label: "Line through the higher point" },
+      { line: "solid", color: BLUE, label: texHTML(env, "y = f(x)") },
+      { line: "dashed", color: LINE, label: "Line through the higher point" },
     ], "top-right");
     showVerdict(env, above.length === 0, above.length === 0
       ? "Between the points, the graph is on or below the line."

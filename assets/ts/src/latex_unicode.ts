@@ -3,9 +3,12 @@
 // ╰───────────────────────────────────────────────────────────────╯
 // Uses UnicodeIt (https://github.com/svenkreiss/unicodeit) to turn LaTeX like "\alpha^2 \leq x_{12}"
 // into plain Unicode text ("α² ≤ x₁₂") that can be pasted anywhere, such as emails or code comments.
+// Macros defined with \newcommand are expanded first: the site's macros in the reader's notation, then their own definitions.
 // The page also lists every symbol UnicodeIt knows, so they can be searched and inserted.
 
-import { convertLatex, Reason, searchSymbols } from "./latex_unicode/convert";
+import { convertLatex, searchSymbols, splitAccents } from "./latex_unicode/convert";
+import { MacroTable, parseMacros, Reason } from "./latex_unicode/macros";
+import { loadNotationChoices, NOTATION_KEY, notationMacros, readNotationItems, SITE_MACROS } from "./common/notation";
 import { loadString as load, saveString as save } from "./common/storage";
 import { focusOnLoad } from "./common/focus";
 
@@ -15,6 +18,8 @@ const MAX_SHOWN     = 240;   // Most symbols shown at once, to keep the list fas
 const INPUT_KEY     = "latex-unicode-input";   // localStorage keys for the last entry and style
 const STYLE_KEY     = "latex-unicode-style";
 const VULGAR_KEY    = "latex-unicode-vulgar-fractions";
+const MACROS_KEY    = "latex-unicode-macros";
+const MACROS_OPEN_KEY = "latex-unicode-macros-open";
 
 // ╭────────────────────────────────────────╮
 // │              Page wiring               │
@@ -32,9 +37,54 @@ function initPage(): void {
   const message      = $<HTMLUListElement>("lu-message");
   const styleForm    = $<HTMLFormElement>("lu-style");
   const vulgarBox    = $<HTMLInputElement>("lu-vulgar");
+  const macroPanel   = $<HTMLDetailsElement>("lu-macros");
+  const notationBox  = $<HTMLTextAreaElement>("lu-notation");
+  const ownMacros    = $<HTMLTextAreaElement>("lu-own-macros");
+  const macroMessage = $<HTMLUListElement>("lu-macro-message");
   const search       = $<HTMLInputElement>("lu-search");
   const symbolList   = $<HTMLUListElement>("lu-symbols");
   const symbolStatus = $<HTMLParagraphElement>("lu-symbol-status");
+
+  // ⋘──────── Macros ────────⋙
+
+  const notationItems = readNotationItems();
+  let macros: MacroTable = new Map();
+
+  // Reads both boxes of definitions, and explains what couldn't be read in the reader's own.
+  function readMacros(): void {
+    notationBox.value = [...notationMacros(notationItems, loadNotationChoices()), ...SITE_MACROS].join("\n");
+    const own = parseMacros(ownMacros.value, parseMacros(notationBox.value).macros);
+    macros = own.macros;
+    const problems = [...own.errors];
+    // After an error, what is left includes the broken definition, which is already explained.
+    const extra = own.rest.trim().split("\n")[0];
+    if (extra && !problems.length) problems.push(`“${extra}” isn't a macro definition, so it is ignored.`);
+    macroMessage.hidden = problems.length === 0;
+    macroMessage.replaceChildren(...problems.map((problem) => {
+      const item = document.createElement("li");
+      item.textContent = problem;
+      return item;
+    }));
+  }
+
+  ownMacros.addEventListener("input", () => {
+    save(MACROS_KEY, ownMacros.value);
+    readMacros();
+    convert();
+  });
+  macroPanel.addEventListener("toggle", () => save(MACROS_OPEN_KEY, String(macroPanel.open)));
+
+  // Follow changes to the notation settings, made in another tab or before coming back to this page.
+  const refreshNotation = () => {
+    readMacros();
+    convert();
+  };
+  window.addEventListener("storage", (event) => {
+    if (event.key === NOTATION_KEY || event.key === null) refreshNotation();
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) refreshNotation();
+  });
 
   // ⋘──────── Conversion ────────⋙
 
@@ -72,18 +122,31 @@ function initPage(): void {
     return item;
   }
 
+  // Converted text, with each accented character that needs help from the page's styles (.lu-accented) in an element.
+  function accentedText(text: string): (string | HTMLElement)[] {
+    return splitAccents(text).flatMap((piece) => typeof piece === "string" ? [piece] : piece.map((character) => {
+      const column = document.createElement("span");
+      const glyph  = document.createElement("span");
+      column.className = "lu-accented";
+      glyph.textContent = character;
+      column.append(glyph);
+      return column;
+    }));
+  }
+
   // An empty input shows the example (the placeholder) converted, dimmed, as a hint.
   function convert(): void {
     const hint        = input.value === "";
     const display     = new FormData(styleForm).get("style") === "display";
     const segments    = convertLatex(hint ? input.placeholder : input.value,
-                                     { display, vulgarFractions: vulgarBox.checked });
+                                     { display, vulgarFractions: vulgarBox.checked }, macros);
     const unsupported = segments.filter((s) => s.unsupported);
     output.classList.toggle("lu-output-hint", hint);
+    output.classList.toggle("lu-output-inline", !display);
     clearButton.hidden = hint;
     copyButton.hidden  = hint;
-    output.replaceChildren(...segments.map((segment) => {
-      if (!segment.unsupported) return segment.text;
+    output.replaceChildren(...segments.flatMap((segment) => {
+      if (!segment.unsupported) return accentedText(segment.text);
       const mark = document.createElement("mark");
       mark.textContent = segment.text;
       mark.title = segment.unsupported.summary
@@ -123,6 +186,8 @@ function initPage(): void {
   const savedStyle = styleForm.querySelector<HTMLInputElement>(`input[value="${load(STYLE_KEY)}"]`);
   if (savedStyle) savedStyle.checked = true;
   vulgarBox.checked = load(VULGAR_KEY) === "true";
+  ownMacros.value = load(MACROS_KEY) ?? "";
+  macroPanel.open = load(MACROS_OPEN_KEY) === "true";
 
   // The button shows an icon; success and failure are shown by swapping the icon and color via CSS classes.
   let copyResetTimer: number | undefined;
@@ -186,6 +251,7 @@ function initPage(): void {
 
   search.addEventListener("input", renderSymbols);
 
+  readMacros();
   convert();
   renderSymbols();
   focusOnLoad(input);

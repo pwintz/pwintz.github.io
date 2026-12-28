@@ -102,8 +102,8 @@ export const pointwiseConvergence: Widget = env => {
     choice.fit();
     const ex = choice.current(), fx = ex.f(x), N = firstN(ex, x, eps);
     showKey(env, [
-      { symbol: "—", color: BLUE, label: texHTML(env, `${ex.fnTex}, \\ n = ${ex.graphs.join(", ")}`) },
-      { symbol: "—", color: ORANGE, label: texHTML(env, ex.fTex) },
+      { line: "solid", color: BLUE, label: texHTML(env, `${ex.fnTex}, \\ n = ${ex.graphs.join(", ")}`) },
+      { line: "solid", color: ORANGE, label: texHTML(env, ex.fTex) },
     ], "top-right");
     showVerdict(env, N !== null, N !== null
       ? `<i>N</i> = ${N}: |<i>f<sub>n</sub></i>(<i>x</i>) − <i>f</i>(<i>x</i>)| &lt; ε for all <i>n</i> ≥ ${N}.`

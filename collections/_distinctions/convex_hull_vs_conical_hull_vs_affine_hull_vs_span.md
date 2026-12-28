@@ -9,8 +9,9 @@ summary: >
   The [conical hull](/dictionary/definitions/conical-hull) uses coefficients that are nonnegative, so it is the smallest convex [cone](/dictionary/definitions/cone) that contains $S$, made of the [rays](/dictionary/definitions/ray) from the origin through the points of the convex hull.
   The [affine hull](/dictionary/definitions/affine-hull) uses coefficients that add up to $1$, so it is the smallest flat set (point, [line](/dictionary/definitions/line), plane, …) that contains $S$.
   The [span](/dictionary/definitions/span) uses all coefficients, so it is the smallest [linear subspace](/dictionary/definitions/linear-subspace) that contains $S$, which passes through the origin.
-relation: >-
-  $\operatorname{conv} S \subseteq \operatorname{cone} S \subseteq \Span{S}$ and $\operatorname{conv} S \subseteq \operatorname{aff} S \subseteq \Span{S}$
+relation:
+  - relation: '$\operatorname{conv} S \subseteq \operatorname{cone} S \subseteq \Span{S}$'
+  - relation: '$\operatorname{conv} S \subseteq \operatorname{aff} S \subseteq \Span{S}$'
 terms:
   - convex_hull
   - conical_hull

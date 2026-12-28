@@ -1,6 +1,12 @@
 ---
 title: '$p \land \neg q$'
 level: undergraduate
+figure:
+  widget: truth-table
+  params:
+    formula: "p ∧ ¬q"
+    editable: false
+  alt: "The truth table of p and not q, which is true only in the row where p is true and q is false. The reader can set p and q to true or false and see the steps that find the value of p and not q."
 is: [
   propositional_formula,
   satisfiable

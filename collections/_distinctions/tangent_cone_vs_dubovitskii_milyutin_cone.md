@@ -7,8 +7,7 @@ summary: >
   The tangent cone and the Dubovitskii–Milyutin cone of a set $K$ at a point $\vect{x}$ both contain directions in which a point can move from $\vect{x}$ and stay in $K$, and they are used to state optimality conditions with constraints.
   The [tangent cone](/dictionary/definitions/contingent-cone) (contingent cone) contains a direction $\vect{v}$ if some points of $K$ approach $\vect{x}$ from the direction $\vect{v}$, so it includes directions that only graze $K$.
   The [Dubovitskii–Milyutin cone](/dictionary/definitions/dubovitskii-milyutin-cone) contains a direction $\vect{v}$ only if moving from $\vect{x}$ in $\vect{v}$, or in every direction near $\vect{v}$, stays inside $K$ for a short time, so it contains only directions that point into the interior of $K$.
-relation: >-
-  The Dubovitskii–Milyutin cone is an open subset of the tangent cone, which is closed.
+relation: 'Dubovitskii–Milyutin cone ⊆ interior of the tangent cone ⊆ tangent cone'
 terms:
   - contingent_cone
   - dubovitskii_milyutin_cone

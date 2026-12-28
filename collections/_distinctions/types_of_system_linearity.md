@@ -8,8 +8,9 @@ summary: >
   A linear system has no offset, and an [affine](/dictionary/definitions/affine-system) system may have one.
   A [control-affine](/dictionary/definitions/control-affine) system can be nonlinear in the state but enters the input linearly.
   A [feedback linearizable](/dictionary/definitions/feedback-linearizable) system is nonlinear, but a change of coordinates and feedback make it exactly linear.
-relation: >
-  linear ⊂ affine ⊂ control-affine, and every feedback linearizable system is control-affine.
+relation:
+  - relation: 'linear ⊂ affine ⊂ control-affine'
+  - relation: 'feedback linearizable ⊂ control-affine'
 terms:
   - linear_system
   - affine_system

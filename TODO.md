@@ -1,5 +1,12 @@
 # To do
 
+## Maintenance
+- Sort and update the to do list.
+
+## Unsorted
+- Allow for multiple definitions of a term at the same education leve.
+
+
 ## Dictionary figures
 
 - [ ] Sweep the existing figure captions: give each figure an instruction box on the canvas (like the "Drag a, b, c, and d" box on [Disjoint Union](collections/_definitions/disjoint_union.md), drawn with `showInstruction(env, …)` from `assets/ts/src/figures/widget.ts`), then remove its caption.

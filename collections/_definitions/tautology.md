@@ -10,8 +10,8 @@ levels:
     figure:
       widget: truth-table
       params:
-        formula: "p ∨ ¬p"
-        noun: statement
+        formula: "p or not p"
+        words: true
         checks: [tautology]
       caption: |-
         The truth table of a statement.
@@ -26,7 +26,6 @@ levels:
       widget: truth-table
       params:
         formula: "p ⟹ (q ⟹ p)"
-        noun: formula
         checks: [tautology]
       caption: |-
         The truth table of a propositional formula.

@@ -11,12 +11,12 @@ levels:
   undergraduate:
     text: |-
       Consider a [vector space](/dictionary/definitions/vector-space) $V$ and its scalars.
-      A _covector_ on $V$ is a [linear map](/dictionary/definitions/linear-map) from $V$ to its scalars; an element of the dual space $V^{\ast}$.
+      A _covector_ on $V$ is a [linear map](/dictionary/definitions/linear-map) from $V$ to its scalars; an element of the [dual space](/dictionary/definitions/dual-space) $V^{\ast}$.
       In coordinates, covectors are often written as row vectors, which act on column vectors by [matrix](/dictionary/definitions/matrix) multiplication.
   graduate:
     context: differential geometry
     text: |-
-      Consider a [manifold](/dictionary/definitions/manifold) $M$ and a point $x$ of $M$, with its cotangent space $T_x^{\ast} M$.
+      Consider a [manifold](/dictionary/definitions/manifold) $M$ and a point $x$ of $M$, with its [cotangent space](/dictionary/definitions/cotangent-space) $T_x^{\ast} M$.
       A _covector_ at $x$ is an element of $T_x^{\ast} M$.
       The [differential](/dictionary/definitions/differential) $\diff{f}$ of a function is a covector field (a [one-form](/dictionary/definitions/one-form)).
 ---

@@ -8,9 +8,11 @@ summary: >
   A [linear program](/dictionary/definitions/linear-program) has a linear objective and [linear constraints](/dictionary/definitions/linear-constraint), and a [quadratic program](/dictionary/definitions/quadratic-program) has a quadratic objective and linear constraints.
   A [convex optimization problem](/dictionary/definitions/convex-optimization-problem) has a convex objective, convex inequality constraints, and linear equality constraints, so each of its local [minimizers](/dictionary/definitions/minimizer) is a global minimizer.
   A [nonlinear program](/dictionary/definitions/nonlinear-program) allows functions of every kind, so it includes the others, but its local minimizers need not be global.
-relation: >-
-  linear program ⊂ quadratic program ⊂ nonlinear program, and linear program ⊂ convex optimization problem ⊂ nonlinear program.
-  A quadratic program is a convex optimization problem if and only if its matrix $Q$ is positive semidefinite.
+relation:
+  - relation: 'linear programs ⊂ quadratic programs ⊂ nonlinear programs'
+  - relation: 'linear programs ⊂ convex optimization problems ⊂ nonlinear programs'
+  - context: 'For a quadratic program with the matrix $Q$:'
+    relation: 'convex optimization problem ⇔ $Q$ is positive semidefinite'
 terms:
   - linear_program
   - quadratic_program

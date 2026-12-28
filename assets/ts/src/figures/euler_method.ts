@@ -138,7 +138,7 @@ const rotationFigure: Widget = env => {
     showCalc(env, methods.flatMap(m => rotationStepLines(m, h, methods.length === 1, t => texColor(COLORS[m], t)).map(l => `\\displaystyle ${l}`)), "top-right");
     const tex = (t: string) => texHTML(env, t);
     showKey(env, [
-      { symbol: "──", color: EXACT_COLOR, label: tex("x(t) = (\\cos t, \\sin t)") },
+      { line: "solid", color: EXACT_COLOR, label: tex("x(t) = (\\cos t, \\sin t)") },
       ...methods.map(m => ({ symbol: SYMBOL[m], color: COLORS[m], label: `${m === "forward" ? "Forward" : "Backward"} Euler` })),
     ], "bottom-right");
     // The distance from the origin, which the solution keeps at 1, changes by the factor √(1 + h²) at each step.
@@ -242,7 +242,7 @@ const stepFigure: Widget = env => {
     ].map(l => `\\displaystyle ${l}`), "top-right");
     const tex = (t: string) => texHTML(env, t);
     showKey(env, [
-      { symbol: "──", color: EXACT_COLOR, label: tex(`x(t) = e^{${t2(lambda)} t}`) },
+      { line: "solid", color: EXACT_COLOR, label: tex(`x(t) = e^{${t2(lambda)} t}`) },
       { symbol: "●", color: COLORS.forward, label: "Forward Euler step" },
       { symbol: "○", color: COLORS.backward, label: "Backward Euler step" },
     ], "bottom-left");
@@ -294,7 +294,7 @@ const cubicFigure: Widget = env => {
     showCalc(env, methods.flatMap(m => cubicStepLines(m, h, x0, t => texColor(COLORS[m], t)).map(l => `\\displaystyle ${l}`)), "top-right");
     const tex = (t: string) => texHTML(env, t);
     showKey(env, [
-      { symbol: "──", color: EXACT_COLOR, label: tex(`x(t) = \\frac{${t2(x0)}}{\\sqrt{1 + ${t2(2 * x0 * x0)} t}}`) },
+      { line: "solid", color: EXACT_COLOR, label: tex(`x(t) = \\frac{${t2(x0)}}{\\sqrt{1 + ${t2(2 * x0 * x0)} t}}`) },
       ...methods.map(m => ({ symbol: SYMBOL[m], color: COLORS[m], label: `${m === "forward" ? "Forward" : "Backward"} Euler` })),
     ], "bottom-right");
 
@@ -352,7 +352,7 @@ export const eulerMethod: Widget = env => {
     showCalc(env, methods.flatMap(m => stepLines(m, h, lambda, methods.length === 1, t => texColor(COLORS[m], t)).map(l => `\\displaystyle ${l}`)), "top-right");
     const tex = (t: string) => texHTML(env, t);
     showKey(env, [
-      { symbol: "──", color: EXACT_COLOR, label: tex("x(t) = e^{\\lambda t}") },
+      { line: "solid", color: EXACT_COLOR, label: tex("x(t) = e^{\\lambda t}") },
       ...methods.map(m => ({ symbol: SYMBOL[m], color: COLORS[m], label: `${m === "forward" ? "Forward" : "Backward"} Euler` })),
     ], "bottom-right");
     const grows = methods.includes("forward") && lambda < 0 && Math.abs(1 + h * lambda) > 1;

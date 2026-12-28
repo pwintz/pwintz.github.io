@@ -8,8 +8,9 @@ summary: >
   A [monotonic function](/dictionary/definitions/monotonic-function) of a real [variable](/dictionary/definitions/variable) moves in only one direction: it is nondecreasing or nonincreasing.
   A [monotone system](/dictionary/definitions/monotone-system) is a dynamical system whose solutions keep the order of their initial states: if $\vect{x}_0 \leq \vect{y}_0$ entry by entry, then $\vect{x}(t) \leq \vect{y}(t)$ at every later time.
   A monotone system's solutions need not be monotonic functions of time.
-relation: >-
-  A system is monotone if and only if, at each time $t \geq 0$, its flow $\vect{x}_0 \mapsto \vect{x}(t)$ is a monotone function of the initial state.
+relation:
+  - context: 'For a system with the flow $\vect{x}_0 \mapsto \vect{x}(t)$:'
+    relation: 'monotone system ⇔ at each time $t \geq 0$, the flow is a monotone function of $\vect{x}_0$'
 terms:
   - monotonic_function
   - monotone_system

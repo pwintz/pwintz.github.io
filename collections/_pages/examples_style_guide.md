@@ -25,6 +25,20 @@ Each `why` must also stand on its own, because it can appear away from the examp
 Write titles, values, and explanations to be both concise and clear.
 The two goals often compete, so look for changes that improve one without hurting the other, and above all for changes that improve both, such as [naming the example with a symbol](#name-a-long-example-with-a-symbol).
 
+### Make the concept the example, not its illustration
+
+An example page is about an object that has a meaning and properties of its own, not about a picture or table that illustrates the object.
+A truth table is an illustration: it shows how a logical connective or a formula works, and the only thing to say about the table itself is that it is a truth table.
+So there is no page "The truth table of $p \land q$."
+The example is the logical connective $\land$, and its page has
+
+- a `description` that says what $\land$ means and when $p \land q$ is true,
+- the truth table as the page's figure (the `truth-table` figure, with `editable: false`), and
+- verdicts and values that compare $\land$ with other connectives and operations, such as whether $\land$ is commutative or associative, and its identity element.
+
+To tell which one to use, ask what terms could go in the example's table.
+If the only term is the name of the illustration, make the page about the illustrated object instead.
+
 ## Titles and descriptions
 
 ### Name the action
@@ -54,6 +68,9 @@ The figure comes below the description, and uses only symbols that the descripti
 
 When the example's name is long, give it a symbol in the `description`, with a sentence that says in words what the symbol stands for, such as "The set $S = \setdef{(x, 0) \suchthat x \in \reals} \cup \setdef{(0, 1)}$ is the union of the $x$-axis and the point $(0, 1)$."
 The `why` entries then use the symbol: "The set $S$ is closed, because …" and "The convex hull of $S$ …," not "The union of the $x$-axis and the point $(0, 1)$ is closed, because …" in every entry.
+
+If the object is short enough for the title, name it there instead, such as "The set $W = \setdef{(0, 0)}$, as a subset of $\reals^2$."
+A definition's list of examples shows each `why` under the example's title, without its description or detail, so a symbol in the title is defined there too.
 
 ## Verdicts and levels
 

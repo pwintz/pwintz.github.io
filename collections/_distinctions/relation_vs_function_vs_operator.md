@@ -7,7 +7,7 @@ summary: >
   Relations, functions, and operators all pair the elements of one set with elements of another.
   A [relation](/dictionary/definitions/relation) between $X$ and $Y$ may relate an element of $X$ to any number of elements of $Y$, including none.
   A [function](/dictionary/definitions/function) from $X$ to $Y$ relates each element of $X$ to exactly one element of $Y$, and an [operator](/dictionary/definitions/operator) is a function whose inputs and outputs are vectors, often functions.
-relation: operator ⊂ function ⊂ relation
+relation: operators ⊂ functions ⊂ relations
 terms:
   - relation
   - function

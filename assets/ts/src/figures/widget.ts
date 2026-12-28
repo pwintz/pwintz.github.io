@@ -400,9 +400,9 @@ export function showInstruction(env: FigureEnv, html: string, corner: Corner = "
 
 /**
  * Shows an instruction, styled as `showInstruction`'s, in a box of its own over a corner of the canvas, for a figure
- * whose readout box already holds something else (such as a verdict). An empty `html` hides the box.
+ * whose readout box already holds something else (such as a verdict). An empty `html` hides the box. Returns the box.
  */
-export function showInstructionBox(env: FigureEnv, html: string, corner: Corner = "top-right"): void {
+export function showInstructionBox(env: FigureEnv, html: string, corner: Corner = "top-right"): HTMLElement {
   let box = instructionBoxes.get(env.canvas);
   if (!box) {
     box = document.createElement("div");
@@ -414,19 +414,42 @@ export function showInstructionBox(env: FigureEnv, html: string, corner: Corner 
   box.hidden = html === "";
   box.dataset.corner = corner;
   if (box.innerHTML !== html) box.innerHTML = html;
+  return box;
 }
 const instructionBoxes = new WeakMap<HTMLCanvasElement, HTMLElement>();
 
+/** The styles of a line in a figure's key, with the dashes that draw each (stroke-dasharray, over a length of 24). */
+const LINE_DASHES = { solid: "", dashed: "6 3", dotted: "2 2.4", "dash-dotted": "13 4 3 4" };
+export type LineStyle = keyof typeof LINE_DASHES;
+
+/** What stands for an object in a key: a line in the style that the object is drawn in, or another symbol (HTML), such as "●". */
+export type KeySymbol = { line: LineStyle; symbol?: undefined } | { symbol: string; line?: undefined };
+
+/** An entry of a key: its symbol, the symbol's color, and what it stands for (HTML). */
+export type KeyEntry = KeySymbol & {
+  color: string;
+  label: string;
+  /** Names a part of the figure that the reader can point at in the key (see hoverKey). */
+  id?: string;
+};
+
+/** A key's symbol as HTML. Lines have the same length in every figure (`.dict-figure__key-line` in _distinctions.scss). */
+export function keySymbolHTML(entry: KeySymbol): string {
+  if (entry.line === undefined) return entry.symbol;
+  const dashes = LINE_DASHES[entry.line];
+  return `<svg class="dict-figure__key-line" viewBox="0 0 24 4" aria-hidden="true"><path d="M0 2H24" fill="none" stroke="currentColor" stroke-width="2.5"${dashes && ` stroke-dasharray="${dashes}"`}/></svg>`;
+}
+
 /**
- * Shows a key to the figure's symbols in a box over a corner of the canvas: each entry is a symbol (HTML, drawn in its
- * color) and what it stands for. No entries hide the box. The figure's `key_corner` param, if given, overrides `corner`.
+ * Shows a key to the figure's symbols in a box over a corner of the canvas: each entry is a line or another symbol, drawn
+ * in its color, and what it stands for. No entries hide the box. The figure's `key_corner` param, if given, overrides
+ * `corner`.
  */
-export function showKey(env: FigureEnv, entries: { symbol: string; color: string; label: string; id?: string }[], corner: Corner = "top-right"): void {
+export function showKey(env: FigureEnv, entries: KeyEntry[], corner: Corner = "top-right"): void {
   const box = env.key;
-  // An entry with an `id` names a part of the figure that the reader can point at in the key (see hoverKey).
   const html = entries.map(e => {
     const attrs = e.id === undefined ? "" : ` data-key-id="${e.id}" tabindex="0"`;
-    return `<div${attrs}><span class="dict-figure__key-symbol" style="color: ${e.color}">${e.symbol}</span> ${e.label}</div>`;
+    return `<div${attrs}><span class="dict-figure__key-symbol" style="color: ${e.color}">${keySymbolHTML(e)}</span> ${e.label}</div>`;
   }).join("");
   box.hidden = entries.length === 0;
   box.dataset.corner = String(env.params.key_corner ?? corner);

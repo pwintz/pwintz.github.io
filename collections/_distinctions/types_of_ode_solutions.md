@@ -8,9 +8,13 @@ summary: >
   A classical solution satisfies the differential equation at every time, and a [Carathéodory solution](/dictionary/definitions/caratheodory-solution) at almost every time.
   Filippov and [Krasovskii solutions](/dictionary/definitions/krasovskii-solution) replace a discontinuous right-hand side by a set of nearby values, so that solutions exist even where the right-hand side jumps.
   [Hermes solutions](/dictionary/definitions/hermes-solution) are limits of solutions with vanishing measurement errors, and they turn out to be the Krasovskii solutions.
-relation: >
-  classical ⊂ Carathéodory, and Filippov ⊂ Krasovskii = Hermes (for locally bounded $f$).
-  When $f$ is continuous, all of these notions agree.
+relation:
+  - context: 'For every right-hand side $f$:'
+    relation: 'classical ⊂ Carathéodory'
+  - context: 'For a locally bounded $f$:'
+    relation: 'Filippov ⊂ Krasovskii = Hermes'
+  - context: 'For a continuous $f$:'
+    relation: 'classical = Carathéodory = Filippov = Krasovskii = Hermes'
 terms:
   - classical_solution
   - caratheodory_solution

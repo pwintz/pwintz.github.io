@@ -132,6 +132,7 @@ The calculations behind a figure go in a box over a corner of the canvas (`showC
 
 A key goes in a box in a corner of the canvas (`showKey`), not as text drawn on the canvas.
 Each entry shows the symbol of the object (a line, a dashed line, or a dot) in its color, so the key can be read without color.
+For a line, give its style (`line: "solid"`, `"dashed"`, `"dotted"`, or `"dash-dotted"`), not a dash character: `showKey` draws every line at the same length.
 
 ### Readouts
 
@@ -141,6 +142,12 @@ A readout goes on the figure (`showReadout`): in the control panel under the con
 Never put text in a line below the figure, whether it is fixed or changes with the figure: the caption is the only text below a figure.
 When the readout is the point of the figure (such as "v is an eigenvector"), make it a verdict: pass `{ accent: color }` to `showReadout`, with the color of the part of the drawing that it is about, for a larger white box outlined in that color.
 Where a part of the drawing has a title, a verdict can go in it instead, such as "Their sum: destructive interference".
+
+### Vectors
+
+A vector is drawn as an arrow, and a figure that draws one vector as an arrow draws the others that way too.
+For example, the figure for a [hyperplane](/dictionary/definitions/hyperplane) shows both $\vect{a}$ and $\vect{x}$ in $\ip{\vect{a}}{\vect{x}} = b$ as arrows from the origin, instead of $\vect{x}$ as a dot.
+A zero vector has no arrow, so a dot marks it.
 
 ### Labels on the figure
 

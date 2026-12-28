@@ -3,7 +3,7 @@
 
 An item (definition, distinction, or example) counts as reviewed once its front matter no longer
 has `published: false`. For each commit that touched the dictionary, and for the working tree, the
-script counts reviewed and remaining items and writes a self-contained HTML chart, then opens it in the default web browser.
+script counts reviewed, remaining, and total items and writes a self-contained HTML chart, then opens it in the default web browser.
 
 Usage:
   python3 scripts/review_progress.py [OUTPUT.html]   # default: dev/review_progress.html
@@ -73,9 +73,9 @@ TEMPLATE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dictionary review progress</title>
 <style>
-  :root { --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --grid: #e4e3df; --s1: #2a78d6; --s2: #eb6834; }
+  :root { --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --grid: #e4e3df; --s1: #2a78d6; --s2: #eb6834; --s3: #52514e; }
   @media (prefers-color-scheme: dark) {
-    :root { --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --grid: #383835; --s1: #3987e5; --s2: #d95926; color-scheme: dark; }
+    :root { --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --grid: #383835; --s1: #3987e5; --s2: #d95926; --s3: #c3c2b7; color-scheme: dark; }
   }
   body { margin: 0; padding: 24px 16px; background: var(--surface); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
   main { max-width: 900px; margin: 0 auto; }
@@ -102,8 +102,8 @@ TEMPLATE = r"""<!doctype html>
 <h1>Dictionary review progress</h1>
 <p class="sub">An item counts as reviewed once it no longer has <code>published: false</code>.</p>
 <div class="tiles" id="tiles"></div>
-<div class="legend"><span><i class="key" style="background:var(--s1)"></i>Reviewed</span><span><i class="key" style="background:var(--s2)"></i>Remaining</span></div>
-<div class="chart"><svg id="svg" viewBox="0 0 900 360" role="img" aria-label="Reviewed and remaining items over time"></svg><div class="tip" id="tip" hidden></div></div>
+<div class="legend"><span><i class="key" style="background:var(--s3)"></i>Total</span><span><i class="key" style="background:var(--s1)"></i>Reviewed</span><span><i class="key" style="background:var(--s2)"></i>Remaining</span></div>
+<div class="chart"><svg id="svg" viewBox="0 0 900 360" role="img" aria-label="Total, reviewed, and remaining items over time"></svg><div class="tip" id="tip" hidden></div></div>
 <details><summary>Table</summary><table id="table"></table></details>
 </main>
 <script>
@@ -111,7 +111,7 @@ const data = __DATA__;
 const W = 900, H = 360, m = {l: 48, r: 120, t: 12, b: 32};
 const t = data.map(d => new Date(d.date).getTime());
 const t0 = Math.min(...t), t1 = Math.max(...t);
-const yMax = Math.ceil(Math.max(...data.map(d => Math.max(d.reviewed, d.remaining))) / 100) * 100;
+const yMax = Math.ceil(Math.max(...data.map(d => d.total)) / 100) * 100;
 const x = v => m.l + (t1 === t0 ? 0.5 : (v - t0) / (t1 - t0)) * (W - m.l - m.r);
 const y = v => H - m.b - v / yMax * (H - m.t - m.b);
 const svg = document.getElementById("svg");
@@ -127,7 +127,7 @@ for (let i = 0; i <= 4; i++) {
   const v = t0 + (t1 - t0) * i / 4;
   el("text", {x: x(v), y: H - 10, "text-anchor": "middle"}, axis).textContent = fmt(v);
 }
-const series = [["reviewed", "var(--s1)", "Reviewed"], ["remaining", "var(--s2)", "Remaining"]];
+const series = [["total", "var(--s3)", "Total"], ["reviewed", "var(--s1)", "Reviewed"], ["remaining", "var(--s2)", "Remaining"]];
 for (const [k, c, name] of series) {
   el("path", {d: data.map((d, i) => (i ? "L" : "M") + x(t[i]) + " " + y(d[k])).join(" "), fill: "none", stroke: c, "stroke-width": 2, "stroke-linejoin": "round"});
   const last = data[data.length - 1];

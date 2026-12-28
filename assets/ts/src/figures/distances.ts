@@ -147,7 +147,7 @@ function unitBallsAlone(env: FigureEnv, show: Kind[]): () => void {
     const s = env.scene;
     showCalc(env, []);
     showKey(env, show.map(k => ({
-      symbol: "━", color: COLORS[k],
+      line: "solid", color: COLORS[k],
       label: texHTML(env, `\\norm{x}_{${k === "euclidean" ? "2" : k === "taxicab" ? "1" : "\\infty"}} = 1`),
     })));
     showReadout(env, "");

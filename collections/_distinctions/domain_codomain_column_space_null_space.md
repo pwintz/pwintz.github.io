@@ -9,8 +9,9 @@ summary: >
   The [codomain](/dictionary/definitions/codomain) (or target) is $\reals^m$, the space where outputs land, whose dimension is the number of rows.
   The [column space](/dictionary/definitions/column-space), which is the [range](/dictionary/definitions/range-image) of the map, is the set of outputs $A x$ that actually occur, a subspace of the codomain.
   The [null space](/dictionary/definitions/kernel), also called the kernel, is the set of inputs $x$ such that $A x = 0$, a subspace of the domain.
-relation: |-
-  null space ⊆ domain $= \reals^n$, and column space ⊆ codomain $= \reals^m$.
+relation:
+  - relation: 'null space ⊆ domain $= \reals^n$'
+  - relation: 'column space ⊆ codomain $= \reals^m$'
 terms:
   - domain
   - codomain

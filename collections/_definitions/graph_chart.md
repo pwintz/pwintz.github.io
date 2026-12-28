@@ -1,5 +1,4 @@
 ---
-published: false
 title: Graph (Chart)
 term: graph (chart)
 applies_to: visualizations

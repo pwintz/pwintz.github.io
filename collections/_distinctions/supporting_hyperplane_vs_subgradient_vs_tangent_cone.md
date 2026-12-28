@@ -8,9 +8,11 @@ summary: >
   A [supporting hyperplane](/dictionary/definitions/supporting-hyperplane) of a set at a boundary point is a [hyperplane](/dictionary/definitions/hyperplane) through the point with the whole set on one side.
   A [subgradient](/dictionary/definitions/subgradient) of a [convex function](/dictionary/definitions/convex-function) $f$ at $x$ is the slope $g$ of a hyperplane through $(x, f(x))$ that lies below the graph, so it gives a supporting hyperplane of the set of points on or above the graph, called the _epigraph_ of $f$.
   The [tangent cone](/dictionary/definitions/contingent-cone) of a set at a point contains the directions from the point into the set, and it exists even where the set has no supporting hyperplane.
-relation: >-
-  A number or vector $g$ is a subgradient of $f$ at $x$ if and only if the hyperplane $y = f(x) + \ip{g}{z - x}$ supports the epigraph of $f$ at $(x, f(x))$.
-  At a boundary point of a closed convex set, the tangent cone lies on one side of every supporting hyperplane moved to the origin.
+relation:
+  - context: 'For a function $f$ and a number or vector $g$:'
+    relation: '$g$ is a subgradient of $f$ at $x$ ⇔ the hyperplane $y = f(x) + \ip{g}{z - x}$ supports the epigraph of $f$ at $(x, f(x))$'
+  - context: 'At a boundary point of a closed convex set:'
+    relation: 'the tangent cone lies on one side of every supporting hyperplane moved to the origin'
 terms:
   - supporting_hyperplane
   - subgradient

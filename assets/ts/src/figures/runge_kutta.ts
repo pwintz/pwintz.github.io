@@ -177,9 +177,9 @@ const stepFigure: Widget = env => {
     showCalc(env, stepLines(id, h), "top-left");
     const tex = (t: string) => texHTML(env, t);
     showKey(env, [
-      { symbol: "──", color: EXACT_COLOR, label: tex("x(t) = e^{\\sin t}") },
-      { symbol: "━", color: INK, label: `the step to ${tex("x_1")}` },
-      { symbol: "╍", color: AXIS_COLOR, label: "trial steps" },
+      { line: "solid", color: EXACT_COLOR, label: tex("x(t) = e^{\\sin t}") },
+      { line: "solid", color: INK, label: `the step to ${tex("x_1")}` },
+      { line: "dashed", color: AXIS_COLOR, label: "trial steps" },
     ], "bottom-right");
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
@@ -256,7 +256,7 @@ const valuesFigure: Widget = env => {
     ], "top-right");
     const tex = (t: string) => texHTML(env, t);
     showKey(env, [
-      { symbol: "──", color: EXACT_COLOR, label: tex("x(t) = e^{\\sin t}") },
+      { line: "solid", color: EXACT_COLOR, label: tex("x(t) = e^{\\sin t}") },
       ...methods.map(m => ({ symbol: SYMBOL[SHAPE[m]], color: COLOR[m], label: NAME[m] })),
     ], "bottom-right");
 

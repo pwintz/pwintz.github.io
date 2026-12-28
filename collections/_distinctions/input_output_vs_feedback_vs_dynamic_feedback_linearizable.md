@@ -8,9 +8,11 @@ summary: >
   An [input–output linearizable](/dictionary/definitions/input-output-linearizable) system has a [static feedback](/dictionary/definitions/static-feedback) that makes the response of one chosen output linear, $y^{(r)} = v$, while the rest of the state, the [zero dynamics](/dictionary/definitions/zero-dynamics), may stay nonlinear.
   A [feedback linearizable](/dictionary/definitions/feedback-linearizable) system (also called full-state or static feedback linearizable) has a static feedback and a change of coordinates that make the whole state a [controllable](/dictionary/definitions/controllable) linear system.
   A [dynamic feedback linearizable](/dictionary/definitions/dynamic-feedback-linearizable) system needs a feedback with its own states, such as integrators added at the inputs, to become a controllable linear system.
-relation: >-
-  Feedback linearizable ⇒ dynamic feedback linearizable.
-  For a system with one input, feedback linearizable ⇔ input–output linearizable with an output whose relative degree is the number of states.
+relation:
+  - context: 'For every system:'
+    relation: 'feedback linearizable ⇒ dynamic feedback linearizable'
+  - context: 'For a system with one input:'
+    relation: 'feedback linearizable ⇔ input–output linearizable with an output whose relative degree is the number of states'
 terms:
   - input_output_linearizable
   - feedback_linearizable

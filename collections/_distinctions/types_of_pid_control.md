@@ -9,7 +9,9 @@ summary: >
   [Proportional–integral control](/dictionary/definitions/proportional-integral-control) adds a term $k_i \int_0^t e(\tau) \diff{\tau}$ proportional to the accumulated error, which removes the [steady-state error](/dictionary/definitions/steady-state-error) for constant references and [disturbances](/dictionary/definitions/disturbance).
   [Proportional–derivative control](/dictionary/definitions/proportional-derivative-control) adds a term $k_d \dot{e}$ proportional to the rate of change of the error, which damps oscillations.
   [PID control](/dictionary/definitions/pid-control) uses all three terms, and the other three kinds of control are its special cases with $k_i = k_d = 0$, with $k_d = 0$, and with $k_i = 0$.
-relation: proportional, PI, PD ⊂ PID
+relation:
+  - relation: 'proportional ⊂ PI ⊂ PID'
+  - relation: 'proportional ⊂ PD ⊂ PID'
 terms:
   - proportional_control
   - proportional_integral_control

@@ -86,8 +86,8 @@ export const weakInvariance: Widget = env => {
     const waits = xi > 0 ? [0] : WAITS;
     const stays = waits.map(w => staysIn(ex.S, xi, w)), some = stays.some(Boolean);
     showKey(env, [
-      { symbol: "—", color: BLUE, label: `A solution of ${texHTML(env, "\\dot{x} = \\sqrt{\\abs{x}}")} that stays in <i>S</i>` },
-      { symbol: "—", color: ORANGE, label: "A solution that leaves <i>S</i>" },
+      { line: "solid", color: BLUE, label: `A solution of ${texHTML(env, "\\dot{x} = \\sqrt{\\abs{x}}")} that stays in <i>S</i>` },
+      { line: "solid", color: ORANGE, label: "A solution that leaves <i>S</i>" },
     ], "top-right");
     const from = `From ξ = ${fixed(xi)}`;
     showVerdict(env, some, some

@@ -123,7 +123,11 @@ export function mathHTML(tex: string, onReady?: () => void): string {
   }
   let html: string;
   try {
-    html = mj.tex2svg(tex, { display: false }).outerHTML;
+    const math = mj.tex2svg(tex, { display: false });
+    // MathJax makes each formula focusable, to open its menu from the keyboard. The markup here doesn't keep the menu, so
+    // a formula in it would only be a useless stop for the Tab key, between the controls.
+    math.removeAttribute("tabindex");
+    html = math.outerHTML;
   } catch {
     html = `<span>${escapeHTML(tex)}</span>`;
   }

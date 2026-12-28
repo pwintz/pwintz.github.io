@@ -25,14 +25,14 @@
 
 import { OKABE_ITO } from "../common/scene3d";
 import { AXIS_COLOR, Plot2D, Rect, canvasRect } from "./plot2d";
-import { Widget, addSlider, fixed, mathLabel, showCalc, showKey, steadyTex, texColor, texHTML } from "./widget";
+import { LineStyle, Widget, addSlider, fixed, mathLabel, showCalc, showKey, steadyTex, texColor, texHTML } from "./widget";
 
 export type ControllerId = "open-loop" | "p" | "pi";
 export const CONTROLLER_IDS: ControllerId[] = ["open-loop", "p", "pi"];
 // Blue for the controller that regulates; then the next colors of the color style guide. Each also has its own dash.
 const COLOR: Record<ControllerId, string> = { pi: OKABE_ITO.blue, p: OKABE_ITO.vermillion, "open-loop": OKABE_ITO.bluishGreen };
 const DASH: Record<ControllerId, number[]> = { pi: [], p: [9, 3, 2, 3], "open-loop": [6, 4] };
-const SYMBOL: Record<ControllerId, string> = { pi: "━━", p: "━ ·", "open-loop": "╍╍" };
+const LINE: Record<ControllerId, LineStyle> = { pi: "solid", p: "dash-dotted", "open-loop": "dashed" };
 const NAME: Record<ControllerId, string> = { "open-loop": "Open loop", p: "P control", pi: "PI control" };
 /** The control law of the controller, as TeX. */
 export function law(id: ControllerId, o: Setup): string {
@@ -130,8 +130,8 @@ export const regulation: Widget = env => {
     showCalc(env, regulationLines(ids, o), "top-left");
     const tex = (t: string) => texHTML(env, t);
     showKey(env, [
-      { symbol: "╌╌", color: SET_POINT_COLOR, label: `set point ${tex("r")}` },
-      ...ids.map(id => ({ symbol: SYMBOL[id], color: COLOR[id], label: `${NAME[id]}` })),
+      { line: "dashed", color: SET_POINT_COLOR, label: `set point ${tex("r")}` },
+      ...ids.map(id => ({ line: LINE[id], color: COLOR[id], label: `${NAME[id]}` })),
     ], "bottom-right");
 
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });

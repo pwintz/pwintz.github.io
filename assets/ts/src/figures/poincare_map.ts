@@ -103,9 +103,9 @@ export const poincareMap: Widget = env => {
     const s = SIGN[system], [dx, dy] = dir();
     const T = (tex: string) => texHTML(env, tex);
     showKey(env, [
-      { symbol: "- -", color: GREEN, label: `${T("\\gamma")}: the periodic orbit` },
-      { symbol: "—", color: ORANGE, label: `${T("\\Sigma")}: the Poincaré section` },
-      { symbol: "—", color: BLUE, label: `${T("\\varphi(t, x_0)")}: the solution from ${T("x_0")}` },
+      { line: "dashed", color: GREEN, label: `${T("\\gamma")}: the periodic orbit` },
+      { line: "solid", color: ORANGE, label: `${T("\\Sigma")}: the Poincaré section` },
+      { line: "solid", color: BLUE, label: `${T("\\varphi(t, x_0)")}: the solution from ${T("x_0")}` },
     ], "top-right");
     const verdict = conclusion(s);
     showVerdict(env, verdict.yes, verdict.html, dragged ? "" : HINT);

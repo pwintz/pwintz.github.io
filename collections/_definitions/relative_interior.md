@@ -1,5 +1,4 @@
 ---
-published: false
 title: Relative Interior
 term: relative interior
 applies_to: subsets of vector spaces
@@ -14,18 +13,13 @@ levels:
 
       In words, the relative interior of $C$ is the [interior](/dictionary/definitions/interior) of $C$ in the [subspace topology](/dictionary/definitions/subspace-topology) of $\operatorname{aff} C$.
     figure:
-      widget: plane
-      aspect: 1 / 1
+      widget: relative-interior
+      aspect: 2 / 1
       params:
-        x: [-2.5, 2.5]
-        y: [-1.5, 1.5]
         grid: false
-        shapes:
-          - { disk: [0.4, 0.2, 0.5], color: 1, open: true, label: 'B(\vect{x}, r)', label_at: [0.4, 0.7], label_side: "n" }
-          - { line: [[0, 0], [2, 1]], color: 6, dash: true, label: '\operatorname{aff} C', label_at: [-2, -1], label_side: "nw" }
-          - { segment: [[-1.5, -0.75], [1.5, 0.75]], label: 'C', label_at: [-1, -0.5], label_side: "se" }
-          - { point: [0.4, 0.2], label: '\vect{x}', label_side: "se" }
-      alt: "A segment C in the plane, the line through it, which is its affine hull, a point x of C away from the ends of C, and an open disk around x whose part on the line lies in C. Every disk around x also contains points off the line, so x is in the relative interior of C but not in its interior."
+        segment: [[-1.2, -0.6], [1.2, 0.6]]
+        point: [0.4, 0.2]
+      alt: "A segment C in the plane, the line through it, which is its affine hull, and a point x of C that the reader can drag, with an open ball around it. Between the ends of C, the part of the line in the ball lies in C, so x is in the relative interior of C. At an end of C, every ball around x contains points of the line that are not in C, so x is not in the relative interior of C."
 properties:
   - |-
     The [interior](/dictionary/definitions/interior) of $C$ is a [subset](/dictionary/definitions/subset) of the relative interior of $C$.
@@ -38,5 +32,10 @@ properties:
 ---
 The relative interior is used for [convex sets](/dictionary/definitions/convex-set) that are flat, such as a segment in the plane or a triangle in space, whose interiors are empty.
 The _relative boundary_ of $C$ is the closure of $C$ minus its relative interior.
+
+Notably, the relative interior of a [singleton set](/dictionary/definitions/singleton) $\setdef{\vect{x}}$ is $\setdef{\vect{x}}$, because the [affine hull](/dictionary/definitions/affine-hull) of $\setdef{\vect{x}}$ is $\setdef{\vect{x}}$.
+Thus, every [open ball](/dictionary/definitions/open-ball) $B(\vect{x}, r)$ around $\vect{x}$ satisfies
+
+$$B(\vect{x}, r) \cap \operatorname{aff} \setdef{\vect{x}} = \setdef{\vect{x}}.$$
 
 In [convex optimization](/dictionary/definitions/convex-optimization-problem), Slater's condition asks for a point in the relative interior of the domain of the problem at which the inequality constraints hold strictly.

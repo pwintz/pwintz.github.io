@@ -7,7 +7,7 @@ summary: >
   The [dot product](/dictionary/definitions/dot-product) is one particular [inner product](/dictionary/definitions/inner-product) on $\reals^n$.
   An inner product is a [bilinear form](/dictionary/definitions/bilinear-form) that is also symmetric and positive definite.
 relation: >
-  dot product ⊂ inner products ⊂ bilinear forms
+  dot products ⊂ inner products ⊂ bilinear forms
 terms:
   - dot_product
   - inner_product

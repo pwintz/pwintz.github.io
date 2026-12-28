@@ -6,8 +6,11 @@ summary: >
   Norms, metrics, and inner products measure size, distance, and angle, and each one gives the next in a natural way.
   A [norm](/dictionary/definitions/norm) measures the lengths of vectors, a [metric](/dictionary/definitions/metric) measures distances between points, and an [inner product](/dictionary/definitions/inner-product) measures both lengths and angles.
   An inner product gives a norm, and a norm gives a metric, but not the reverse.
-relation: >
-  An inner product gives a norm, $\norm{x} = \sqrt{\ip{x}{x}}$, and a norm gives a metric, $d(x, y) = \norm{x - y}$.
+relation:
+  - context: 'From an inner product to a norm:'
+    relation: '$\norm{x} = \sqrt{\ip{x}{x}}$'
+  - context: 'From a norm to a metric:'
+    relation: '$d(x, y) = \norm{x - y}$'
 terms:
   - norm
   - metric

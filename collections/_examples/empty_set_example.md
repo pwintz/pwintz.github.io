@@ -10,6 +10,7 @@ is: [
   empty_set
 ]
 is_not: [
+  singleton,
   countably_infinite,
   uncountable
 ]
@@ -20,6 +21,8 @@ why:
     The empty set is closed in $\reals$, because its complement, $\reals$, is open.
   finite_set: >-
     The empty set is finite, because it has $0$ elements, and $0$ is a finite number.
+  singleton: >-
+    The empty set is not a singleton, because it has no elements, but a singleton has exactly one element.
   uncountable: >-
     The empty set is not uncountable, because the empty set is finite.
   countable: >-

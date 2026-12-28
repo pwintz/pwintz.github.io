@@ -66,7 +66,7 @@
 //                              for backward in time), with an arrowhead showing its direction.
 //   and, optionally:
 //     open:     for a disk, polygon, or half-plane, a dashed boundary (the set doesn't contain it).
-//     color:    a number, choosing from the colors of ./function_plot.ts (default 0, blue; 6 is gray).
+//     color:    a number, choosing from the colors of ./function_plot.ts (default 0, blue; 6 is gray, 9 is black).
 //     dash:     dash the curve, segment, line, or circle.
 //     label:    TeX, placed beside the shape, or at `label_at: [x, y]`. With `words: true`, the label is
 //               words instead, in the page's font, like the text around the figure.
@@ -88,7 +88,7 @@ import { PLOT_COLORS } from "./function_plot";
 import { ConicHull, Pt, affineHull, circlePoints, conicHull, convexHull, dualCone, intoDisk, intoPolygon, linearSpan, normalCone, snapToPolygon } from "./geometry";
 import { addAnimation } from "./animation";
 import { AXIS_COLOR } from "./plot2d";
-import { pointGap, Widget, addButton, anchorsAround, labelFont, pointAnchors, showInstruction, showKey, showReadout, sideDirection, texHTML } from "./widget";
+import { KeySymbol, pointGap, Widget, addButton, anchorsAround, labelFont, pointAnchors, showInstruction, showKey, showReadout, sideDirection, texHTML } from "./widget";
 import { enableDrag } from "../common/drag_points";
 
 type Matrix = [[number, number], [number, number]];
@@ -328,10 +328,10 @@ export function firstStretchIn(pts: Pt[], lo: ArrayLike<number>, hi: ArrayLike<n
 }
 
 /** The symbol of a shape in the key: a dot for a point, a square for a region, and a line (dashed or not) for the rest. */
-export function keySymbol(sh: ShapeSpec): string {
-  if (sh.point !== undefined) return sh.open ? "○" : "●";
-  if (sh.disk || sh.halfplane || sh.hull || sh.normal_cone || (sh.polygon && sh.fill !== false)) return "■";
-  return sh.dash ? "╍" : "━";
+export function keySymbol(sh: ShapeSpec): KeySymbol {
+  if (sh.point !== undefined) return { symbol: sh.open ? "○" : "●" };
+  if (sh.disk || sh.halfplane || sh.hull || sh.normal_cone || (sh.polygon && sh.fill !== false)) return { symbol: "■" };
+  return { line: sh.dash ? "dashed" : "solid" };
 }
 
 /**
@@ -697,7 +697,7 @@ export const planeFigure: Widget = env => {
       showInstruction(env, dragInstruction(draggable.map(sh => sh.label), p.drag_hint as string | undefined, t => texHTML(env, t)), "bottom-left");
     } else showReadout(env, "");
     if (keyed.length) {
-      showKey(env, keyed.map(sh => ({ symbol: keySymbol(sh), color: PLOT_COLORS[(sh.color ?? 0) % PLOT_COLORS.length], label: texHTML(env, sh.key!) })));
+      showKey(env, keyed.map(sh => ({ ...keySymbol(sh), color: PLOT_COLORS[(sh.color ?? 0) % PLOT_COLORS.length], label: texHTML(env, sh.key!) })));
     }
 
     /**

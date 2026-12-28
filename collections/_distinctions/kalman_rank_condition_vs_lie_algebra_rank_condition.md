@@ -7,8 +7,9 @@ summary: >
   The Kalman rank condition and the Lie algebra rank condition are rank tests on the directions in which a control system can move.
   The [Kalman rank condition](/dictionary/definitions/kalman-rank-condition) is for linear systems $\dot{\vect{x}} = A \vect{x} + B \vect{u}$: the columns of $B, A B, \dots, A^{n - 1} B$ must span $\reals^n$, and then the system is [controllable](/dictionary/definitions/controllable).
   The [Lie algebra rank condition](/dictionary/definitions/lie-algebra-rank-condition) is for nonlinear [control-affine](/dictionary/definitions/control-affine) systems: the [vector fields](/dictionary/definitions/vector-field) and their iterated [Lie brackets](/dictionary/definitions/lie-bracket) must span $\reals^n$ at a point, and then the system is [accessible](/dictionary/definitions/accessible-control-system) from that point.
-relation: >-
-  For a linear system, the Kalman rank condition holds if and only if the Lie algebra rank condition holds at the origin.
+relation:
+  - context: 'For a linear system:'
+    relation: 'Kalman rank condition ⇔ Lie algebra rank condition at the origin'
 terms:
   - kalman_rank_condition
   - lie_algebra_rank_condition

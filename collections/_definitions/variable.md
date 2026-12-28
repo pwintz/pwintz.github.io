@@ -1,5 +1,4 @@
 ---
-published: false
 title: Variable
 term: variable
 applies_to: mathematical expressions and statements

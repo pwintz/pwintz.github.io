@@ -99,6 +99,7 @@ import { legendreTransform } from "./figures/legendre";
 import { matrixFunction } from "./figures/matrix_function";
 import { refraction } from "./figures/refraction";
 import { regression } from "./figures/regression";
+import { relativeInterior } from "./figures/relative_interior";
 import { limitInferior, limitSuperior } from "./figures/limit_inferior";
 import { sequenceLimit } from "./figures/sequence_limit";
 import { waveSum } from "./figures/wave_sum";
@@ -208,6 +209,7 @@ const WIDGETS: Record<string, Widget> = {
   "matrix-function": matrixFunction,
   "refraction": refraction,
   "regression": regression,
+  "relative-interior": relativeInterior,
   "limit-inferior": limitInferior,
   "limit-superior": limitSuperior,
   "sequence-limit": sequenceLimit,

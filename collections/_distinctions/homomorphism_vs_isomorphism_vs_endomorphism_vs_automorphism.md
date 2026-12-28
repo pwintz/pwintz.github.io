@@ -8,7 +8,10 @@ summary: >
   A [homomorphism](/dictionary/definitions/homomorphism) is a map from one object to the other that preserves each operation.
   An [isomorphism](/dictionary/definitions/isomorphism) is a [bijective](/dictionary/definitions/bijective) homomorphism whose [inverse function](/dictionary/definitions/inverse-function) is also a homomorphism.
   An [endomorphism](/dictionary/definitions/endomorphism) is a homomorphism from an object to itself, and an [automorphism](/dictionary/definitions/automorphism) is an isomorphism from an object to itself.
-relation: isomorphism ⊂ homomorphism; endomorphism ⊂ homomorphism; automorphism = isomorphism ∩ endomorphism
+relation:
+  - relation: 'isomorphisms ⊂ homomorphisms'
+  - relation: 'endomorphisms ⊂ homomorphisms'
+  - relation: 'automorphisms = isomorphisms ∩ endomorphisms'
 terms:
   - homomorphism
   - isomorphism

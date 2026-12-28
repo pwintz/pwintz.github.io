@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'The disk $D = \setdef{(x, y, 0) \suchthat x^2 + y^2 \leq 1}$ in the plane $z = 0$, as a subset of $\reals^3$'
 level: undergraduate
 values:

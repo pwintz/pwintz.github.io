@@ -8,8 +8,10 @@ summary: >
   In a [series connection](/dictionary/definitions/series-connection), the output of the first system is the input of the second, so the transfer functions multiply.
   In a [parallel connection](/dictionary/definitions/parallel-connection), both systems receive the same input and their outputs add, so the transfer functions add.
   In a [feedback connection](/dictionary/definitions/feedback-connection), the output of the second system is also subtracted from the input of the first, so the transfer function is $G_1/(1 + G_1 G_2)$.
-relation: >-
-  $G_{\text{series}} = G_2 G_1, \quad G_{\text{parallel}} = G_1 + G_2, \quad G_{\text{feedback}} = \dfrac{G_1}{1 + G_1 G_2}$
+relation:
+  - relation: '$G_{\text{series}} = G_2 G_1$'
+  - relation: '$G_{\text{parallel}} = G_1 + G_2$'
+  - relation: '$G_{\text{feedback}} = \dfrac{G_1}{1 + G_1 G_2}$'
 figure:
   widget: diagram
   aspect: 5 / 2.9

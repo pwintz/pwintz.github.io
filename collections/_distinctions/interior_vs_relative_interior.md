@@ -8,8 +8,11 @@ summary: >
   For the [interior](/dictionary/definitions/interior), the surrounding points are all points of $\reals^n$ near the point.
   For the [relative interior](/dictionary/definitions/relative-interior), they are only the nearby points of the [affine hull](/dictionary/definitions/affine-hull) of $S$, the smallest flat set ([line](/dictionary/definitions/line), plane, …) that contains $S$.
   So a flat set, such as a segment in the plane, has an empty interior but a nonempty relative interior.
-relation: >-
-  The interior is a subset of the relative interior, and the two are equal when the affine hull of $S$ is all of $\reals^n$.
+relation:
+  - context: 'For every set $S \subseteq \reals^n$:'
+    relation: interior ⊆ relative interior
+  - context: 'If the affine hull of $S$ is all of $\reals^n$:'
+    relation: interior = relative interior
 terms:
   - interior
   - relative_interior

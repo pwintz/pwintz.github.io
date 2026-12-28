@@ -6,7 +6,7 @@ summary: >
   Interception and rendezvous are control problems of steering a vehicle to meet a moving target at some final time $t_f$.
   In [interception](/dictionary/definitions/interception), the vehicle must reach the target's position, $p(t_f) = p_{\mathrm{T}}(t_f)$, at any [velocity](/dictionary/definitions/velocity), so the vehicle usually meets the target at a nonzero relative velocity.
   In [rendezvous](/dictionary/definitions/rendezvous), the vehicle must also match the target's velocity, $v(t_f) = v_{\mathrm{T}}(t_f)$, so that the vehicle and the target stay together after $t_f$.
-relation: rendezvous ⊂ interception
+relation: rendezvous ⊂ interceptions
 figure:
   widget: tracking-rendezvous
   params:

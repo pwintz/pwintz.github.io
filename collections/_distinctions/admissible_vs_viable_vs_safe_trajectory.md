@@ -8,8 +8,11 @@ summary: >
   An [admissible trajectory](/dictionary/definitions/admissible-trajectory) up to a horizon $N$, as in [model predictive control](/dictionary/definitions/model-predictive-control), uses inputs in the input constraint set and keeps its states in the [state constraint set](/dictionary/definitions/admissible-set) up to step $N$.
   A [viable trajectory](/dictionary/definitions/viable-trajectory) in a set $K$ stays in $K$ forever, whatever its inputs.
   A [safe trajectory](/dictionary/definitions/safe-trajectory) never enters a given unsafe set.
-relation: >-
-  A trajectory that is admissible up to every horizon is viable in the state constraint set, and a trajectory that is viable in $K$ is safe for every unsafe set that does not meet $K$.
+relation:
+  - context: 'For a trajectory that is admissible up to every horizon $N$:'
+    relation: 'admissible ⇒ viable in the state constraint set'
+  - context: 'For every unsafe set that does not meet $K$:'
+    relation: 'viable in $K$ ⇒ safe'
 terms:
   - admissible_trajectory
   - viable_trajectory

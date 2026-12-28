@@ -7,7 +7,7 @@ summary: >
   The [inclusion map](/dictionary/definitions/inclusion-map) of a [subset](/dictionary/definitions/subset) $A$ of a set $Y$ maps $A$ into $Y$.
   The [identity function](/dictionary/definitions/identity-function) on a set $X$ is the inclusion map of $X$ into itself: the special case in which the [codomain](/dictionary/definitions/codomain) is the same set as the domain.
   A function is determined by its domain and codomain as well as its formula, so $x \mapsto x$ alone does not say whether a function is an identity function or only an inclusion map.
-relation: identity function ⊂ inclusion map
+relation: identity functions ⊂ inclusion maps
 figure:
   widget: set-map
   aspect: 3 / 2

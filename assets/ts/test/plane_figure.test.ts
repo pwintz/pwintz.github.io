@@ -217,12 +217,12 @@ test("the instruction to drag names the points' labels, or says the point or the
 });
 
 test("the key's symbol for a shape", () => {
-  assert.equal(keySymbol({ point: [0, 0] }), "●");
-  assert.equal(keySymbol({ point: "A", open: true }), "○");
-  assert.equal(keySymbol({ hull: ["A", "B"], kind: "conic" }), "■");
-  assert.equal(keySymbol({ polygon: [[0, 0], [1, 0], [0, 1]] }), "■");
-  assert.equal(keySymbol({ polygon: [[0, 0], [1, 0], [0, 1]], fill: false }), "━");
-  assert.equal(keySymbol({ line: [[0, 0], [1, 0]], dash: true }), "╍");
+  assert.deepEqual(keySymbol({ point: [0, 0] }), { symbol: "●" });
+  assert.deepEqual(keySymbol({ point: "A", open: true }), { symbol: "○" });
+  assert.deepEqual(keySymbol({ hull: ["A", "B"], kind: "conic" }), { symbol: "■" });
+  assert.deepEqual(keySymbol({ polygon: [[0, 0], [1, 0], [0, 1]] }), { symbol: "■" });
+  assert.deepEqual(keySymbol({ polygon: [[0, 0], [1, 0], [0, 1]], fill: false }), { line: "solid" });
+  assert.deepEqual(keySymbol({ line: [[0, 0], [1, 0]], dash: true }), { line: "dashed" });
 });
 
 test("the first stretch of a path in view, for its arrowhead", () => {

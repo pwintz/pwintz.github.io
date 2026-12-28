@@ -233,7 +233,7 @@ export const randomSample: Widget = env => {
     const shownValues = values.slice(0, 3).map((v, i) => `X_{${i + 1}} = ${steadyTex(fixed(v, 2).replace("−", "-"), "-0.00")}`);
     showCalc(env, [`${shownValues.join(", \\; ")}${n > 3 ? ", \\; \\dots" : ""}`], "bottom-left");
     showKey(env, [
-      { symbol: "━", color: DENSITY, label: `density of ${T("\\mu")}` },
+      { line: "solid", color: DENSITY, label: `density of ${T("\\mu")}` },
       { symbol: "▮", color: BAR_EDGE, label: `histogram of ${T("X_1, \\dots, X_n")}` },
       { symbol: "●", color: SAMPLE, label: `values of ${T("X_1, \\dots, X_n")}` },
     ], "top-right");

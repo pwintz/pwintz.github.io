@@ -1,5 +1,4 @@
 ---
-published: false
 title: Linear Subspace vs. Affine Set
 kind: hierarchy
 areas: [linear-algebra, geometry]
@@ -7,8 +6,11 @@ summary: >
   Linear subspaces and affine sets are the "flat" sets of a [vector space](/dictionary/definitions/vector-space): points, [lines](/dictionary/definitions/line), planes, and their higher-dimensional versions.
   A [linear subspace](/dictionary/definitions/linear-subspace) must pass through the origin, because it contains $\vect{0}$ and every [linear combination](/dictionary/definitions/linear-combination) of its vectors.
   An [affine set](/dictionary/definitions/affine-set) may be shifted away from the origin: it is a linear subspace moved by a vector, $\vect{x}_0 + W$, or the [empty set](/dictionary/definitions/empty-set).
-relation: >-
-  Every linear subspace is an affine set, and an affine set is a linear subspace if and only if it contains $\vect{0}$.
+relation:
+  - context: 'For subsets of a vector space:'
+    relation: linear subspaces ⊂ affine sets
+  - context: 'For subsets that contain $\vect{0}$:'
+    relation: linear subspaces = affine sets
 terms:
   - linear_subspace
   - affine_set
@@ -18,11 +20,16 @@ figure:
   params:
     x: [-2.5, 2.5]
     y: [-2.5, 2.5]
+    key_corner: bottom-right
+    readout_corner: top-left
     shapes:
-      - { line: [[0, 0], [1, 2]], color: 0, label: 'W', label_at: [1.1, 2.2], label_side: "e" }
-      - { line: [[1, 0], [1, 2]], color: 1, label: '\vect{x}_0 + W', label_at: [1.85, 1.7], label_side: "e" }
-      - { vector: [1, 0], color: 1, label: '\vect{x}_0', label_side: "s" }
-  alt: "A line W through the origin, which is a linear subspace, and the parallel line x0 + W, which is W moved by the vector x0 and is an affine set that misses the origin."
+      # A copy of the line W as a flat polygon, which x0 can snap to.
+      - { polygon: [[-5, -10], [5, 10]], fill: false, color: 0, name: W }
+      - { line: [[0, 0], [1, 2]], color: 0, key: 'W \text{, a linear subspace}' }
+      - { line: [[0, 0], [1, 2]], shift: x0, color: 1, key: '\vect{x}_0 + W \text{, an affine subspace}' }
+      - { vector: x0, color: 2 }
+      - { point: [1, 0.5], name: x0, drag: true, snap_to: W, color: 2, label: '\vect{x}_0' }
+  alt: "A line W through the origin, which is a linear subspace, and the parallel line x0 + W, which is W moved by the vector x0 and is an affine subspace. The reader can drag x0, and the line x0 + W follows it: the line misses the origin, unless x0 is in W, where x0 + W is W."
 examples:
   - example: set_0_0_in_reals_2
   - example: the_line_y_eq_2x_in_reals_2
@@ -36,7 +43,7 @@ see_also:
 
 A [linear subspace](/dictionary/definitions/linear-subspace) contains every [linear combination](/dictionary/definitions/linear-combination) $c_1 \vect{v}_1 + \cdots + c_k \vect{v}_k$ of its vectors.
 An [affine set](/dictionary/definitions/affine-set) contains every _affine combination_ of its vectors: a linear combination whose coefficients add up to $1$, such as $\theta \vect{x} + (1 - \theta) \vect{y}$.
-The [span](/dictionary/definitions/span) of a set is the smallest linear subspace that contains it, and its [affine hull](/dictionary/definitions/affine-hull) is the smallest affine set that contains it.
+The [span](/dictionary/definitions/span) of a set $B$ is the smallest linear subspace that contains $B$, and the [affine hull](/dictionary/definitions/affine-hull) of $B$ is the smallest affine set that contains $B$.
 
 ## Solution sets
 

@@ -13,10 +13,8 @@ levels:
       The _graph_ of $f$ is the set of those points, or a drawing of that set on coordinate axes.
     figure:
       widget: function-graph
-      caption: |-
-        The graph of $f(x) = x^2$, with the point $(x, f(x))$.
-        Drag $x$.
-      alt: "The graph of f(x) = x squared. A point x on the x-axis can be moved, and the point (x, f(x)) on the graph moves with it."
+      params: { functions: [square, line, abs, sqrt, sin] }
+      alt: "The graph of a function f, which can be chosen from x squared, 0.5x + 1, the absolute value of x, the square root of x, and sin x. The point (x, f(x)) can be moved along the graph, and its coordinates are calculated. The graph of the square root of x has no points where x is negative."
   undergraduate:
     text: |-
       Consider a function $f : X \to Y$.

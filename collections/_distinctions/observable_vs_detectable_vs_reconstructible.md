@@ -6,8 +6,11 @@ summary: >
   Observability, reconstructibility, and detectability describe how much the output of a system reveals about its state.
   An [observable](/dictionary/definitions/observable) system's _initial_ state can be determined from its output, whereas a [reconstructible](/dictionary/definitions/reconstructible) system's _current_ state can be determined.
   A [detectable](/dictionary/definitions/detectable) system may have unobservable parts but those parts must that decay to zero so that an observer's error still converges.
-relation: >
-  observable ⊂ detectable, and for continuous-time linear systems, observable = reconstructible.
+relation:
+  - context: 'For linear systems:'
+    relation: 'observable ⊂ detectable'
+  - context: 'For continuous-time linear systems:'
+    relation: 'observable = reconstructible'
 terms:
   - observable
   - reconstructible

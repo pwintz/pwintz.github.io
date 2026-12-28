@@ -8,9 +8,11 @@ summary: >
   A set is [forward invariant](/dictionary/definitions/forward-invariant) if every solution that starts in it stays in it.
   A set is [weakly forward invariant](/dictionary/definitions/weakly-forward-invariant) if, from each of its points, at least one solution stays in it, which is weaker when solutions are not unique.
   A set is [controlled invariant](/dictionary/definitions/controlled-invariant) for a control system if, from each of its points, some admissible input keeps the solution in it.
-relation: >-
-  For a system with unique, complete solutions, forward invariance and weak forward invariance are the same.
-  A set is controlled invariant for $\dot{\vect{x}} = f(\vect{x}, \vect{u})$ with $\vect{u} \in U$ if and only if it is weakly forward invariant for the differential inclusion $\dot{\vect{x}} \in f(\vect{x}, U)$, under mild conditions on $f$ and $U$.
+relation:
+  - context: 'For a system with unique, complete solutions:'
+    relation: 'forward invariant = weakly forward invariant'
+  - context: 'For $\dot{\vect{x}} = f(\vect{x}, \vect{u})$ with $\vect{u} \in U$, under mild conditions on $f$ and $U$:'
+    relation: 'controlled invariant = weakly forward invariant for $\dot{\vect{x}} \in f(\vect{x}, U)$'
 terms:
   - forward_invariant
   - weakly_forward_invariant

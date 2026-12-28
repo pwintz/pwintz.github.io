@@ -212,8 +212,8 @@ export const nyquistCriterion: Widget = env => {
     const s = begin2D(env), g = LOOPS[p][n];
     showCalc(env, criterionLines(p, n, { yes: YES, no: NO }), "bottom-left");
     showKey(env, [
-      { symbol: "━", color: CURVE, label: `${T("L(i\\omega)")}, ${T("\\omega > 0")}` },
-      { symbol: "╍", color: CURVE, label: `${T("L(i\\omega)")}, ${T("\\omega < 0")}` },
+      { line: "solid", color: CURVE, label: `${T("L(i\\omega)")}, ${T("\\omega > 0")}` },
+      { line: "dashed", color: CURVE, label: `${T("L(i\\omega)")}, ${T("\\omega < 0")}` },
       { symbol: `<b style="font-size: 1.5em; line-height: 1">∗</b>`, color: CRITICAL, label: `critical point ${T("-1")}` },
     ], "top-right");
     const rect = canvasRect(s, 4, env.calc, env.key);

@@ -120,10 +120,10 @@ export const kernelMap: Widget = env => {
     showCalc(env, [productTex(m, x, X_COLOR, AX_COLOR)], "top-left");
     const tex = (t: string) => texHTML(env, t);
     showKey(env, [
-      { symbol: "╌╌", color: KERNEL, label: `Kernel ${tex("\\nullspace{A}")}: the vectors that ${tex("A")} maps to ${tex("\\vect{0}")}` },
+      { line: "dashed", color: KERNEL, label: `Kernel ${tex("\\nullspace{A}")}: the vectors that ${tex("A")} maps to ${tex("\\vect{0}")}` },
       // Both entries, always, with the same words, so that the key keeps its height and the plot its size (on the
       // kernel, the line through x is the kernel itself).
-      { symbol: "┄┄", color: FAINT, label: `The vectors with the same image as ${tex("\\vect{x}")}` },
+      { line: "dotted", color: FAINT, label: `The vectors with the same image as ${tex("\\vect{x}")}` },
     ], "bottom-right");
     showReadout(env, "");
 

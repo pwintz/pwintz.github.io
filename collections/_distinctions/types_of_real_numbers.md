@@ -8,7 +8,10 @@ summary: >
   Every real number is either rational or irrational.
   Separately, every number is either algebraic or transcendental.
   Irrational does not mean transcendental: $\sqrt{2}$ is irrational but algebraic.
-relation: rational numbers ⊂ algebraic numbers and transcendental numbers ⊂ irrational numbers (for real numbers).
+relation:
+  - context: 'For real numbers:'
+    relation: 'rational numbers ⊂ algebraic numbers'
+  - relation: 'transcendental numbers ⊂ irrational numbers'
 figure:
   widget: decimal-expansion
   params:

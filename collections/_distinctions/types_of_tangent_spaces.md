@@ -8,7 +8,13 @@ summary: >
   The [tangent space](/dictionary/definitions/tangent-space) is defined for smooth surfaces.
   For sets with corners, there are several tangent cones:
   the [contingent cone](/dictionary/definitions/contingent-cone) contains every direction that stays close to the set, and the Clarke cone keeps only the directions that work from every nearby point, which makes it convex.
-relation: Clarke tangent cone ⊆ contingent cone, with equality for convex sets and smooth manifolds (where both equal the tangent space).
+relation:
+  - context: 'For every set:'
+    relation: 'Clarke tangent cone ⊆ contingent cone'
+  - context: 'For convex sets:'
+    relation: 'Clarke tangent cone = contingent cone'
+  - context: 'For smooth manifolds:'
+    relation: 'Clarke tangent cone = contingent cone = tangent space'
 terms:
   - tangent_space
   - contingent_cone

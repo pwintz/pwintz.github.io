@@ -8,8 +8,11 @@ summary: >
   The [impulse response](/dictionary/definitions/impulse-response) $h(t)$ is a function of time: the output when the input is an impulse, from rest.
   The [transfer function](/dictionary/definitions/transfer-function) $H(s)$ is a function of the complex [variable](/dictionary/definitions/variable) $s$: the [Laplace transform](/dictionary/definitions/laplace-transform) of the impulse response, or the ratio of the [transforms](/dictionary/definitions/transform) of the output and the input.
   The [frequency response](/dictionary/definitions/frequency-response) $H(i \omega)$ is a function of the real [frequency](/dictionary/definitions/frequency-oscillation) $\omega$: the transfer function on the imaginary axis, which gives the gain and the [phase](/dictionary/definitions/phase-wave) of the steady response to a sinusoid.
-relation: >-
-  $H(s) = \int_0^{\infty} h(t) e^{-s t} \dt$, and the frequency response is $\omega \mapsto H(i \omega)$.
+relation:
+  - context: 'From the impulse response $h$ to the transfer function $H$:'
+    relation: '$H(s) = \int_0^{\infty} h(t) e^{-s t} \dt$'
+  - context: 'From the transfer function $H$ to the frequency response:'
+    relation: 'frequency response at $\omega$ = $H(i \omega)$'
 terms:
   - impulse_response
   - transfer_function

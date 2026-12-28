@@ -7,7 +7,7 @@ summary: >
   Markov chains and Markov decision processes model a system that moves at random between states, where the probabilities of the next state depend only on the current state.
   In a [Markov chain](/dictionary/definitions/markov-chain), the probabilities of the next state are fixed, so the chain only describes what happens.
   In a [Markov decision process](/dictionary/definitions/markov-decision-process), a decision maker chooses an action in each state, the action changes the probabilities of the next state, and each choice earns a reward, so the model asks which choices earn the most reward.
-relation: Markov chain = Markov decision process with one action in each state
+relation: Markov chains = Markov decision processes with one action in each state
 terms:
   - markov_chain
   - markov_decision_process

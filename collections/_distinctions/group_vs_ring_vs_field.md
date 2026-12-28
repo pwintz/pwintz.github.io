@@ -7,7 +7,7 @@ summary: >
   A [group](/dictionary/definitions/group) has one operation, which is [associative](/dictionary/definitions/associative), has an [identity element](/dictionary/definitions/identity-element), and can be undone.
   A [ring](/dictionary/definitions/ring) has an addition and a multiplication; its addition forms a [commutative](/dictionary/definitions/commutative) group, but its elements need not have multiplicative inverses.
   A [field](/dictionary/definitions/field) is a commutative ring in which every nonzero element has a multiplicative inverse, so division by nonzero elements is possible.
-relation: field ⊂ ring ⊂ commutative group (under addition)
+relation: fields ⊂ rings ⊂ commutative groups (under addition)
 terms:
   - group
   - ring

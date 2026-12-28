@@ -9,7 +9,9 @@ summary: >
   In a partial order, every element is related to itself.
   In a strict order, no element is related to itself.
   A set with a partial order is called a [partially ordered set](/dictionary/definitions/ordered-set).
-relation: '$x < y$ if and only if $x \leq y$ and $x \neq y$'
+relation:
+  - context: 'For a partial order $\leq$ and its strict order $<$:'
+    relation: '$x < y$ ⇔ $x \leq y$ and $x \neq y$'
 terms:
   - ordered_set
   - strict_order

@@ -4,10 +4,7 @@ level: elementary
 figure:
   widget: function-graph
   params: { equation: true }
-  caption: |-
-    A drawing of $y = x^2$ on coordinate axes, with the point $(x, y)$.
-    Drag $x$.
-  alt: "The graph of y = x squared. A point x on the x-axis can be moved, and the point (x, y) on the graph moves with it."
+  alt: "The graph of y = x squared. The point (x, y) can be moved along the graph, and its coordinates are calculated."
 is: [
   graph_of_function,
   graph_chart,

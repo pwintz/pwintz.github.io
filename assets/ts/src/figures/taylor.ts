@@ -174,8 +174,8 @@ export const taylor: Widget = env => {
 
     showCalc(env, [`P_{${n}}(x) = ${taylorTex(fn, a, n)}`], "top-left");
     showKey(env, [
-      { symbol: "━", color: CURVE, label: texHTML(env, `f(x) = ${fn.tex}`) },
-      { symbol: "╍", color: POLY, label: `Taylor polynomial ${texHTML(env, "P_n")}` },
+      { line: "solid", color: CURVE, label: texHTML(env, `f(x) = ${fn.tex}`) },
+      { line: "dashed", color: POLY, label: `Taylor polynomial ${texHTML(env, "P_n")}` },
     ], "bottom-right");
     s.finish();
     showReadout(env, "");

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { assertClose, assertMatClose } from "./helpers";
 import { FLOWS, MAPS, eigenLines, eigenvalues2, isHyperbolic, orbit, shortTex } from "../src/figures/hyperbolic_equilibrium";
-import { lineInBox, onHyperplane, placeOnHyperplane, projectOntoHyperplane } from "../src/figures/hyperplane";
+import { lineInBox, onHyperplane, placeNormal, placeOnHyperplane, projectOntoHyperplane, vectorTex } from "../src/figures/hyperplane";
 import { entryGroups, entryName, realEigenvalues } from "../src/figures/matrix_function";
 import { FUNCTIONS, legendre, slopeAt, tangentPoint } from "../src/figures/legendre";
 
@@ -77,6 +77,12 @@ test("orbit iterates a map and stops once it leaves the bound", () => {
   assert.equal(orbit(p => p, [0.5, 0.5], 7, 10).length, 8);
 });
 
+test("a vector is written as a column or as a row, with one decimal unless told otherwise", () => {
+  assert.equal(vectorTex([1, -2.5], "column"), "\\begin{bmatrix} 1.0 \\\\ -2.5 \\end{bmatrix}");
+  assert.equal(vectorTex([1, -2.5], "row"), "\\begin{bmatrix} 1.0 & -2.5 \\end{bmatrix}");
+  assert.equal(vectorTex([1.5, 2], "column", 2), "\\begin{bmatrix} 1.50 \\\\ 2.00 \\end{bmatrix}");
+});
+
 test("a point dragged near the hyperplane lands on it, and one far from it stays put", () => {
   const a: [number, number] = [1, 2];
   const q = projectOntoHyperplane([3, 3], a, 2);
@@ -89,6 +95,17 @@ test("a point dragged near the hyperplane lands on it, and one far from it stays
   // ⟨a, x⟩ within rounding of b (2.003 would show as 2.00) puts x on H, even with no pixels of tolerance.
   assert.ok(onHyperplane(placeOnHyperplane([2.003, 0], a, 2, 0), a, 2));
   assert.equal(onHyperplane([2.02, 0], a, 2), false);
+});
+
+test("the normal vector can be dragged to 0, and then x stays where it is", () => {
+  assert.deepEqual(placeNormal([0.12, -0.08]), [0, 0]);
+  const a = placeNormal([0.98, 2.03]);
+  assertClose(a[0], 1);
+  assertClose(a[1], 2);
+  for (const b of [0, 0.001, 2]) assert.deepEqual(placeOnHyperplane([1.5, 2], [0, 0], b, 0.1), [1.5, 2]);
+  // With a = 0, every x is in H if b = 0, and none is otherwise.
+  assert.equal(onHyperplane([1.5, 2], [0, 0], 0), true);
+  assert.equal(onHyperplane([1.5, 2], [0, 0], 2), false);
 });
 
 test("lineInBox clips a line to the box, or finds that it misses", () => {

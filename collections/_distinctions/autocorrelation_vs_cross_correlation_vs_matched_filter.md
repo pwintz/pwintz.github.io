@@ -8,8 +8,10 @@ summary: >
   The [cross-correlation](/dictionary/definitions/cross-correlation) $R_{xy}(\tau)$ compares a signal $x$ with a signal $y$ shifted by $\tau$, for every shift $\tau$, and the [autocorrelation](/dictionary/definitions/autocorrelation) $R_s$ is the cross-correlation of a signal $s$ with itself.
   A [matched filter](/dictionary/definitions/matched-filter) is a linear filter built from a known pulse $s$: its output is the cross-correlation of the received signal with $s$, so it peaks when the pulse arrives; when the received signal is the pulse alone, the output is the autocorrelation of $s$.
 relation:
-  context: 'For a pulse $s$ of length $T$ and a received signal $r$:'
-  relation: '$R_s = R_{ss}$, and the matched filter''s output is $y(t) = R_{sr}(t - T)$'
+  - context: 'For a pulse $s$:'
+    relation: '$R_s = R_{ss}$'
+  - context: 'For a received signal $r$ and the output $y$ of the matched filter for a pulse $s$ of length $T$:'
+    relation: '$y(t) = R_{sr}(t - T)$'
 terms:
   - autocorrelation
   - cross_correlation

@@ -7,8 +7,11 @@ summary: >
   Controllability, reachability, and stabilizability describe how much a [control input](/dictionary/definitions/control-input) can influence the state of a system.
   A [controllable](/dictionary/definitions/controllable) system can be steered from every state to the origin, and a [reachable](/dictionary/definitions/reachable) system can be steered from the origin to every state.
   A [stabilizable](/dictionary/definitions/stabilizable) system only needs feedback that makes it converge, so its uncontrollable parts must already be stable.
-relation: >
-  controllable ⊂ stabilizable, and for continuous-time linear systems, controllable = reachable.
+relation:
+  - context: 'For linear systems:'
+    relation: 'controllable ⊂ stabilizable'
+  - context: 'For continuous-time linear systems:'
+    relation: 'controllable = reachable'
 terms:
   - controllable
   - reachable

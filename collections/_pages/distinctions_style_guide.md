@@ -3,7 +3,7 @@ published: false
 layout: single
 permalink: /style-guide/distinctions/
 title: Distinctions Style Guide
-excerpt: "How distinctions in the Dictionary of Fine Distinctions are written: the order of ideas in the summary."
+excerpt: "How distinctions in the Dictionary of Fine Distinctions are written: the order of ideas in the summary, and how the relation between the terms is stated."
 toc: true
 ---
 
@@ -61,10 +61,62 @@ While writing the summary:
   "Closed and bounded" is equivalent to compact in $\reals^n$, but not in every metric space.
 - List the `terms` in the same order as the summary where possible.
 
+## Relation
+
+The `relation` says how the terms are related, in one line that a reader can take in at a glance, below the summary.
+
+### One relation per line, with its context above it
+
+Each relation states one fact, in symbols, between the terms themselves: "linear subspaces ⊂ affine sets," not "Every linear subspace is an affine set."
+If the terms are related in more than one way, or a relation holds only under a condition, write `relation` as a list, and put each condition in the `context` of its relation, which is shown above it.
+
+For example, do not write "Every linear subspace is an affine set, and an affine set is a linear subspace if and only if it contains $\vect{0}$."
+Instead, write two relations:
+
+```yaml
+relation:
+  - context: 'For subsets of a vector space:'
+    relation: linear subspaces ⊂ affine sets
+  - context: 'For subsets that contain $\vect{0}$:'
+    relation: linear subspaces = affine sets
+```
+
+- The context starts with a capital letter, names the setting or the condition ("For continuous-time linear systems:"), and ends with a colon.
+- The general case comes first, followed by the special cases.
+- Leave out the `context` if the relation needs no condition, or if it has the same context as the relation above it.
+  If the page has only one relation and it needs no context, write it as a string: `relation: uniformly continuous ⊂ continuous`.
+- Join relations into a chain when they form one ("operators ⊂ functions ⊂ relations"), and give each chain its own line when they do not.
+- Do not join relations with "and," and do not put a condition after a relation ("… for locally bounded $f$").
+
+### Symbols
+
+| Symbol | Meaning | Example |
+|---|---|---|
+| ⊂ | Every object of the first kind is of the second kind, but not the reverse | limit cycles ⊂ periodic orbits |
+| ⊆ | One set contains another, and the two may be equal | interior ⊆ relative interior |
+| = | The two are the same in this context | controllable = reachable |
+| ⇒ | The first property implies the second | uniform convergence ⇒ pointwise convergence |
+| ⇔ | Each of the two implies the other | inverse ⇔ converse |
+
+#### Use plural nouns for kinds of objects
+
+A relation such as ⊂ or = between two kinds of objects compares the set of all objects of the first kind with the set of all objects of the second kind, so write the nouns in the plural: "linear subspaces ⊂ affine sets."
+The singular, "linear subspace ⊂ affine set," says that one linear subspace is a subset of one affine set, which is a different statement.
+
+Use the singular when each term is one particular set, such as the interior and the relative interior of the same set $S$: "interior ⊆ relative interior."
+Adjectives stay as they are: "uniformly continuous ⊂ continuous."
+
+#### Equations and words
+
+If the terms are quantities, use an equation, such as $K^{\circ} = -K^{\ast}$.
+Use words only for a fact that these symbols cannot state.
+Explanations and other facts go in the summary or the notes.
+
 ## Checklist
 
 1. Does the start of the summary match how the terms are related?
 2. Is each later term described by how it differs from an earlier one?
+3. Does each line of the `relation` state one fact in symbols, with its condition in the `context`?
 
 If the summary starts with a familiar concept:
 

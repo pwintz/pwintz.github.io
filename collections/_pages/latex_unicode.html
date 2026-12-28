@@ -1,4 +1,6 @@
 ---
+# Reads _data/notation.yml, which `jekyll serve --incremental` does not track, so always rebuild it.
+regenerate: true
 layout: single
 permalink: /tools/unicodeit/
 title: LaTeX to Unicode Converter (UnicodeIt)
@@ -44,6 +46,19 @@ date_added: 2026-10-30
        like the arrow of \vec that monospaced fonts often lack. */
     font-family: monospace, "Cambria Math", "STIX Two Math", "Noto Sans Math", "DejaVu Sans";
   }
+  /* Fonts that place accents. DejaVu Sans is first because it is the best at accents on digits (such as 3 with a hat),
+     which the math fonts draw through the digit. */
+  .latex-unicode { --lu-accent-fonts: "DejaVu Sans", "Cambria Math", "STIX Two Math", "Noto Sans Math"; }
+  /* Inline style has nothing to line up, so all of it uses these fonts. */
+  .lu-output.lu-output-inline { font-family: var(--lu-accent-fonts), sans-serif; }
+  /* Display style needs a monospaced font, which often draws accents badly except on Latin letters (see splitAccents).
+     The inner span has a font that places the accent, and the outer one keeps it centered in one column. */
+  .lu-output:not(.lu-output-inline) .lu-accented { display: inline-block; width: 1ch; text-align: center; }
+  .lu-output:not(.lu-output-inline) .lu-accented > span { margin: 0 -0.5em; font-family: var(--lu-accent-fonts), monospace; line-height: 1; }
+  /* Browsers choose a font's rules for placing accents by the script of the letters nearby, and fonts often have them
+     for digits only in Latin text. An invisible Latin letter makes 3 with a hat Latin, even alone or after a Greek
+     letter. It isn't copied, and the empty text after the slash keeps screen readers from reading it. */
+  .lu-accented > span::before { content: "x" / ""; font-size: 0; }
   .latex-unicode mark {
     padding: 0 0.1em;
     border-radius: 3px;
@@ -75,6 +90,17 @@ date_added: 2026-10-30
   /* While the input is empty, the output shows the example converted, as a hint. */
   .lu-output.lu-output-hint { color: #8a8f94; border-color: var(--tool-border); }
   .lu-message code { color: inherit; }
+
+  /* ── Macros ── */
+  .lu-macros { margin-top: 0.8rem; }
+  .lu-macros summary { font-weight: bold; cursor: pointer; }
+  /* The boxes are inside the section, so their labels are lighter than its heading, and a line marks what it holds. */
+  .lu-macros-body { margin: 0.4rem 0 0 0.3rem; padding-left: 1rem; border-left: 2px solid var(--tool-border); }
+  .latex-unicode .lu-macros label { font-weight: normal; }
+  .latex-unicode .lu-macros-body > label:first-child { margin-top: 0; }
+  .lu-macros p { margin: 0.5rem 0 0; }
+  .latex-unicode .lu-macros textarea { min-height: 4rem; font-size: 0.9rem; white-space: pre; overflow: auto; }
+  .latex-unicode .lu-macros textarea[readonly] { background: var(--tool-panel-bg); color: inherit; opacity: 1; /* The theme fades read-only fields. */ }
 
   /* Inline/display toggle, styled as a segmented control beside the "Unicode" label. */
   .lu-output-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
@@ -180,6 +206,7 @@ date_added: 2026-10-30
     style stacks fractions, draws matrices with tall brackets, and puts the limits of sums above and
     below. Parts that can't be converted, such as <code>x^#</code> (Unicode has no superscript #),
     are <mark>highlighted</mark> in the result, with the reason below it.
+    Your own commands work too: define them with <code>\newcommand</code> under “Define macros.”
     Conversion is done by <a href="https://github.com/pwintz/unicodeit">my fork</a> of
     <a href="https://github.com/svenkreiss/unicodeit">UnicodeIt</a>.
   </p>
@@ -196,6 +223,30 @@ A = \begin{bmatrix} 1 &amp; -2 \\ \check{z} &amp; 4 \end{bmatrix} \text{ for } z
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
     </button>
   </div>
+
+  <!-- Collapsed by default, since most text needs no macros. -->
+  <details id="lu-macros" class="lu-macros">
+    <summary>Define macros</summary>
+    <div class="lu-macros-body">
+      <label for="lu-notation">This site's macros, in your notation</label>
+      <textarea id="lu-notation" rows="8" readonly spellcheck="false" aria-describedby="lu-notation-note"></textarea>
+      <p id="lu-notation-note">
+        The math on this site is written with these macros.
+        Their definitions follow your choices in the
+        <a href="{{ '/settings/notation/' | relative_url }}">notation settings</a>.
+      </p>
+      <label for="lu-own-macros">Your macros</label>
+      <textarea id="lu-own-macros" rows="5" spellcheck="false" autocomplete="off" aria-describedby="lu-own-macros-note" placeholder="\newcommand{\R}{\mathbb{R}}
+\newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
+\DeclareMathOperator{\sgn}{sgn}"></textarea>
+      <p id="lu-own-macros-note">
+        Definitions here replace the ones above that have the same name.
+        They are saved in this browser.
+      </p>
+    </div>
+  </details>
+  <!-- Definitions that couldn't be read. Outside the collapsed section, so they are seen when it is closed. -->
+  <ul id="lu-macro-message" class="lu-message" role="status" hidden></ul>
 
   <div class="lu-output-header">
     <label id="lu-output-label">Unicode</label>
@@ -224,7 +275,7 @@ A = \begin{bmatrix} 1 &amp; -2 \\ \check{z} &amp; 4 \end{bmatrix} \text{ for } z
 
   <!-- Collapsed by default so the list doesn't crowd the converter. -->
   <details class="lu-symbol-details">
-    <summary>Symbols</summary>
+    <summary>Built-in macros</summary>
     <p>Search by command name or paste a symbol to find its command. Click a symbol to insert it.</p>
     <input id="lu-search" type="search" placeholder="Search symbols, e.g. arrow or ≤" aria-label="Search symbols" autocomplete="off">
     <p id="lu-symbol-status" class="lu-symbol-status" aria-live="polite"></p>
@@ -241,4 +292,5 @@ A = \begin{bmatrix} 1 &amp; -2 \\ \check{z} &amp; 4 \end{bmatrix} \text{ for } z
   <a href="https://github.com/pwintz/unicodeit">my fork</a> are under the same MIT License.
 </p>
 
+<script type="application/json" id="notation-data">{{ site.data.notation | jsonify }}</script>
 <script src="/assets/ts/out/latex_unicode.js" type="module"></script>

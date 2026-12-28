@@ -12,7 +12,6 @@ levels:
       widget: truth-table
       params:
         formula: "(p ∧ q) ⟹ r"
-        noun: formula
       caption: |-
         The truth table of a propositional formula.
 ---

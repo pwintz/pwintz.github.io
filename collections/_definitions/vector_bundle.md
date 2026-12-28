@@ -35,5 +35,5 @@ properties:
   - |-
     The [tangent spaces](/dictionary/definitions/tangent-space) $T_p M$ of a manifold form a vector bundle, the _tangent bundle_ $T M$.
   - |-
-    The cotangent spaces $T_p^{\ast} M$ form the _cotangent bundle_ $T^{\ast} M$, and the spaces of [alternating](/dictionary/definitions/alternating-map) $k$-tensors on the tangent spaces form the bundle $\Lambda^k T^{\ast} M$.
+    The [cotangent spaces](/dictionary/definitions/cotangent-space) $T_p^{\ast} M$ form the _cotangent bundle_ $T^{\ast} M$, and the spaces of [alternating](/dictionary/definitions/alternating-map) $k$-tensors on the tangent spaces form the bundle $\Lambda^k T^{\ast} M$.
 ---

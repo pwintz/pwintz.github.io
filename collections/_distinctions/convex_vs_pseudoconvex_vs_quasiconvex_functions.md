@@ -9,8 +9,11 @@ summary: >
   The graph of a convex function lies on or below the segment between every two points on the graph.
   Between every two points on the graph of a [quasiconvex function](/dictionary/definitions/quasiconvex-function), the graph lies on or below the horizontal line through the higher of the two points, so the [sublevel sets](/dictionary/definitions/sublevel-set) of a quasiconvex function are convex.
   A [pseudoconvex function](/dictionary/definitions/pseudoconvex-function) $f$ is [differentiable](/dictionary/definitions/differentiable), and $f(y) \geq f(x)$ whenever the [directional derivative](/dictionary/definitions/directional-derivative) of $f$ at $x$ toward $y$ is nonnegative, so every point where the [gradient](/dictionary/definitions/gradient) of $f$ is zero is a global minimizer.
-relation: >
-  convex and differentiable ⊂ pseudoconvex ⊂ quasiconvex, and convex ⊂ quasiconvex
+relation:
+  - context: 'For functions that may not be differentiable:'
+    relation: 'convex ⊂ quasiconvex'
+  - context: 'For differentiable functions:'
+    relation: 'convex ⊂ pseudoconvex ⊂ quasiconvex'
 terms:
   - convex_function
   - pseudoconvex_function

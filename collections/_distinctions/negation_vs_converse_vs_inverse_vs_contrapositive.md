@@ -8,8 +8,10 @@ summary: >
   The [negation](/dictionary/definitions/negation) "$P$ and not $Q$" is true exactly when the original is false.
   The [converse](/dictionary/definitions/converse-statement) "if $Q$, then $P$" swaps the two parts, and the [inverse](/dictionary/definitions/inverse-statement) "if not $P$, then not $Q$" negates both parts.
   The [contrapositive](/dictionary/definitions/contrapositive) "if not $Q$, then not $P$" swaps and negates both parts, and it is equivalent to the original.
-relation: >-
-  The contrapositive is equivalent to the original statement, the inverse is equivalent to the converse, and the negation is true exactly when the original is false.
+relation:
+  - relation: 'contrapositive ⇔ original statement'
+  - relation: 'inverse ⇔ converse'
+  - relation: 'negation is true ⇔ original statement is false'
 terms:
   - negation
   - converse_statement
@@ -19,7 +21,6 @@ figure:
   widget: truth-table
   params:
     formula: "(p ⟹ q) ⟺ (¬q ⟹ ¬p)"
-    noun: formula
     checks: [equivalent]
   alt: "The truth table that compares p implies q with its contrapositive, not q implies not p. They have the same truth value in every row, so they are equivalent. The reader can set p and q to true or false, and a formula can be typed to compare p implies q with its converse, its inverse, or its negation instead."
 examples:

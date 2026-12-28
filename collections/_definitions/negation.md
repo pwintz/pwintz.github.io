@@ -16,8 +16,6 @@ levels:
       widget: truth-table
       params:
         formula: "¬p"
-        noun: formula
-        steps: false
         editable: false
       alt: "The truth table of not p: when p is true, not p is false, and when p is false, not p is true. The reader can set p to true or false and see the value of not p."
 properties:

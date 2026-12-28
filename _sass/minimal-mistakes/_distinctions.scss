@@ -8,6 +8,22 @@ $figure-ink: #2f3542;
 @use "sass:color";
 @use "globals" as *;
 
+// MathJax's fonts, for text boxes that show math as it is typed (.dict-figure__formula-field). The site's MathJax draws
+// SVG, which doesn't load them. A browser downloads them only on pages that use them. They leave out the space:
+// a browser takes the height of the cursor and the line from the first font that has a space, and in MathJax's it is tiny.
+@font-face {
+  font-family: "MathJax Main";
+  src: url("https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2/MathJax_Main-Regular.woff") format("woff");
+  unicode-range: U+21-10FFFF;
+  font-display: swap;
+}
+@font-face {
+  font-family: "MathJax Math Italic";
+  src: url("https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2/MathJax_Math-Italic.woff") format("woff");
+  unicode-range: U+21-10FFFF;
+  font-display: swap;
+}
+
 .distinctions {
   // Headings that links jump to land below the pinned level switcher (.level-switcher).
   h2[id], h3[id], [id].distinction__example {
@@ -172,6 +188,8 @@ $figure-ink: #2f3542;
     // The choices on a line of their own, below the label.
     .dict-figure__choices-label { flex-basis: 100%; }
   }
+  // A short label, such as "f(x) =", stays on the line of the choices that complete it (function_graph.ts).
+  .dict-figure__choices--inline .dict-figure__choices-label { flex-basis: auto; }
   // Choices inside the figure's frame (`choices_framed` in dictionary_figures.ts): one border around the choices and the
   // canvas, with a line between them.
   .dict-figure:has(> .dict-figure__choices--framed) {
@@ -483,6 +501,15 @@ $figure-ink: #2f3542;
     font-weight: bold;
     text-align: center;
   }
+  // A line in a key (keySymbolHTML in widget.ts), long enough to show its color and its dashes. The other symbols of a key
+  // with a line get the same width, so that the labels line up.
+  .dict-figure__key-line {
+    display: inline-block;
+    width: 24px;
+    height: 4px;
+    vertical-align: middle;
+  }
+  .dict-figure__key:has(.dict-figure__key-line) .dict-figure__key-symbol { min-width: 24px; margin-right: 0.2em; }
 
   .dict-figure__canvas {
     display: block;
@@ -853,6 +880,60 @@ $figure-ink: #2f3542;
   .dict-figure__field[readonly] { cursor: default; }
   .dict-figure__worked-sentence { line-height: 2; }
 
+  // A box for a formula in MathJax's fonts (truth_table.ts): the box's own text is transparent, below a copy with letters
+  // in italics. Both have the same font, size, and padding, so that the copy is in line with the cursor.
+  // The copy also sets the width: the box grows with the formula, up to the width of the figure.
+  .dict-figure__formula-field {
+    display: inline-grid;
+    grid-template-columns: minmax(0, 1fr);
+    box-sizing: border-box;
+    min-width: min(12em, 100%);
+    max-width: calc(100% - 0.3rem);
+    margin: 0 0.15rem;
+
+    > * { grid-area: 1 / 1; }
+
+    .dict-figure__field, .dict-figure__formula-text {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0.15rem 0.4rem;
+      font-family: "MathJax Main", "Times New Roman", serif;
+      font-size: 1.2em;
+      font-weight: normal;
+      line-height: 1.4;
+      letter-spacing: normal;
+    }
+    .dict-figure__field { display: block; width: 0; min-width: 100%; color: transparent; caret-color: #000; }
+    .dict-figure__field::selection { color: transparent; background: Highlight; }
+  }
+  .dict-figure__formula-text {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    overflow: hidden;
+    border: 1px solid transparent;
+    color: #000;
+    white-space: pre;
+    pointer-events: none;
+
+    // Room for the cursor at the end.
+    > span { flex: none; padding-right: 3px; }
+  }
+  .dict-figure__formula-letter {
+    position: relative;
+    color: transparent;
+
+    &::after {
+      content: attr(data-letter);
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: "MathJax Math Italic", "Times New Roman", serif;
+      font-style: normal;
+      color: #000;
+    }
+  }
+
   // Buttons that type symbols into a box, such as ∧ and ¬ (truth_table.ts).
   .dict-figure__keys { display: inline-flex; flex-wrap: wrap; gap: 0.25em; }
   .dict-figure__key-button {
@@ -868,13 +949,27 @@ $figure-ink: #2f3542;
     border-radius: 4px;
     cursor: pointer;
 
-    &:hover { background: $tool-hover-background; }
+    // A symbol, as it looks in the formula's box.
+    &.is-symbol { font-family: "MathJax Main", "Times New Roman", serif; font-size: 1.2em; min-width: 1.6em; min-height: 1.6em; }
+    &:hover:not(:disabled) { background: $tool-hover-background; }
+    &:disabled { opacity: 0.35; cursor: default; }
     &:focus-visible { outline: 2px solid $figure-blue; outline-offset: 2px; }
   }
 
   // A truth table (truth_table.ts): a rule after the letters' columns, and the formula's values in the last column,
-  // "true" in dark green and "false" in dark red, equally bold and dark, so neither looks more important. A row that a sentence below the table names is tinted.
-  .dict-figure__table-scroll { overflow-x: auto; }
+  // "true" in dark green and "false" in dark red, equally bold and dark, so neither looks more important.
+  .dict-figure__table-scroll {
+    overflow-x: auto;
+    // Space on the left as wide as the column with the arrow keeps the rest of the table in the middle, if there is room.
+    &.has-pointer {
+      display: flex;
+      font-size: 0.95em;
+
+      &::before { content: ""; flex: 0 1 var(--pointer-width); margin-left: auto; }
+      .dict-figure__truth-table { flex: none; margin: 0 auto 0 0; font-size: 1em; }
+      caption { padding-right: var(--pointer-width); }
+    }
+  }
   .dict-figure__truth-table {
     display: table;
     width: auto;
@@ -882,25 +977,58 @@ $figure-ink: #2f3542;
     font-size: 0.95em;
     border-collapse: collapse;
 
-    thead { background: none; border-bottom: 2px solid $light-gray; }
+    // A double line below the header keeps it apart from the rows, also when the first row is highlighted.
+    thead { background: none; border-bottom: 0; }
     th, td { padding: 0.25em 0.55em; text-align: center; white-space: nowrap; }
+    th { color: #000; background: none; border-bottom: 5px double $figure-ink; }
     td { border-bottom: 1px solid $light-rule-color; }
     .is-last-letter { border-right: 2px solid $light-gray; }
     .is-result { font-weight: bold; }
     .is-result.is-true { color: var(--true-color); }
     .is-result.is-false { color: var(--false-color); }
-    tr.is-named td { background: $tool-hover-background; }
     // With `pick`: the row of the letters' picked values, and every row can be clicked to pick it.
-    tr[data-values] { cursor: pointer; }
+    tr[data-values] {
+      cursor: pointer;
+      &:focus { outline: none; }
+      &:focus-visible { outline: 2px solid $figure-blue; outline-offset: -2px; }
+    }
     tr[data-values]:not(.is-picked):hover td { background: $tool-hover-background; }
-    // The picked row is highlighted in the menus' blue (--letter-color), so that it reads as the menus' values.
-    tr.is-picked td { background: color-mix(in srgb, var(--letter-color) 16%, transparent); }
+    // The picked row is tinted in a neutral gray, and its values are in boxes in the colors of the letters' menus and
+    // of the formula's value above the table. Values in and out of boxes take the same space, so the table keeps its size.
+    tr.is-picked td { background: color-mix(in srgb, #5a6e8c 14%, transparent); }
+    td .dict-figure__pick-value, .dict-figure__plain-value {
+      display: inline-block;
+      box-sizing: border-box;
+      min-width: 3.4em;
+      margin: 0;
+      padding: 0 0.4rem;
+      font-size: 1em;
+      border-width: 1px;
+      border-style: solid;
+    }
+    .dict-figure__plain-value { border-color: transparent; }
+    // Beside the table, outside its lines and tints: an arrow to the row that a conclusion names, in the conclusion's color.
+    thead .dict-figure__row-pointer, tr[data-values] .dict-figure__row-pointer, .dict-figure__row-pointer {
+      box-sizing: border-box;
+      width: var(--pointer-width);
+      min-width: var(--pointer-width);
+      padding: 0 0 0 0.4em;
+      font-weight: bold;
+      text-align: left;
+      background: none !important;
+      border: 0;
+
+      &.is-true { color: var(--true-color); }
+      &.is-false { color: var(--false-color); }
+      span { display: flex; align-items: center; gap: 0.35em; }
+      svg { flex: none; width: 1.5em; height: 1em; }
+    }
     // The heading "Truth Table", with `pick`, as large as the text around it.
     caption { padding: 0 0 0.4em; font-weight: bold; }
   }
 
-  // With `pick`: above a truth table, a menu for the value of each letter ("Value of p:"), and the formula's value for
-  // them. A rule separates them from the table.
+  // With `pick`: above a truth table, a menu for the value of each letter ("Value of p:"), and the steps that find the
+  // formula's value for them. A rule separates them from the table.
   .dict-figure__pick {
     display: flex;
     flex-direction: column;
@@ -915,18 +1043,85 @@ $figure-ink: #2f3542;
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.4em 1.5em;
+
+    // With a sentence for each letter: one letter on each line.
+    &.is-statements { flex-direction: column; align-items: flex-start; }
   }
+  // The settings of a figure where the reader picks only the connective: a row of joined buttons, each with a symbol above
+  // its word, then a line with the formula on the left and the menus for the letters' values on the right.
+  .dict-figure__connective-settings { gap: 0.8em; }
+  .dict-figure__connective-choices {
+    flex: 1 1 26em;
+    min-width: 0;
+    display: flex;
+    overflow: hidden;
+    border: 1px solid $gray;
+    border-radius: 8px;
+  }
+  .dict-figure__connective-choice {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3em;
+    padding: 0.45em 0.5em;
+    font: inherit;
+    line-height: 1.15;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+
+    & + & { border-left: 1px solid $light-gray; }
+    &:hover { background: $tool-hover-background; }
+    &[aria-pressed="true"] { color: #fff; background: $primary-color; }
+    // Inside the button, because the row cuts off what is outside it.
+    &:focus-visible { outline: 2px solid $figure-blue; outline-offset: -4px; }
+    &[aria-pressed="true"]:focus-visible { outline-color: #fff; }
+  }
+  .dict-figure__connective-symbol {
+    font-family: "MathJax Main", "Times New Roman", serif;
+    font-size: 1.3em;
+    line-height: 1;
+  }
+  .dict-figure__connective-values {
+    flex: 1 1 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5em 1em;
+
+    // Room for two menus, so that the menu for p stays in place when the formula has only p.
+    .dict-figure__pick-menus { min-width: min(19.5em, 100%); justify-content: flex-start; }
+  }
+  // The formula with a menu for each connective; the space between the lines keeps the menus apart when it wraps.
+  .dict-figure__connective-line { line-height: 2; text-align: center; }
   .dict-figure__pick-letter {
     display: flex;
     align-items: center;
     gap: 0.4em;
     margin: 0;
   }
-  // The menus are in the blue of the picked row's highlight (--letter-color).
-  select.dict-figure__pick-menu { color: var(--letter-color); }
-  // The formula's value, "Value of ¬p: false", in the format of the menus' lines: the value is in a box like a menu's,
-  // in the color of true or false.
-  .dict-figure__pick-result { margin: 0; font-size: 1em; }
+  // Each letter's menu is a box in the letter's color, with its value in the color of true or false.
+  select.dict-figure__pick-menu { color: var(--value-text); }
+  // The rule between the menus and the steps.
+  .dict-figure__pick-rule { align-self: stretch; margin: 0.3em 0; border-top: 1px solid $light-gray; }
+  // The steps that find the formula's value: "Value of p ∧ ¬q", then a line for each step, starting with "=". The last
+  // value is in a box like a menu's, in the color of true or false.
+  .dict-figure__pick-result {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em;
+    max-width: 100%;
+    margin: 0;
+    overflow-x: auto;
+    font-size: 1em;
+    text-align: left;
+    white-space: nowrap;
+
+    > span + span { padding-left: 1.5em; }
+  }
   .dict-figure__pick-value {
     display: inline-block;
     margin: 0 0.15rem;
@@ -935,21 +1130,19 @@ $figure-ink: #2f3542;
     font-weight: bold;
     border: 1px solid color-mix(in srgb, var(--value-color) 55%, #fff);
     border-radius: 6px;
-    color: var(--value-color);
+    color: var(--value-text, var(--value-color));
     background: color-mix(in srgb, var(--value-color) 9%, #fff);
 
     &.is-true { --value-color: var(--true-color); }
     &.is-false { --value-color: var(--false-color); }
   }
-  // A conclusion below a truth table (`checks`), such as whether two formulas are equivalent: a box outlined in the color
+  // A conclusion below the box of a truth table (`checks`), such as whether two formulas are equivalent: a box of its own, outlined in the color
   // of true or false (whether the property holds), with a thick left edge, like a figure's verdict.
   .dict-figure__worked--table > .dict-figure__note { font-size: inherit; }
   .dict-figure__conclusion {
-    display: block;
-    max-width: 36em;
-    margin: 0.7em auto 0;
-    padding: 0.4em 0.75em;
-    // A result, at the size of the table's text (the note it sits in is otherwise small).
+    margin: 0.6em 0 0;
+    padding: 0.5em 0.75em;
+    // A result, at the size of the table's text.
     font-size: 1em;
     line-height: 1.45;
     text-align: left;
@@ -1172,6 +1365,14 @@ $figure-ink: #2f3542;
     border-left-width: 6px;
     background: $background-color;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  }
+
+  // A box of calculations that ends in a verdict, outlined and tinted in the verdict's color (hyperplane.ts).
+  .dict-figure__box.dict-figure__calc--verdict {
+    --readout-accent: #{$light-gray};
+    border: 2px solid var(--readout-accent);
+    border-left-width: 6px;
+    background: color-mix(in srgb, var(--readout-accent) 9%, #{$background-color});
   }
 
   // An instruction to the reader, such as "Drag a, b, c, and d" (showInstruction): tinted in the blue of the points that

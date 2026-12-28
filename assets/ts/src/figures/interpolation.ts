@@ -104,8 +104,8 @@ export const interpolation: Widget = env => {
     const lo = xs[0], hi = xs[xs.length - 1], range = `[${endText(lo)}, ${endText(hi)}]`.replace(/−/g, "-");
     showKey(env, [
       { symbol: "●", color: DATA, label: "Data" },
-      { symbol: "━", color: FIT, label: `Fitted ${T("f")}` },
-      { symbol: "╍", color: TRUE, label: "True values" },
+      { line: "solid", color: FIT, label: `Fitted ${T("f")}` },
+      { line: "dashed", color: TRUE, label: "True values" },
     ], "top-left");
     const num = (v: number) => steadyTex(fixed(v, 2).replace("−", "-"), v < 0 ? "-0.00" : "0.00");
     showCalc(env, [

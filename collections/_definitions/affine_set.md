@@ -1,5 +1,4 @@
 ---
-published: false
 title: Affine Set
 term: affine set
 applies_to: subsets of vector spaces
@@ -7,9 +6,24 @@ synonyms: [affine subspace, flat, linear manifold, linear variety]
 levels:
   high-school:
     text: |-
-      An _affine set_ in the plane is the [empty set](/dictionary/definitions/empty-set), a single point, a [line](/dictionary/definitions/line), or the whole plane.
-      An _affine set_ in three-dimensional space is the empty set, a single point, a line, a plane, or the whole space.
-      Unlike a [linear subspace](/dictionary/definitions/linear-subspace), an affine set does not need to pass through the origin.
+      Consider the Euclidean plane $\reals^2$.
+      An _affine set_ in $\reals^2$ is one of the following:
+
+      1. the [empty set](/dictionary/definitions/empty-set),
+      2. any set containing only one point,
+      3. any [line](/dictionary/definitions/line), or
+      4. the whole plane, $\reals^2$.
+
+      Consider the 3-dimensional Euclidean space $\reals^3$.
+      An _affine set_ in $\reals^3$ is one of the following:
+
+      1. the empty set,
+      2. any set containing only one point,
+      3. any line,
+      4. any plane, or
+      5. the whole space, $\reals^3$.
+
+      Unlike a [linear subspace](/dictionary/definitions/linear-subspace), an affine set does not need to contain the origin.
   undergraduate:
     text: |-
       Consider a [vector space](/dictionary/definitions/vector-space) $V$ over the [real numbers](/dictionary/definitions/real-number).

@@ -163,8 +163,8 @@ export const symmetricFunction: Widget = env => {
     }
     showCalc(env, lines);
     showKey(env, [
-      { symbol: "—", color: F_COLOR, label: texHTML(env, "y = f(x)") },
-      { symbol: "- -", color: MIRROR_COLOR, label: texHTML(env, kind === "even" ? "y = f(-x)" : "y = -f(-x)") },
+      { line: "solid", color: F_COLOR, label: texHTML(env, "y = f(x)") },
+      { line: "dashed", color: MIRROR_COLOR, label: texHTML(env, kind === "even" ? "y = f(-x)" : "y = -f(-x)") },
     ]);
     if (!dragged) showInstruction(env, "Drag a point along the graph", "bottom-left");
     else showReadout(env, "");

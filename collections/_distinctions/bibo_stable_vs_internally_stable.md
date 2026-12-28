@@ -8,8 +8,9 @@ summary: >
   A system is [BIBO stable](/dictionary/definitions/bibo-stable) if every [bounded](/dictionary/definitions/bounded) input gives a bounded output, so it depends only on the [transfer function](/dictionary/definitions/transfer-function) from one input to one output.
   A system is [internally stable](/dictionary/definitions/internally-stable) if every signal inside it stays bounded: in a [state-space model](/dictionary/definitions/state-space-representation), the state decays from every initial state, and in a feedback loop, the transfer function from each [external input](/dictionary/definitions/exogenous-input) to each signal in the loop is BIBO stable.
   An unstable part of a system that the chosen input cannot reach, or that the chosen output cannot see, does not affect BIBO stability, but it breaks internal stability.
-relation: >-
-  Internally stable ⇒ BIBO stable, for every input and output of the system.
+relation:
+  - context: 'For every input and output of the system:'
+    relation: 'internally stable ⇒ BIBO stable'
 terms:
   - bibo_stable
   - internally_stable
