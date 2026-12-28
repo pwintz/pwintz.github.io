@@ -97,6 +97,8 @@ A distinction's per-example `why` is only for the contrast between the page's te
 For a verdict (`is` or `is_not`), open with a sentence that names the example and gives the verdict, not "It," "They," or "This": "A battery is not passive, because it supplies energy on its own," not "It supplies energy on its own."
 Later sentences may use pronouns.
 
+If the title says what kind of object the example is, such as "The sequence $a_n = (-1)^{n + 1}$," the sentence may name the example by that kind alone: "The sequence is bounded because all of its terms are between $-1$ and $1$," not "The sequence $1, -1, 1, -1, \dots$ is bounded because …."
+
 ### Do not restate a value
 
 A `why` for a value explains the value without repeating it in other words, such as words instead of math.

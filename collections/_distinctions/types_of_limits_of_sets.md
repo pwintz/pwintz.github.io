@@ -27,7 +27,7 @@ examples:
   - example: the_sequence_of_sets_s_i_eq_set_i
 see_also:
   - types_of_continuous_set-valued
-  - types_of_limits
+  - types_of_sequence_limits
 ---
 ## Notes
 

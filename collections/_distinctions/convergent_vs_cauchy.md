@@ -19,6 +19,6 @@ examples:
   - example: rationals
   - example: reals
 see_also:
-  - types_of_limits
+  - types_of_sequence_limits
   - types_of_metric_spaces
 ---

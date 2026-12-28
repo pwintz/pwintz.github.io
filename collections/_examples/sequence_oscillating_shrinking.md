@@ -1,5 +1,4 @@
 ---
-published: false
 title: 'The sequence $a_n = (-1)^n (1 + 1/n)$, for $n \geq 1$: $-2, \frac{3}{2}, -\frac{4}{3}, \frac{5}{4}, \dots$'
 level: undergraduate
 figure:
@@ -7,14 +6,15 @@ figure:
   params:
     var: n
     y_var: a_n
-    x: [0, 15.5]
+    x: [0, 32]
     y: [-2.3, 1.8]
     curves:
-      - { f: "(-1)^n (1 + 1/n)", from: 1, to: 15, discrete: true }
+      - { f: "(-1)^n (1 + 1/n)", from: 1, to: 30, discrete: true }
       - { f: "1", dash: true, color: 1 }
       - { f: "-1", dash: true, same: true }
+    select: { n: 3, tex: '(-1)^{@} \left(1 + \frac{1}{@}\right)', color: 8 }
   caption: |-
-    The terms $a_n = (-1)^n (1 + 1/n)$, for $n$ from $1$ to $15$, with the lines $y = 1$ and $y = -1$ (dashed).
+    The terms $a_n = (-1)^n (1 + 1/n)$, for $n$ from $1$ to $30$, with the lines $y = 1$ and $y = -1$ (dashed).
   alt: "The terms of the sequence, which alternate between values above 1 and below -1 and approach 1 and -1."
 values:
   minimum: '$\min_n a_n = a_1 = -2$'

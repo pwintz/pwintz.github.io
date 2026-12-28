@@ -31,6 +31,17 @@
 // `discrete: true` draws a sequence instead: a dot at each integer from `from` to `to`, such as
 // `{ f: "1/n", from: 1, to: 12, discrete: true }` with `var: n`. The pointer over a term shows its value.
 //
+// `select` lets the reader select a term of the sequence, with a slider for n above the plot or by pressing or dragging
+// on the terms: a larger dot in another color, a guide from n on the horizontal axis, and the term's value beside it:
+//
+//   select:
+//     n: 3                        # the index selected at first (default: the first term's)
+//     curve: 0                    # the sequence, by number (default: the first with `discrete: true`)
+//     color: 1                    # the color of the selected term, by number (default 1)
+//     digits: 3                   # decimals of its value (default 3), with ≈ if the value is rounded
+//     tex: '(-1)^{@ + 1}'         # (TeX, optional) the formula with @ for n: the calculation of the term, such as
+//                                 # a_3 = (-1)^{3 + 1} = 1, goes below the slider
+//
 // `sliders` are numbers in the formulas that the reader sets with sliders, such as the constants of a family of
 // functions. A point's `at` may then be formulas of them too, such as a point that follows the midpoint of a curve:
 //
@@ -130,7 +141,7 @@ import { addMathSlider } from "./kit";
 import { seeded } from "./matched_filter";
 import { Plot2D, canvasRect, equalRanges, stepFor } from "./plot2d";
 import {
-  HoverTips, Widget, addButton, anchorsAround, controlsAbove, fixed, hoverKey, markKey, pointGap, showCalc, showInstruction, showKey, steadyFixedTex, texColor,
+  HoverTips, Widget, addButton, anchorsAround, controlsAbove, fixed, hoverKey, markKey, mathLabel, pointGap, showCalc, showInstruction, showKey, steadyFixedTex, texColor,
   texHTML, texNumber, showReadout,
 } from "./widget";
 
@@ -156,6 +167,7 @@ export function substituteSliders(tex: string, values: { name: string; value: st
   return tex;
 }
 
+interface SelectSpec { n?: number; tex?: string; curve?: number; color?: number; digits?: number }
 interface SliderSpec { name: string; tex?: string; min: number; max: number; value: number; step?: number; color?: number }
 interface ProbeValue { curve?: number; f?: string; tex: string; suffix?: string; on_graph?: boolean; color?: number }
 interface ProbeSpec { at: number; overlay?: boolean; name?: string; from?: number; to?: number; values?: ProbeValue[]; digits?: number; snap?: number; snap_to?: number[]; hint?: string }
@@ -238,6 +250,32 @@ export function termName(name: string, v: string, n: number): string {
   return `${name} \\text{ at } ${v} = ${n}`;
 }
 
+/** "= " and a term's value (TeX) with at most `digits` decimals, or "\\approx " and the value if that rounds it
+ * (in scientific notation if it would round to 0, such as 1.9 × 10⁻⁹). */
+export function termValueTex(y: number, digits: number): string {
+  const rounded = Number(y.toFixed(digits)) + 0;
+  const exact = Math.abs(y - rounded) <= 1e-12 * Math.abs(y);
+  if (!exact && rounded === 0) {
+    const [size, power] = y.toExponential(1).split("e");
+    return `\\approx ${size} \\times 10^{${Number(power)}}`;
+  }
+  return `${exact ? "=" : "\\approx"} ${texNumber(exact ? String(rounded) : fixed(y, digits))}`;
+}
+
+/**
+ * The calculation of the term with index n (TeX): its name, the formula `tex` with each @ replaced by n (wrapped, such
+ * as colored), and its value, such as a_{3} = (-1)^{3 + 1} = 1. The formula alone if it is only n, which is the value.
+ */
+export function termCalculation(name: string, tex: string, n: number, value: string, wrap = (t: string) => t): string {
+  const formula = tex.replace(/@/g, () => wrap(String(n)));
+  return `\\displaystyle ${name} = ${formula}${tex.trim() === "@" ? "" : ` ${value}`}`;
+}
+
+/** The index in `ns` nearest x (the first, among indices equally near), or null if there are none. */
+export function nearestIndex(ns: number[], x: number): number | null {
+  return ns.length ? ns.reduce((best, n) => (Math.abs(n - x) < Math.abs(best - x) ? n : best)) : null;
+}
+
 /** The id of the part (in `lines`, polylines on the canvas) within `radius` of the point, the nearest if several are. */
 export function nearestPart(parts: { id: string; lines: [number, number][][] }[], at: [number, number], radius: number): string | null {
   let best: string | null = null, bestD = radius;
@@ -284,6 +322,12 @@ export function sampleTipTex([xName, yName]: [string, string], x: number, y: num
   const xText = termText(x), yText = termText(y);
   return [`${xName} = ${xText}`, `(${xName}, ${yName}) = (${xText}, ${yText})`];
 }
+
+/** The radii, in pixels, of the dots of a sequence's terms and of its selected term. */
+const TERM_RADIUS = 6, SELECTED_RADIUS = 9;
+
+/** The radius of a term's dot when neighboring terms are `spacing` pixels apart: smaller if the dots would run together. */
+export const termRadius = (spacing: number): number => Math.max(2.5, Math.min(TERM_RADIUS, 0.4 * spacing));
 
 /** The integers from a to b (at most 1000 of them). */
 export function integersIn(a: number, b: number): number[] {
@@ -495,6 +539,51 @@ export const functionPlot: Widget = env => {
     });
   }
 
+  // The selected term of a sequence: its index n, set with a slider or by pressing or dragging on the terms.
+  const select = p.select as SelectSpec | undefined;
+  const selectCurve = select ? select.curve ?? specs.findIndex(c => c.discrete) : -1;
+  const selectable = curves[selectCurve] ? integersIn(...domain(curves[selectCurve].spec, xAsked)) : [];
+  const selectColor = PLOT_COLORS[(select?.color ?? 1) % PLOT_COLORS.length];
+  let selected = nearestIndex(selectable, Number(select?.n ?? selectable[0]));
+  if (selected !== null) {
+    const { f } = curves[selectCurve];
+    controlsAbove(env);
+    const digits = select?.digits ?? 3;
+    const calculation = document.createElement("div");
+    calculation.className = "dict-figure__term";
+    const calculate = (n: number) => {
+      if (select?.tex) calculation.innerHTML = mathLabel(termCalculation(termName(yName, v, n), select.tex, n, termValueTex(f(n), digits), t => texColor(selectColor, t)));
+    };
+    const slider = addMathSlider(env, n => texColor(selectColor, `${vTex} = ${n}`),
+      { min: selectable[0], max: selectable[selectable.length - 1], step: 1, value: selected, color: selectColor },
+      n => { selected = n; calculate(n); });
+    if (select?.tex) { env.controls.append(calculation); calculate(selected); }
+    slider.parentElement!.classList.add("dict-figure__slider--wide");
+    slider.setAttribute("aria-label", `Selected term: ${v}`);
+    const selectAt = (px: number, py: number) => {
+      const n = plotNow && nearestIndex(selectable, plotNow.fromPx(px, py)[0]);
+      if (n === null || n === selected) return;
+      // Through the slider, so that its label and its fill follow.
+      slider.value = String(n);
+      slider.dispatchEvent(new Event("input"));
+    };
+    enableDrag<"term">(env.canvas, {
+      pick: (px, py) => plotNow && selectable.some(n => {
+        const [x, y] = plotNow!.px(n, f(n));
+        return Math.hypot(px - x, py - y) < 14;
+      }) ? "term" : null,
+      move: (_, px, py) => selectAt(px, py),
+    });
+    // A press alone selects a term too.
+    env.canvas.addEventListener("pointerdown", e => {
+      const r = env.canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+      const n = plotNow && nearestIndex(selectable, plotNow.fromPx(px, py)[0]);
+      if (!plotNow || n === null) return;
+      const [x, y] = plotNow.px(n, f(n));
+      if (Math.hypot(px - x, py - y) < 14) selectAt(px, py);
+    });
+  }
+
   return () => {
     const zoomed = zoom ? zoomRange(fullRange, at, Math.pow(factor, shown)) : fullRange;
     const s = env.scene;
@@ -525,7 +614,7 @@ export const functionPlot: Widget = env => {
       names: [{ text: v, tex: vTex }, { text: yName, tex: yName }], xStep: step, yStep: step,
       clearOf: [...(chord?.lambda && chordAt ? [chordAt.z - lambdaHalf, chordAt.z, chordAt.z + lambdaHalf] : []), ...(probe ? [probeX] : []), ...points.filter(pt => pt.tick).map(pt => pointAt(pt)[0])],
       // Values labeled on the graph move with x, so they keep clear of the tick labels.
-      avoidTickLabels: probeValues.some(pv => pv.spec.on_graph),
+      avoidTickLabels: selected !== null || probeValues.some(pv => pv.spec.on_graph),
     });
     const jump = 2 * (yRange[1] - yRange[0]);
     // While a part of the key is pointed at, the other parts are faded, and it is drawn wider, over them.
@@ -649,16 +738,34 @@ export const functionPlot: Widget = env => {
     // The terms of sequences (with their values in tips), then dots at the ends of the curves and at single points,
     // over the curves.
     tips?.clear();
+    const dotRadius = termRadius(plot.px(1, 0)[0] - plot.px(0, 0)[0]);
     curves.forEach(({ spec, f }, i) => {
       if (!spec.discrete) return;
       const [a, b] = domain(spec, xRange);
       for (const n of integersIn(a, b)) {
         const y = f(n);
         if (!Number.isFinite(y) || y < yRange[0] || y > yRange[1]) continue;
-        plot.dot(n, y, 4, colors[i]);
+        plot.dot(n, y, dotRadius, colors[i]);
         tips?.add(...plot.px(n, y), texHTML(env, `${termName(yName, v, n)} = ${termText(y)}`));
       }
     });
+    // The selected term, over the others, with a guide from its index on the horizontal axis. Its label, drawn with the
+    // names of the points, keeps clear of the other terms.
+    if (selected !== null) {
+      const n = selected, y = curves[selectCurve].f(n);
+      if (y >= yRange[0] && y <= yRange[1]) {
+        const axisY = Math.min(yRange[1], Math.max(yRange[0], 0));
+        plot.segment([n, axisY], [n, y], selectColor, 1.5, [4, 4]);
+        s.avoidSegment(...plot.px(n, axisY), ...plot.px(n, y));
+        for (const m of selectable) {
+          const [mx, my] = plot.px(m, curves[selectCurve].f(m));
+          if (m !== n && Number.isFinite(my)) s.avoidSegment(mx - dotRadius, my, mx + dotRadius, my);
+        }
+        plot.dot(n, y, SELECTED_RADIUS, selectColor);
+        const tex = `${termName(yName, v, n)} ${termValueTex(y, select?.digits ?? 3)}`;
+        probeLabels.push(() => plot.pointLabel({ text: tex, tex }, n, y, selectColor, SELECTED_RADIUS));
+      }
+    }
     curves.forEach(({ spec, f }, i) => {
       const ends = spec.ends ?? "";
       const at = [[spec.from, ends[0]], [spec.to, ends[ends.length - 1]]] as [number | undefined, string | undefined][];

@@ -20,7 +20,7 @@ examples:
   - example: one_over_x_at_0
   - example: removable_point_value
 see_also:
-  - types_of_limits
+  - types_of_sequence_limits
   - types_of_extreme_values
   - continuous_vs_uniform_continuous
 ---

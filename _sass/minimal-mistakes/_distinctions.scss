@@ -546,6 +546,10 @@ $figure-ink: #2f3542;
 
       > * { flex: 0 1 auto; }
       .dict-figure__slider { min-width: 12em; }
+      // A slider for the term of a sequence takes the whole width, like the horizontal axis below it.
+      > .dict-figure__slider--wide { flex: 1 0 100%; }
+      // The calculation of the term that the slider selects.
+      > .dict-figure__term { flex: 1 0 100%; font-size: 1em; overflow-x: auto; overflow-y: hidden; }
       // A line of live text in the box (such as whether two events are independent) takes a row of its own.
       .dict-figure__note, .dict-figure__readout { flex-basis: 100%; margin: 0; }
       // A group of controls (addControlGroup) takes a row of its own, with its heading at the left.
@@ -1888,11 +1892,14 @@ $figure-ink: #2f3542;
 
 /* Links to dictionary pages that are not published (added by _plugins/dictionary_broken_links.rb) */
 
-// The file of an unpublished dictionary page, under its title (_includes/dictionary-unpublished-file.html).
-.dictionary-unpublished-file {
+// The file of a dictionary page, under its title in local previews (_includes/dictionary-file-path.html).
+.dictionary-file-path {
   margin: 0 0 0.5em;
   font-size: $type-size-6;
   color: $muted-text-color;
+
+  // Dark red and at full size, so that an unpublished page is noticed.
+  .dictionary-file-path__unpublished { font-size: $type-size-5; color: #B2182B; }
 
   code { user-select: all; cursor: text; }
 }

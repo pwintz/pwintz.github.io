@@ -34,7 +34,7 @@ layout: single
 {% assign figure_at_top = false %}
 {% if page.figure %}{% unless content contains 'data-page-figure' %}{% assign figure_at_top = true %}{% endunless %}{% endif %}
 <div class="distinctions">
-  {% include dictionary-unpublished-file.html %}
+  {% include dictionary-file-path.html %}
   <p class="distinction__meta">
     Example{% if level %} · <a href="{{ '/dictionary/examples/' | relative_url }}?level={{ level.id }}" title="Examples up to this level">{{ level.name }}</a>{% endif %}
   </p>

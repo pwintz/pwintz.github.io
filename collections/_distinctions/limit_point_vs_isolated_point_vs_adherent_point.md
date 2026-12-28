@@ -19,7 +19,7 @@ examples:
   - example: one_half_for_reciprocals
 see_also:
   - interior_vs_exterior_vs_boundary
-  - types_of_limits
+  - types_of_sequence_limits
 ---
 ## Notes
 

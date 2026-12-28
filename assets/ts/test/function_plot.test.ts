@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { assertClose } from "./helpers";
 import { cantorFunction, parseFormula } from "../src/figures/expression";
 import {
-  awayFromGraph, fitRange, lambdaAt, plotColorTex, sampleRuns, sampleTipTex, substituteProbe, substituteSliders, termName, termText, uniformSample, zoomRange, nearestPart, snapProbe,
+  awayFromGraph, fitRange, lambdaAt, plotColorTex, sampleRuns, sampleTipTex, substituteProbe, substituteSliders, nearestIndex, termCalculation, termName, termRadius, termText, termValueTex, uniformSample, zoomRange, nearestPart, snapProbe,
 } from "../src/figures/function_plot";
 import { choiceParams, firstChoice } from "../src/figures/widget";
 import { seeded } from "../src/figures/matched_filter";
@@ -228,4 +228,34 @@ test("snapProbe jumps to the nearest target within reach and otherwise keeps x",
   assert.equal(snapProbe(0.9, [1], 0.05), 0.9);
   assert.equal(snapProbe(1.5, [], 0.05), 1.5);
   assert.equal(snapProbe(1.03, [1, 1.05], 0.05), 1.05);
+});
+
+test("termValueTex says whether a term's value is rounded", () => {
+  assert.equal(termValueTex(-1, 3), "= -1");
+  assert.equal(termValueTex(0.25, 3), "= 0.25");
+  assert.equal(termValueTex(1 / 3, 3), "\\approx 0.333");
+  assert.equal(termValueTex(-4 / 3, 3), "\\approx -1.333");
+  assert.equal(termValueTex(1.4142135, 7), "= 1.4142135");
+  assert.equal(termValueTex(0, 3), "= 0");
+  assert.equal(termValueTex(2 ** -29, 3), "\\approx 1.9 \\times 10^{-9}");
+  assert.equal(termValueTex(2 ** -40, 3), "\\approx 9.1 \\times 10^{-13}");
+});
+
+test("termRadius shrinks the dots of terms close together", () => {
+  assert.equal(termRadius(40), 6);
+  assert.equal(termRadius(10), 4);
+  assert.equal(termRadius(1), 2.5);
+});
+
+test("termCalculation puts n into the formula", () => {
+  assert.equal(termCalculation("a_{3}", "(-1)^{@ + 1}", 3, "= 1"), "\\displaystyle a_{3} = (-1)^{3 + 1} = 1");
+  assert.equal(termCalculation("a_{3}", "1/@", 3, "\\approx 0.333", t => `<${t}>`), "\\displaystyle a_{3} = 1/<3> \\approx 0.333");
+  assert.equal(termCalculation("a_{3}", "@", 3, "= 3"), "\\displaystyle a_{3} = 3");
+});
+
+test("nearestIndex finds the term nearest a place on the axis", () => {
+  assert.equal(nearestIndex([1, 2, 3], 2.4), 2);
+  assert.equal(nearestIndex([1, 2, 3], -5), 1);
+  assert.equal(nearestIndex([1, 2, 3], 9), 3);
+  assert.equal(nearestIndex([], 1), null);
 });

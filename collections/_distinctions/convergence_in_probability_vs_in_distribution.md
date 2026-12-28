@@ -18,7 +18,7 @@ examples:
   - example: standardized_die_average
 see_also:
   - types_of_statistical_middles
-  - types_of_limits
+  - types_of_sequence_limits
 ---
 ## Notes
 

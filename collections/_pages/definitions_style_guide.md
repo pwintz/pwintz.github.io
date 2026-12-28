@@ -20,6 +20,23 @@ Levels of one definition must agree wherever they both apply.
 A higher level may be more rigorous or more general, but must not contradict a lower level.
 Rival definitions (e.g., whether the natural numbers include $0$) go in separate files, compared on a distinction page of kind "conflicting."
 
+### Leave out a level that would be vague
+
+A definition does not need every level.
+If the only way to state a definition at a lower level is to make it vague, leave the level out.
+For example, "the largest value that the terms keep coming back close to forever" is harder to understand than the formula for the [limit superior](/dictionary/definitions/limsup), so that page starts at the undergraduate level.
+
+A lower level is worth adding when at least one of these holds:
+
+- The setting can be simplified, such as $\reals$ instead of $\reals^n$ or a vector space $V$.
+- Edge cases can be left out of the definition and mentioned only in a `caveat`.
+- Difficult notation can be replaced by simpler notation or by words, without losing precision.
+- A picture or a calculation determines the idea exactly, such as slope as rise over run.
+- An equivalent condition is easier to state or to check, such as "$ad - bc \neq 0$" for an invertible 2-by-2 matrix.
+- Readers at that level already meet the term, such as "function" or "limit" in a high school course.
+
+As a test, a reader who knows only the lower level should be able to decide whether a simple example fits the definition, or find its value.
+
 ## The defining sentence
 
 ### Each level names the term
@@ -143,7 +160,8 @@ When a level cannot be stated in Lean, such as a picture ("draw the graph withou
 2. Does the setup come first only if the term is about some other object?
 3. Are named objects referred to by name, not by pronouns?
 4. Is the defining equation in a display, and are two or more conditions in a numbered list?
-5. Do the levels agree with each other, and does each fit its reader as described in `collections/LEVELS.md`?
-6. Are instances in example files, basic facts in the properties, and everything else in the notes?
-7. Is the first mention of each other defined term linked, in the background and in each level?
-8. If the page has a Lean section, is each statement followed by why it matches its level, with every difference named?
+5. Is each level precise enough to decide a simple example, with vague levels left out?
+6. Do the levels agree with each other, and does each fit its reader as described in `collections/LEVELS.md`?
+7. Are instances in example files, basic facts in the properties, and everything else in the notes?
+8. Is the first mention of each other defined term linked, in the background and in each level?
+9. If the page has a Lean section, is each statement followed by why it matches its level, with every difference named?

@@ -25,8 +25,9 @@ examples:
   - example: x_eq_0_for_f_x_eq_x_squared_plus_3
   - example: 3_for_f_x_eq_x_squared_plus_3
 see_also:
+  - minimum_vs_minimal_element
   - types_of_extreme_values
-  - types_of_limits
+  - types_of_sequence_limits
   - types_of_finite
 ---
 ## Notes

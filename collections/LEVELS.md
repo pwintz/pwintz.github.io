@@ -17,6 +17,7 @@ Recorded so far:
 - A `caveat` explains where a simpler definition breaks down (README "Definitions").
 - Two levels must not have identical text; drop the redundant level rather than pad it (edit to `proposition.md`, 2026-11-08).
 - Drop a level rather than keep a vague one (edit to `group.md`, 2026-11-08: "it is tricky to say things clearly without having too much notation or terminology").
+- When a lower level is worth adding, and when to leave it out: Definitions Style Guide "Leave out a level that would be vague" (from the user's note on `limsup.md`, 2026-12-27).
 - An example's `level` is the lowest level at which the example itself and its verdicts are appropriate: $\mathbb{Q}$ is a high-school example even in a table with graduate terms, but the Cantor function is not elementary (Examples Style Guide "Choose the level from the example itself").
 - **Open conflict:** the README's "Definition vs. properties vs. examples" says that particular instances belong in example files, but the memory note `examples-only-at-low-levels` (2026-11-15) allows inline examples at elementary and, less often, high-school levels. Settle it in the sections below, then update whichever source disagrees.
 

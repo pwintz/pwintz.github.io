@@ -38,11 +38,12 @@ Each line: **rule name**: what to check (source).
 ## Levels
 - **Level criteria**: each level's text fits its reader as described in `collections/LEVELS.md` (the **Level** label in the review).
 - **Levels agree**: a higher level may be more rigorous or general, never contradictory (Definitions Style Guide "Levels of one definition agree").
+- **No vague levels**: leave out a lower level that can only be stated vaguely (Definitions Style Guide "Leave out a level that would be vague"; mem: leave-out-vague-levels).
 - **No duplicate levels**: two levels never have identical text; drop a level rather than pad or blur it (mem: user-wording-edits).
 - **Inline examples only at low levels** (mem: examples-only-at-low-levels).
 
 ## Examples and distinctions
-- **Self-contained titles and whys**: titles carry all information; each why names the example in its first sentence; summaries open with a context sentence (mem: self-contained-example-whys; Examples Style Guide "Each example stands on its own", "Open a verdict with the example's name").
+- **Self-contained titles and whys**: titles carry all information; each why names the example in its first sentence (in example files, its kind is enough: "The sequence is bounded", without repeating the formula); summaries open with a context sentence (mem: self-contained-example-whys; Examples Style Guide "Each example stands on its own", "Open a verdict with the example's name").
 - **One term per why**: each why explains only its own term, and actually gives a reason (mem: one-term-per-why).
 - **is + values**: an instance of a term that also has a value lists the term in both (mem: is-and-values-both).
 - **Non-examples**: `is_not` only when the example could be mistaken for an instance (Examples Style Guide "List a non-example only when …").

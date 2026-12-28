@@ -1,5 +1,4 @@
 ---
-published: false
 title: Reflexive Relation
 term: reflexive relation
 applies_to: relations

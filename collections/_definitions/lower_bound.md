@@ -14,9 +14,9 @@ levels:
       Consider a set $S$ of [real numbers](/dictionary/definitions/real-number).
       A _lower bound_ of $S$ is a number $m$ such that $m \leq x$ for every $x \in S$.
       It does not need to be in $S$, and a set can have many lower bounds.
-  undergraduate:
+  graduate:
     context: partially ordered sets
     text: |-
-      Consider a partially ordered set $P$ and a [subset](/dictionary/definitions/subset) $S \subseteq P$.
+      Consider a [partially ordered set](/dictionary/definitions/ordered-set) $P$ and a [subset](/dictionary/definitions/subset) $S \subseteq P$.
       A _lower bound_ of $S$ is an element $m$ of $P$ such that $m \leq x$ for every $x$ in $S$.
 ---

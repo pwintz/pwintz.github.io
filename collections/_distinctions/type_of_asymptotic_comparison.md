@@ -23,7 +23,7 @@ examples:
   - example: x_squared_plus_x_compared_with_x_squared_as_x_to_infinity
   - example: x_sin_x_compared_with_x_as_x_to_infinity
 see_also:
-  - types_of_limits
+  - types_of_sequence_limits
 ---
 ## Notes
 

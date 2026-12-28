@@ -1,0 +1,10 @@
+{% comment %}
+  In a local preview (not the live site, which is built with JEKYLL_ENV=production): the path of the dictionary
+  page's file, which one click selects whole, to copy into the editor (such as VS Code's Quick Open).
+  A page marked `published: false`, which only a preview built with --unpublished shows, has "Unpublished" next to it.
+{% endcomment %}
+{% if jekyll.environment == "development" %}
+  {% comment %} page.path is relative to the collections directory (collections_dir in _config.yml). {% endcomment %}
+  {% assign file = page.path %}{% if site.collections_dir %}{% assign file = site.collections_dir | append: "/" | append: page.path %}{% endif %}
+  <p class="dictionary-file-path"><code title="Click to select the path">{{ file }}</code>{% if page.published == false %} · <strong class="dictionary-file-path__unpublished">Unpublished</strong>{% endif %}</p>
+{% endif %}

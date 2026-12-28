@@ -99,6 +99,7 @@ import { legendreTransform } from "./figures/legendre";
 import { matrixFunction } from "./figures/matrix_function";
 import { refraction } from "./figures/refraction";
 import { regression } from "./figures/regression";
+import { limitInferior, limitSuperior } from "./figures/limit_inferior";
 import { sequenceLimit } from "./figures/sequence_limit";
 import { waveSum } from "./figures/wave_sum";
 import { oscillationFrequency } from "./figures/oscillation_frequency";
@@ -129,6 +130,7 @@ import { triangleInequality } from "./figures/triangle_inequality";
 import { secantTangent } from "./figures/secant_tangent";
 import { normalSample } from "./figures/normal_sample";
 import { nyquistCriterion } from "./figures/nyquist_criterion";
+import { reciprocals } from "./figures/reciprocals";
 import { randomSample } from "./figures/random_sample";
 import { rationalPairs } from "./figures/rational_pairs";
 import { electricCurrent } from "./figures/electric_current";
@@ -206,6 +208,8 @@ const WIDGETS: Record<string, Widget> = {
   "matrix-function": matrixFunction,
   "refraction": refraction,
   "regression": regression,
+  "limit-inferior": limitInferior,
+  "limit-superior": limitSuperior,
   "sequence-limit": sequenceLimit,
   "wave-sum": waveSum,
   "oscillation-frequency": oscillationFrequency,
@@ -247,6 +251,7 @@ const WIDGETS: Record<string, Widget> = {
   "poisson-process": poissonProcess,
   "nyquist-criterion": nyquistCriterion,
   "random-sample": randomSample,
+  "reciprocals": reciprocals,
   "rational-pairs": rationalPairs,
   "electric-current": electricCurrent,
   "circuit-voltage": circuitVoltage,

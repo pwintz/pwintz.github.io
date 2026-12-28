@@ -6,12 +6,13 @@ figure:
   params:
     var: n
     y_var: a_n
-    x: [0, 15.5]
+    x: [0, 32]
     y: [-0.1, 1.15]
     curves:
-      - { f: "1/n", from: 1, to: 15, discrete: true }
+      - { f: "1/n", from: 1, to: 30, discrete: true }
+    select: { n: 3, tex: '\frac{1}{@}' }
   caption: |-
-    The terms $a_n = 1/n$, for $n$ from $1$ to $15$.
+    The terms $a_n = 1/n$, for $n$ from $1$ to $30$.
   alt: "The terms of the sequence 1/n, which start at 1 and decrease toward 0."
 is: [
   bounded,

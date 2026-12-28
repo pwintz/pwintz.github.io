@@ -23,6 +23,7 @@ is: [
 ]
 is_not: [
   minimum,
+  minimal_element,
   isolated_point
 ]
 why:
@@ -33,6 +34,8 @@ why:
     The number $0$ is the infimum of $S = (0, 1]$, because $0$ is a lower bound of $S$, and no number larger than $0$ is a lower bound: every $\varepsilon > 0$ is larger than the element $\min(\varepsilon/2, 1)$ of $S$.
   minimum: >-
     The number $0$ is not the minimum of $S = (0, 1]$, because $0 \notin S$; the set $S$ has no minimum.
+  minimal_element: >-
+    The number $0$ is not a minimal element of $S = (0, 1]$, because $0 \notin S$.
   limit_point: >-
     The number $0$ is a limit point of $S = (0, 1]$, because, for every $\varepsilon > 0$, the interval $(-\varepsilon, \varepsilon)$ contains points of $S$ other than $0$, such as $\min(\varepsilon/2, 1)$.
   adherent_point: >-

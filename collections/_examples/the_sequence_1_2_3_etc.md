@@ -6,12 +6,13 @@ figure:
   params:
     var: n
     y_var: a_n
-    x: [0, 10.5]
-    y: [-0.5, 11]
+    x: [0, 32]
+    y: [-1.5, 33]
     curves:
-      - { f: "n", from: 1, to: 10, discrete: true }
+      - { f: "n", from: 1, to: 30, discrete: true }
+    select: { n: 3, tex: '@' }
   caption: |-
-    The terms $1, 2, 3, \dots, 10$.
+    The terms $1, 2, 3, \dots, 30$.
   alt: "The terms of the sequence 1, 2, 3, and so on, which increase by 1 at each step."
 is: [
   divergent_sequence,

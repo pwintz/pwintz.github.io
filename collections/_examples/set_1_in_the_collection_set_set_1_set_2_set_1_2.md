@@ -1,5 +1,5 @@
 ---
-published: false
+# TODO (Claude): Add details.
 title: '$\setdef{1}$, in the collection $\setdef{\setdef{1}, \setdef{2}, \setdef{1, 2}}$ ordered by $\subseteq$'
 level: high-school
 is: [minimal_element]

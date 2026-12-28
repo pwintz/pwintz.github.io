@@ -1,5 +1,4 @@
 ---
-published: false
 title: '$1$, for the interval $[0, 1)$'
 level: high-school
 figure:

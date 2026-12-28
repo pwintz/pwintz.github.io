@@ -1,7 +1,10 @@
 ---
-published: false
 title: 'The set $S = \setdef{1/n \suchthat n \geq 1}$'
 level: high-school
+figure:
+  widget: reciprocals
+  aspect: 4 / 1
+  alt: "The points 1, 1/2, 1/3, and so on, of S on the real line, which crowd together toward 0, and 0, which is not in S. The reader can zoom in on 0, and more points of S appear between 0 and the points in view at every zoom."
 is: [set]
 values:
   limit_point: '$0$'

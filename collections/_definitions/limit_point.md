@@ -1,15 +1,18 @@
 ---
-published: false
+# TODO (Claude): Add interactive figures.
 title: Limit Point of a Set
 term: limit point
 applies_to: sets
 synonyms: [point of accumulation, accumulation point, cluster point]
 levels:
+  context: real numbers
   high-school:
+    # TODO (Claude): Avoid language that references human preferences. Instead, reword this as something like, "for every positive number $d > 0$, there is a point in $S$ that is ..."
     text: |-
-      Consider a set $S$ and a point $x$.
-      The point $x$ is a _limit point_ of $S$ if there are points of $S$, other than $x$ itself, as close to $x$ as you like.
+      Consider a set $S$ in $\reals$.
+      A point $x$ is a _limit point_ of $S$ if there are points of $S$, other than $x$ itself, as close to $x$ as you like.
   undergraduate:
+    context: metric spaces
     text: |-
       Consider a set $S$ in a [metric space](/dictionary/definitions/metric-space) and a point $x$.
       The point $x$ is a _limit point_ of $S$ if every [open ball](/dictionary/definitions/open-ball) around $x$ contains a point of $S$ other than $x$:

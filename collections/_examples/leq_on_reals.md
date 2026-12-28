@@ -1,9 +1,33 @@
 ---
-published: false
-title: '$\leq$ on $\reals$'
+title: 'The relation $\leq$ on $\reals$'
 level: high-school
-is_not: [symmetric_relation]
+is: [
+  reflexive_relation,
+  antisymmetric_relation,
+  transitive_relation,
+  ordered_set,
+  totally_ordered_set
+]
+is_not: [
+  symmetric_relation,
+  strict_order,
+  irreflexive_relation
+]
 why:
+  reflexive_relation: >-
+    $\leq$ is reflexive on $\reals$, because $x \leq x$ for every number $x$.
+  antisymmetric_relation: >-
+    $\leq$ is antisymmetric on $\reals$, because if $x \leq y$ and $y \leq x$, then $x = y$.
+  transitive_relation: >-
+    $\leq$ is transitive on $\reals$, because if $x \leq y$ and $y \leq z$, then $x \leq z$.
+  ordered_set: >-
+    $\reals$ with $\leq$ is a partially ordered set, because $\leq$ is reflexive, antisymmetric, and transitive.
+  totally_ordered_set: >-
+    $\reals$ with $\leq$ is a totally ordered set, because $x \leq y$ or $y \leq x$ for every two numbers $x$ and $y$.
   symmetric_relation: >-
-    $\leq$ is not a symmetric relation, because $1 \leq 2$ but not $2 \leq 1$; it is antisymmetric.
+    $\leq$ is not a symmetric relation, because $1 \leq 2$ but not $2 \leq 1$.
+  strict_order: >-
+    $\leq$ is not a strict order on $\reals$, because $1 \leq 1$ is true.
+  irreflexive_relation: >-
+    $\leq$ is not irreflexive on $\reals$, because $1 \leq 1$ is true.
 ---

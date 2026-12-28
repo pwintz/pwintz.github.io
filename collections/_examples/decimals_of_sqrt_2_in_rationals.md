@@ -12,6 +12,7 @@ figure:
     curves:
       - { f: "floor(10^(n - 1) sqrt(2)) / 10^(n - 1)", from: 1, to: 8, discrete: true }
       - { f: "sqrt(2)", dash: true, color: 1, label: "\\sqrt{2}", label_at: 7 }
+    select: { n: 3, tex: '\frac{\lfloor 10^{@ - 1} \sqrt{2} \rfloor}{10^{@ - 1}}', color: 8, digits: 7 }
     zoom: { at: "sqrt(2)", factor: 10, steps: 6 }
   caption: |-
     The first $8$ decimal approximations of $\sqrt{2}$, with the line $y = \sqrt{2}$ (dashed).

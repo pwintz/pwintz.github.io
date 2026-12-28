@@ -7,12 +7,13 @@ figure:
   params:
     var: n
     y_var: a_n
-    x: [-0.5, 10.5]
+    x: [-0.5, 31]
     y: [-0.1, 1.15]
     curves:
-      - { f: "1/2^n", from: 0, to: 10, discrete: true }
+      - { f: "1/2^n", from: 0, to: 29, discrete: true }
+    select: { n: 2, tex: '\frac{1}{2^{@}}' }
   caption: |-
-    The terms $a_n = 1/2^n$, for $n$ from $0$ to $10$.
+    The terms $a_n = 1/2^n$, for $n$ from $0$ to $29$.
   alt: "The terms of the sequence, which start at 1 and halve at each step, approaching 0."
 is: [
   sequence,

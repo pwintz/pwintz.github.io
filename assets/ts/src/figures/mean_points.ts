@@ -1,11 +1,16 @@
 // ╭───────────────────────────────────────────────────────────────╮
-// │   Numbers as points that the reader drags, and their mean      │
+// │   Numbers as points that the reader drags, and their mean,     │
+// │   maximum, or minimum                                          │
 // ╰───────────────────────────────────────────────────────────────╯
 // Each number of a list is a point, at the height of its value, over its place in the list (1, 2, 3, …). The reader
 // drags the points up and down (they snap to whole numbers), and a dotted line across the plot marks the mean, with
 // its value beside it. The box works out the mean from the numbers, as data_summary.ts does with `words`.
 //
+// With `stat: maximum` or `stat: minimum`, the line is at the largest or the smallest number, whose point (or points,
+// if several are equal) has the line's color, and the box says which number it is: maximum(4, 9, 2, 6) = 9.
+//
 // Params:
+//   stat:  what the line marks: mean (default), maximum, or minimum.
 //   data:  the numbers at the start (default [2, 4, 9]).
 //   max:   the top of the plot; the points go from 0 to `max` (default 10).
 //   snap:  the step that the values snap to (default 1).
@@ -16,7 +21,7 @@ import { add, div, fraction } from "../matrix/fraction";
 import { decimalText, exactTex, toNumber } from "./exact";
 import { snapTo } from "./plane_arrows";
 import { Plot2D, canvasRect } from "./plot2d";
-import { pointGap, Widget, fixed, showCalc, steadyTex, texColor, texNumber, showReadout } from "./widget";
+import { pointGap, Widget, fixed, showCalc, steadyTex, texColor, texNumber, showInstruction, showReadout } from "./widget";
 
 // In the order of the color guide (/style-guide/color/): the numbers in blue, and their mean in vermillion. The box
 // writes them in the same colors, and the rest of it in black.
@@ -54,12 +59,33 @@ export function meanLabel(values: number[]): { text: string; tex: string } {
   return { text: `mean ${exact ? "=" : "≈"} ${value}`, tex: `\\text{mean} ${exact ? "=" : "\\approx"} ${texNumber(value)}` };
 }
 
+export type Extreme = "maximum" | "minimum";
+
+/** The largest or the smallest of the numbers. */
+export const extremeValue = (stat: Extreme, values: number[]) => (stat === "maximum" ? Math.max(...values) : Math.min(...values));
+
+/**
+ * The maximum or minimum of the numbers in one line of TeX: maximum(4, 9, 2, 6) = 9. The name, the numbers equal to
+ * the result, and the result are written by `mark`, and the other numbers by `number`. With `largest`, each number
+ * keeps the room of the largest value, so that the line holds still while the reader drags.
+ */
+export function extremeCalc(stat: Extreme, values: number[], number: (t: string) => string = t => t, mark: (t: string) => string = t => t, largest?: number): string {
+  const e = extremeValue(stat, values);
+  const tex = (v: number) => exactTex(fraction(v));
+  const room = (v: number) => (largest === undefined ? tex(v) : steadyTex(tex(v), tex(largest)));
+  const list = values.map(v => (v === e ? mark : number)(room(v))).join(`\\mathpunct{${mark(",")}} `);
+  return `${mark(`\\operatorname{${stat}}(`)}${list}${mark(")")} = ${mark(tex(e))}`;
+}
+
 export const meanPoints: Widget = env => {
   const p = env.params;
   const values = (Array.isArray(p.data) ? p.data : [2, 4, 9]).map(Number);
   const top = Number(p.max ?? 10), snap = Number(p.snap ?? 1);
   const n = values.length;
-  const xRange: [number, number] = [0.3, n + 0.7], yRange: [number, number] = [-0.4, top + 0.6];
+  const extreme: Extreme | null = p.stat === "maximum" || p.stat === "minimum" ? p.stat : null;
+  let dragged = false;
+  // The line of a maximum or minimum goes through a point, so its label gets room of its own, right of the points.
+  const xRange: [number, number] = [0.3, n + (extreme ? 2.2 : 0.7)], yRange: [number, number] = [-0.4, top + 0.6];
   let plot = new Plot2D(env.scene, { x: 0, y: 0, w: 1, h: 1 }, xRange, yRange);
 
   // Dragging moves a point up and down only: its place in the list stays.
@@ -78,36 +104,40 @@ export const meanPoints: Widget = env => {
       const next = Math.max(0, Math.min(top, snapTo(y, snap)));
       if (next === values[i]) return;
       values[i] = next;
+      dragged = true;
       env.redraw();
     },
   });
 
   return () => {
     const s = env.scene;
-    showCalc(env, [`\\displaystyle ${meanCalc(values, t => texColor(POINT, t), t => texColor(MEAN, t), top)}`], "top-left");
-    showReadout(env, "");
+    const blue = (t: string) => texColor(POINT, t), orange = (t: string) => texColor(MEAN, t);
+    showCalc(env, [`\\displaystyle ${extreme ? extremeCalc(extreme, values, blue, orange, top) : meanCalc(values, blue, orange, top)}`], "top-left");
+    if (extreme) showInstruction(env, dragged ? "" : "Drag the points up and down.", "top-right");
+    else showReadout(env, "");
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
     plot = new Plot2D(s, canvasRect(s, 4, env.calc), xRange, yRange);
     // No ticks on the x-axis: the places 1, 2, 3 under the points would read as more numbers of the list.
-    plot.axes({ xStep: n + 1, yStep: top > 12 ? 2 : 1 });
+    plot.axes({ xStep: n + 3, yStep: top > 12 ? 2 : 1 });
     values.forEach((v, i) => plot.segment([i + 1, 0], [i + 1, v], STEM, 3));
-    // The mean, as a dotted line across the plot, with its value at the right end.
-    const m = values.reduce((a, v) => a + v, 0) / n;
+    // The mean (or the maximum or minimum), as a dotted line across the plot, with its value at the right end.
+    const m = extreme ? extremeValue(extreme, values) : values.reduce((a, v) => a + v, 0) / n;
     s.ctx.lineCap = "round";
     plot.segment([xRange[0], m], [xRange[1], m], MEAN, 2.5, [0.1, 6]);
     s.ctx.lineCap = "butt";
     // Centered above (or below) the line, far enough from the right edge that all of it is on the canvas (a MathJax
     // label is a little wider than the plain text measured here, hence the room to spare).
-    const label = meanLabel(values), font = `${s.px(16)}px serif`;
+    const label = extreme ? { text: `${extreme} = ${m}`, tex: `\\text{${extreme}} = ${m}` } : meanLabel(values), font = `${s.px(16)}px serif`;
     s.ctx.font = s.font(font);
     const half = s.ctx.measureText(label.text).width * 0.6;
     const [, ey] = plot.px(xRange[1], m);
     const lx = plot.rect.x + plot.rect.w - half - s.px(6);
     s.labelAway(label, [[lx, ey, 0, -1], [lx, ey, 0, 1]], MEAN, font, 5);
     values.forEach((v, i) => {
-      plot.dot(i + 1, v, 7, POINT);
+      const color = extreme && v === m ? MEAN : POINT;
+      plot.dot(i + 1, v, 7, color);
       const [x, y] = plot.px(i + 1, v);
-      plot.label({ text: String(v), tex: String(v) }, i + 1, v, POINT, [[x, y, 0, -1], [x, y, 1, 0], [x, y, -1, 0], [x, y, 0, 1]], pointGap(s, 7));
+      plot.label({ text: String(v), tex: String(v) }, i + 1, v, color, [[x, y, 0, -1], [x, y, 1, 0], [x, y, -1, 0], [x, y, 0, 1]], pointGap(s, 7));
     });
     s.finish();
   };

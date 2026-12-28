@@ -38,7 +38,7 @@ properties:
     Several jumps can happen at the same ordinary time: if $t_j = t_{j + 1}$, then $I^j$ is the single point $t_j$.
   - |-
     If $(t, j)$ and $(t^{\prime}, j^{\prime})$ are points of a hybrid time domain and $j < j^{\prime}$, then $t \leq t^{\prime}$.
-    So the points of a hybrid time domain are [totally ordered](/dictionary/definitions/ordered-set) by setting $(t, j) \preceq (t^{\prime}, j^{\prime})$ if $t \leq t^{\prime}$ and $j \leq j^{\prime}$.
+    So the points of a hybrid time domain are [totally ordered](/dictionary/definitions/totally-ordered-set) by setting $(t, j) \preceq (t^{\prime}, j^{\prime})$ if $t \leq t^{\prime}$ and $j \leq j^{\prime}$.
   - |-
     The domain of every [hybrid arc](/dictionary/definitions/hybrid-arc), and so of every [solution of a hybrid system](/dictionary/definitions/solution-hybrid-system), is a hybrid time domain.
 ---
