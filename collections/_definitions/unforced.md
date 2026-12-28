@@ -1,5 +1,4 @@
 ---
-published: false
 title: Unforced System
 term: unforced
 applies_to: dynamical systems
@@ -7,8 +6,7 @@ synonyms: [free, homogeneous (for linear systems)]
 levels:
   high-school:
     text: |-
-      Consider a system that might be pushed by something outside it.
-      The system is _unforced_ if nothing outside pushes on it (it has no input or forcing).
+      A system is _unforced_ if nothing outside the system pushes on the system (the system has no input or forcing).
   undergraduate:
     text: |-
       Consider a system $\dot{x} = f(t, x, u)$ with an input or forcing term.

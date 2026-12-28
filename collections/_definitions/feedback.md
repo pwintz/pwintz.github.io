@@ -10,8 +10,7 @@ levels:
       _Feedback_ is when the system watches its own results and adjusts.
   high-school:
     text: |-
-      Consider a system with an input and an output.
-      _Feedback_ is using information about the system's output to decide its input.
+      _Feedback_ is using information about a system's output to decide the system's input.
   undergraduate:
     text: |-
       Consider a system with an input $u$ and an output $y$ (or state $x$).

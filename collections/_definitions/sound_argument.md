@@ -19,4 +19,4 @@ properties:
   - |-
     The [conclusion](/dictionary/definitions/conclusion) of a sound [argument](/dictionary/definitions/argument-logic) is true.
 ---
-In mathematical logic, a proof system is also called _sound_ if every formula that the proof system proves is valid, which is a different meaning.
+In mathematical logic, a [proof system](/dictionary/definitions/proof-system) is also called _sound_ if every formula that the proof system proves is valid, which is a different meaning.

@@ -12,8 +12,7 @@ levels:
   undergraduate:
     context: programming
     text: |-
-      Consider an [array](/dictionary/definitions/array) with a given [shape](/dictionary/definitions/array-shape).
-      The _number of elements_ of the array is its total number of entries, which is the product of the lengths in the shape.
+      The _number of elements_ of an [array](/dictionary/definitions/array) is the total number of entries in the array, which is the product of the lengths in the [shape](/dictionary/definitions/array-shape) of the array.
       A $3 \times 4$ array has $12$ elements.
 ---
 "Size" is ambiguous: in NumPy, `size` is the number of elements, but in MATLAB, `size` returns the [shape](/dictionary/definitions/array-shape).

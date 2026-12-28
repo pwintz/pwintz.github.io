@@ -6,8 +6,7 @@ synonyms: [almost never]
 levels:
   high-school:
     text: |-
-      Consider an [event](/dictionary/definitions/event) in a random experiment.
-      The event has _probability zero_ if its [probability](/dictionary/definitions/probability) is $0$.
+      An [event](/dictionary/definitions/event) in a random experiment has _probability zero_ if the [probability](/dictionary/definitions/probability) of the event is $0$.
   undergraduate:
     context: probability
     text: |-

@@ -6,8 +6,7 @@ levels:
   high-school:
     context: subsets of $\reals^n$
     text: |-
-      Consider a set of points in the plane or in space.
-      The set is _compact_ if it is [closed](/dictionary/definitions/closed-set) and [bounded](/dictionary/definitions/bounded).
+      A set of points in the plane or in space is _compact_ if the set is [closed](/dictionary/definitions/closed-set) and [bounded](/dictionary/definitions/bounded).
     caveat: >-
       "Closed and [bounded](/dictionary/definitions/bounded)" is equivalent to compact in $\reals^n$ (the Heine–Borel theorem), but not in general.
       The closed unit [ball](/dictionary/definitions/ball) of an infinite-dimensional [Hilbert space](/dictionary/definitions/hilbert-space) is closed and bounded, but not compact.

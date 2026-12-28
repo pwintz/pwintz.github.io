@@ -11,8 +11,7 @@ levels:
   undergraduate:
     context: first-order logic
     text: |-
-      Consider an [interpretation](/dictionary/definitions/interpretation-logic) of a [first-order language](/dictionary/definitions/first-order-language).
-      The _domain of discourse_ of the interpretation is the nonempty set $D$ whose elements the variables and the [quantifiers](/dictionary/definitions/quantifier) $\forall x$ and $\exists x$ range over.
+      The _domain of discourse_ of an [interpretation](/dictionary/definitions/interpretation-logic) of a [first-order language](/dictionary/definitions/first-order-language) is the nonempty set $D$ whose elements the variables and the [quantifiers](/dictionary/definitions/quantifier) $\forall x$ and $\exists x$ range over.
 properties:
   - |-
     The same statement can have different truth values for different domains of discourse: $\exists x \, (x^2 = 2)$ is true if the domain of discourse is the set of [real numbers](/dictionary/definitions/real-number) and false if the domain of discourse is the set of [rational numbers](/dictionary/definitions/rational-number).

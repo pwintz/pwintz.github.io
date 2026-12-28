@@ -6,8 +6,7 @@ applies_to: attractors
 levels:
   high-school:
     text: |-
-      Consider a system with an [attractor](/dictionary/definitions/attractor).
-      The _basin of attraction_ of the attractor is the set of starting states from which the system eventually settles into it.
+      The _basin of attraction_ of an [attractor](/dictionary/definitions/attractor) of a system is the set of starting states from which the system eventually settles into the attractor.
   undergraduate:
     text: |-
       Consider a dynamical system with an [attractor](/dictionary/definitions/attractor) $A$.

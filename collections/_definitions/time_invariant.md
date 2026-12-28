@@ -11,8 +11,7 @@ levels:
       It is _time-invariant_ if it behaves the same way no matter when you start it: a recipe that works on Monday works just as well on Friday.
   high-school:
     text: |-
-      Consider a dynamical system that can be started at different times.
-      The system is _time-invariant_ if it behaves the same way no matter when you start it.
+      A dynamical system is _time-invariant_ if the system behaves the same way no matter when you start the system.
   undergraduate:
     text: |-
       Consider a system $\dot{x} = f(t, x, u)$.

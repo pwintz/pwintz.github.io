@@ -7,8 +7,7 @@ synonyms: [domain of attraction]
 levels:
   high-school:
     text: |-
-      Consider a system with a stable [equilibrium](/dictionary/definitions/equilibrium).
-      The _region of attraction_ of the equilibrium is the set of starting states from which the system eventually settles there.
+      The _region of attraction_ of a stable [equilibrium](/dictionary/definitions/equilibrium) of a system is the set of starting states from which the system eventually settles at the equilibrium.
   undergraduate:
     text: |-
       Consider a system with an [asymptotically stable](/dictionary/definitions/asymptotically-stable) [equilibrium](/dictionary/definitions/equilibrium) $x^{\ast}$.

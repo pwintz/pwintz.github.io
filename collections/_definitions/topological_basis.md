@@ -6,8 +6,8 @@ synonyms: [base, topological basis]
 levels:
   high-school:
     text: |-
-      Consider a [topology](/dictionary/definitions/topology) on a set and a collection of its [open sets](/dictionary/definitions/open-set).
-      The collection is a _basis_ for the topology if every open set can be built by taking a [union](/dictionary/definitions/set-union) of sets from the collection.
+      Consider a set $X$ with a [topology](/dictionary/definitions/topology) $\mathcal{T}$ and a collection $\mathcal{B}$ of [open sets](/dictionary/definitions/open-set) of $X$.
+      The collection $\mathcal{B}$ is a _basis_ for $\mathcal{T}$ if every open set of $X$ can be built by taking a [union](/dictionary/definitions/set-union) of sets from $\mathcal{B}$.
   undergraduate:
     context: topological spaces
     text: |-

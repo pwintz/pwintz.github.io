@@ -1,6 +1,12 @@
 ---
 title: 'The tautology $p \lor \neg p$'
 level: undergraduate
+figure:
+  widget: truth-table
+  params:
+    formula: "p ∨ ¬p"
+    editable: false
+  alt: "The truth table of p or not p, which is true in both rows. The reader can set p to true or false and see the steps that find the value of p or not p."
 is: [
   propositional_formula,
   tautology,
@@ -10,7 +16,14 @@ is_not: [
   proposition,
   identity_equation
 ]
+values:
+  propositional_logic: '$p \lor \neg p$ is valid'
+  intuitionistic_propositional_logic: '$p \lor \neg p$ is not valid'
 why:
+  propositional_logic: >-
+    The formula is true under both truth assignments on $p$.
+  intuitionistic_propositional_logic: >-
+    A proof of $p \lor \neg p$ is a proof of $p$ or a proof of $\neg p$, and there is no method that gives one of the two for every statement $p$.
   propositional_formula: >-
     $p \lor \neg p$ is a propositional formula, because $p \lor \neg p$ is built from the propositional variable $p$ with the connectives $\lor$ and $\neg$.
   proposition: >-

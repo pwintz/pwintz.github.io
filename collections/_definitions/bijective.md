@@ -10,8 +10,7 @@ levels:
       The function is _bijective_ if it pairs things up perfectly: every possible output is used by exactly one input.
   high-school:
     text: |-
-      Consider a function and its [codomain](/dictionary/definitions/codomain).
-      The function is _bijective_ if it is both [injective](/dictionary/definitions/injective) and [surjective](/dictionary/definitions/surjective): each element of the codomain is the output of exactly one input.
+      A function is _bijective_ if the function is both [injective](/dictionary/definitions/injective) and [surjective](/dictionary/definitions/surjective): each element of the [codomain](/dictionary/definitions/codomain) is the output of exactly one input.
     figure:
       widget: set-map
       aspect: 4 / 3

@@ -7,8 +7,7 @@ levels:
   undergraduate:
     context: first-order logic
     text: |-
-      Consider a [first-order language](/dictionary/definitions/first-order-language).
-      A _relation symbol_ of the language is a symbol, such as $<$ in arithmetic or $B$ for "is between" in geometry, together with a number $n \geq 1$ of places, that combines $n$ [terms](/dictionary/definitions/term-logic) $t_1, \dots, t_n$ into a [formula](/dictionary/definitions/formula-logic) $R(t_1, \dots, t_n)$.
+      A _relation symbol_ of a [first-order language](/dictionary/definitions/first-order-language) is a symbol, such as $<$ in arithmetic or $B$ for "is between" in geometry, together with a number $n \geq 1$ of places, that combines $n$ [terms](/dictionary/definitions/term-logic) $t_1, \dots, t_n$ into a [formula](/dictionary/definitions/formula-logic) $R(t_1, \dots, t_n)$.
       An [interpretation](/dictionary/definitions/interpretation-logic) of the language assigns each relation symbol $R$ with $n$ places a [relation](/dictionary/definitions/relation) $R^D \subseteq D^n$ on the [domain of discourse](/dictionary/definitions/domain-of-discourse) $D$.
 properties:
   - |-

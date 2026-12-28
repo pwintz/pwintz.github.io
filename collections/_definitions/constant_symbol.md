@@ -7,8 +7,7 @@ levels:
   undergraduate:
     context: first-order logic
     text: |-
-      Consider a [first-order language](/dictionary/definitions/first-order-language).
-      A _constant symbol_ of the language is a symbol, such as $0$ or $e$, that names one fixed [object](/dictionary/definitions/object-logic).
+      A _constant symbol_ of a [first-order language](/dictionary/definitions/first-order-language) is a symbol, such as $0$ or $e$, that names one fixed [object](/dictionary/definitions/object-logic).
       An [interpretation](/dictionary/definitions/interpretation-logic) of the language assigns each constant symbol $c$ an element $c^D$ of the [domain of discourse](/dictionary/definitions/domain-of-discourse) $D$.
 properties:
   - |-

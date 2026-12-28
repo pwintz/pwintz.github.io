@@ -6,9 +6,8 @@ synonyms: [target]
 levels:
   high-school:
     text: |-
-      Consider a function.
-      The _codomain_ of the function is the set of values that its outputs are allowed to be.
-      It can be larger than the set of outputs that actually occur: for $f(x) = x^2$ with real outputs, the codomain is all [real numbers](/dictionary/definitions/real-number), but only nonnegative numbers occur.
+      The _codomain_ of a function is the set of values that the outputs of the function are allowed to be.
+      The codomain can be larger than the set of outputs that actually occur: for $f(x) = x^2$ with real outputs, the codomain is all [real numbers](/dictionary/definitions/real-number), but only nonnegative numbers occur.
     figure:
       widget: set-map
       aspect: 16 / 9

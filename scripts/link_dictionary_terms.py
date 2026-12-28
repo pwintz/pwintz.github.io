@@ -56,6 +56,7 @@ AMBIGUOUS = {
     "event", "outcome", "sample point", "orthogonal", "perpendicular", "object", "objects", "interpretation", "interpretations", "interpreted",
     "element of", "maximal", "separated", "number of elements", "number of axes", "sentence",
     "algebra", "consistent",
+    "instance", "instances",  # "For instance," not an instance of a formula scheme.
 }
 
 

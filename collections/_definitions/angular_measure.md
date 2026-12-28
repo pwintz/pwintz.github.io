@@ -10,8 +10,7 @@ levels:
       A full turn is $360$ degrees, so a quarter turn, like the corner of a square, is $90$ degrees.
   high-school:
     text: |-
-      Consider an [angle](/dictionary/definitions/angle-geometric-figure).
-      The _angular measure_ of the angle is the number that gives the size of the angle in a chosen unit, usually degrees or radians.
+      The _angular measure_ of an [angle](/dictionary/definitions/angle-geometric-figure) is the number that gives the size of the angle in a chosen unit, usually degrees or radians.
       In radians, the measure of an angle is the length $s$ of the arc that the angle cuts from a [circle](/dictionary/definitions/circle) of radius $r$ centered at its vertex, divided by $r$:
 
       $$\theta = \frac{s}{r}.$$

@@ -6,9 +6,9 @@ synonyms: [normal line, normal to]
 levels:
   high-school:
     text: |-
-      Consider a point on a curve.
-      A _normal vector_ at the point is a vector that is [perpendicular](/dictionary/definitions/perpendicular) to the curve at that point. 
-      More precisely, a vector $v$ is normal to a curve at $P$ if the line [spanned](/dictionary/definitions/span) by $v$ from $P$ is perpendicular to the tangent line of the curve at $P$.
+      Consider a point $P$ on a curve $C$.
+      A _normal vector_ to $C$ at $P$ is a vector that is [perpendicular](/dictionary/definitions/perpendicular) to $C$ at $P$.
+      More precisely, a vector $v$ is normal to $C$ at $P$ if the line [spanned](/dictionary/definitions/span) by $v$ from $P$ is perpendicular to the tangent line of $C$ at $P$.
   undergraduate:
     context: differential geometry
     text: |-

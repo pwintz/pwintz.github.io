@@ -56,11 +56,34 @@ A setup would just be the definition itself, leaving the second sentence to say 
 Set up one object, not a class: write "Consider a function $f$ from $\reals$ to $\reals$ whose graph is a straight line," not "Consider functions from $\reals$ to $\reals$ whose graphs are straight lines."
 The setup gives only the object's basic, unsurprising features; the defining condition comes in the next sentence.
 
+Use a "Consider" sentence only if it names the objects with symbols, such as "Consider a function $f$," or describes an object or situation that is too complicated for the defining sentence.
+For example, [BIBO stable](/dictionary/definitions/bibo-stable) starts with "Consider an input-output system that starts from the zero initial state," and then calls it "the system."
+[Globally asymptotically stable](/dictionary/definitions/globally-asymptotically-stable) starts with "Consider a system with an equilibrium," because the definition is about both the equilibrium and the solutions of the system.
+If the "Consider" sentence would only introduce a noun, put the noun in the defining sentence: write "A _logical axiom_ of a proof system is a formula $\varphi$ such that …," not "Consider a proof system.
+A _logical axiom_ of the proof system is …."
+
+### Give the general definition before its special cases
+
+When special cases of the term already have names of their own, start with the general definition, then give the special cases as examples in a paragraph of their own.
+Write "A _hyperplane_ in $n$-dimensional space is a flat set of dimension $n - 1$ ….
+For example, a hyperplane in the plane ($n = 2$) is a line, and a hyperplane in three-dimensional space ($n = 3$) is a plane."
+Do not start with "A _hyperplane_ in the plane is a line": the reader wonders how a hyperplane is different from a line.
+
+Say how each special case fits the general definition, such as "($n = 2$)".
+
 ### Name objects instead of using pronouns
 
 When a definition names an object, refer to it by name, not by "it," "its," or "they."
 Write "A square matrix $A$ is called _symmetric_ if $A$ is equal to its transpose," not "A square matrix is called _symmetric_ if it is equal to its transpose."
 A pronoun is fine only when its antecedent is the nearest noun and cannot be mistaken (e.g., "its transpose" right after "$A$").
+
+### Give objects of the same kind matching names
+
+When a text names two or more objects of the same kind, such as two points of a set, use letters from the same part of the alphabet ($\vect{x}$ and $\vect{y}$) or one letter with subscripts ($\vect{x}_1$ and $\vect{x}_2$).
+Write "consider two points $\vect{x}_1$ and $\vect{x}_2$ in $H$," not "consider two points $\vect{p}$ and $\vect{x}$ in $H$."
+Objects with different roles can have different letters, such as a normal vector $\vect{a}$ and a point $\vect{x}$.
+
+This rule applies to the properties, the notes, and examples too.
 
 ### Display the defining equation
 
@@ -82,6 +105,7 @@ When a definition has two or more conditions, list them as a numbered list, one 
 A level's `text` contains only the definition, plus remarks that clarify how to read it (e.g., "the choice of $\delta$ may depend on $x$").
 Analogies that explain the idea ("like the slope of a hill in the direction you walk") and notation (as in $\dot{x} = f(x)$) are fine.
 Particular instances of the term ("For example, $\sqrt{2}$ is algebraic …," "such as a bowling ball") belong in example files, with the level of the definition they illustrate.
+The exception is familiar special cases in an elementary or high school level, such as lines and planes for [hyperplane](/dictionary/definitions/hyperplane) (see [above](#give-the-general-definition-before-its-special-cases)).
 
 ### Properties are short, basic facts
 
@@ -105,6 +129,11 @@ When a note needs an instance, link to an example file instead of writing out th
 Do not put the example's full title in the link text: write "See [this example](…).", optionally followed by a short clause with the one fact the sentence needs.
 The reasoning goes in the example's `why`.
 If no example file exists yet, create one (with the term in its `is` or `values`, and a `why`) and link to it.
+
+### Link the examples that a lower level mentions
+
+When an elementary or high school level mentions an example that has its own page, link the example's name to that page, so that readers can find more details.
+For example, the high school level of [rule of inference](/dictionary/definitions/rule-of-inference) says "the rule called [_modus ponens_](/dictionary/examples/modus-ponens) says that …."
 
 ## Background
 
@@ -157,11 +186,12 @@ When a level cannot be stated in Lean, such as a picture ("draw the graph withou
 ## Checklist for a new definition
 
 1. Does each level's `text` name the term in italics in a complete sentence?
-2. Does the setup come first only if the term is about some other object?
-3. Are named objects referred to by name, not by pronouns?
-4. Is the defining equation in a display, and are two or more conditions in a numbered list?
-5. Is each level precise enough to decide a simple example, with vague levels left out?
-6. Do the levels agree with each other, and does each fit its reader as described in `collections/LEVELS.md`?
-7. Are instances in example files, basic facts in the properties, and everything else in the notes?
-8. Is the first mention of each other defined term linked, in the background and in each level?
-9. If the page has a Lean section, is each statement followed by why it matches its level, with every difference named?
+2. Does the setup come first only if the term is about some other object, and does each "Consider" sentence name its objects or describe something complicated?
+3. Does the general definition come before any special cases that have names of their own?
+4. Are named objects referred to by name, not by pronouns, and do objects of the same kind have matching names?
+5. Is the defining equation in a display, and are two or more conditions in a numbered list?
+6. Is each level precise enough to decide a simple example, with vague levels left out?
+7. Do the levels agree with each other, and does each fit its reader as described in `collections/LEVELS.md`?
+8. Are instances in example files, basic facts in the properties, and everything else in the notes?
+9. Is the first mention of each other defined term linked, in the background and in each level, and does each example mentioned in a lower level link to its page, if it has one?
+10. If the page has a Lean section, is each statement followed by why it matches its level, with every difference named?

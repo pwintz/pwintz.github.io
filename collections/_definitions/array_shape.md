@@ -11,6 +11,5 @@ levels:
   undergraduate:
     context: programming
     text: |-
-      Consider an [array](/dictionary/definitions/array) with one or more axes.
-      The _shape_ of the array is the tuple of its lengths along each axis.
+      The _shape_ of an [array](/dictionary/definitions/array) is the tuple of the lengths of the array along each axis.
 ---

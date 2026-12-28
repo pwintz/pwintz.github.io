@@ -5,8 +5,7 @@ applies_to: regions of space and manifolds
 levels:
   high-school:
     text: |-
-      Consider a region of the plane or of space.
-      A _vector field_ on the region is a rule that attaches a [vector](/dictionary/definitions/vector) (an arrow) to each point of the region, such as the velocity of the wind at each point of a map.
+      A _vector field_ on a region of the plane or of space is a rule that attaches a [vector](/dictionary/definitions/vector) (an arrow) to each point of the region, such as the velocity of the wind at each point of a map.
   undergraduate:
     text: |-
       Consider an [open set](/dictionary/definitions/open-set) $U$ in $\reals^n$.

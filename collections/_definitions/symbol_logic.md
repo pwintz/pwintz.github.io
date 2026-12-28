@@ -1,5 +1,4 @@
 ---
-published: false
 title: Symbol (Logic)
 term: symbol
 applies_to: formal languages
@@ -11,15 +10,23 @@ levels:
   undergraduate:
     context: formal languages
     text: |-
-      Consider a formal language, such as a [first-order language](/dictionary/definitions/first-order-language).
+      Consider a [formal language](/dictionary/definitions/formal-language), such as a [first-order language](/dictionary/definitions/first-order-language).
       A _symbol_ of the language is an element of the fixed set of marks, called the _alphabet_, from which the [terms](/dictionary/definitions/term-logic) and [formulas](/dictionary/definitions/formula-logic) of the language are built as finite strings.
 properties:
   - |-
-    The rules that build terms and formulas from symbols use only the shapes of the symbols, not their meanings, so a symbol has no meaning until an [interpretation](/dictionary/definitions/interpretation-logic) is chosen.
+    A symbol has no meaning until an [interpretation](/dictionary/definitions/interpretation-logic) is chosen.
   - |-
-    The same symbol can name different things in different interpretations: the symbol $+$ names addition of natural numbers in one interpretation and multiplication of [real numbers](/dictionary/definitions/real-number) in another.
-  - |-
-    The symbols of a first-order language are divided into logical symbols, such as $\forall$, $\land$, and the variables, whose roles are the same in every interpretation, and non-logical symbols, such as [constant symbols](/dictionary/definitions/constant-symbol), [function symbols](/dictionary/definitions/function-symbol), and [relation symbols](/dictionary/definitions/relation-symbol), whose meanings the interpretation chooses.
+    The same symbol can name different things in different [interpretations](/dictionary/definitions/interpretation-logic).
 ---
-In everyday mathematical writing, a "symbol" is a piece of notation with a conventional meaning, such as $\pi$ for the ratio of a [circle](/dictionary/definitions/circle)'s circumference to its [diameter](/dictionary/definitions/diameter); that meaning is not technical.
-In logic, the symbol and its meaning are kept apart.
+### Symbols and meanings
+
+The rules that build [terms](/dictionary/definitions/term-logic) and [formulas](/dictionary/definitions/formula-logic) from symbols use only the shapes of the symbols, not their meanings.
+The meanings are chosen by an [interpretation](/dictionary/definitions/interpretation-logic).
+For example, the symbol $+$ names [integer](/dictionary/definitions/integer) [addition](/dictionary/definitions/addition) in one interpretation and [matrix](/dictionary/definitions/matrix) addition in another.
+
+### Logical and non-logical symbols
+
+The symbols of a [first-order language](/dictionary/definitions/first-order-language) are divided into two kinds:
+
+- _Logical symbols_, such as $\forall$, $\land$, and the variables, have the same role in every interpretation.
+- _Non-logical symbols_, such as [constant symbols](/dictionary/definitions/constant-symbol), [function symbols](/dictionary/definitions/function-symbol), and [relation symbols](/dictionary/definitions/relation-symbol), have meanings that are chosen by the interpretation.

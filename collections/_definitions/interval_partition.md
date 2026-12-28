@@ -6,8 +6,7 @@ synonyms: [mesh, grid]
 levels:
   high-school:
     text: |-
-      Consider an interval of numbers.
-      A _partition_ of the interval is a list of cut points that split it into smaller intervals, as in the rectangles of a Riemann sum.
+      A _partition_ of an interval of numbers is a list of cut points that split the interval into smaller intervals, as in the rectangles of a Riemann sum.
   undergraduate:
     text: |-
       Consider an interval $[a, b]$.

@@ -6,8 +6,7 @@ synonyms: [$\equiv$]
 levels:
   high-school:
     text: |-
-      Consider an equation with variables in it.
-      The equation is an _identity_ if it is true for every value of its variables.
+      An equation with variables is an _identity_ if the equation is true for every value of the variables.
   undergraduate:
     text: |-
       Consider expressions $f(x)$ and $g(x)$ in a variable $x$, or a tuple of variables $x = (x_1, \dots, x_n)$, and a set $D$ on which $f(x)$ and $g(x)$ are defined for every $x \in D$.

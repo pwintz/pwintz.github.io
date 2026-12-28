@@ -10,8 +10,7 @@ levels:
       The _arc length_ of the curve is how long it would be if it were straightened out, like measuring the path with a piece of string.
   high-school:
     text: |-
-      Consider a curve in the plane or in space.
-      The _arc length_ of the curve is its length, as if it were straightened out.
+      The _arc length_ of a curve in the plane or in space is the length of the curve, as if the curve were straightened out.
   undergraduate:
     text: |-
       Consider a parametrized curve $\gamma : [a, b] \to \reals^n$ whose derivative is [continuous](/dictionary/definitions/continuous).
