@@ -1,5 +1,5 @@
 ---
-published: false
+# TODO (Claude): Add a figure.
 title: Partial Sum
 term: partial sum
 applies_to: series
@@ -18,6 +18,4 @@ properties:
   - |-
     The series $\sum_{k=0}^{\infty} a_k$ converges to $S$ if the sequence $S_0, S_1, S_2, \dots$ of partial sums [converges](/dictionary/definitions/convergent-sequence) to $S$.
     The value $S$ is called the sum of the series.
-  - |-
-    The partial sums of $1 + 1/2 + 1/4 + 1/8 + \dots$ are $1$, $3/2$, $7/4$, $15/8$, and so on, which converge to $2$.
 ---

@@ -6,7 +6,7 @@ import { examDateProblems, meetings, minutesFromTimes, readTerm, weekOf, noClass
 import { pack } from "../src/schedule/pack";
 import { problems, fixOrder, stableTopoSort } from "../src/schedule/prereqs";
 import { examCoverage } from "../src/schedule/exams";
-import { scheduleHtml, examPageHtml, examPageTitle, linked, practiceHtml, readingHtml, blocksHtml, sourceNameHtml, HtmlOptions } from "../src/schedule/html";
+import { scheduleHtml, readingsHtml, readingsTitle, examPageHtml, examPageTitle, linked, practiceHtml, readingHtml, blocksHtml, sourceNameHtml, HtmlOptions } from "../src/schedule/html";
 import { NO_SITE, hrefOf, linkProblems, urlProblem, wholeLink, withLink } from "../src/schedule/links";
 import { searchItems } from "../src/schedule/search";
 import { EXAMPLE_TERM_FIELDS, exampleSchedule } from "../src/schedule/examples";
@@ -24,6 +24,13 @@ function exampleHtml(opt: Partial<HtmlOptions> = {}, change: (s: ScheduleState) 
   const ms = meetings(term, s);
   const p = pack(list, ms, { rounding: "none", checkpoints: [] });
   return scheduleHtml(s, term, ms, p, examCoverage(s, term, list, p, ms), { ...OPTIONS, ...opt });
+}
+// The example course's readings page.
+function readingsPage(opt: Partial<HtmlOptions> = {}, change: (s: ScheduleState) => void = () => {}): string {
+  const s = exampleSchedule();
+  change(s);
+  const o = { ...OPTIONS, ...opt };
+  return readingsHtml(s, { ...o, title: opt.title ?? readingsTitle("MATH 22", o) });
 }
 // An exam's page in the example course (k: 0 for Midterm 1, 1 for Midterm 2, 2 for the final exam).
 function examPage(k: number, opt: Partial<HtmlOptions> = {}, change: (s: ScheduleState) => void = () => {}): string {
@@ -401,26 +408,60 @@ test("modules are lettered, so topic numbers don't look like a book's sections, 
   assert.equal(itemNumbers(validSchedule({ ...JSON.parse(JSON.stringify(exampleSchedule())), output: { numberStyle: "decimal" } })).get("t12"), "A2");
 });
 
-test("the days layout has a heading per week and date, with readings and practice problems", () => {
+test("the days layout has a heading per week and date, with the topics", () => {
   setDateStyle("long");
-  const html = exampleHtml({ layout: "days", firstWeek: 0, intro: exampleSchedule().output.intro });
+  const html = exampleHtml({ layout: "days", firstWeek: 0 });
   assert.ok(html.includes(">Week 0</h3>"));
   assert.ok(html.includes(">Week 11</h3>"), "the final exam week");
   assert.ok(!html.includes(">Week 12</h3>"));
   assert.ok(html.includes("<h4"));
-  assert.ok(html.includes("<strong>Practice problems:</strong>"));
-  assert.ok(html.includes('<a href="https://www.3blue1brown.com/topics/linear-algebra" title="Essence of Linear Algebra (videos)" style="color:#0e68b3">3Blue1Brown</a>: <a href="https://www.3blue1brown.com/lessons/vectors">Vectors</a>'));
-  assert.ok(html.includes("Continued: A2 Row reduction"));
+  assert.ok(html.includes("<li>Continued: A2 Row reduction<ul"));
   assert.ok(!html.includes("(continued)"));
-  assert.ok(html.includes("<h3>Reading sources</h3>"));
-  assert.ok(html.includes("Practice problems aren't collected"), "the introduction");
   assert.equal((html.match(/No class: Thanksgiving break/g) ?? []).length, 1);
   assert.ok(!html.includes("<em>"), "no italics");
-  // A topic taught in one class has its practice problems listed once; a continued one's are
-  // listed again, marked as first listed earlier.
-  assert.equal((html.match(/odd exercises 1 through 17/g) ?? []).length, 1);
-  assert.ok((html.match(/odd exercises 1 through 13/g) ?? []).length >= 2);
-  assert.ok(html.includes('<strong>Practice problems</strong> (first listed <a href="#day-2026-09-28">Monday, September 28</a>):'));
+});
+
+test("the schedule lists only topics, and the readings page has the readings and practice problems", () => {
+  for (const layout of ["table", "days"] as const) {
+    const html = exampleHtml({ layout, intro: exampleSchedule().output.intro });
+    for (const x of ["Lay", "Reading", "Practice", "Practice problems aren't collected"]) assert.ok(!html.includes(x), `${layout}: ${x}`);
+  }
+  const html = readingsPage({ intro: exampleSchedule().output.intro });
+  assert.ok(html.startsWith("<h2>MATH 22: Readings and practice problems</h2>"));
+  assert.ok(html.includes("Practice problems aren't collected"), "the introduction");
+  assert.ok(html.includes("<h3>Reading sources</h3>"));
+  assert.ok(html.includes('<a href="https://www.3blue1brown.com/topics/linear-algebra" title="Essence of Linear Algebra (videos)" style="color:#0e68b3">3Blue1Brown</a>: <a href="https://www.3blue1brown.com/lessons/vectors">Vectors</a>'));
+  assert.ok(html.replace(/<em>(Linear Algebra and Its Applications, 6th edition|Essence of Linear Algebra \(videos\))<\/em>/g, "").indexOf("<em>") < 0, "only the titles of sources are italic");
+  // Every topic and sub-topic once, in teaching order, but not the reviews, which have nothing to read.
+  const s = exampleSchedule(), nums = itemNumbers(s);
+  const names = s.modules.flatMap(m => [`Module ${nums.get(m.id)}: ${m.title}`, ...m.topics.filter(t => !t.activity).flatMap(t => [t, ...t.subtopics].map(u => `${nums.get(u.id)} ${u.title}`))]);
+  const at = names.map(n => html.indexOf(`>${n}<`));
+  assert.ok(at.every((x, i) => x > (at[i - 1] ?? -1)), names[at.findIndex((x, i) => x <= (at[i - 1] ?? -1))]);
+  for (const n of names) assert.equal(html.split(`>${n}<`).length, 2, n);
+  assert.ok(!html.includes("Review for Midterm 1"));
+  // A topic's own, then its sub-topics'.
+  assert.ok(html.includes('A2 Row reduction</h4><div style="margin:0 0 0 1.5em"><p style="margin:0.3em 0;line-height:1.5"><strong>Reading:</strong> <span style="color:#c71f23">Lay</span> Section 1.2</p></div><h5'));
+  assert.ok(/>A2\(b\) Echelon forms<\/h5><div[^>]*><p[^>]*><strong>Practice problems:<\/strong>/.test(html));
+});
+
+test("sub-topics on the readings page are headings, not bullets like the readings above them", () => {
+  const html = readingsPage({}, s => { s.modules[0].topics[1].reading = "Lay Section 1.1\nLay Section 1.2"; });
+  assert.ok(/Section 1\.2<\/li><\/ul><\/div><h5[^>]*>A2\(a\) Elementary row operations<\/h5>/.test(html), "after the topic's list of readings ends");
+  assert.ok(!/<li[^>]*><strong>A2\(/.test(html));
+});
+
+test("the readings page leaves out what is unchecked or skipped, and keeps an activity with a reading", () => {
+  const only = readingsPage({ practice: false });
+  assert.ok(only.startsWith("<h2>MATH 22: Readings</h2>") && !only.includes("Practice problems:"));
+  const practice = readingsPage({ readings: false });
+  assert.ok(practice.startsWith("<h2>MATH 22: Practice problems</h2>") && !practice.includes("Reading:") && !practice.includes("3Blue1Brown"));
+  const html = readingsPage({}, s => {
+    s.modules[2].topics[2].skip = true;               // C3 Subspaces
+    s.modules[0].topics[1].subtopics[1].skip = true;  // A2(b) Echelon forms
+    s.modules.flatMap(m => m.topics).find(t => t.activity)!.reading = "Bring the handout";
+  });
+  assert.ok(!html.includes("C3 Subspaces") && !html.includes("Echelon forms") && html.includes("A2(a) Elementary row operations"));
+  assert.ok(html.includes("Bring the handout"));
 });
 
 test("old saved schedules get the new settings", () => {
@@ -446,33 +487,25 @@ test("exam summaries name their topics, and the coverage table says Yes, Part, o
   assert.ok(words.includes(">the topics on Midterm 1</a>"));
 });
 
-test("the table says each row's week, lists topics, and labels readings by topic", () => {
+test("the table says each row's week and lists topics", () => {
   setDateStyle("long");
   const html = exampleHtml();
   // Week 2's first class (Monday) is bold; its second (Wednesday) is gray, not blank.
   assert.ok(/font-weight:bold;border-top:2px solid #707070">2<\/td><th scope="row"[^>]*>Monday,<br><span style="white-space:nowrap">September 28</.test(html), "the date doesn't break inside \"September 28\"");
   assert.ok(/color:#555555">2<\/td><th scope="row"[^>]*>Wednesday,<br><span style="white-space:nowrap">September 30</.test(html));
-  // The first class starts A1 and A2 (with A2(a)): a list, and readings labeled by topic.
+  // The first class starts A1 and A2 (with A2(a)): a list.
   assert.ok(html.includes("<li><strong>A1 Systems of linear equations</strong></li><li><strong>A2 Row reduction</strong><ul"));
-  assert.ok(html.includes("<strong>Reading for A1:</strong>"));
-  assert.ok(html.includes('<strong>Reading for A2:</strong> <span style="color:#c71f23">Lay</span> Section 1.2'));
   assert.ok(html.includes("Continued: A2(a) Elementary row operations"));
   assert.ok(!html.includes("(continued)"));
-  // Only readings: no labels for a single topic.
-  const only = exampleHtml({ practice: false });
-  assert.ok(only.includes(">Reading</th>") && !only.includes("Reading for A1:") && only.includes("<strong>For A1:</strong>"));
 });
 
-test("the days layout lists each week's exams and deadlines and links continued topics back", () => {
+test("the days layout lists each week's exams and deadlines", () => {
   setDateStyle("long");
   const html = exampleHtml({ layout: "days" });
   assert.ok(html.includes("<strong>This week:</strong> Midterm 1 on Wednesday."));
   assert.ok(html.includes("<strong>This week:</strong> Project 1 due Friday."));
   assert.ok(html.includes("<strong>Due:</strong> Project 1</p>"));
-  assert.ok(html.includes('<h4 id="day-2026-09-25"'));
-  // A continued topic's readings again, with the day that first listed them.
-  assert.ok(html.includes('Continued: A2 Row reduction</h5>\n<p style="margin:0.3em 0;line-height:1.5"><strong>Reading</strong> (first listed <a href="#day-2026-09-25">Friday, September 25</a>): <span style="color:#c71f23">Lay</span> Section 1.2</p>'));
-  assert.ok(html.includes("<li style=\"margin:0.3em 0\"><strong>A2(b) Echelon forms</strong>"));
+  assert.ok(html.includes("<strong>A2(b) Echelon forms</strong>"));
   // A deadline written as "Project 1 due" isn't due twice.
   const twice = exampleHtml({ layout: "days" }, () => {}, { "schedule.major": "2026-11-06 | Project 1 due" });
   assert.ok(twice.includes("<strong>Due:</strong> Project 1</p>") && !twice.includes("due due"));
@@ -637,17 +670,15 @@ test("a practice problem can say what skills it practices and give a hint", () =
   assert.equal(practiceHtml(practiceOf("", "", "Only a hint"), sources), list("Hint: Only a hint"));
   assert.equal(practiceHtml(practiceOf("Lay 1.1: 1–5"), sources), "Lay 1.1: 1–5");
 
-  // In both layouts, as a list under the problems, so that each stands apart in a narrow column.
-  for (const layout of ["table", "days"] as const) {
-    const html = exampleHtml({ layout });
-    assert.ok(html.includes(`odd exercises 1 through 17${list("Skills practiced: Writing a system as an augmented matrix, and solving it by elimination")}`), layout);
-    assert.ok(html.includes(`exercise 33 (harder)${list("Hint: Row reduce the augmented matrix first, then look at its last row.")}`), layout);
-    assert.ok(!exampleHtml({ layout, practice: false }).includes("Skills practiced"), "not without the practice problems");
-    // A problem with a list under it is never in a paragraph (where a list can't go).
-    const one = exampleHtml({ layout }, s => { s.modules[0].topics[0].practice = [practiceOf("Lay 1.1: 1–5", "Elimination")]; });
-    assert.ok(!/<p[^>]*>[^<]*<strong>Practice problems:<\/strong> [^\n]*<ul/.test(one) && !/<div><strong>Practice for A1:<\/strong> [^<]*<span[^\n]*1–5<ul/.test(one), layout);
-    assert.ok(one.includes(`1–5${list("Skills practiced: Elimination")}`), layout);
-  }
+  // On the readings page, as a list under the problems, so that each stands apart in a narrow column.
+  const html = readingsPage();
+  assert.ok(html.includes(`odd exercises 1 through 17${list("Skills practiced: Writing a system as an augmented matrix, and solving it by elimination")}`));
+  assert.ok(html.includes(`exercise 33 (harder)${list("Hint: Row reduce the augmented matrix first, then look at its last row.")}`));
+  assert.ok(!readingsPage({ practice: false }).includes("Skills practiced"), "not without the practice problems");
+  // A problem with a list under it is never in a paragraph (where a list can't go).
+  const one = readingsPage({}, s => { s.modules[0].topics[0].practice = [practiceOf("Lay 1.1: 1–5", "Elimination")]; });
+  assert.ok(!/<p[^>]*>[^<]*<strong>Practice problems:<\/strong> [^\n]*?1–5<ul/.test(one));
+  assert.ok(one.includes(`1–5${list("Skills practiced: Elimination")}`));
 });
 
 test("replacing text reaches practice problems' skills and hints, and renaming a source changes only the problems", () => {
@@ -901,7 +932,7 @@ test("links: web addresses, paths on the course website, and the fixes for links
   assert.equal(withLink("", "/files/5"), "[/files/5](/files/5)");
 });
 
-test("a source's name has its color, and the schedule links it wherever it appears", () => {
+test("a source's name has its color, and the readings page links it wherever it appears", () => {
   const ford = { id: "f", short: "Ford 🛻", title: "Numerical Linear Algebra", author: "", url: "/assignments/897309", color: "#c71f23" };
   const site = "https://canvas.example.edu/courses/1";
   assert.equal(sourceNameHtml(ford, site), `<a href="${site}/assignments/897309" title="Numerical Linear Algebra" style="color:#c71f23">Ford 🛻</a>`);
@@ -916,9 +947,32 @@ test("a source's name has its color, and the schedule links it wherever it appea
   assert.deepEqual(v.sources, [{ id: "a", short: "A", title: "", author: "", url: "", color: "#c71f23" }, { id: "b", short: "B", title: "", author: "", url: "" }]);
 
   // In the list of sources, the name (as the readings show it) and the title both link to the source.
-  const html = exampleHtml({ site }, s => { s.sources[0].url = "/files/lay"; });
-  assert.ok(html.includes(`<li><strong><a href="${site}/files/lay" title="Linear Algebra and Its Applications, 6th edition, by David C. Lay, Steven R. Lay, and Judi J. McDonald" style="color:#c71f23">Lay</a></strong>: <a href="${site}/files/lay">Linear Algebra and Its Applications, 6th edition`));
-  assert.ok(html.includes(`<strong>Reading for A2:</strong> <a href="${site}/files/lay"`), "in the readings");
+  const html = readingsPage({ site }, s => { s.sources[0].url = "/files/lay"; });
+  assert.ok(html.includes(`<li><strong><a href="${site}/files/lay" title="Linear Algebra and Its Applications, 6th edition, by David C. Lay, Steven R. Lay, and Judi J. McDonald" style="color:#c71f23">Lay</a></strong>: <a href="${site}/files/lay"><em>Linear Algebra and Its Applications, 6th edition</em>, by David C. Lay, Steven R. Lay, and Judi J. McDonald</a></li>`));
+  assert.ok(html.includes(`<strong>Reading:</strong> <a href="${site}/files/lay"`), "in the readings");
+});
+
+test("the titles of sources are italic, and their authors aren't", () => {
+  const listed = (title: string, author: string) => /<h3>Reading sources<\/h3>\n<ul>\n(.*)\n/.exec(readingsPage({}, s => { Object.assign(s.sources[0], { title, author, color: "" }); }))![1];
+  assert.equal(listed("Algebra & Its Uses", "Lay"), "<li><strong>Lay</strong>: <em>Algebra &amp; Its Uses</em>, by Lay</li>");
+  assert.equal(listed("Algebra", ""), "<li><strong>Lay</strong>: <em>Algebra</em></li>");
+  assert.equal(listed("", "David C. Lay"), "<li><strong>Lay</strong>: David C. Lay</li>");
+  assert.equal(listed("", ""), "<li><strong>Lay</strong></li>");
+});
+
+test("the table has no column for deadlines: each is in its date's row", () => {
+  // The schedule's rows, by a piece of their date, and how many columns each fills.
+  const table = (fields: Record<string, string>) => /<table[^]*?<\/table>/.exec(exampleHtml({}, () => {}, fields))![0].split("<tr>").slice(1);
+  const row = (rows: string[], date: string) => rows.find(r => r.includes(`>${date}</span>`))!;
+  const width = (r: string) => [...r.matchAll(/<t[dh]([^>]*)>/g)].reduce((n, m) => n + Number(/colspan="(\d+)"/.exec(m[1])?.[1] ?? 1), 0);
+  // A class (Monday), an exam, a break, and a day with only a deadline (Saturday).
+  const due = { "schedule.major": "2026-11-09 | Project 1\n2026-10-21 | Report\n2026-11-27 | Essay\n2026-11-14 | Poster" };
+  const rows = table(due);
+  for (const r of rows) assert.equal(width(r), 3, r);
+  for (const [date, what, rest] of [["November 9", "Project 1", ""], ["October 21", "Report", "Midterm 1"], ["November 27", "Essay", "No class: Thanksgiving break"], ["November 14", "Poster", ""]]) {
+    const r = row(rows, date);
+    assert.ok(r.includes(`<strong>Due:</strong> ${what}<`) && r.includes(rest), r);
+  }
 });
 
 test("exams and major assignments link to their pages, by name, with paths on the course website", () => {

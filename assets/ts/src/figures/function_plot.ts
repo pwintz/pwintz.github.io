@@ -127,7 +127,7 @@
 // `choices` (see ../dictionary_figures.ts) draws one of several versions of the figure, chosen with buttons above the
 // plot, such as a function of each kind that the page tells apart:
 //
-//   choice_label: "<i>f</i> is"
+//   choice_label: "$f$ is"
 //   choices:
 //     - { label: "Nondecreasing", curves: [{ f: "x + 1", to: -1 }, { f: "0", from: -1, same: true }] }
 //     - { label: "Not monotonic", curves: [{ f: "x^2 - 1" }] }

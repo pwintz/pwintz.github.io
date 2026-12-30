@@ -34,6 +34,8 @@ values:
   limit_of_function: '$\lim_{x \to 0} f(x)$ does not exist'
   left_limit: '$\lim_{x \to 0^{-}} f(x) = 0$'
   right_limit: '$\lim_{x \to 0^{+}} f(x) = 1$'
+  limsup_function: '$\limsup_{x \to 0} f(x) = 1$'
+  liminf_function: '$\liminf_{x \to 0} f(x) = 0$'
 why:
   sequentially_continuous: >-
     The step function is not sequentially continuous at $0$, because $x_n = -1/n$ converges to $0$, but $f(x_n) = 0$ does not converge to $f(0) = 1$.
@@ -62,6 +64,10 @@ why:
     The step function is not continuous at $0$, because its left limit $0$ at $0$ differs from its value $f(0) = 1$.
   left_limit: >-
     The left limit of the step function at $0$ is $0$, because $f(x) = 0$ for every $x < 0$.
+  limsup_function: >-
+    For every $\delta > 0$, the step function takes only the values $0$ and $1$ at the points $x$ such that $0 < \abs{x} < \delta$, and the supremum of these values is $1$.
+  liminf_function: >-
+    For every $\delta > 0$, the step function takes only the values $0$ and $1$ at the points $x$ such that $0 < \abs{x} < \delta$, and the infimum of these values is $0$.
 lean_file: Examples/StepFunction
 lean:
   example:

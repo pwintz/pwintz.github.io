@@ -1,6 +1,5 @@
 ---
-published: false
-title: 'An A ($4.0$) in a $3$-credit course and a C ($2.0$) in a $1$-credit course'
+title: 'The GPA of an A ($4.0$) in a $3$-credit course and a C ($2.0$) in a $1$-credit course'
 level: high-school
 figure:
   widget: weighted-average

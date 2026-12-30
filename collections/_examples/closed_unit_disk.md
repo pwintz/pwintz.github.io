@@ -32,7 +32,8 @@ values:
   relative_interior: '$\operatorname{ri} D = \setdef{(x, y) \suchthat x^2 + y^2 < 1}$'
 is_not: [
   linear_subspace,
-  affine_set
+  affine_set,
+  affine_variety
 ]
 why:
   convex_set: >-
@@ -63,4 +64,6 @@ why:
     The closed unit disk $D$ is not a linear subspace of $\reals^2$, because it contains $(1, 0)$ but not $2 (1, 0) = (2, 0)$.
   affine_set: >-
     The closed unit disk $D$ is not an affine set, because it contains $(1, 0)$ and $(-1, 0)$ but not the point $(3, 0)$ on the line through them.
+  affine_variety: >-
+    The closed unit disk $D$ is not an affine variety, because a polynomial in $x$ and $y$ that is $0$ at every point of $D$ is $0$ at every point of $\reals^2$, so the only affine variety in $\reals^2$ that contains $D$ is $\reals^2$ itself.
 ---

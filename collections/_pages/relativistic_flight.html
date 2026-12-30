@@ -93,6 +93,21 @@ full_width: true
   }
   .rf [hidden] { display: none !important; }
 
+  /* The history of every run. */
+  .rf .rf-progress { padding-bottom: 0.8rem; }
+  .rf .rf-progress h2 { margin: 0; padding: 0; border: none; font-size: 1.1em; }
+  .rf .rf-progress p { margin: 0.6rem 0 0; }
+  .rf .rf-progress-summary { display: flex; flex-wrap: wrap; gap: 0.3rem 1.6rem; margin: 0.6rem 0 0; font-size: 1em; }
+  .rf .rf-progress-summary div { display: flex; align-items: center; gap: 0.4rem; }
+  .rf .rf-progress-summary dt { margin: 0; font-size: 1em; font-weight: normal; }
+  .rf .rf-progress-summary dd { margin: 0; font-size: 1em; font-weight: bold; font-variant-numeric: tabular-nums; }
+  .rf-progress-key { flex: none; width: 1.3rem; border-top: 3px solid; }
+  .rf-progress-key-run { width: 0.6rem; height: 0.6rem; border: none; border-radius: 50%; background: #0072b2; }
+  .rf-progress-key-best { color: #d55e00; }
+  .rf-progress-key-typical { color: #000; }
+  .rf .rf-progress-title { text-align: center; font-weight: bold; }
+  .rf-progress canvas { display: block; width: 100%; }
+
   /* "?" buttons that explain a setting (see common/help.ts), as in the other tools. */
   .rf .rf-help {
     width: 1.25rem;
@@ -235,6 +250,45 @@ full_width: true
       </label>
     </div>
   </div>
+
+  <div id="rf-progress" class="rf-panel rf-settings rf-progress" data-fullscreen="false">
+    <div class="rf-toolbar">
+      <div class="rf-group">
+        <h2 data-help="#rf-progress-help">Progress</h2>
+        <label>From <select id="rf-progress-from"></select></label>
+        <label>To <select id="rf-progress-to"></select></label>
+        <label>Across
+          <select id="rf-progress-across">
+            <option value="run" selected>Run number</option>
+            <option value="date">Date</option>
+          </select>
+        </label>
+      </div>
+      <button type="button" id="rf-progress-clear">Clear history</button>
+    </div>
+    <p id="rf-progress-unsaved" class="rf-warning" hidden>This browser's storage is full or unavailable, so new runs aren't being saved to your history.</p>
+    <p id="rf-progress-message"></p>
+    <dl id="rf-progress-summary" class="rf-progress-summary" hidden>
+      <div><span class="rf-progress-key rf-progress-key-run"></span><dt>Runs</dt><dd id="rf-progress-count"></dd></div>
+      <div><dt>First</dt><dd id="rf-progress-first"></dd></div>
+      <div><span class="rf-progress-key rf-progress-key-best"></span><dt>Best so far</dt><dd id="rf-progress-best"></dd></div>
+      <div><span class="rf-progress-key rf-progress-key-typical"></span><dt>Typical</dt><dd id="rf-progress-typical"></dd></div>
+      <div><dt>Last 10 runs</dt><dd id="rf-progress-change"></dd></div>
+    </dl>
+    <div id="rf-progress-chart" hidden>
+      <p id="rf-progress-title" class="rf-progress-title"></p>
+      <canvas id="rf-progress-canvas" role="img"></canvas>
+    </div>
+  </div>
+  <template id="rf-progress-help">
+    <p>Shows how long each of your runs on this map took to get from one gate to another, including runs you didn't finish. Pick a stretch with From and To.</p>
+    <ul>
+      <li><b>Dots:</b> your runs. A triangle at the top is a run too slow to fit on the graph.</li>
+      <li><b>Best so far:</b> your fastest time up to each run.</li>
+      <li><b>Typical:</b> the median of your latest 10 runs, once you have 5.</li>
+      <li><b>Last 10 runs:</b> how much your typical time changed over your last 10 runs, once you have 15.</li>
+    </ul>
+  </template>
   <div id="rf-help-popup" class="rf-help-popup" role="note" hidden></div>
 
   <h2>How to play</h2>
@@ -284,11 +338,20 @@ full_width: true
     They can press "Load" to add your runs to their own lists, where your ghosts race alongside theirs.
   </p>
   <p>
+    The "Progress" panel graphs all of your runs on the map, so you can see how fast you are improving.
+    Your time at each gate is recorded as you pass it, so a run counts even if you don't finish it, once you pass the first gate after the start line.
+    By default, the graph compares times from the start to the finish, but you can choose any two gates, and then every run that flew that stretch appears.
+    If a crash sends you back through a gate, the later time counts.
+    If you change the physics settings during a run, only the gates you had already passed count.
+    Each combination of custom settings has its own history.
+    The history is saved in this browser and isn't included when you share your best times.
+  </p>
+  <p>
     Each map has a standard set of physics settings: the speed of light, the engine power, and gravity.
     Only runs with the standard settings count toward the map's best times.
     Choosing a map loads its standard settings.
     If you change them, a warning appears with a button to restore them, and at the end of a run you can save your time to a separate list for your custom settings.
-    A run can't be saved if you change the settings during it.
+    A run can't be saved as a best time if you change the settings during it.
     The view settings, such as the zoom and the Doppler colors, don't affect the race.
     Your map and settings are remembered in this browser for your next visit.
   </p>

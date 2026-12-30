@@ -20,5 +20,5 @@ properties:
   - |-
     Almost sure convergence (convergence with [probability](/dictionary/definitions/probability) $1$) implies convergence in probability.
   - |-
-    The weak law of large numbers says that the average of $n$ independent, identically distributed [random variables](/dictionary/definitions/random-variable) converges in probability to their [expected value](/dictionary/definitions/expected-value).
+    The [weak law of large numbers](/dictionary/definitions/law-of-large-numbers) says that the average of $n$ independent, identically distributed [random variables](/dictionary/definitions/random-variable) converges in probability to their [expected value](/dictionary/definitions/expected-value).
 ---

@@ -1,5 +1,4 @@
 ---
-published: false
 title: Divergent Series
 term: divergent series
 applies_to: series
@@ -20,5 +19,3 @@ properties:
     The series $\sum_{k=0}^{\infty} a_k$ can diverge even if its terms converge to $0$.
     For example, the harmonic series $1 + 1/2 + 1/3 + 1/4 + \dots$ diverges.
 ---
-The series $1 - 1 + 1 - 1 + \dots$ diverges because its partial sums are $1, 0, 1, 0, \dots$, which oscillate.
-The series $1 + 2 + 3 + \dots$ diverges because its partial sums $1, 3, 6, 10, \dots$ grow without bound.

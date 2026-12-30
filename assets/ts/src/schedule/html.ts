@@ -1,30 +1,30 @@
 // ╭───────────────────────────────────────────────────────────────╮
 // │      Course schedule: the HTML for students                   │
 // ╰───────────────────────────────────────────────────────────────╯
-// The schedule as students read it:
-//   1. The title, an introduction, the exams with their dates (and the final exam's time and
-//      place) and the topics they cover ("Topics A1 (Systems of linear equations) through B1
-//      (Linear independence)"), the due dates of the major assignments, and the sources that
-//      readings refer to by short name.
-//   2. The schedule, in one of two layouts:
+// The pages that students read. The schedule (scheduleHtml) says when each topic is taught:
+//   1. The title, the exams with their dates (and the final exam's time and place) and the topics
+//      they cover ("Topics A1 (Systems of linear equations) through B1 (Linear independence)"),
+//      and the due dates of the major assignments.
+//   2. The schedule, in one of two layouts, each with only the topics of each class:
 //      - "table": one row per date (class meetings, days without class, exams, and deadlines),
-//        grouped by week, with a heading row where each module starts. A class's readings and
-//        practice problems have their own column, labeled by topic when the class starts several.
-//      - "days": a heading per week (with the week's exams and deadlines) and per date, with each
-//        topic's skills, readings, and practice problems under it, for a course website's page.
-//      A practice problem's skills and hint, when it has them, follow it on lines of their own.
-//      New topics are bold. A topic continued from an earlier class starts with "Continued:". The
-//      table doesn't repeat its readings (they're a few rows up); the "days" layout does, with a
-//      link to the class that first listed them, so that each day is complete.
+//        grouped by week, with a heading row where each module starts.
+//      - "days": a heading per week (with the week's exams and deadlines) and per date, for a
+//        course website's page.
+//      New topics are bold. A topic continued from an earlier class starts with "Continued:".
 //   3. Exam coverage: one table with a row per topic and sub-topic, a column per exam that says
 //      "Yes", "Part", or "No" (next to the topic, so a student can read down an exam's column and
 //      across to the topic), and the topic's skills.
+// The readings page (readingsHtml) says what to read and practice: an introduction, the sources
+// that readings refer to by short name, and every topic and sub-topic, by module, with its readings
+// and practice problems. It has no dates, so it stays the same when the class falls behind. A
+// practice problem's skills and hint, when it has them, follow it on lines of their own.
 // Each exam also has a page of its own (examPageHtml): when it is and every topic it covers, by
 // module, with their skills, for students to study from.
 // Styles are inline, so the HTML keeps its look when pasted into a course website's page editor
 // (Canvas removes <style> elements). Nothing depends on color alone (exam, deadline, and no-class
 // entries also say what they are), so it prints in grayscale. For readers with dyslexia or ADHD,
-// and for screen readers: emphasis is bold rather than italic, lists are real lists, every table
+// and for screen readers: emphasis is bold rather than italic (only the titles of books and other
+// sources are italic, as in the syllabus), lists are real lists, every table
 // row says its week, ranges are written out ("through" rather than a dash), and headings mark
 // the weeks, dates, and topics.
 
@@ -40,11 +40,11 @@ export interface HtmlOptions {
   layout: Layout;
   tentative: boolean;      // Say that topics may move
   numbers: boolean;        // Number topics (B1, B1(b))
-  skills: boolean;         // Skills in the exam coverage (and under each topic in the "days" layout)
-  readings: boolean;       // Readings
-  practice: boolean;       // Practice problems
+  skills: boolean;         // Skills in the exam coverage and on the exams' pages
+  readings: boolean;       // Readings, on the readings page
+  practice: boolean;       // Practice problems, on the readings page
   firstWeek: number;       // The number of the first week (0 or 1)
-  intro: string;           // Paragraphs before the schedule
+  intro: string;           // Paragraphs before the readings
   updated: string | null;  // ISO date of the last update, shown under the title
   site?: string;           // The course website's address, which paths are added to (see links.ts)
   examLinks?: Record<string, string>;  // Exam name → its page
@@ -74,6 +74,12 @@ export function sourceNameHtml(source: Source, site = ""): string {
   const full = fullName(source);
   if (href) return `<a href="${escapeHtml(href)}"${full ? ` title="${escapeHtml(full)}"` : ""}${color}>${name}</a>`;
   return color ? `<span${color}>${name}</span>` : name;
+}
+
+// "Title, by Author" (see fullName), with the title in italics. `text` makes each part HTML.
+function fullNameHtml(source: Source, text: (x: string) => string): string {
+  const title = source.title.trim(), author = source.author.trim();
+  return [title && `<em>${text(title)}</em>`, author && text(author)].filter(Boolean).join(title ? ", by " : "");
 }
 
 // A reading that starts with a source's short name ("Shores Section 1.3") gets the name styled and
@@ -134,11 +140,14 @@ const STYLE = {
   examBox: "margin:0.4em 0 0.6em;padding:6px 10px;background:#fff4dc;border-left:4px solid #E69F00;line-height:1.5",
   due: "background:#e1f3ec;border-left:4px solid #009E73",
   dueBox: "margin:0.4em 0 0.6em;padding:6px 10px;background:#e1f3ec;border-left:4px solid #009E73;line-height:1.5",
+  dueCell: "margin:0 0 0.4em;padding:3px 8px;background:#e1f3ec;border-left:4px solid #009E73;color:#222222;font-weight:normal;line-height:1.5",
   sub: "padding-left:1.6em",
   stripe: "background:#f4f4f4",
   week: "margin:1.8em 0 0.4em;padding-top:0.4em;border-top:3px solid #707070;font-size:1.4em;line-height:1.3",
   date: "margin:1.2em 0 0.5em;padding:5px 10px;background:#eeeeee;border-left:5px solid #707070;font-size:1.15em;line-height:1.4",
-  topic: "margin:0.9em 0 0.3em;font-size:1.05em;line-height:1.4",
+  topic: "margin:1.1em 0 0.3em;font-size:1.2em;font-weight:bold;line-height:1.4",
+  subtopic: "margin:0.8em 0 0.3em;font-size:1em;font-weight:bold;line-height:1.4",
+  under: "margin:0 0 0 1.5em",
   para: "margin:0.3em 0;line-height:1.5",
   list: "margin:0.2em 0 0.5em;padding-left:1.5em;line-height:1.5",
   item: "margin:0.3em 0",
@@ -148,7 +157,6 @@ const STYLE = {
 
 const fmtDay = (iso: string) => escapeHtml(formatDateValue(parseISO(iso)!));
 const anchor = (date: string) => `exam-${date}`;
-const dayAnchor = (date: string) => `day-${date}`;
 const weekday = (iso: string) => { const w = WEEKDAY_IDS[parseISO(iso)!.getDay()]; return w[0].toUpperCase() + w.slice(1); };
 // A date in a narrow table column: the weekday on one line and the rest ("October 9") on the next,
 // never broken.
@@ -290,10 +298,10 @@ export function scheduleHtml(s: ScheduleState, term: Term, meetings: Meeting[], 
   const coverageHref = (e: ExamCoverage) => escapeHtml(examHref(e, opt) || `#${anchor(e.date)}`);
   const coverageLink = (e: ExamCoverage) => `<a href="${coverageHref(e)}">T${coverageText(e).slice(1)}</a>`;
   const dateRange = (d: Day) => (d.lastDate ? `${fmtDay(d.date)} through ${fmtDay(d.lastDate)}` : fmtDay(d.date));
-  const readings = (u: Unit) => (opt.readings ? lines(u.reading).map(x => readingHtml(x, s.sources, site)) : []);
-  const practices = (u: Unit) => (opt.practice ? u.practice.map(x => practiceHtml(x, s.sources, site)) : []);
   // A new topic is bold; a continued one says so first.
   const nameHtml = (begins: boolean, u: Unit) => (begins ? `<strong>${numbered(u.id, u.title)}</strong>` : `Continued: ${numbered(u.id, u.title)}`);
+  // A topic, with its sub-topics in this class as a list under it.
+  const topicEntry = (g: Group) => (g.sub ? `${nameHtml(g.begins, g.topic)}${ul(g.items.map(x => nameHtml(x.begins, x.pl.unit)), STYLE.cellList)}` : nameHtml(g.items[0].begins, g.topic));
   const groupsOf = (d: Day): Group[] => {
     const groups: Group[] = [];
     for (const it of d.items) {
@@ -309,7 +317,6 @@ export function scheduleHtml(s: ScheduleState, term: Term, meetings: Meeting[], 
   out.push(`<h2>${escapeHtml(opt.title)}</h2>`);
   if (opt.updated && parseISO(opt.updated)) out.push(updatedLine(opt));
   if (opt.tentative) out.push("<p>Topics may move earlier or later as the term goes on; changes will be announced. Exam dates won't change.</p>");
-  if (opt.intro.trim()) out.push(blocksHtml(opt.intro, site));
 
   // Exams
   if (exams.length) {
@@ -329,22 +336,6 @@ export function scheduleHtml(s: ScheduleState, term: Term, meetings: Meeting[], 
     out.push("</ul>");
   }
 
-  // The sources that readings name
-  const names = (ls: string[]) => ls.map(l => splitSource(l, s.sources).source);
-  const used = s.sources.filter(x => list.some(pl => [pl.unit, pl.topic].some(u => (opt.readings && names(lines(u.reading)).includes(x)) || (opt.practice && names(u.practice.map(p => p.text)).includes(x)))));
-  if (used.length) {
-    out.push("<h3>Reading sources</h3>", "<ul>");
-    // The name as the readings show it, then the title, both linked to the source.
-    for (const x of used) {
-      const href = hrefOf(x.url, site);
-      const name = fullName(x);
-      const full = name ? (href ? escapeHtml(name) : linked(name, site)) : "";
-      const body = href ? `<a href="${escapeHtml(href)}">${full || escapeHtml(href)}</a>` : full;
-      out.push(`<li><strong>${sourceNameHtml(x, site)}</strong>${body ? `: ${body}` : ""}</li>`);
-    }
-    out.push("</ul>");
-  }
-
   if (start) out.push(opt.layout === "days" ? daysLayout() : tableLayout());
 
   const unscheduled = list.filter((_, i) => p.lastMeeting[i] === null && p.firstMeeting[i] === null);
@@ -360,35 +351,11 @@ export function scheduleHtml(s: ScheduleState, term: Term, meetings: Meeting[], 
   return out.join("\n");
 
   function tableLayout(): string {
-    const withReadings = opt.readings || opt.practice;
-    const both = opt.readings && opt.practice;
-    const cols = withReadings ? 5 : 4;
-    const readingHead = both ? "Reading and practice" : opt.readings ? "Reading" : "Practice";
-    // A topic, with its sub-topics in this class as a list under it.
-    const topicEntry = (g: Group) => (g.sub ? `${nameHtml(g.begins, g.topic)}${ul(g.items.map(x => nameHtml(x.begins, x.pl.unit)), STYLE.cellList)}` : nameHtml(g.items[0].begins, g.topic));
-    // The readings and practice problems of the topics and sub-topics that start in this class.
-    // When several have some, each label says which one they are for ("Reading for A2:").
-    const readingCell = (groups: Group[]) => {
-      const packs: { u: Unit; reading: string[]; practice: string[] }[] = [];
-      for (const g of groups) {
-        if (g.sub && g.begins) packs.push({ u: g.topic, reading: readings(g.topic), practice: practices(g.topic) });
-        for (const x of g.items) if (x.begins) packs.push({ u: x.pl.unit, reading: readings(x.pl.unit), practice: practices(x.pl.unit) });
-      }
-      const full = packs.filter(x => x.reading.length || x.practice.length);
-      const many = full.length > 1;
-      const part = (kind: string, u: Unit, items: string[]) => {
-        if (!items.length) return "";
-        const which = opt.numbers && nums.has(u.id) ? escapeHtml(nums.get(u.id)!) : escapeHtml(u.title || "(untitled)");
-        const label = both ? `${kind}${many ? ` for ${which}` : ""}:` : many ? `For ${which}:` : "";
-        const head = label ? `<strong>${label}</strong>` : "";
-        return items.length === 1 && !hasList(items[0]) ? `<div>${head}${head ? " " : ""}${items[0]}</div>` : `${head ? `<div>${head}</div>` : ""}${ul(items, STYLE.cellList)}`;
-      };
-      return full.map(x => part("Reading", x.u, x.reading) + part("Practice", x.u, x.practice)).join("");
-    };
+    const cols = 3;
     const rows: string[] = [];
     rows.push("<h3>Schedule</h3>");
     rows.push(`<table style="${STYLE.table}">`);
-    rows.push(`<thead><tr><th scope="col" style="${STYLE.head};width:4em">Week</th><th scope="col" style="${STYLE.head};width:8em">Date</th><th scope="col" style="${STYLE.head}">Topics</th>${withReadings ? `<th scope="col" style="${STYLE.head};width:32%">${readingHead}</th>` : ""}<th scope="col" style="${STYLE.head};width:9em">Exams and due dates</th></tr></thead>`);
+    rows.push(`<thead><tr><th scope="col" style="${STYLE.head};width:4em">Week</th><th scope="col" style="${STYLE.head};width:8em">Date</th><th scope="col" style="${STYLE.head}">Topics</th></tr></thead>`);
     rows.push("<tbody>");
     let lastWeek = -Infinity;
     for (const d of days) {
@@ -402,22 +369,22 @@ export function scheduleHtml(s: ScheduleState, term: Term, meetings: Meeting[], 
       // is bold, and the others are gray.
       cells.push(`<td style="${CELL};text-align:center;${newWeek ? "font-weight:bold" : STYLE.quiet}${edge}">${week}</td>`);
       cells.push(`<th scope="row" style="${CELL};font-weight:normal${edge}">${d.lastDate ? `${cellDate(d.date)}<br>through<br>${cellDate(d.lastDate)}` : cellDate(d.date)}</th>`);
-      const span = cols - 3;
+      // What is due on a day with something else goes above it.
+      const due = d.due.length ? `<strong>Due:</strong> ${d.due.join("; ")}` : "";
+      const dueBox = due ? `<div style="${STYLE.dueCell}">${due}</div>` : "";
       if (d.exam) {
         const link = d.exam.units.length ? `<br><span style="font-weight:normal">${coverageLink(d.exam)}</span>` : "";
         const what = [`${escapeHtml(d.exam.name)}${timeOf(d.exam)}${link}`, ...d.noClass.map(t => `<span style="${STYLE.quiet};font-weight:normal">${t}</span>`)];
-        cells.push(`<td colspan="${span}" style="${CELL};${STYLE.exam}${edge}">${what.join("<br>")}</td>`);
+        cells.push(`<td style="${CELL};${STYLE.exam}${edge}">${dueBox}${what.join("<br>")}</td>`);
+      } else if (d.meeting === null && !d.noClass.length) {
+        cells.push(`<td style="${CELL};${STYLE.due}${edge}">${due}</td>`);
       } else if (d.meeting === null) {
-        const text = d.noClass.length ? `No class: ${d.noClass.join("; ")}` : "";
-        cells.push(`<td colspan="${span}" style="${CELL};${STYLE.quiet}${edge}">${text}</td>`);
+        cells.push(`<td style="${CELL};${STYLE.quiet}${edge}">${dueBox}No class: ${d.noClass.join("; ")}</td>`);
       } else {
-        const groups = groupsOf(d);
-        const entries = groups.map(topicEntry);
+        const entries = groupsOf(d).map(topicEntry);
         const notes = d.notes.map(n => `<div style="${STYLE.quiet}">${n}</div>`).join("");
-        cells.push(`<td style="${CELL}${edge}">${entries.length > 1 ? ul(entries, STYLE.cellList) : entries.join("")}${notes}</td>`);
-        if (withReadings) cells.push(`<td style="${CELL}${edge}">${readingCell(groups)}</td>`);
+        cells.push(`<td style="${CELL}${edge}">${dueBox}${entries.length > 1 ? ul(entries, STYLE.cellList) : entries.join("")}${notes}</td>`);
       }
-      cells.push(d.due.length ? `<td style="${CELL};${STYLE.due}${edge}"><strong>Due:</strong> ${d.due.join("; ")}</td>` : `<td style="${CELL}${edge}"></td>`);
       rows.push(`<tr>${cells.join("")}</tr>`);
     }
     rows.push("</tbody></table>");
@@ -425,24 +392,6 @@ export function scheduleHtml(s: ScheduleState, term: Term, meetings: Meeting[], 
   }
 
   function daysLayout(): string {
-    // One item follows its label; several are a list under it. A note goes after the label:
-    // "Reading (first listed Friday, September 25):".
-    const block = (label: string, items: string[], note = "") => {
-      if (!items.length) return "";
-      const head = note ? `<strong>${label}</strong> ${note}:` : `<strong>${label}:</strong>`;
-      return items.length === 1 && !hasList(items[0]) ? `<p style="${STYLE.para}">${head} ${items[0]}</p>` : `<p style="${STYLE.para}">${head}</p>${ul(items, STYLE.list)}`;
-    };
-    const blocks = (u: Unit, activity: boolean) => block("Skills", opt.skills && !activity ? u.skills.map(x => linked(x, site)) : []) + block("Reading", readings(u)) + block("Practice problems", practices(u));
-    // The date each unit starts, where its readings and practice problems are listed.
-    const startDate = new Map<string, string>();
-    for (const d of days) for (const it of d.items) if (it.begins && !startDate.has(list[it.unit].unit.id)) startDate.set(list[it.unit].unit.id, d.date);
-    // A continued topic's readings and practice problems again, so that each day is complete, with
-    // the day that first listed them (so that they don't look new).
-    const again = (u: Unit, date: string | undefined) => {
-      if (!date) return "";
-      const note = `(first listed <a href="#${dayAnchor(date)}">${fmtDay(date)}</a>)`;
-      return block("Reading", readings(u), note) + block("Practice problems", practices(u), note);
-    };
     // The exams and deadlines of each week, said under the week's heading.
     const weekly = new Map<number, string[]>();
     for (const d of days) {
@@ -462,31 +411,89 @@ export function scheduleHtml(s: ScheduleState, term: Term, meetings: Meeting[], 
         if (w.length) rows.push(`<p style="${STYLE.para}"><strong>This week:</strong> ${w.join("; ")}.</p>`);
       }
       lastWeek = week;
-      rows.push(`<h4 id="${dayAnchor(d.date)}" style="${STYLE.date}"><a name="${dayAnchor(d.date)}"></a>${dateRange(d)}</h4>`);
+      rows.push(`<h4 style="${STYLE.date}">${dateRange(d)}</h4>`);
       if (d.exam) rows.push(`<p style="${STYLE.examBox}"><strong>${escapeHtml(d.exam.name)}${timeOf(d.exam)}</strong>${d.exam.units.length ? `<br>${coverageLink(d.exam)}` : ""}</p>`);
       if (d.due.length) rows.push(`<p style="${STYLE.dueBox}"><strong>Due:</strong> ${d.due.join("; ")}</p>`);
       if (d.noClass.length) rows.push(`<p style="${STYLE.para};${STYLE.quiet}">No class: ${d.noClass.join("; ")}</p>`);
       const starts = new Set(moduleStarts.get(d.date) ?? []);
+      let entries: string[] = [];
+      const flush = () => { if (entries.length) rows.push(ul(entries, STYLE.list)); entries = []; };
       for (const g of groupsOf(d)) {
-        const t = g.topic;
         const module = g.items[0].pl.module.id;
-        if (starts.has(module)) { rows.push(`<p style="${STYLE.banner}">${moduleTitle(module)}</p>`); starts.delete(module); }
-        const begins = g.sub ? g.begins : g.items[0].begins;
-        rows.push(`<h5 style="${STYLE.topic}${begins ? "" : ";font-weight:normal"}">${begins ? "" : "Continued: "}${numbered(t.id, t.title)}</h5>`);
-        // A topic's own skills, readings, and practice problems; then its sub-topics', each in its
-        // own list item.
-        const first = g.sub ? list.find(pl => pl.topic === t)!.unit.id : t.id;
-        rows.push(begins ? blocks(t, !!t.activity) : again(t, startDate.get(first)));
-        if (g.sub) {
-          rows.push(`<ul style="${STYLE.list}">${g.items.map(x => `<li style="${STYLE.item}">${x.begins
-            ? `<strong>${numbered(x.pl.unit.id, x.pl.unit.title)}</strong>${blocks(x.pl.unit, !!t.activity)}`
-            : `Continued: ${numbered(x.pl.unit.id, x.pl.unit.title)}${again(x.pl.unit, startDate.get(x.pl.unit.id))}`}</li>`).join("")}</ul>`);
-        }
+        if (starts.delete(module)) { flush(); rows.push(`<p style="${STYLE.banner}">${moduleTitle(module)}</p>`); }
+        entries.push(topicEntry(g));
       }
+      flush();
       for (const n of d.notes) rows.push(`<p style="${STYLE.para};${STYLE.quiet}">${n}</p>`);
     }
     return rows.filter(Boolean).join("\n");
   }
+}
+
+// What the readings page holds: "Readings and practice problems", or "" without either.
+export const readingsName = (opt: { readings: boolean; practice: boolean }): string =>
+  (opt.readings && opt.practice ? "Readings and practice problems" : opt.readings ? "Readings" : opt.practice ? "Practice problems" : "");
+
+// The readings page's title: "MATH 22: Readings and practice problems".
+export const readingsTitle = (course: string, opt: { readings: boolean; practice: boolean }): string =>
+  `${course.trim() ? `${course.trim()}: ` : ""}${readingsName(opt)}`;
+
+// The readings page: every topic and sub-topic, by module in teaching order, with its readings and
+// practice problems. Skipped topics are left out, and so are activities (a review, a quiz) with
+// nothing to read or practice; a topic with nothing is still listed.
+export function readingsHtml(s: ScheduleState, opt: HtmlOptions): string {
+  const site = opt.site ?? "";
+  const list = unitList(s);
+  const nums = itemNumbers(s);
+  const numbered = numberer(nums, opt);
+  const taught = new Set(list.flatMap(pl => [pl.topic.id, pl.unit.id]));
+  const readings = (u: Unit) => (opt.readings ? lines(u.reading).map(x => readingHtml(x, s.sources, site)) : []);
+  const practices = (u: Unit) => (opt.practice ? u.practice.map(x => practiceHtml(x, s.sources, site)) : []);
+  // One item follows its label; several are a list under it.
+  const block = (label: string, xs: string[]) => {
+    if (!xs.length) return "";
+    const head = `<strong>${label}:</strong>`;
+    return xs.length === 1 && !hasList(xs[0]) ? `<p style="${STYLE.para}">${head} ${xs[0]}</p>` : `<p style="${STYLE.para}">${head}</p>${ul(xs, STYLE.list)}`;
+  };
+  // A topic's or sub-topic's readings and practice problems, indented under its heading.
+  const under = (u: Unit) => {
+    const blocks = block("Reading", readings(u)) + block("Practice problems", practices(u));
+    return blocks && `<div style="${STYLE.under}">${blocks}</div>`;
+  };
+
+  const out: string[] = [];
+  out.push(`<h2>${escapeHtml(opt.title)}</h2>`);
+  out.push(updatedLine(opt));
+  if (opt.intro.trim()) out.push(blocksHtml(opt.intro, site));
+
+  // The sources that the readings and practice problems name
+  const named = (ls: string[]) => ls.map(l => splitSource(l, s.sources).source);
+  const used = s.sources.filter(x => list.some(pl => [pl.unit, pl.topic].some(u => (opt.readings && named(lines(u.reading)).includes(x)) || (opt.practice && named(u.practice.map(p => p.text)).includes(x)))));
+  if (used.length) {
+    out.push("<h3>Reading sources</h3>", "<ul>");
+    // The name as the readings show it, then the title, both linked to the source.
+    for (const x of used) {
+      const href = hrefOf(x.url, site);
+      const full = fullNameHtml(x, href ? escapeHtml : t => linked(t, site));
+      const body = href ? `<a href="${escapeHtml(href)}">${full || escapeHtml(href)}</a>` : full;
+      out.push(`<li><strong>${sourceNameHtml(x, site)}</strong>${body ? `: ${body}` : ""}</li>`);
+    }
+    out.push("</ul>");
+  }
+
+  for (const m of s.modules) {
+    const topics = m.topics.filter(t => taught.has(t.id)).map(t => {
+      const own = under(t);
+      const subs = t.subtopics.filter(u => taught.has(u.id));
+      if (t.activity && !own && !subs.some(under)) return "";
+      // Topics and sub-topics are two levels of headings, not bullets: as a bullet, a sub-topic
+      // would look like one more of its topic's readings.
+      const parts = subs.map(u => `<h5 style="${STYLE.subtopic}">${numbered(u.id, u.title)}</h5>${under(u)}`);
+      return `<h4 style="${STYLE.topic}">${numbered(t.id, t.title)}</h4>${own}${parts.join("")}`;
+    }).filter(Boolean);
+    if (topics.length) out.push(`<h3 style="${STYLE.banner}">${moduleHeading(m, nums, opt)}</h3>`, ...topics);
+  }
+  return out.filter(Boolean).join("\n");
 }
 
 // The units of a topic that are taught: the topic itself, or its sub-topics that aren't skipped.

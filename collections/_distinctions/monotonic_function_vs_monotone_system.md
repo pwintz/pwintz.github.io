@@ -5,7 +5,7 @@ kind: siblings
 areas: [analysis, dynamics]
 summary: >
   "Monotone" means order-preserving for both functions and dynamical systems, but the two terms are easy to misread.
-  A [monotonic function](/dictionary/definitions/monotonic-function) of a real [variable](/dictionary/definitions/variable) moves in only one direction: it is nondecreasing or nonincreasing.
+  A [monotonic function](/dictionary/definitions/monotonic-function) of a real [variable](/dictionary/definitions/variable) moves in only one direction: it is [nondecreasing](/dictionary/definitions/nondecreasing-function) or [nonincreasing](/dictionary/definitions/nonincreasing-function).
   A [monotone system](/dictionary/definitions/monotone-system) is a dynamical system whose solutions keep the order of their initial states: if $\vect{x}_0 \leq \vect{y}_0$ entry by entry, then $\vect{x}(t) \leq \vect{y}(t)$ at every later time.
   A monotone system's solutions need not be monotonic functions of time.
 relation:

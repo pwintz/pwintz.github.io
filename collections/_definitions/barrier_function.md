@@ -12,7 +12,7 @@ levels:
 
       $$\nabla h(x) \cdot f(x) \geq -\alpha(h(x)) \quad \text{for all } x,$$
 
-      for some extended class-$\mathcal{K}$ function $\alpha$ ([continuous](/dictionary/definitions/continuous) and strictly increasing, with $\alpha(0) = 0$).
+      for some extended class-$\mathcal{K}$ function $\alpha$ ([continuous](/dictionary/definitions/continuous) and [strictly increasing](/dictionary/definitions/strictly-increasing-function), with $\alpha(0) = 0$).
 properties:
   - |-
     If $h$ is a barrier function and solutions are unique, then $C$ is [forward invariant](/dictionary/definitions/forward-invariant).

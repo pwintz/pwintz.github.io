@@ -1,5 +1,4 @@
 ---
-published: false
 title: Convergent Series
 term: convergent series
 applies_to: series
@@ -24,4 +23,3 @@ properties:
   - |-
     The geometric series $\sum_{k=0}^{\infty} r^k$ converges to $1/(1 - r)$ if $\abs{r} < 1$.
 ---
-The series $1 + 1/2 + 1/4 + 1/8 + \dots$ converges to $2$ because its partial sums $1, 3/2, 7/4, 15/8, \dots$ converge to $2$.

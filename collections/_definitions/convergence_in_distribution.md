@@ -25,5 +25,5 @@ properties:
     [Convergence in probability](/dictionary/definitions/convergence-in-probability) implies convergence in distribution.
     The converse holds when the limit $X$ is a constant.
   - |-
-    The central limit theorem is a statement about convergence in distribution.
+    The [central limit theorem](/dictionary/definitions/central-limit-theorem) is a statement about convergence in distribution.
 ---

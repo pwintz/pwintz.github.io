@@ -12,7 +12,7 @@ levels:
   graduate:
     context: set theory
     text: |-
-      An _ordinal number_ is the order type of a well-ordered set.
+      An _ordinal number_ is the order type of a [well-ordered set](/dictionary/definitions/well-ordered-set).
       The finite ordinals are the natural numbers, followed by infinite ordinals $\omega, \omega + 1, \omega + 2, \dots$
 properties:
   - |-

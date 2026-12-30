@@ -1,5 +1,4 @@
 ---
-published: false
 title: Weierstrass Transform
 term: Weierstrass transform
 applies_to: functions of a real variable
@@ -12,24 +11,18 @@ levels:
 
       $$F(x) = \frac{1}{\sqrt{4 \pi}} \int_{-\infty}^{\infty} f(y) \, e^{-(x - y)^2 / 4} \dy.$$
     figure:
-      widget: function-plot
-      aspect: 4 / 3
+      widget: integral-transform
       params:
-        x: [-5, 5]
-        y: [-0.2, 1.2]
-        curves:
-          - { f: "0", to: -1, ends: " )", color: 0, key: 'f' }
-          - { f: "1", from: -1, to: 1, ends: "[]", same: true }
-          - { f: "0", from: 1, ends: "( ", same: true }
-          - { f: "(sign((x + 1)/2)(1 - (1/(1 + 0.3275911 abs((x + 1)/2)))(0.254829592 + (1/(1 + 0.3275911 abs((x + 1)/2)))(-0.284496736 + (1/(1 + 0.3275911 abs((x + 1)/2)))(1.421413741 + (1/(1 + 0.3275911 abs((x + 1)/2)))(-1.453152027 + 1.061405429 (1/(1 + 0.3275911 abs((x + 1)/2))))))) exp(-((x + 1)/2)^2)) - sign((x - 1)/2)(1 - (1/(1 + 0.3275911 abs((x - 1)/2)))(0.254829592 + (1/(1 + 0.3275911 abs((x - 1)/2)))(-0.284496736 + (1/(1 + 0.3275911 abs((x - 1)/2)))(1.421413741 + (1/(1 + 0.3275911 abs((x - 1)/2)))(-1.453152027 + 1.061405429 (1/(1 + 0.3275911 abs((x - 1)/2))))))) exp(-((x - 1)/2)^2)))/2", color: 1, key: 'F' }
-      alt: "A function f that is 1 on the interval [−1, 1] and 0 elsewhere, and its Weierstrass transform F, a smooth bump: at each point x, F(x) is the average of f weighted by a bell curve centered at x, so F changes gradually where f jumps."
+        transform: weierstrass
+        fn: blocks
+      alt: "Three plots, one above the other. The first shows a function f(y) split into three parts, A, B, and C. The second shows f(y) times the bell curve centered at a chosen value of x, with the area under each part up to the upper limit b. The third shows the Weierstrass transform F(x) as a stack of three layers, one for each part of f: at the chosen x, the thickness of each layer is the area under that part in the second plot. The value of x and the limit b can be changed, and b can sweep from left to right to add up the area. The function f can be chosen from several, including three blocks whose heights and edges can be changed. A box gives the integral up to b and its value."
 properties:
   - |-
     The Weierstrass transform of $f$ is the [convolution](/dictionary/definitions/convolution) of $f$ with the density of the [normal distribution](/dictionary/definitions/normal-distribution) with mean $0$ and [variance](/dictionary/definitions/variance) $2$.
   - |-
     If $u(x, t)$ solves the heat equation $u_t = u_{x x}$ with $u(x, 0) = f(x)$, then $F(x) = u(x, 1)$.
   - |-
-    The Weierstrass transform of a [polynomial](/dictionary/definitions/polynomial) of [degree](/dictionary/definitions/degree-of-polynomial) $n$ is a polynomial of degree $n$.
+    The Weierstrass transform of a [polynomial](/dictionary/definitions/polynomial) of [degree](/dictionary/definitions/degree-of-polynomial) $n$ is also a polynomial of degree $n$.
   - |-
     The [Fourier transform](/dictionary/definitions/fourier-transform) of $F$ is the Fourier transform of $f$ multiplied by $e^{-\omega^2}$.
 ---
@@ -40,5 +33,15 @@ Smoothing an image with a Gaussian blur is a two-dimensional Weierstrass transfo
 
 ### Weighting the same average differently
 
-Replacing the [variance](/dictionary/definitions/variance) $2$ by $2t$ gives the heat equation's solution at time $t$, and the family of these [transforms](/dictionary/definitions/transform) describes [heat diffusion](/dictionary/definitions/heat-diffusion) from the initial temperature $f$.
+In the definition of $F(x)$, the weight of each value $f(y)$ is
+
+$$\frac{1}{\sqrt{4 \pi}} \, e^{-(x - y)^2 / 4},$$
+
+which is the density at $y$ of the [normal distribution](/dictionary/definitions/normal-distribution) with mean $x$ and [variance](/dictionary/definitions/variance) $2$.
+If the variance is $2t$ instead, for a time $t > 0$, then the weight is
+
+$$\frac{1}{\sqrt{4 \pi t}} \, e^{-(x - y)^2 / (4t)},$$
+
+and the [weighted average](/dictionary/definitions/weighted-average) of $f$ is the heat equation's solution at time $t$.
+The family of these [transforms](/dictionary/definitions/transform) describes [heat diffusion](/dictionary/definitions/heat-diffusion) from the initial temperature $f$.
 <!-- TODO: Add a verified reference: Weierstrass's 1885 proof of his approximation theorem, "Über die analytische Darstellbarkeit sogenannter willkürlicher Functionen reeller Argumente," which smooths a continuous function with this transform. The name honors Weierstrass, who used this smoothing to prove that every continuous function on a closed interval is a uniform limit of polynomials. -->

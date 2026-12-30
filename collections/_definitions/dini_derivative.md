@@ -17,6 +17,6 @@ properties:
   - |-
     Every real-valued function has all four Dini derivatives, possibly equal to $\pm \infty$, even where it has no derivative.
   - |-
-    If $f$ is [continuous](/dictionary/definitions/continuous) and $D^{+} f(t) \leq 0$ for all $t$, then $f$ is nonincreasing.
+    If $f$ is [continuous](/dictionary/definitions/continuous) and $D^{+} f(t) \leq 0$ for all $t$, then $f$ is [nonincreasing](/dictionary/definitions/nonincreasing-function).
     This extends Lyapunov arguments to [Lyapunov functions](/dictionary/definitions/lyapunov-function) that are not [differentiable](/dictionary/definitions/differentiable), using $D^{+} V(x(t))$ in place of $\dot{V}$.
 ---

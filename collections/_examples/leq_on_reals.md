@@ -11,7 +11,8 @@ is: [
 is_not: [
   symmetric_relation,
   strict_order,
-  irreflexive_relation
+  irreflexive_relation,
+  well_ordered_set
 ]
 why:
   reflexive_relation: >-
@@ -24,6 +25,9 @@ why:
     $\reals$ with $\leq$ is a partially ordered set, because $\leq$ is reflexive, antisymmetric, and transitive.
   totally_ordered_set: >-
     $\reals$ with $\leq$ is a totally ordered set, because $x \leq y$ or $y \leq x$ for every two numbers $x$ and $y$.
+  well_ordered_set: >-
+    $\reals$ with $\leq$ is not a well-ordered set, because $\reals$ has no minimum.
+    For every number $x$, the number $x - 1$ is smaller.
   symmetric_relation: >-
     $\leq$ is not a symmetric relation, because $1 \leq 2$ but not $2 \leq 1$.
   strict_order: >-

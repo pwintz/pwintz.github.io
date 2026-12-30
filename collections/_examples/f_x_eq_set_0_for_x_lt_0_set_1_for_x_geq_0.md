@@ -14,7 +14,17 @@ is_not: [
   inner_semicontinuous,
   lower_semicontinuous_setvalued
 ]
+values:
+  inner_limit_setvalued: '$\liminf_{y \to 0} F(y) = \emptyset$'
+  outer_limit_setvalued: '$\limsup_{y \to 0} F(y) = \setdef{0, 1}$'
 why:
+  inner_limit_setvalued: >-
+    The sequences $y_n = -1/n$ and $y_n = 1/n$ converge to $0$.
+    The points of $F(-1/n) = \setdef{0}$ converge only to $0$, and the points of $F(1/n) = \setdef{1}$ converge only to $1$, so no point is a limit for every sequence.
+  outer_limit_setvalued: >-
+    The sequence $y_n = -1/n$ converges to $0$, and $F(-1/n) = \setdef{0}$, so $0$ is in the outer limit of $F$ at $0$.
+    The sequence $y_n = 1/n$ converges to $0$, and $F(1/n) = \setdef{1}$, so $1$ is in the outer limit.
+    No other point is in the outer limit, because every set $F(y)$ is a subset of the closed set $\setdef{0, 1}$.
   outer_semicontinuous: >-
     $F$ is not outer semicontinuous at $0$, because $0 \in F(-1/n)$ for every $n$, but $0 \notin F(0)$.
   upper_semicontinuous_setvalued: >-

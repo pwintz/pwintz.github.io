@@ -10,6 +10,6 @@ levels:
       The function $\alpha$ is of *class-$\mathcal{K}$* if 
       
       1. $\alpha$ is [continuous](/dictionary/definitions/continuous)
-      2. $\alpha$ is strictly increasing and 
+      2. $\alpha$ is [strictly increasing](/dictionary/definitions/strictly-increasing-function) and 
       3. $\alpha(0) = 0$.
 ---

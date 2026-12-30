@@ -7,7 +7,7 @@ synonyms: [Legendre transformation, Legendre–Fenchel transform, convex conjuga
 levels:
   undergraduate:
     text: |-
-      Consider a [differentiable](/dictionary/definitions/differentiable) function $f : \reals \to \reals$ whose derivative $f^{\prime}$ is [strictly increasing](/dictionary/definitions/monotonic-function).
+      Consider a [differentiable](/dictionary/definitions/differentiable) function $f : \reals \to \reals$ whose derivative $f^{\prime}$ is [strictly increasing](/dictionary/definitions/strictly-increasing-function).
       The _Legendre transform_ of $f$ is the function $f^{\ast}$ whose value at each number $p$ in the [range](/dictionary/definitions/range-image) of $f^{\prime}$ is
 
       $$f^{\ast}(p) = p x - f(x),$$

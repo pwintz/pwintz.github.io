@@ -4,20 +4,26 @@
 // The graph of a function with the region between the graph and the x-axis shaded from a to b,
 // blue above the axis and orange below it, where the area counts as negative. The reader drags
 // a and b along the x-axis. With `riemann`, the figure draws the rectangles of a Riemann sum
-// instead, with a slider for the number of subintervals and a menu for the sample points. When the menu changes, the
+// instead, with buttons for the function, a slider for the number of subintervals, and a menu for the sample points above
+// the graph, and the calculations below it. When the menu changes, the
 // sample points slide along their subintervals to their new places (at once, for readers who prefer reduced motion),
 // and the rectangles' heights and the sum change with them.
 //
 // Params (all optional):
-//   fn:      a key of FUNCTIONS in ./functions.ts (default "half-plus-sine").
+//   fn:      a key of FUNCTIONS in ./functions.ts (default "half-plus-sine"). With `riemann`, a key of RIEMANN_FUNCTIONS,
+//            the function chosen at the start.
 //   riemann: whether to draw a Riemann sum (default false).
+//   functions: with `riemann`, the keys of RIEMANN_FUNCTIONS to choose from (default: all of them), such as only the
+//            continuous ones for a definition that assumes continuity.
 //   a, b:    where the endpoints start (default: the function's own).
 
 import { enableDrag } from "../common/drag_points";
 import { DARK_RED, OKABE_ITO, Scene } from "../common/scene3d";
-import { FUNCTIONS, Tag, areaCentroid, integrate, riemannRects, riemannSum, sampleFraction, signPieces } from "./functions";
+import { fitHeight } from "./animation";
+import { FUNCTIONS, Tag, areaCentroid, integrate, integrateWithJumps, riemannChoices, riemannRects, riemannSum, sampleFraction, signPieces, smoothPieces } from "./functions";
+import { clamp } from "./kit";
 import { Plot2D, canvasRect } from "./plot2d";
-import { FigureEnv, Widget, addSelect, addSlider, fixed, it, HoverTips, showCalc, showKey, steadyFixedTex, steadyTex, texColor, texHTML, texNumber, showReadout } from "./widget";
+import { FigureEnv, Widget, addChoices, addControlGroup, addSelect, addSlider, controlsAbove, fixed, it, HoverTips, mathLabel, showCalc, showInstruction, showKey, steadyFixedTex, steadyTex, texColor, texHTML, texNumber, showReadout } from "./widget";
 
 export const CURVE = OKABE_ITO.blue;
 export const ABOVE = { fill: "rgba(0, 114, 178, 0.22)", stroke: "rgba(0, 114, 178, 0.75)", text: OKABE_ITO.blue };
@@ -92,10 +98,11 @@ export function drawEndpoint(p: Plot2D, x: number, name: string, height: number,
 }
 
 export const integral: Widget = env => {
-  const named = FUNCTIONS[String(env.params.fn ?? "half-plus-sine")] ?? FUNCTIONS["half-plus-sine"];
-  const { f } = named;
-  const ends = { a: Number(env.params.a ?? named.a), b: Number(env.params.b ?? named.b) };
   const riemann = env.params.riemann === true;
+  const choices: Record<string, { a: number; b: number }> = riemann ? riemannChoices(env.params.functions) : FUNCTIONS;
+  const first = String(env.params.fn) in choices ? String(env.params.fn) : Object.keys(choices)[0];
+  let named = FUNCTIONS[first];
+  const ends = { a: Number(env.params.a ?? choices[first].a), b: Number(env.params.b ?? choices[first].b) };
   let n = 4;
   let tag: Tag = "midpoint";
   // How far along its subinterval each sample point is now (see sampleFraction), which moves smoothly to the menu's
@@ -116,7 +123,20 @@ export const integral: Widget = env => {
     frame = requestAnimationFrame(step);
   };
   if (riemann) {
-    addSlider(env, `Subintervals ${it("n")}`, { min: 1, max: 40, step: 1, value: n }, v => { n = v; });
+    controlsAbove(env);
+    const row = addChoices(env, "", Object.keys(choices).map(k => [k, mathLabel(`\\displaystyle ${FUNCTIONS[k].tex.replace("\\tfrac", "\\frac")}`)] as [string, string]), first, k => {
+      named = FUNCTIONS[k];
+      Object.assign(ends, { a: choices[k].a, b: choices[k].b });
+    });
+    row.classList.add("dict-figure__choices--full-size");
+    row.querySelector(".dict-figure__choices-label")?.remove();
+    row.removeAttribute("aria-labelledby");
+    addControlGroup(env, `Function ${mathLabel("f(x)")}`).append(row);
+    const label = () => `Subintervals: ${mathLabel(`n = ${n}`)}`;
+    const slider = addSlider(env, label(), { min: 1, max: 40, step: 1, value: n }, v => {
+      n = v;
+      slider.previousElementSibling!.innerHTML = label();
+    });
     addSelect<Tag>(env, "Sample points", [["left", "Left endpoints"], ["midpoint", "Midpoints"], ["right", "Right endpoints"]], tag, v => {
       tag = v;
       moveSamples(sampleFraction(v));
@@ -128,9 +148,15 @@ export const integral: Widget = env => {
   dragEndpoints(env, () => plot, ends, ["a", "b"]);
 
   return () => {
-    const s = env.scene;
+    const s = env.scene, { f } = named;
     s.begin(env.canvas, { dim: 2, yaw: 0, pitch: 0, perspective: false, center: [0, 0, 0], extent: 1 });
-    plot = new Plot2D(s, canvasRect(s, 4, env.calc, env.key), named.x, named.y);
+    const rect = canvasRect(s, 4, env.calc, env.key);
+    if (riemann) {
+      // The canvas is as tall as the plot and the boxes above and below it.
+      const h = clamp(s.width * 0.55, 220, 380);
+      if (fitHeight(env, s.width, s.height - rect.h + h, s.height)) { env.redraw(); return; }
+    }
+    plot = new Plot2D(s, rect, named.x, named.y);
     const { a, b } = ends;
     // No tick labels where the labels of a and b go.
     plot.axes({ names: [{ text: "x", tex: "x" }, { text: "y", tex: "y" }], clearOf: [a, b] });
@@ -145,11 +171,17 @@ export const integral: Widget = env => {
       } else {
         for (const piece of signPieces(f, a, b)) plot.areaUnder(f, piece.x0, piece.x1, piece.sign > 0 ? ABOVE.fill : BELOW.fill);
       }
-      plot.path(Array.from({ length: 401 }, (_, i) => {
-        const x = named.x[0] + ((named.x[1] - named.x[0]) * i) / 400;
-        return [x, f(x)];
-      }), CURVE, 2.25, [], true);
+      for (const [x0, x1] of smoothPieces(...named.x, named.jumps)) {
+        plot.path(Array.from({ length: 401 }, (_, i) => {
+          const x = x0 + ((x1 - x0) * i) / 400;
+          return [x, f(x)];
+        }), CURVE, 2.25, [], true);
+      }
     });
+    // At a jump, a filled dot at the function's value, and a hollow one at the end of the piece without it.
+    for (const x of named.jumps ?? []) {
+      for (const y of [f(x - 1e-9), f(x + 1e-9)]) plot.dot(x, y, 4, CURVE, y !== f(x));
+    }
     if (riemann) {
       // The ends x_k of the subintervals on the x-axis, and the sample points t_k on it and on the graph, smaller on
       // top (a sample point can be an end).
@@ -203,7 +235,7 @@ export const integral: Widget = env => {
     plot.label({ text: "f", tex: "f" }, xl, f(xl), CURVE);
     s.finish();
 
-    const value = integrate(f, a, b);
+    const value = integrateWithJumps(f, a, b, named.jumps);
     // The widest that the limits and the areas can be, so that the numbers keep their widths (see steady).
     const width = named.x[1] - named.x[0];
     const limit = (v: number) => steadyFixedTex(v, ...named.x);
@@ -217,12 +249,14 @@ export const integral: Widget = env => {
       const sum = `\\displaystyle\\sum_{k=1}^{${steadyTex(String(n), "40")}} ${ftk("k")} \\, \\Delta x = ${steadyFixedTex(riemannSum(rects), -9, 9, 3)}`;
       const integral = integralLine(texNumber(fixed(value, 3)));
       const wide = env.canvas.clientWidth >= 26 * (env.scene.pageText?.size ?? 16);
-      showCalc(env, wide ? [`${sum}, \\qquad ${integral}`] : [`${sum},`, integral]);
+      const count = steadyTex(String(n), "40");
+      const step = `\\displaystyle\\Delta x = \\frac{b - a}{n} = \\frac{\\vphantom{(}${limit(b)} - ${a < 0 ? `(${limit(a)})` : limit(a)}}{${count}} = ${texNumber(fixed((b - a) / n))}`;
+      showCalc(env, wide ? [step, `${sum}, \\qquad ${integral}`] : [step, sum, integral], "bottom-left");
       showKey(env, [
         { symbol: "●", color: ENDS, label: `${texHTML(env, "x_k")}: ends of the subintervals` },
         { symbol: "●", color: SAMPLE, label: `${texHTML(env, tk("k"))}: sample points (${where})` },
-      ], "bottom-right");
-      showReadout(env, `Δ${it("x")} = (${it("b")} − ${it("a")})/${it("n")} = ${fixed((b - a) / n)}`);
+      ], "top-right");
+      showInstruction(env, `Drag ${mathLabel("a")} and ${mathLabel("b")}.`);
       return;
     }
     // Each shaded piece's area, in the piece and in the calculation, in the piece's color, so that the two match.

@@ -5,7 +5,7 @@ import { cantorFunction, parseFormula } from "../src/figures/expression";
 import {
   awayFromGraph, fitRange, lambdaAt, plotColorTex, sampleRuns, sampleTipTex, substituteProbe, substituteSliders, nearestIndex, termCalculation, termName, termRadius, termText, termValueTex, uniformSample, zoomRange, nearestPart, snapProbe,
 } from "../src/figures/function_plot";
-import { choiceParams, firstChoice } from "../src/figures/widget";
+import { choiceParams, firstChoice, withMathLabels } from "../src/figures/widget";
 import { seeded } from "../src/figures/matched_filter";
 import { tickLabel } from "../src/common/scene3d";
 import { equalRanges } from "../src/figures/plot2d";
@@ -258,4 +258,9 @@ test("nearestIndex finds the term nearest a place on the axis", () => {
   assert.equal(nearestIndex([1, 2, 3], -5), 1);
   assert.equal(nearestIndex([1, 2, 3], 9), 3);
   assert.equal(nearestIndex([], 1), null);
+});
+
+test("withMathLabels makes math labels of the parts between $ signs, and keeps the rest", () => {
+  assert.equal(withMathLabels("$f$ is"), '<span class="dict-figure__math-label" data-tex="f"></span> is');
+  assert.equal(withMathLabels("The <b>loop</b> is"), "The <b>loop</b> is");
 });

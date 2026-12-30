@@ -45,7 +45,7 @@ The filter base $\mathcal{B}$ says where the limit is taken:
 
 - **Sequences:** For a sequence $(a_n)$ of [real numbers](/dictionary/definitions/real-number), let $f(n) = a_n$, and let $\mathcal{B}$ be the collection of the tails $\setdef{n, n + 1, n + 2, \dots}$.
   Then, $\limsup_{\mathcal{B}} f = \inf_n \, \sup_{k \geq n} a_k$, which equals $\lim_{n \to \infty} \sup_{k \geq n} a_k$ because $\sup_{k \geq n} a_k$ is nonincreasing in $n$.
-- **Functions at a point:** For a function $f : \reals^n \to \reals$ and a point $\vect{a} \in \reals^n$, let $\mathcal{B}$ be the collection of the sets $\setdef{\vect{x} \suchthat 0 < \norm{\vect{x} - \vect{a}} < \delta}$ for $\delta > 0$.
+- **[Functions at a point](/dictionary/definitions/limsup-function):** For a function $f : \reals^n \to \reals$ and a point $\vect{a} \in \reals^n$, let $\mathcal{B}$ be the collection of the sets $\setdef{\vect{x} \suchthat 0 < \norm{\vect{x} - \vect{a}} < \delta}$ for $\delta > 0$.
   Then, $\limsup_{\mathcal{B}} f = \limsup_{\vect{x} \to \vect{a}} f(\vect{x})$.
-- **Sequences of sets:** The [subsets](/dictionary/definitions/subset) of a set, ordered by $\subseteq$, form a [complete lattice](/dictionary/definitions/lattice-order-theory#complete-lattices), so a sequence $(S_n)$ of sets has the limit superior $\bigcap_{n} \bigcup_{k \geq n} S_k$, which is the set of points that belong to infinitely many of the sets $S_n$.
+- **[Sequences of sets](/dictionary/definitions/limsup-sets):** The [subsets](/dictionary/definitions/subset) of a set, ordered by $\subseteq$, form a [complete lattice](/dictionary/definitions/lattice-order-theory#complete-lattices), so a sequence $(S_n)$ of sets has the limit superior $\bigcap_{n} \bigcup_{k \geq n} S_k$, which is the set of points that belong to infinitely many of the sets $S_n$.
   This set can differ from the [upper limit](/dictionary/definitions/upper-limit-sets), which depends on a [topology](/dictionary/definitions/topology).

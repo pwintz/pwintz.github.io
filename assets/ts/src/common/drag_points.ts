@@ -8,6 +8,8 @@
 export interface DragOptions<T> {
   /** The thing under the canvas point (x, y) in CSS pixels, or null for nothing draggable. */
   pick(x: number, y: number): T | null;
+  /** The pointer picked up `target` at (x, y), for things that come to the pointer even when it doesn't move. */
+  start?(target: T, x: number, y: number): void;
   /** The pointer, holding `target`, moved to (x, y), by (dx, dy) since the last call. */
   move(target: T, x: number, y: number, dx: number, dy: number): void;
   /** The pointer let go of `target`. */
@@ -30,6 +32,7 @@ export function enableDrag<T>(canvas: HTMLCanvasElement, o: DragOptions<T>): voi
     held = { target, x, y, id: e.pointerId };
     canvas.setPointerCapture(e.pointerId);
     canvas.style.cursor = "grabbing";
+    o.start?.(target, x, y);
   });
   canvas.addEventListener("pointermove", e => {
     const [x, y] = at(e);

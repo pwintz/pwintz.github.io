@@ -17,7 +17,16 @@ is_not: [
   continuous_setvalued_upper_lower,
   continuous_setvalued_inner_outer
 ]
+values:
+  inner_limit_setvalued: '$\liminf_{y \to 0} F(y) = \setdef{0}$'
+  outer_limit_setvalued: '$\limsup_{y \to 0} F(y) = [-1, 1]$'
 why:
+  inner_limit_setvalued: >-
+    The point $0$ is in $F(y)$ for every $y$, so $0$ is in the inner limit of $F$ at $0$.
+    No other point is in the inner limit, because the sequence $y_n = 1/n$ converges to $0$, and $F(1/n) = \setdef{0}$.
+  outer_limit_setvalued: >-
+    The constant sequence $y_n = 0$ converges to $0$, so every point of $F(0) = [-1, 1]$ is in the outer limit of $F$ at $0$.
+    No other point is in the outer limit, because every set $F(y)$ is a subset of the closed set $[-1, 1]$.
   outer_semicontinuous: >-
     $F$ jumps up at $0$, so $F$ is outer semicontinuous: the only point of $F(y)$ for $y \neq 0$ is $0$, which is in $F(0)$, and $F(0)$ is closed.
   upper_semicontinuous_setvalued: >-

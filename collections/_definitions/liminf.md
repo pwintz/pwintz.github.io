@@ -45,7 +45,7 @@ The filter base $\mathcal{B}$ says where the limit is taken:
 
 - **Sequences:** For a sequence $(a_n)$ of [real numbers](/dictionary/definitions/real-number), let $f(n) = a_n$, and let $\mathcal{B}$ be the collection of the tails $\setdef{n, n + 1, n + 2, \dots}$.
   Then, $\liminf_{\mathcal{B}} f = \sup_n \, \inf_{k \geq n} a_k$, which equals $\lim_{n \to \infty} \inf_{k \geq n} a_k$ because $\inf_{k \geq n} a_k$ is nondecreasing in $n$.
-- **Functions at a point:** For a function $f : \reals^n \to \reals$ and a point $\vect{a} \in \reals^n$, let $\mathcal{B}$ be the collection of the sets $\setdef{\vect{x} \suchthat 0 < \norm{\vect{x} - \vect{a}} < \delta}$ for $\delta > 0$.
+- **[Functions at a point](/dictionary/definitions/liminf-function):** For a function $f : \reals^n \to \reals$ and a point $\vect{a} \in \reals^n$, let $\mathcal{B}$ be the collection of the sets $\setdef{\vect{x} \suchthat 0 < \norm{\vect{x} - \vect{a}} < \delta}$ for $\delta > 0$.
   Then, $\liminf_{\mathcal{B}} f = \liminf_{\vect{x} \to \vect{a}} f(\vect{x})$.
-- **Sequences of sets:** The [subsets](/dictionary/definitions/subset) of a set, ordered by $\subseteq$, form a [complete lattice](/dictionary/definitions/lattice-order-theory#complete-lattices), so a sequence $(S_n)$ of sets has the limit inferior $\bigcup_{n} \bigcap_{k \geq n} S_k$, which is the set of points that belong to $S_n$ for every $n$ large enough.
+- **[Sequences of sets](/dictionary/definitions/liminf-sets):** The [subsets](/dictionary/definitions/subset) of a set, ordered by $\subseteq$, form a [complete lattice](/dictionary/definitions/lattice-order-theory#complete-lattices), so a sequence $(S_n)$ of sets has the limit inferior $\bigcup_{n} \bigcap_{k \geq n} S_k$, which is the set of points that belong to $S_n$ for every $n$ large enough.
   This set can differ from the [lower limit](/dictionary/definitions/lower-limit-sets), which depends on a [topology](/dictionary/definitions/topology).

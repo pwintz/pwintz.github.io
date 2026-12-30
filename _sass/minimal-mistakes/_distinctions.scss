@@ -510,6 +510,8 @@ $figure-ink: #2f3542;
     vertical-align: middle;
   }
   .dict-figure__key:has(.dict-figure__key-line) .dict-figure__key-symbol { min-width: 24px; margin-right: 0.2em; }
+  // A key with a few short entries, in a row above the plot (lebesgue_integral.ts).
+  .dict-figure__key--row:not([hidden]) { display: flex; flex-wrap: wrap; gap: 0 1.2em; }
 
   .dict-figure__canvas {
     display: block;

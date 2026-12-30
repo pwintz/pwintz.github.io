@@ -19,6 +19,8 @@ export interface NamedFunction {
   /** Where the draggable endpoints a and b start. */
   a: number;
   b: number;
+  /** Where the function jumps, in order: its graph is drawn in pieces, and it is integrated in pieces. */
+  jumps?: number[];
 }
 
 /** The density of the standard normal distribution. */
@@ -37,7 +39,32 @@ export const FUNCTIONS: Record<string, NamedFunction> = {
   "half-plus-sine": { f: x => 0.5 + Math.sin(x), tex: "\\tfrac{1}{2} + \\sin x", html: x => `½ + sin ${x}`, x: [-0.6, 7.2], y: [-0.9, 1.9], a: 0.5, b: 3 },
   "square": { f: x => x * x, tex: "x^2", html: x => `${x.startsWith("−") ? `(${x})` : x}<sup>2</sup>`, x: [-2.6, 2.6], y: [-0.6, 4.6], a: 0, b: 1.5 },
   "normal": { f: normalPdf, tex: "\\tfrac{1}{\\sqrt{2\\pi}} e^{-x^2/2}", html: x => `e<sup>−(${x})²/2</sup>/√(2π)`, x: [-3.6, 3.6], y: [-0.06, 0.5], a: -1, b: 1 },
+  // A jump, where the rectangles of a Riemann sum miss the graph only over the subinterval that contains it.
+  "step": { f: x => (x < 3 ? 1.25 : 0.5), tex: "\\begin{cases} 5/4 & \\text{if } x < 3 \\\\ 1/2 & \\text{if } x \\geq 3 \\end{cases}", html: x => (Number(x.replace("−", "-")) < 3 ? "5/4" : "1/2"), x: [-0.6, 7.2], y: [-0.4, 1.7], a: 0.5, b: 5, jumps: [3] },
 };
+
+/** The functions that the reader can choose for a Riemann sum, with the interval [a, b] that each starts with. */
+export const RIEMANN_FUNCTIONS: Record<string, { a: number; b: number }> = {
+  "half-plus-sine": { a: 0.5, b: 5.2 },
+  "square": { a: 0, b: 2 },
+  "step": { a: 0.5, b: 5 },
+};
+
+/** The functions of RIEMANN_FUNCTIONS that `keys` (a figure's `functions` param) lists, or all of them without a list. */
+export function riemannChoices(keys: unknown): Record<string, { a: number; b: number }> {
+  const listed = Array.isArray(keys) ? keys.map(String).filter(k => k in RIEMANN_FUNCTIONS) : [];
+  return listed.length ? Object.fromEntries(listed.map(k => [k, RIEMANN_FUNCTIONS[k]])) : RIEMANN_FUNCTIONS;
+}
+
+/** [a, b] cut at the jumps inside it, with each piece's ends moved just inside it, where f has its value on the piece. */
+export function smoothPieces(a: number, b: number, jumps: number[] = []): [number, number][] {
+  const cuts = [a, ...jumps.filter(x => x > a && x < b), b], tiny = 1e-9;
+  return cuts.slice(1).map((end, i): [number, number] => [cuts[i] + (i > 0 ? tiny : 0), end - (i < cuts.length - 2 ? tiny : 0)]);
+}
+
+/** The integral from a to b (a ≤ b) of a function that is smooth except for `jumps`. */
+export const integrateWithJumps = (f: Fn, a: number, b: number, jumps?: number[]) =>
+  smoothPieces(a, b, jumps).reduce((sum, [x0, x1]) => sum + integrate(f, x0, x1), 0);
 
 /**
  * The centroid of the region between the graph of f and the x-axis from x0 to x1, where f keeps its sign: the point

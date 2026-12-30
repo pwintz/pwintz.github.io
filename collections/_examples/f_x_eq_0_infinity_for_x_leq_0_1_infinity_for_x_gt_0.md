@@ -16,7 +16,16 @@ is_not: [
   inner_semicontinuous,
   lower_semicontinuous_setvalued
 ]
+values:
+  inner_limit_setvalued: '$\liminf_{y \to 0} F(y) = [1, \infty)$'
+  outer_limit_setvalued: '$\limsup_{y \to 0} F(y) = [0, \infty)$'
 why:
+  inner_limit_setvalued: >-
+    Every point of $[1, \infty)$ is in $F(y)$ for every $y$, so it is in the inner limit of $F$ at $0$.
+    No other point is in the inner limit, because the sequence $y_n = 1/n$ converges to $0$, and $F(1/n) = [1, \infty)$ is closed.
+  outer_limit_setvalued: >-
+    Every point of $[0, \infty)$ is in $F(y)$ for every $y \leq 0$, so it is in the outer limit of $F$ at $0$.
+    No other point is in the outer limit, because every set $F(y)$ is a subset of the closed set $[0, \infty)$.
   outer_semicontinuous: >-
     $F$ is outer semicontinuous, because its graph, the epigraph of the step function $g$, is closed.
   upper_semicontinuous_setvalued: >-

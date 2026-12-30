@@ -90,12 +90,12 @@ For $h = 1.1$, as in the figure at the top of this page, the forward Euler facto
 {% include dictionary-figure.html name="crossing" %}
 
 The same holds for nonlinear equations.
-Suppose that $f(0) = 0$ and $f$ is strictly decreasing, so each solution of $x^{\prime} = f(x)$ moves toward $0$.
+Suppose that $f(0) = 0$ and $f$ is [strictly decreasing](/dictionary/definitions/strictly-decreasing-function), so each solution of $x^{\prime} = f(x)$ moves toward $0$.
 If $x_k > 0$, then the backward Euler step solves
 
 $$x_{k+1} - h f(x_{k+1}) = x_k.$$
 
-The function $y \mapsto y - h f(y)$ is strictly increasing and is $0$ at $y = 0$, so $x_{k+1} > 0$.
+The function $y \mapsto y - h f(y)$ is [strictly increasing](/dictionary/definitions/strictly-increasing-function) and is $0$ at $y = 0$, so $x_{k+1} > 0$.
 Then $f(x_{k+1}) < 0$, so $x_{k+1} = x_k + h f(x_{k+1}) < x_k$.
 Hence, the backward Euler values decrease toward $0$ without crossing $0$, for every $h > 0$.
 The forward Euler values cross $0$ as soon as $h > x_k / \abs{f(x_k)}$.

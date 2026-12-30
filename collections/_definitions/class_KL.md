@@ -22,7 +22,7 @@ levels:
 
       That is,
 
-      - for each fixed $s \in [0, \infty)$, the function $r \mapsto \beta(r, s)$ is strictly increasing and $\beta(0, s) = 0$, and
+      - for each fixed $s \in [0, \infty)$, the function $r \mapsto \beta(r, s)$ is [strictly increasing](/dictionary/definitions/strictly-increasing-function) and $\beta(0, s) = 0$, and
       - for each fixed $r \in [0, a)$, the function $s \mapsto \beta(r, s)$ is [nonincreasing](/dictionary/definitions/nonincreasing-function) and $\beta(r, s) \to 0$ as $s \to \infty$.
 properties:
   - |-

@@ -59,7 +59,7 @@ export interface Lost { date: string; minutes: number | null; note: string }
 export interface Checkpoint { date: string; unit: string; fraction: number }
 
 // A book, website, or set of notes that readings refer to by its short name, which may have an
-// emoji in it ("Ford 🛻"). The schedule shows the name in the source's color (one of SOURCE_COLORS),
+// emoji in it ("Ford 🛻"). The readings page shows the name in the source's color (one of SOURCE_COLORS),
 // when it has one. Its link is a web address or a path on the course website (see links.ts).
 // A source with `syllabus` (usually "Required" or "Optional") is also a row of the Syllabus
 // Designer's book list, with its title, author, link, and note (see books.ts).
@@ -84,8 +84,7 @@ export const SOURCE_COLORS: readonly [string, string][] = [
 
 export type Rounding = "none" | "half" | "whole";
 
-// "table": one row per date. "days": a section per week and a heading per date, with each topic's
-// readings, practice problems, and skills under it.
+// "table": one row per date. "days": a section per week and a heading per date.
 export type Layout = "table" | "days";
 // How the schedule is written for students (see html.ts). An empty title is made from the course.
 // The prefix ("LT" for learning target) goes before topic numbers: LTA2, LTA2(a).

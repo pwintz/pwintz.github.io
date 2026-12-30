@@ -606,3 +606,6 @@ export const it = (name: string) => `<i>${name}</i>`;
  * MathJax (once MathJax is ready), so that it looks like the math in the text.
  */
 export const mathLabel = (tex: string) => `<span class="dict-figure__math-label" data-tex="${tex.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"></span>`;
+
+/** HTML in which the math between $ signs, such as `$f$ is`, becomes math labels. */
+export const withMathLabels = (html: string) => html.split("$").map((part, i) => (i % 2 ? mathLabel(part) : part)).join("");

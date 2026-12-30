@@ -16,15 +16,18 @@
 //
 // Every widget takes `choices`: versions of the figure, chosen with buttons above the canvas, such as an object that
 // fits the definition and one that doesn't. Each choice has a `label` (HTML) for its button and its own params, which
-// replace the figure's params of the same names; `choice_label` (HTML) goes before the buttons, and `choice` (a number,
+// replace the figure's params of the same names; `choice_label` (HTML, with math between $ signs) goes before the buttons, and `choice` (a number,
 // from 0) is the one shown first (default 0):
 //
 //   params:
 //     x: [-3, 3]                                   # shared by the versions
-//     choice_label: "<i>f</i> is"
+//     choice_label: "$f$ is"
 //     choices:
 //       - { label: "Nondecreasing", curves: [{ f: "x + 1" }] }
 //       - { label: "Not monotonic", curves: [{ f: "x^2 - 1" }] }
+//
+// With `choices_full_size: true`, the label and the buttons are as large as the figure's other text, and the label
+// stays on the line of the first buttons.
 //
 // With `choices_framed: true`, the buttons go inside the figure's frame, on a line of their own below the label, so that
 // they are clearly part of the figure and not of the text above it.
@@ -63,7 +66,10 @@ import { functionGraph } from "./figures/function_graph";
 import { functionLimit } from "./figures/function_limit";
 import { kernelMap } from "./figures/kernel_map";
 import { functionPlot } from "./figures/function_plot";
+import { integralTransform } from "./figures/integral_transform";
 import { integral } from "./figures/integral";
+import { improperIntegral } from "./figures/improper_integral";
+import { lebesgueIntegral } from "./figures/lebesgue_integral";
 import { kSelection } from "./figures/k_selection";
 import { listConvolution } from "./figures/list_convolution";
 import { matchedFilter } from "./figures/matched_filter";
@@ -91,6 +97,8 @@ import { storageFunction } from "./figures/storage_function";
 import { taylor } from "./figures/taylor";
 import { venn } from "./figures/venn";
 import { truthTable } from "./figures/truth_table";
+import { balance } from "./figures/balance";
+import { weightedAverageFunction } from "./figures/weighted_average_function";
 import { weightedAverage } from "./figures/weighted_average";
 import { eigenDrag } from "./figures/eigen_drag";
 import { hyperbolicEquilibrium } from "./figures/hyperbolic_equilibrium";
@@ -118,6 +126,7 @@ import { transferProperness } from "./figures/transfer_properness";
 import { symmetricFunction } from "./figures/symmetric_function";
 import { hybridDomain } from "./figures/hybrid_domain";
 import { contraction } from "./figures/contraction";
+import { monotonicity } from "./figures/monotonicity";
 import { quasiconvex } from "./figures/quasiconvex";
 import { extremum } from "./figures/extremum";
 import { optimum } from "./figures/optimum";
@@ -144,7 +153,7 @@ import { sinusoidResponse } from "./figures/sinusoid_response";
 import { logisticRegression } from "./figures/logistic_regression";
 import { poissonArrivals } from "./figures/poisson_arrivals";
 import { poissonProcess } from "./figures/poisson_process";
-import { ChoiceSpec, FigureEnv, Widget, addChoices, choiceParams, firstChoice, texHTML } from "./figures/widget";
+import { ChoiceSpec, FigureEnv, Widget, addChoices, choiceParams, firstChoice, texHTML, withMathLabels } from "./figures/widget";
 
 const WIDGETS: Record<string, Widget> = {
   "angle": angle,
@@ -175,6 +184,8 @@ const WIDGETS: Record<string, Widget> = {
   "kernel-map": kernelMap,
   "function-plot": functionPlot,
   "integral": integral,
+  "improper-integral": improperIntegral,
+  "lebesgue-integral": lebesgueIntegral,
   "k-selection": kSelection,
   "list-convolution": listConvolution,
   "matched-filter": matchedFilter,
@@ -216,6 +227,8 @@ const WIDGETS: Record<string, Widget> = {
   "wave-sum": waveSum,
   "oscillation-frequency": oscillationFrequency,
   "weighted-average": weightedAverage,
+  "balance": balance,
+  "weighted-average-function": weightedAverageFunction,
   "zeta": zetaWidget,
   "interpolation": interpolation,
   "local-extremum": localExtremum,
@@ -231,6 +244,7 @@ const WIDGETS: Record<string, Widget> = {
   "hybrid-domain": hybridDomain,
   "contraction": contraction,
   "quasiconvex": quasiconvex,
+  "monotonicity": monotonicity,
   "extremum": extremum,
   "optimum": optimum,
   "pointwise-convergence": pointwiseConvergence,
@@ -248,6 +262,7 @@ const WIDGETS: Record<string, Widget> = {
   "convex-combination": convexCombination,
   "convex-set": convexSet,
   "sinusoid-response": sinusoidResponse,
+  "integral-transform": integralTransform,
   "logistic-regression": logisticRegression,
   "poisson-arrivals": poissonArrivals,
   "poisson-process": poissonProcess,
@@ -314,11 +329,12 @@ function chooseVersion(env: FigureEnv, widget: Widget): () => void {
     return { draw, own, touchAction: canvas.style.touchAction };
   };
 
-  const row = addChoices(env, String(env.params.choice_label ?? ""), choices.map((c, i): [string, string] => [String(i), c.label]), String(chosen), v => {
+  const row = addChoices(env, withMathLabels(String(env.params.choice_label ?? "")), choices.map((c, i): [string, string] => [String(i), c.label]), String(chosen), v => {
     chosen = Number(v);
     env.calc.hidden = env.key.hidden = env.readout.hidden = true;
     canvas.style.cursor = "";
   });
+  if (env.params.choices_full_size === true) row.classList.add("dict-figure__choices--full-size", "dict-figure__choices--inline");
   if (env.params.choices_framed === true) row.classList.add("dict-figure__choices--full-size", "dict-figure__choices--framed");
 
   // The descriptions share one place, as tall as the longest, so that the drawing doesn't move when the choice changes.

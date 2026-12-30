@@ -29,6 +29,9 @@ import {
   GhostSample, MAX_BEST_RUNS, Run, StoredGhost, decodeGhost, encodeGhost, GHOST_SEPARATOR, ghostKey,
   insertRun, sampleRunAt,
 } from "./relativistic_flight/runs";
+import { RunRecord, isWorthSaving, recordGate, recoverGateTimes, runDate } from "./relativistic_flight/history";
+import { finishRun, historyKey, loadHistory, saveHistory, saveRunInProgress } from "./relativistic_flight/history_store";
+import { ProgressCourse, setupProgressPanel } from "./relativistic_flight/progress_panel";
 
 // ─── Constants ─────────────────────────────────────────────────────────────────────────────────────
 
@@ -1046,6 +1049,10 @@ interface State {
   startKey: string;
   /** Whether the settings at the start signal were the map's standard ones. */
   standardAtStart: boolean;
+  /** This run's gate times, for the history of every run; null until the race starts. */
+  record: RunRecord | null;
+  /** Whether the record has gate times that haven't been saved. */
+  recordChanged: boolean;
   /** Whether a finished run with custom settings can still be saved. */
   awaitingSave: boolean;
   /** Ship time left before the ship reappears after a crash; zero when flying. */
@@ -1131,6 +1138,8 @@ function newState(track: Track): State {
     rulesChanged: false,
     startKey: "",
     standardAtStart: true,
+    record: null,
+    recordChanged: false,
     awaitingSave: false,
     crashTimer: 0,
     crashedInto: "",
@@ -1320,6 +1329,69 @@ function allSavedLists(): Record<string, Run[]> {
   return lists;
 }
 
+// ─── The history of every run ──────────────────────────────────────────────────────────────────────
+
+/** The history's key for the map and settings of a list of best runs. */
+function historyKeyFor(listKey: string): string {
+  return historyKey(listKey.slice(STORAGE_KEY.length + 1));
+}
+
+/** The fraction of a segment at which it passes checkpoint k of a race (counting on through the laps),
+ *  or null if it doesn't. */
+function checkpointCrossing(track: Track, k: number, x0: number, y0: number, x1: number, y1: number): number | null {
+  const i = k % checkpointCount(track);
+  if (track.zones) {
+    const z = track.zones[i];
+    if (!segmentHitsCircle(x0, y0, x1, y1, z.x, z.y, z.r)) return null;
+    // Where the segment enters the circle: the smaller root of |p₀ + f d − z|² = r².
+    const [dx, dy, px, py] = [x1 - x0, y1 - y0, x0 - z.x, y0 - z.y];
+    const c = px * px + py * py - z.r * z.r;
+    if (c <= 0) return 0;
+    const a = dx * dx + dy * dy;
+    const b = px * dx + py * dy;
+    return (-b - Math.sqrt(Math.max(0, b * b - a * c))) / a;
+  }
+  const g = track.gates[i];
+  if (!crossesGate(x0, y0, x1, y1, track.cx[g], track.cy[g], track.tx[g], track.ty[g],
+                   track.width / 2, postRadius(track.width))) return null;
+  const s0 = (x0 - track.cx[g]) * track.tx[g] + (y0 - track.cy[g]) * track.ty[g];
+  const s1 = (x1 - track.cx[g]) * track.tx[g] + (y1 - track.cy[g]) * track.ty[g];
+  return s0 / (s0 - s1);
+}
+
+/** The history for the map and settings of a list of best runs. The first time it's opened, it starts
+ *  with those best runs, with the gate times found from their ghosts. */
+function openHistory(listKey: string): RunRecord[] {
+  const key = historyKeyFor(listKey);
+  const saved = loadHistory(key);
+  if (saved) return saved;
+  const bests = loadBests(listKey);
+  const map = MAPS.find(m => listKey === `${STORAGE_KEY}-${m.id}` || listKey.startsWith(`${STORAGE_KEY}-${m.id}-custom-`));
+  if (bests.length === 0 || !map) return [];
+  const track = buildTrack(map);
+  const n = finishCount(track);
+  const now = Date.now();
+  const runs = bests.map((run): RunRecord => ({
+    id: run.id ?? newRunId(), at: runDate(run.id, now) ?? now, n,
+    s: recoverGateTimes(run.samples, run.t, n, (k, x0, y0, x1, y1) => checkpointCrossing(track, k, x0, y0, x1, y1)),
+  })).sort((a, b) => a.at - b.at);
+  saveHistory(key, runs);
+  return runs;
+}
+
+/** The names of a map's start, checkpoints, and finish, numbered as on the game's display. */
+function progressCourse(map: MapDef): ProgressCourse {
+  const track = buildTrack(map);
+  const count = checkpointCount(track);
+  const labels = ["Start"];
+  for (let k = 0; k < finishCount(track) - 1; k++) {
+    labels.push(track.zones ? track.zones[k % count].name
+      : `Lap ${Math.floor(k / count) + 1}, gate ${(k % count) + 1}${k === 0 ? " (start line)" : ""}`);
+  }
+  labels.push("Finish");
+  return { id: map.id, labels };
+}
+
 const TRANSFER_FORMAT = "relativistic-flight-best-times";
 
 /** Merges the lists from a shared file into this browser's lists, keeping the fastest runs of each.
@@ -1334,6 +1406,8 @@ function importLists(text: string): number {
     if (!listKey.startsWith(`${STORAGE_KEY}-`) || listKey.includes(GHOST_SEPARATOR) || !Array.isArray(value)) continue;
     // A file shared before a map was renamed has its runs under the map's old id.
     const key = renamedKey(listKey);
+    // The history starts with this browser's best runs, so it must be started before others are added.
+    if (openHistory(key).length === 0) saveHistory(historyKeyFor(key), []);
     const runs = loadBests(key);
     for (const run of value as Run[]) {
       const valid = typeof run?.t === "number" && typeof run?.tau === "number" && Array.isArray(run.samples);
@@ -1418,6 +1492,7 @@ function step(state: State, track: Track, bodies: Body[], controls: Controls, dt
     state.phase = "racing";
     state.startKey = storageKey();
     state.standardAtStart = isStandard();
+    state.record = { id: newRunId(), at: Date.now(), n: finishCount(track), s: [] };
   }
   const canFly = state.crashTimer === 0;
 
@@ -1566,6 +1641,10 @@ function step(state: State, track: Track, bodies: Body[], controls: Controls, dt
       state.gateFlashAt.set((state.passed - 1) % count, performance.now());
       state.checkpoints.push(snapshot(state));
       state.anchor = state.checkpoints[state.checkpoints.length - 1];
+      if (state.record && !state.rulesChanged) {
+        recordGate(state.record, state.passed, ship.t);
+        state.recordChanged = true;
+      }
       if (state.passed === finishCount(track)) {
         state.phase = "finished";
         finished = true;
@@ -3764,6 +3843,40 @@ function init(): void {
   const stars = makeStars();
   let bests = loadBests(storageKey());
   let state = newState(track);
+  const progress = setupProgressPanel({
+    onClear: () => {
+      progress.setSaveFailed(!saveHistory(historyKeyFor(storageKey()), []));
+      history = [];
+      progress.setRuns(history);
+      // A run under way isn't added back.
+      if (state.startKey === storageKey()) state.record = null;
+    },
+  });
+  /** The history shown: the one for the current map and settings. */
+  let history: RunRecord[] = [];
+  let courseShown = "";
+  const showHistory = () => {
+    history = openHistory(storageKey());
+    if (courseShown !== currentMap.id) progress.setCourse(progressCourse(currentMap));
+    courseShown = currentMap.id;
+    progress.setRuns(history);
+  };
+  /** Saves the gate times of the run in progress, and shows them if they belong to the history shown. */
+  const saveRecord = (over: boolean) => {
+    const record = state.record;
+    if (!record || !isWorthSaving(record) || !(state.recordChanged || over)) return;
+    state.recordChanged = false;
+    const key = historyKeyFor(state.startKey);
+    const saved = saveRunInProgress(key, record);
+    progress.setSaveFailed(!saved);
+    if (over) {
+      if (saved) finishRun(key, record);
+      state.record = null;
+    }
+    if (state.startKey !== storageKey()) return;
+    history = [...history.filter(r => r.id !== record.id), record];
+    progress.setRuns(history);
+  };
   let view = new View(state.ship);
   const controls: Controls = { left: false, right: false, thrust: false, brake: false };
 
@@ -3776,6 +3889,7 @@ function init(): void {
   const settingsChanged = () => {
     if (state.phase === "racing") state.rulesChanged = true;
     bests = loadBests(storageKey());
+    showHistory();
     updateWarning();
   };
 
@@ -3875,6 +3989,7 @@ function init(): void {
 
   /** Starts a new race; `focus` moves keyboard focus to the game (but not when the page loads). */
   const restart = (focus = true) => {
+    saveRecord(true);
     track = buildTrack(currentMap);
     state = newState(track);
     view = new View(state.ship);
@@ -4100,6 +4215,7 @@ function init(): void {
       for (let i = 0; i < n; i++) {
         if (step(state, track, currentBodies, controls, shipDt / n, thrustAccel())) {
           state.result = { t: state.ship.t, tau: state.ship.tau, samples: state.recording };
+          saveRecord(true);
           if (state.rulesChanged) {
             // A run whose settings changed during the race isn't saved.
           } else if (state.standardAtStart) {
@@ -4111,6 +4227,7 @@ function init(): void {
         }
       }
     }
+    if (state.recordChanged) saveRecord(false);
     // The disks spin while the ship waits at the start line, but not while the game is paused.
     if ((running || !started) && state.phase === "ready" && !document.hidden) diskIdleTime += dt * gameSpeed;
     view.update(lorentzBox.checked);

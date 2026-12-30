@@ -33,8 +33,8 @@ properties:
   - |-
     A [continuous](/dictionary/definitions/continuous) function $f$ on an interval $I$ is quasiconvex if and only if at least one of the following holds:
 
-    1. $f$ is nondecreasing,
-    2. $f$ is nonincreasing, or
+    1. $f$ is [nondecreasing](/dictionary/definitions/nondecreasing-function),
+    2. $f$ is [nonincreasing](/dictionary/definitions/nonincreasing-function), or
     3. there is a point $c \in I$ such that $f$ is nonincreasing on the part of $I$ to the left of $c$ and nondecreasing on the part of $I$ to the right of $c$.
   # TODO: I need to double check this. It looks like the condition for pseudoconvexity.
 #   - |-

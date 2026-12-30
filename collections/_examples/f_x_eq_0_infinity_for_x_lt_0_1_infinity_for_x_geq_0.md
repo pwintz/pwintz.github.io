@@ -16,7 +16,16 @@ is_not: [
   outer_semicontinuous,
   upper_semicontinuous_setvalued
 ]
+values:
+  inner_limit_setvalued: '$\liminf_{y \to 0} F(y) = [1, \infty)$'
+  outer_limit_setvalued: '$\limsup_{y \to 0} F(y) = [0, \infty)$'
 why:
+  inner_limit_setvalued: >-
+    Every point of $[1, \infty)$ is in $F(y)$ for every $y$, so it is in the inner limit of $F$ at $0$.
+    No other point is in the inner limit, because the constant sequence $y_n = 0$ converges to $0$, and $F(0) = [1, \infty)$ is closed.
+  outer_limit_setvalued: >-
+    Every point of $[0, \infty)$ is in $F(-1/n)$ for every $n$, so it is in the outer limit of $F$ at $0$.
+    No other point is in the outer limit, because every set $F(y)$ is a subset of the closed set $[0, \infty)$.
   outer_semicontinuous: >-
     $F$ is not outer semicontinuous at $0$, because $0 \in F(-1/n)$ for every $n$, but $0 \notin F(0) = [1, \infty)$.
   upper_semicontinuous_setvalued: >-

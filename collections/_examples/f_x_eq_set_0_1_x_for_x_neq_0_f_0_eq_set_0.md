@@ -17,7 +17,16 @@ is_not: [
   upper_semicontinuous_setvalued,
   continuous_setvalued_upper_lower
 ]
+values:
+  inner_limit_setvalued: '$\liminf_{y \to 0} F(y) = \setdef{0}$'
+  outer_limit_setvalued: '$\limsup_{y \to 0} F(y) = \setdef{0}$'
 why:
+  inner_limit_setvalued: >-
+    The point $0$ is in $F(y)$ for every $y$, so $0$ is in the inner limit of $F$ at $0$.
+    No other point is in the inner limit, because the constant sequence $y_n = 0$ converges to $0$, and $F(0) = \setdef{0}$.
+  outer_limit_setvalued: >-
+    The point $0$ is in $F(y)$ for every $y$, so $0$ is in the outer limit of $F$ at $0$.
+    No other point is in the outer limit, because $\abs{1/y} \to \infty$ as $y \to 0$, so the points $1/y$ of $F(y)$ do not have a limit.
   outer_semicontinuous: >-
     $F$ is outer semicontinuous, because its graph (the $x$-axis and the hyperbola $y = 1/x$) is closed.
   upper_semicontinuous_setvalued: >-

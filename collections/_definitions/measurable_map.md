@@ -1,10 +1,10 @@
 ---
-published: false
 title: Measurable Map
 term: measurable map
 applies_to: functions between measurable spaces
 synonyms: [measurable function]
 levels:
+  # TODO (Claude): Add an undergraduate version for \reals \to \reals with a standard measure.
   graduate:
     context: measure theory
     text: |-

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { assertClose } from "./helpers";
 import type { Scene } from "../src/common/scene3d";
 import { canvasRect } from "../src/figures/plot2d";
-import { FUNCTIONS, areaCentroid, integrate, texAt, normalCdf, normalPdf, riemannRects, riemannSum, signPieces } from "../src/figures/functions";
+import { FUNCTIONS, RIEMANN_FUNCTIONS, areaCentroid, integrate, integrateWithJumps, texAt, normalCdf, normalPdf, riemannChoices, riemannRects, riemannSum, signPieces, smoothPieces } from "../src/figures/functions";
 import { accumulate, angleBetween, angleKind, direction, signedAngle, snapDirection, turnSpiral, wrap } from "../src/figures/angles";
 import { cantorIntervals, coverBalls, coverSum, kochCurve, sierpinskiTriangles, similarityDimension } from "../src/figures/fractals";
 import { ARENS_FORT_SETS } from "../src/figures/arens_fort_sets";
@@ -45,6 +45,34 @@ test("Riemann sums sample where asked and approach the integral", () => {
   assert.ok(riemannSum(left) < 1 / 3);
   assert.ok(riemannSum(riemannRects(sq, 0, 1, 4, "right")) > 1 / 3);
   assertClose(riemannSum(riemannRects(sq, 0, 1, 400, "midpoint")), 1 / 3, 1e-5);
+});
+
+test("a function with a jump is integrated in pieces", () => {
+  const { f, jumps } = FUNCTIONS["step"];
+  assert.equal(f(3), 0.5);
+  assertClose(integrateWithJumps(f, 0.5, 5, jumps), 1.25 * 2.5 + 0.5 * 2, 1e-7);
+  assertClose(integrateWithJumps(f, 0.5, 2, jumps), 1.25 * 1.5, 1e-9);
+  // A jump at an end of the interval cuts nothing off.
+  assertClose(integrateWithJumps(f, 3, 5, jumps), 1, 1e-9);
+  assertClose(integrateWithJumps(x => x * x, 0, 2), 8 / 3, 1e-9);
+  assert.equal(smoothPieces(0, 2, [3]).length, 1);
+  assert.equal(smoothPieces(0, 5, [3]).length, 2);
+  // Both kinds of functions have Riemann sums that approach the integral.
+  assertClose(riemannSum(riemannRects(f, 0.5, 5, 4000, "left")), 4.125, 2e-3);
+});
+
+test("a figure can offer only some of the functions for a Riemann sum", () => {
+  assert.deepEqual(Object.keys(riemannChoices(["square", "half-plus-sine"])), ["square", "half-plus-sine"]);
+  assert.deepEqual(Object.keys(riemannChoices(["square", "no-such-function"])), ["square"]);
+  assert.equal(riemannChoices(undefined), RIEMANN_FUNCTIONS);
+  assert.equal(riemannChoices([]), RIEMANN_FUNCTIONS);
+});
+
+test("each function for a Riemann sum starts with an interval in view", () => {
+  for (const [name, { a, b }] of Object.entries(RIEMANN_FUNCTIONS)) {
+    const [x0, x1] = FUNCTIONS[name].x;
+    assert.ok(x0 < a && a < b && b < x1, name);
+  }
 });
 
 test("signPieces splits an interval at the zeros of the function", () => {

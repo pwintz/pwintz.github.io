@@ -28,4 +28,5 @@ see_also:
 
 - One-sided limits are also used at the endpoints of an interval, where only one side is available.
   For $f(x) = \sqrt{x}$, only the [right limit](/dictionary/definitions/right-limit) at $0$ makes sense.
+- Some functions have no limit at $a$, but every function has a [limit superior](/dictionary/definitions/limsup-function) and a [limit inferior](/dictionary/definitions/liminf-function) at $a$, which can be infinite.
 - The [one-sided derivative](/dictionary/definitions/one-sided-derivative) of $f$ at $a$ is the one-sided limit of its difference quotient.

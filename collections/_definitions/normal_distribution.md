@@ -24,7 +24,7 @@ levels:
         Drag $a$ and $b$.
 properties:
   - |-
-    By the central limit theorem, the sum of many [independent random variables](/dictionary/definitions/statistical-independence) with finite [variance](/dictionary/definitions/variance) is approximately normal, which is why measurement errors are often modeled as normal.
+    By the [central limit theorem](/dictionary/definitions/central-limit-theorem), the sum of many [independent random variables](/dictionary/definitions/statistical-independence) with finite [variance](/dictionary/definitions/variance) is approximately normal, which is why measurement errors are often modeled as normal.
   - |-
     About $68\%$ of the [probability](/dictionary/definitions/probability) of a normal distribution lies within one [standard deviation](/dictionary/definitions/standard-deviation) of the mean, and about $95\%$ lies within two.
 ---

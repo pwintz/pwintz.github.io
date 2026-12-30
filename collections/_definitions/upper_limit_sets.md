@@ -29,5 +29,5 @@ properties:
 ---
 Aubin and Frankowska write $\operatorname{Limsup}$ with a capital L to distinguish the upper limit of sets from the [limit superior](/dictionary/definitions/limsup) of numbers.
 
-The upper limit is not the set-theoretic limit superior $\bigcap_{n} \bigcup_{k \geq n} K_k$, which is the set of points that belong to infinitely many of the sets $K_n$.
+The upper limit is not the set-theoretic [limit superior](/dictionary/definitions/limsup-sets) $\bigcap_{n} \bigcup_{k \geq n} K_k$, which is the set of points that belong to infinitely many of the sets $K_n$.
 The set-theoretic limit superior is a [subset](/dictionary/definitions/subset) of the upper limit, and the closure of the set-theoretic limit superior can still be smaller than the upper limit.

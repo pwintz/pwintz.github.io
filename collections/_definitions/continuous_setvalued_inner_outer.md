@@ -23,4 +23,4 @@ properties:
   - |-
     If $F : \reals^m \rightrightarrows \reals^n$ is locally [bounded](/dictionary/definitions/bounded) at $x$ and has closed values, then $F$ is continuous at $x$ if and only if $F$ is [continuous in the upper–lower sense](/dictionary/definitions/continuous-setvalued-upper-lower) at $x$.
 ---
-The limits in the display are the [inner limit](/dictionary/definitions/inner-limit-sets) and [outer limit](/dictionary/definitions/outer-limit-sets) of $F(y)$ as $y \to x$, which are defined like the limits of a sequence of sets, using every sequence $y_n \to x$.
+The limits in the display are the [inner limit](/dictionary/definitions/inner-limit-setvalued) and [outer limit](/dictionary/definitions/outer-limit-setvalued) of $F$ at $x$, which are defined like the [inner](/dictionary/definitions/inner-limit-sets) and [outer](/dictionary/definitions/outer-limit-sets) limits of a sequence of sets, using sequences $y_n \to x$.

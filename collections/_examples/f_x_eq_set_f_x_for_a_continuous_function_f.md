@@ -11,7 +11,14 @@ is: [
   continuous_setvalued_upper_lower,
   continuous_setvalued_inner_outer
 ]
+values:
+  inner_limit_setvalued: '$\liminf_{y \to x} F(y) = \setdef{f(x)}$'
+  outer_limit_setvalued: '$\limsup_{y \to x} F(y) = \setdef{f(x)}$'
 why:
+  inner_limit_setvalued: >-
+    The only point of $F(y_n)$ is $f(y_n)$, and $f(y_n) \to f(x)$ for every sequence $y_n \to x$, because $f$ is continuous.
+  outer_limit_setvalued: >-
+    The only point of $F(y_n)$ is $f(y_n)$, and $f(y_n) \to f(x)$ for every sequence $y_n \to x$, because $f$ is continuous.
   outer_semicontinuous: >-
     $F(x) = \setdef{f(x)}$ is outer semicontinuous, because the graph of the continuous function $f$ is closed.
   upper_semicontinuous_setvalued: >-

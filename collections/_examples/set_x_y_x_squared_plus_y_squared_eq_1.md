@@ -20,7 +20,8 @@ is: [
   path_connected,
   sphere_topological,
   circle_topological,
-  manifold
+  manifold,
+  affine_variety
 ]
 is_not: [
   graph_of_function,
@@ -59,6 +60,8 @@ why:
     The unit circle is a topological circle, because the unit circle is a circle.
   manifold: >-
     The unit circle is a manifold of dimension $1$, because each point has a neighborhood in the circle that is homeomorphic to an open interval.
+  affine_variety: >-
+    The unit circle is an affine variety, because the unit circle is the set of all points $(x, y)$ in $\reals^2$ such that the polynomial $x^2 + y^2 - 1$ is $0$.
   graph_of_function: >-
     The unit circle $x^2 + y^2 = 1$ is not the graph of a function of $x$, because the unit circle fails the vertical line test: the line $x = 0$ meets the circle at $(0, 1)$ and $(0, -1)$.
   function: >-

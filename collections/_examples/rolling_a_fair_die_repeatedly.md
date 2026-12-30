@@ -7,7 +7,17 @@ values:
   binomial_distribution: 'The number of sixes in the first $12$ rolls: binomial with $n = 12$ and $p = \frac{1}{6}$'
   geometric_distribution: 'The number of rolls until the first six: geometric with $p = \frac{1}{6}$'
   normal_distribution: 'The average of the first $100$ rolls: approximately $\mathcal{N}(3.5, \frac{35}{1200})$'
+  law_of_large_numbers: 'The average of the first $n$ rolls converges to $3.5$'
+  central_limit_theorem: 'The average of the first $n$ rolls, for large $n$: approximately $\mathcal{N}(3.5, \frac{35}{12 n})$'
+  law_of_truly_large_numbers: 'The probability of at least one six in $n$ rolls, $1 - (5/6)^n$, approaches $1$'
 why:
+  law_of_large_numbers: >-
+    The rolls of a fair die are independent, and the expected value of each roll is $(1 + 2 + 3 + 4 + 5 + 6)/6 = 3.5$.
+  central_limit_theorem: >-
+    The rolls of a fair die are independent, and each roll has the expected value $3.5$ and the variance $35/12$, so the average of $n$ rolls has the expected value $3.5$ and the variance $35/(12 n)$.
+  law_of_truly_large_numbers: >-
+    The probability that a roll of a fair die is not a six is $5/6$, so the probability that none of $n$ rolls is a six is $(5/6)^n$, which approaches $0$ as $n$ grows.
+    For example, the probability of at least one six is about $0.84$ for $10$ rolls.
   uniform_distribution: >-
     When a fair die is rolled, each roll has a uniform distribution, because each of the $6$ faces has the same probability $1/6$.
   bernoulli_distribution: >-

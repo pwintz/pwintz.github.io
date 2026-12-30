@@ -15,6 +15,7 @@ import { setupHelp } from "./common/help";
 import { LINK_ICON, OPEN_ICON, PLUS_ICON, TRASH_ICON } from "./common/icons";
 import { decimalChars, keepNumberChars, wholeNumberChars } from "./common/number_input";
 import { setupPanels } from "./common/panels";
+import { setupSplitPane } from "./common/split_pane";
 import { loadJSON, saveJSON } from "./common/storage";
 import { refreshCourseMenu, setupCourseMenu } from "./courses/menu";
 import { activeCourse, addCourse, saveCourseList, scheduleKey, syllabusKey, updateAutoName } from "./courses/store";
@@ -23,7 +24,7 @@ import { exportBooks, importBooks } from "./schedule/books";
 import { DropTarget, canMoveItem, dropItem, canDropItem, duplicateItem, mergeSubtopics, moveExamDate, moveItem, renameSource, replaceInReadings, sourceUses } from "./schedule/edit";
 import { EXAMPLE_TERM_FIELDS, exampleSchedule } from "./schedule/examples";
 import { ExamCoverage, cutoffDays } from "./schedule/exams";
-import { dueText, escapeHtml, examPageHtml, examPageTitle, fmtHours, scheduleHtml, sourceNameHtml } from "./schedule/html";
+import { dueText, escapeHtml, examPageHtml, examPageTitle, fmtHours, readingsHtml, readingsName, readingsTitle, scheduleHtml, sourceNameHtml } from "./schedule/html";
 import { hrefOf, linkProblems, urlProblem, wholeLink, withLink } from "./schedule/links";
 import { Module, Practice, SOURCE_COLORS, ScheduleState, Source, Topic, Unit, allIds, forgetNumbers, itemLabels, itemNumbers, keepNumbers, lines, moduleName, newId, practiceOf, reviewFirst, splitSource, topicHours, validSchedule } from "./schedule/model";
 import { fixOrder, problems } from "./schedule/prereqs";
@@ -1419,7 +1420,7 @@ $("cs-add-review").addEventListener("click", () => structural(() => {
 // The Syllabus menu's choice for a source the syllabus doesn't list (never a kind of book).
 const NOT_LISTED = "\u0000";
 
-// Each source is a card: its name as the schedule shows it (in its color, with a line of that color
+// Each source is a card: its name as students see it (in its color, with a line of that color
 // down the card's left side), its trash, and its parts, each labeled.
 function renderSources(): void {
   const list = $("cs-sources");
@@ -1432,7 +1433,7 @@ function renderSources(): void {
       return x;
     };
     const card = el("li", { className: "cs-source" });
-    // The name as the schedule shows it.
+    // The name as students see it.
     const heading = el("span", { className: "cs-src-heading" });
     const showName = () => {
       if (src.short.trim()) {
@@ -1514,8 +1515,8 @@ function renderSources(): void {
         short,
         label("title", "Title"), input("title", "Such as Applied Linear Algebra and Matrix Analysis", () => refresh()),
         label("author", "Author"), input("author", "Such as Thomas S. Shores (2018)", () => refresh()),
-        label("url", "Link", "Where the name links in the schedule: a web address, or a path on the course website, such as /assignments/12345 (see Links)."), url, openButton(url),
-        label("color", "Color", "The color of the name in the schedule. Each is dark enough to read."), color,
+        label("url", "Link", "Where the name links, wherever a reading or practice problem starts with it: a web address, or a path on the course website, such as /assignments/12345 (see Links)."), url, openButton(url),
+        label("color", "Color", "The color of the name on the page of readings and practice problems. Each is dark enough to read."), color,
         label("syllabus", "Syllabus", "Whether the syllabus lists the source under Required Materials, as required or optional, with its title, author, link, and note. The Syllabus Designer's Books (under Materials) are the listed sources: a change on either page shows on the other."), listed,
         ...noteRow),
       warning);
@@ -2138,8 +2139,8 @@ function defaultTitle(): string {
   return code ? `${code} Schedule${term ? `, ${term}` : ""}` : "Course Schedule";
 }
 
-// The page shown in the preview, which Export exports: the schedule, or an exam's page (named by
-// the exam's date). The buttons above the preview choose it.
+// The page shown in the preview, which Export exports: "schedule", "readings" (the topics with their
+// readings and practice problems), or an exam's page (named by the exam's date). The buttons above the preview choose it.
 let previewPage = "schedule";
 let html = "";
 let pageTitle = "";
@@ -2155,23 +2156,26 @@ function showPage(page: string): void {
 let pagesKey = "";
 function renderPageButtons(): void {
   const group = $("cs-pages");
-  const key = c.exams.map(e => `${e.date} ${e.name}`).join("|");
+  // Without readings and practice problems (both unchecked under Show), their page has nothing to say.
+  const readings = readingsName(s.output);
+  const pages = [["schedule", "Schedule"], ...(readings ? [["readings", readings]] : []), ...c.exams.map(e => [e.date, e.name])];
+  const key = JSON.stringify(pages);
   if (key !== pagesKey) {
     pagesKey = key;
-    const buttons = [["schedule", "Schedule"], ...c.exams.map(e => [e.date, e.name])].map(([page, text]) => {
+    const buttons = pages.map(([page, text]) => {
       const b = el("button", { type: "button", textContent: text, "data-page": page });
       b.addEventListener("click", () => showPage(page));
       return b;
     });
     group.querySelectorAll("button[data-page]").forEach(b => b.remove());
     group.append(...buttons);
-    group.hidden = !c.exams.length;
+    group.hidden = pages.length < 2;
   }
   for (const b of group.querySelectorAll<HTMLElement>("button[data-page]")) b.setAttribute("aria-pressed", String(b.dataset.page === previewPage));
 }
 function renderPreview(): void {
   titleBox.placeholder = defaultTitle();
-  if (!c.exams.some(e => e.date === previewPage)) previewPage = "schedule";
+  if (!c.exams.some(e => e.date === previewPage) && !(previewPage === "readings" && readingsName(s.output))) previewPage = "schedule";
   renderPageButtons();
   const opt = {
     title: s.output.title.trim() || defaultTitle(), layout: s.output.layout, tentative: s.output.tentative, numbers: s.output.numbers,
@@ -2181,16 +2185,20 @@ function renderPreview(): void {
   };
   const k = c.exams.findIndex(e => e.date === previewPage);
   // The title and the layout are the schedule's.
-  $("cs-schedule-options").hidden = k >= 0;
+  $("cs-schedule-options").hidden = previewPage !== "schedule";
   if (k >= 0) {
     pageTitle = examPageTitle(field("course.code"), c.exams[k], s.output.skills);
     html = examPageHtml(s, c.term, c.meetings, c.exams, k, { ...opt, title: pageTitle });
+  } else if (previewPage === "readings") {
+    pageTitle = readingsTitle(field("course.code"), s.output);
+    html = readingsHtml(s, { ...opt, title: pageTitle });
   } else {
     pageTitle = opt.title;
     html = scheduleHtml(s, c.term, c.meetings, c.packing, c.exams, opt);
   }
   const preview = $("cs-preview");
-  if (!c.meetings.length) {
+  // The readings don't depend on the term.
+  if (!c.meetings.length && previewPage !== "readings") {
     preview.innerHTML = `<p class="cs-intro">The schedule appears here once the term has a first and last day and meeting days (under Term).</p>`;
     return;
   }
@@ -2379,6 +2387,12 @@ panels.setPinned(panelEls[0], !narrow());
 updateStickyTop();
 // The toolbar's height changes when it wraps (as when Undo appears on a narrow screen).
 new ResizeObserver(updateStickyTop).observe(panelEls[0]);
+
+// The boundary between the editor and the preview.
+setupSplitPane({
+  layout: $("cs-layout"), splitter: $("cs-splitter"), prefix: "cs", storageKey: "course-schedule-split",
+  initial: 1.3 / 2.3, minLeft: 500, minRight: 320,
+});
 
 setupHelp("cs");
 pairHelp(document);

@@ -36,7 +36,7 @@ properties:
     The expected average of a random variable is a [weighted average](/dictionary/definitions/weighted-average) of the possible values, where each value is weighted by its probability.
 
   - |-
-    By the law of large numbers, the [mean](/dictionary/definitions/arithmetic-mean) of many [independent](/dictionary/definitions/statistical-independence) [samples](/dictionary/definitions/random-sample) approaches the expected value.
+    By the [law of large numbers](/dictionary/definitions/law-of-large-numbers), the [mean](/dictionary/definitions/arithmetic-mean) of many [independent](/dictionary/definitions/statistical-independence) [samples](/dictionary/definitions/random-sample) approaches the expected value.
 
   - |-
     Expected value is [linear](/dictionary/definitions/linear-map): 

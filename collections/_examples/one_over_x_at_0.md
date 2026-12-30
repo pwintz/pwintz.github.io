@@ -16,7 +16,13 @@ values:
   limit_of_function: '$\lim_{x \to 0} f(x)$ does not exist'
   left_limit: '$\lim_{x \to 0^{-}} f(x)$ does not exist'
   right_limit: '$\lim_{x \to 0^{+}} f(x)$ does not exist'
+  limsup_function: '$\limsup_{x \to 0} f(x) = \infty$'
+  liminf_function: '$\liminf_{x \to 0} f(x) = -\infty$'
 why:
+  limsup_function: >-
+    For every $\delta > 0$, the values of $f(x) = 1/x$ at the points $x$ such that $0 < \abs{x} < \delta$ have no upper bound, because $1/x \to \infty$ as $x \to 0^{+}$.
+  liminf_function: >-
+    For every $\delta > 0$, the values of $f(x) = 1/x$ at the points $x$ such that $0 < \abs{x} < \delta$ have no lower bound, because $1/x \to -\infty$ as $x \to 0^{-}$.
   left_limit: >-
     The left limit of $f(x) = 1/x$ at $0$ does not exist, because $f(x) \to -\infty$ as $x \to 0^{-}$.
   right_limit: >-

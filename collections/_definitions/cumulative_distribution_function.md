@@ -21,7 +21,7 @@ levels:
       alt: "Two plots. On top, the density of the standard normal distribution and the area under it to the left of a point x, which can be moved. Below, its cumulative distribution function F, with the point (x, F(x)); F(x) equals that area."
 properties:
   - |-
-    Every cumulative distribution function is nondecreasing and right-continuous, with $F(x) \to 0$ as $x \to -\infty$ and $F(x) \to 1$ as $x \to \infty$.
+    Every cumulative distribution function is [nondecreasing](/dictionary/definitions/nondecreasing-function) and right-continuous, with $F(x) \to 0$ as $x \to -\infty$ and $F(x) \to 1$ as $x \to \infty$.
   - |-
     Every [random variable](/dictionary/definitions/random-variable) has a cumulative distribution function, even when it has neither a [probability mass function](/dictionary/definitions/probability-mass-function) nor a [probability density](/dictionary/definitions/probability-density).
   - |-

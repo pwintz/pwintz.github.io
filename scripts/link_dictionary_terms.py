@@ -57,6 +57,7 @@ AMBIGUOUS = {
     "element of", "maximal", "separated", "number of elements", "number of axes", "sentence",
     "algebra", "consistent",
     "instance", "instances",  # "For instance," not an instance of a formula scheme.
+    "sum of squares",  # In statistics, a sum of squared numbers, not a polynomial that is a sum of squares.
 }
 
 

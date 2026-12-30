@@ -2,7 +2,7 @@
 layout: single
 permalink: /tools/course_schedule/
 title: "Course Schedule"
-excerpt: "Plan a course class by class: list the topics in order with estimated hours, readings, practice problems, prerequisites, and skills, and get a schedule of dates, readings, and exam coverage that updates when the class falls behind."
+excerpt: "Plan a course class by class: list the topics in order with estimated hours, readings, practice problems, prerequisites, and skills, and get a schedule of the topics and exams that updates when the class falls behind, and a list of the readings and practice problems for each topic."
 tool_categories: [Teaching]
 full_width: true
 published: false
@@ -65,10 +65,17 @@ date_added: 2026-12-22
   .cs-help-popup ul { margin: 0.3rem 0 0 1.1rem; padding: 0; }
   .cs-help-popup li, .cs-help-popup p { margin: 0.15rem 0; font-size: 1em; }
 
-  /* Editor beside the preview (stacked on narrow screens) */
-  .cs-layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+  /* Editor beside the preview (stacked on narrow screens). The boundary between them can be dragged,
+     which sets --cs-left and --cs-right (see common/split_pane.ts). */
+  .cs-layout { display: grid; grid-template-columns: minmax(0, var(--cs-left, 1.3fr)) 1.2rem minmax(0, var(--cs-right, 1fr)); align-items: start; }
+  .cs-splitter { position: relative; align-self: stretch; cursor: col-resize; touch-action: none; user-select: none; outline: none; }
+  .cs-splitter::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; border-radius: 1px; background: transparent; transition: background-color 150ms; }
+  /* The grip stays in the middle of the window as the page scrolls. */
+  .cs-splitter::after { content: ""; position: sticky; top: 50vh; display: block; width: 6px; height: 2.6rem; margin: 0 auto; border-radius: 3px; background: var(--tool-muted-icon); transition: background-color 150ms; }
+  .cs-splitter:hover::before, .cs-splitter:focus-visible::before, .cs-splitter.cs-resizing::before,
+  .cs-splitter:hover::after, .cs-splitter:focus-visible::after, .cs-splitter.cs-resizing::after { background: var(--tool-action); }
   .cs-preview-wrap { position: sticky; top: var(--cs-top, 8px); max-height: calc(100vh - var(--cs-top, 8px) - 1rem); overflow: auto; border: 1px solid var(--tool-border); border-radius: 8px; background: #fff; }
-  @media (max-width: 1099px) { .cs-layout { grid-template-columns: minmax(0, 1fr); } .cs-preview-wrap { position: static; max-height: none; } }
+  @media (max-width: 1099px) { .cs-layout { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; } .cs-splitter { display: none; } .cs-preview-wrap { position: static; max-height: none; } }
   .cs-preview-head { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; padding: 0.45rem 0.8rem; border-bottom: 1px solid var(--tool-border); background: #f8f9fa; font-size: 0.85em; }
   .cs-preview-head label { display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
   .cs-pages, #cs-schedule-options { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; }
@@ -245,7 +252,7 @@ date_added: 2026-12-22
     .cs-exam-facts { grid-template-columns: minmax(0, 1fr); }
   }
   /* Sources: a card each, with a line down its left side in the source's color (gray without one), its name
-     as the schedule shows it at the top, and its parts, each labeled, below. */
+     as students see it at the top, and its parts, each labeled, below. */
   .cs-sources { display: flex; flex-direction: column; gap: 0.6rem; margin: 0 0 0.4rem; padding: 0; list-style: none; }
   .cs-source { margin: 0; padding: 0.5rem 0.7rem 0.6rem; border: 1px solid #dde3ea; border-left: 5px solid #9aa5b1; border-radius: 6px; background: #fbfcfd; }
   .cs-src-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.4rem; }
@@ -370,7 +377,7 @@ date_added: 2026-12-22
   </div>
 
   <div class="cs-layout" id="cs-layout">
-    <div class="cs-editor">
+    <div class="cs-editor" id="cs-editor">
       <details class="cs-section" id="cs-term" open>
         <summary>Term <span class="cs-summary-note" id="cs-term-note"></span></summary>
         <p class="cs-intro">These are the Syllabus Designer's answers for this course: a change here changes the syllabus too.</p>
@@ -381,7 +388,7 @@ date_added: 2026-12-22
         <summary>Books and other sources <span class="cs-summary-note" id="cs-sources-note"></span></summary>
         <p class="cs-intro">
           Give each book, website, or set of notes a short name, such as <q>Shores</q>; the readings and practice problems under each topic choose their source by this name.
-          The schedule shows the name (which can have an emoji in it, such as <q>Ford 🛻</q>) in the source's color, links it to the source, and lists the sources the readings use.
+          The page of readings and practice problems shows the name (which can have an emoji in it, such as <q>Ford 🛻</q>) in the source's color, links it to the source, and lists the sources the readings use.
           A new short name changes the readings that use the old one.
           A source whose Syllabus is Required or Optional is also one of the syllabus's books (the Syllabus Designer's Books, under Materials), and a change on either page shows on the other.
         </p>
@@ -471,7 +478,7 @@ date_added: 2026-12-22
       </details>
 
       <details class="cs-section" id="cs-output-section">
-        <summary>Schedule for students</summary>
+        <summary>Pages for students</summary>
         <div class="cs-fields">
           <label class="cs-field"><span class="cs-field-label">Numbers</span>
             <select id="cs-numbering">
@@ -495,7 +502,7 @@ date_added: 2026-12-22
               <label class="cs-check"><input type="checkbox" id="cs-opt-updated"> <span>Today's date</span></label>
             </div>
           </div>
-          <label class="cs-field cs-field-wide"><span class="cs-field-label"><span data-help="Shown under the title: how to use the readings, how to check practice problems, and so on. Separate paragraphs with a blank line; start a line with a dash (-) for a bulleted list; write links as [text](https://…), or as [text](/path) for a page on the course website (see Links).">Introduction</span></span>
+          <label class="cs-field cs-field-wide"><span class="cs-field-label"><span data-help="Shown under the title of the page of readings and practice problems: how to use the readings, how to check practice problems, and so on. Separate paragraphs with a blank line; start a line with a dash (-) for a bulleted list; write links as [text](https://…), or as [text](/path) for a page on the course website (see Links).">Introduction to the readings</span></span>
             <textarea id="cs-intro" rows="3" placeholder="Read the sections before class, and work the practice problems after class."></textarea></label>
         </div>
       </details>
@@ -530,9 +537,11 @@ date_added: 2026-12-22
       </details>
     </div>
 
-    <aside class="cs-preview-wrap" aria-label="Schedule for students">
+    <div class="cs-splitter" id="cs-splitter" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="cs-editor" aria-label="Width of the editor" title="Drag to resize. Double-click to reset."></div>
+
+    <aside class="cs-preview-wrap" aria-label="Pages for students">
       <div class="cs-preview-head">
-        <span class="cs-pages" id="cs-pages" role="group" aria-label="Page" hidden><span data-help="The schedule, or the page of one exam: when it is and every topic it covers, by module, with their skills, to post for students before the exam. Export exports the page shown.">Page</span></span>
+        <span class="cs-pages" id="cs-pages" role="group" aria-label="Page" hidden><span data-help="The schedule (the topics of each class), the readings and practice problems of each topic, or the page of one exam: when it is and every topic it covers, by module, with their skills, to post for students before the exam. Export exports the page shown.">Page</span></span>
         <span id="cs-schedule-options">
           <label>Title <input type="text" id="cs-title" aria-label="Title"></label>
           <label><span data-help="#cs-layout-help">Layout</span>
@@ -549,7 +558,7 @@ date_added: 2026-12-22
 
   <div id="cs-help-popup" class="cs-help-popup" role="note" hidden></div>
   <template id="cs-export-help">
-    <p>Exports the page shown on the right: the schedule, or an exam's page (choose it above the preview).</p>
+    <p>Exports the page shown on the right: the schedule, the readings and practice problems, or an exam's page (choose it above the preview).</p>
     <ul>
       <li><b>Copy formatted</b> Copy the page with its formatting, to paste into a Canvas page (or another course website's editor), Google Docs, or Word.</li>
       <li><b>Copy HTML source</b> Copy the HTML, to paste into the HTML editor of a course website.</li>
@@ -560,15 +569,15 @@ date_added: 2026-12-22
   <template id="cs-layout-help">
     <p>How the schedule is laid out for students:</p>
     <ul>
-      <li><b>A table row per class</b> A compact table with a row for each class: its topics, readings, and exams. Good for seeing the whole term at a glance.</li>
-      <li><b>A section per class</b> A heading for each week and each class, with each topic's readings and practice problems under it. Use this layout for students who navigate by heading, as with a screen reader: they can jump from class to class.</li>
+      <li><b>A table row per class</b> A compact table with a row for each class: its topics, exam, or deadline. Good for seeing the whole term at a glance.</li>
+      <li><b>A section per class</b> A heading for each week and each class, with a list of its topics. Use this layout for students who navigate by heading, as with a screen reader: they can jump from class to class.</li>
     </ul>
   </template>
   <template id="cs-parts-help">
     <p>Which parts show under each topic and sub-topic. Uncheck the ones you aren't working on to see more topics at once; nothing is lost.</p>
     <ul>
-      <li><b>Reading</b> Choose the book (or other source) from the menu and type the section, such as Section 1.2. The menu lists the sources under Books and other sources; its last choice adds one. In the schedule, the source's name links to it. To link the section too, press the link button beside it and give the section's address: a web address, or a path on the course website (see Links).</li>
-      <li><b>Practice problems</b> Listed with the topic's reading on the day the topic starts. Like a reading, each starts with its source. Under each, say what skills the problems practice, and add a hint if you like; the schedule shows both under the problems.</li>
+      <li><b>Reading</b> Choose the book (or other source) from the menu and type the section, such as Section 1.2. The menu lists the sources under Books and other sources; its last choice adds one. For students, the source's name links to it. To link the section too, press the link button beside it and give the section's address: a web address, or a path on the course website (see Links).</li>
+      <li><b>Practice problems</b> Listed after the topic's reading, on the page of readings and practice problems. Like a reading, each starts with its source. Under each, say what skills the problems practice, and add a hint if you like; students see both under the problems.</li>
       <li><b>Skills</b> What students can do after the topic. The exam that covers the whole topic lists the topic's skills; the exam that covers a sub-topic lists the sub-topic's skills.</li>
       <li><b>Prerequisites</b> The topics this one builds on: type a topic's number (such as A2) or words of its title in the box, and choose it from the list. A prerequisite that comes later in the term is flagged ⚠; Fix the order, under Prerequisites, moves it earlier.</li>
     </ul>

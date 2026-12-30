@@ -111,14 +111,16 @@ const data = __DATA__;
 const W = 900, H = 360, m = {l: 48, r: 120, t: 12, b: 32};
 const t = data.map(d => new Date(d.date).getTime());
 const t0 = Math.min(...t), t1 = Math.max(...t);
-const yMax = Math.ceil(Math.max(...data.map(d => d.total)) / 100) * 100;
+const most = Math.max(...data.map(d => d.total));
+const step = [50, 100, 200, 250, 500, 1000, 2000, 5000].find(s => most / s <= 6) || 10000;
+const yMax = Math.ceil(most / step) * step;
 const x = v => m.l + (t1 === t0 ? 0.5 : (v - t0) / (t1 - t0)) * (W - m.l - m.r);
 const y = v => H - m.b - v / yMax * (H - m.t - m.b);
 const svg = document.getElementById("svg");
 const NS = "http://www.w3.org/2000/svg";
 const el = (n, a, p = svg) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
 const grid = el("g", {class: "grid"}), axis = el("g", {class: "axis"});
-for (let v = 0; v <= yMax; v += yMax / 4) {
+for (let v = 0; v <= yMax; v += step) {
   el("line", {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v)}, grid);
   el("text", {x: m.l - 6, y: y(v) + 4, "text-anchor": "end"}, axis).textContent = v;
 }
@@ -128,11 +130,18 @@ for (let i = 0; i <= 4; i++) {
   el("text", {x: x(v), y: H - 10, "text-anchor": "middle"}, axis).textContent = fmt(v);
 }
 const series = [["total", "var(--s3)", "Total"], ["reviewed", "var(--s1)", "Reviewed"], ["remaining", "var(--s2)", "Remaining"]];
+// Heights of the labels at the ends of the lines, moved apart where the lines end close together.
+const labelY = {}, ends = series.map(([k]) => [k, y(data[data.length - 1][k])]).sort((a, b) => a[1] - b[1]);
+for (let i = 1; i < ends.length; i++) {
+  const overlap = 15 - (ends[i][1] - ends[i - 1][1]);
+  if (overlap > 0) { ends[i - 1][1] -= overlap / 2; ends[i][1] += overlap / 2; }
+}
+for (const [k, v] of ends) labelY[k] = v;
 for (const [k, c, name] of series) {
   el("path", {d: data.map((d, i) => (i ? "L" : "M") + x(t[i]) + " " + y(d[k])).join(" "), fill: "none", stroke: c, "stroke-width": 2, "stroke-linejoin": "round"});
   const last = data[data.length - 1];
   el("circle", {cx: x(t[t.length - 1]), cy: y(last[k]), r: 4, fill: c, stroke: "var(--surface)", "stroke-width": 2});
-  el("text", {x: x(t[t.length - 1]) + 8, y: y(last[k]) + 4, fill: "var(--ink)", "font-size": 12}).textContent = name + " " + last[k];
+  el("text", {x: x(t[t.length - 1]) + 8, y: labelY[k] + 4, fill: "var(--ink)", "font-size": 12}).textContent = name + " " + last[k];
 }
 const cross = el("line", {y1: m.t, y2: H - m.b, stroke: "var(--ink-2)", "stroke-dasharray": "3 3", visibility: "hidden"});
 const dots = series.map(([k, c]) => el("circle", {r: 4, fill: c, stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden"}));
